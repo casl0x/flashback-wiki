@@ -13,6 +13,7 @@ import { clerkClient } from "@clerk/nextjs/server";
 import type { Prisma } from "@prisma/client";
 import Link from "next/link";
 import DiscordResyncButton from "./DiscordResyncButton";
+import BadgeButton from "./BadgeButton";
 import PointsButton from "./PointsButton";
 import RecomputeBadgesButton from "./RecomputeBadgesButton";
 import SiteUpdateForm from "./SiteUpdateForm";
@@ -92,9 +93,14 @@ export default async function AdminUsers({ searchParams }: Props) {
             where: { status: "approved" },
             select: { type: true },
           },
+          customBadges: { select: { badgeId: true } },
         },
       }),
     ]);
+    const customBadges = await prisma.customBadge.findMany({
+      orderBy: { createdAt: "asc" },
+      select: { id: true, label: true, description: true, icon: true, color: true },
+    });
     const characterOptions = await prisma.character.findMany({
       orderBy: { nom: "asc" },
       select: { id: true, nom: true },
@@ -108,6 +114,9 @@ export default async function AdminUsers({ searchParams }: Props) {
 
     body = (
       <>
+        <div className="flex flex-wrap items-center gap-3">
+          <ButtonLink href="/admin/badges">Gérer les badges personnalisés</ButtonLink>
+        </div>
         <RecomputeBadgesButton />
         <DiscordResyncButton />
         <form role="search" className="flex flex-wrap gap-2.5">
@@ -235,12 +244,21 @@ export default async function AdminUsers({ searchParams }: Props) {
                   <td className="px-3 py-2.5 text-[#9AA0AA]">
                     {shortDate(u.createdAt)}
                   </td>
-                  <td className="px-3 py-2.5 text-right">
-                    <PointsButton
-                      userProfileId={u.id}
-                      name={u.pseudo ?? names.get(u.clerkUserId) ?? "Utilisateur"}
-                      characters={characterOptions}
-                    />
+                  <td className="px-3 py-2.5">
+                    <div className="flex justify-end gap-2">
+                      <BadgeButton
+                        userProfileId={u.id}
+                        clerkUserId={u.clerkUserId}
+                        name={u.pseudo ?? names.get(u.clerkUserId) ?? "Utilisateur"}
+                        badges={customBadges}
+                        ownedIds={u.customBadges.map((b) => b.badgeId)}
+                      />
+                      <PointsButton
+                        userProfileId={u.id}
+                        name={u.pseudo ?? names.get(u.clerkUserId) ?? "Utilisateur"}
+                        characters={characterOptions}
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}
