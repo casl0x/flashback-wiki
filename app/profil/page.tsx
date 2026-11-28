@@ -377,6 +377,12 @@ function ProfilePageContent() {
                       </ProfilePill>
                     </Link>
                   )}
+                  {data?.badges.map((b) => (
+                    <BadgePill key={b} badgeKey={b} />
+                  ))}
+                  {data?.customBadges.map((b) => (
+                    <CustomBadgePill key={b.id} badge={b} />
+                  ))}
                 </div>
               </>
             )}
@@ -495,17 +501,6 @@ function ProfilePageContent() {
                     )}
                   </div>
                 </section>
-
-                {(data.badges.length > 0 || data.customBadges.length > 0) && (
-                  <div className="flex flex-wrap gap-2">
-                    {data.badges.map((b) => (
-                      <BadgePill key={b} badgeKey={b} />
-                    ))}
-                    {data.customBadges.map((b) => (
-                      <CustomBadgePill key={b.id} badge={b} />
-                    ))}
-                  </div>
-                )}
 
                 {data.playerId && data.player && (
                   <PlayerProfileCard
