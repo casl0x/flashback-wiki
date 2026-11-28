@@ -8,6 +8,7 @@ import {
 import { CHANGELOG_STYLE, ago, shortDate } from "@/lib/admin/format";
 import { displayNames } from "@/lib/admin/moderation";
 import { prisma } from "@/lib/db";
+import { profileHref } from "@/lib/utils";
 import { clerkClient } from "@clerk/nextjs/server";
 import type { Prisma } from "@prisma/client";
 import Link from "next/link";
@@ -183,7 +184,23 @@ export default async function AdminUsers({ searchParams }: Props) {
                   className="border-t border-[#23262D] bg-[#15171B]"
                 >
                   <td className="px-3 py-2.5 font-semibold">
-                    {u.pseudo ?? names.get(u.clerkUserId) ?? "Utilisateur"}
+                    {u.pseudo && u.profilePublic ? (
+                      <Link
+                        href={profileHref(u.pseudo)}
+                        target="_blank"
+                        title="Voir son profil public"
+                        className="hover:text-[#8AB4FF] hover:underline"
+                      >
+                        {u.pseudo}
+                      </Link>
+                    ) : (
+                      <>
+                        {u.pseudo ?? names.get(u.clerkUserId) ?? "Utilisateur"}
+                        <span className="ml-2 text-[11px] font-normal text-[#6E7380]">
+                          {u.pseudo ? "profil masqué" : "pas de profil public"}
+                        </span>
+                      </>
+                    )}
                   </td>
                   <td className="px-3 py-2.5 text-[#C4C7CF]">
                     {u.totalPoints}
