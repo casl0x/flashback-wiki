@@ -20,6 +20,7 @@ import { PublishCreatorPostButton } from "@/app/_composents/user/PublishCreatorP
 import { SuggestButton } from "@/app/_composents/user/SuggestEditButton";
 import { FavoritesGrid } from "@/app/_composents/user/FavoritesGrid";
 import { invalidateProfilesCache } from "@/lib/actions";
+import { headerBadges } from "@/lib/badge-thresholds";
 import type { FavoriteItem } from "@/lib/favorite-items";
 import { cloudinaryUrl } from "@/lib/cloudinary";
 import { anton } from "@/lib/fonts";
@@ -377,11 +378,11 @@ function ProfilePageContent() {
                       </ProfilePill>
                     </Link>
                   )}
-                  {data?.badges.map((b) => (
-                    <BadgePill key={b} badgeKey={b} />
+                  {headerBadges(data?.badges ?? []).map((b) => (
+                    <BadgePill key={b} badgeKey={b} header />
                   ))}
                   {data?.customBadges.map((b) => (
-                    <CustomBadgePill key={b.id} badge={b} />
+                    <CustomBadgePill key={b.id} badge={b} header />
                   ))}
                 </div>
               </>

@@ -1,3 +1,4 @@
+import { headerBadges } from "@/lib/badge-thresholds";
 import { FavoritesGrid } from "@/app/_composents/user/FavoritesGrid";
 import { BadgePill, CustomBadgePill } from "@/app/_composents/user/badges";
 import { VersionPill } from "@/app/_composents/user/VersionBadges";
@@ -115,11 +116,11 @@ export default async function PublicProfilePage({ params }: Props) {
                   </ProfilePill>
                 </Link>
               )}
-              {p.badges.map((b) => (
-                <BadgePill key={b} badgeKey={b} />
+              {headerBadges(p.badges).map((b) => (
+                <BadgePill key={b} badgeKey={b} header />
               ))}
               {p.customBadges.map((b) => (
-                <CustomBadgePill key={b.id} badge={b} />
+                <CustomBadgePill key={b.id} badge={b} header />
               ))}
               {!isOwnProfile && (
                 <ReportButton
