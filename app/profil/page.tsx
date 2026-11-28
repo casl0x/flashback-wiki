@@ -366,11 +366,6 @@ function ProfilePageContent() {
                       Créateur
                     </ProfilePill>
                   )}
-                  <ProfilePill bg="#13213A" color="#8AB4FF">
-                    Contributeur · {data?.stats.accepted ?? 0} ajout
-                    {(data?.stats.accepted ?? 0) > 1 ? "s" : ""} validé
-                    {(data?.stats.accepted ?? 0) > 1 ? "s" : ""}
-                  </ProfilePill>
                   {data?.playerId && data.player && (
                     <Link href={`/joueurs/${data.player.id}`}>
                       <ProfilePill bg="#1F1530" color="#C9A8FF">
