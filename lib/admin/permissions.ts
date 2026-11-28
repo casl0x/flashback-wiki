@@ -24,6 +24,7 @@ export type AdminSection =
   | "lore" // admins et éditeurs
   | "creators"
   | "announcements"
+  | "badges" // badges personnalisés, admins complets uniquement
   | "polls"
   | "suggestions"
   | "users";
@@ -66,7 +67,7 @@ export function sectionFromPath(pathname: string): AdminSection | null {
   if (!seg) return "dashboard";
   const known: AdminSection[] = [
     "moderation", "characters", "players", "groupes", "categories", "grade-modeles",
-    "versions", "lore", "clips", "creators", "announcements", "polls", "suggestions", "users",
+    "versions", "lore", "clips", "creators", "announcements", "badges", "polls", "suggestions", "users",
   ];
   return (known as string[]).includes(seg) ? (seg as AdminSection) : null;
 }

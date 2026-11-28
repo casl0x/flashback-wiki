@@ -1,5 +1,6 @@
 import { visibleCharacter } from "@/lib/hidden-characters";
 import type { EtatVie, VersionTag } from "@/lib/character-page";
+import { loadCustomBadges, type CustomBadgeView } from "@/lib/custom-badges";
 import { prisma } from "@/lib/db";
 import { loadFavoriteItems, type FavoriteItem } from "@/lib/favorite-items";
 import {
@@ -24,6 +25,7 @@ export type PublicProfileData = {
   bio: string | null;
   bannerColor: string | null;
   badges: string[];
+  customBadges: CustomBadgeView[];
   versionBadges: VersionBadges;
   /** null si l'utilisateur a choisi de masquer ses stats. */
   stats: { accepted: number; points: number; creations: number } | null;
@@ -119,6 +121,7 @@ async function loadPublicProfile(
       })
     : [];
 
+  const customBadges = await loadCustomBadges(profile.id);
   const favorites = profile.showFavorites ? await loadFavoriteItems(profile.id) : [];
 
   const posts = profile.creatorRoles
@@ -133,6 +136,7 @@ async function loadPublicProfile(
     bio: profile.bio,
     bannerColor: profile.bannerColor,
     badges: profile.badges,
+    customBadges,
     versionBadges,
     stats: profile.showStats
       ? {
