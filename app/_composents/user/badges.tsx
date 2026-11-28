@@ -75,13 +75,21 @@ export const BADGES_CONFIG = [
 
 export type BadgeKey = (typeof BADGES_CONFIG)[number]["key"];
 
-export function BadgePill({ badgeKey }: { badgeKey: string }) {
+const HEADER_CLS = "inline-flex items-center gap-1 rounded-full px-2.5 py-0.75 text-[12px] font-bold";
+const DEFAULT_CLS = "inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border";
+
+/** `header` : même gabarit que les pastilles « Créateur » / « Contributeur » de l'en-tête de profil. */
+export function BadgePill({ badgeKey, header = false }: { badgeKey: string; header?: boolean }) {
   const cfg = BADGES_CONFIG.find((b) => b.key === badgeKey);
   if (!cfg) return null;
   return (
     <span
-      className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border"
-      style={{ color: cfg.color, background: cfg.bg, borderColor: cfg.border }}
+      className={header ? HEADER_CLS : DEFAULT_CLS}
+      style={
+        header
+          ? { color: cfg.color, background: cfg.bg }
+          : { color: cfg.color, background: cfg.bg, borderColor: cfg.border }
+      }
       title={cfg.description}
     >
       <span>{cfg.icon}</span>
@@ -93,17 +101,19 @@ export function BadgePill({ badgeKey }: { badgeKey: string }) {
 /** Badge personnalisé (écrit dans l'admin) : mêmes teintes que les autres, dérivées de sa couleur. */
 export function CustomBadgePill({
   badge,
+  header = false,
 }: {
   badge: { label: string; description: string | null; icon: string; color: string };
+  header?: boolean;
 }) {
   return (
     <span
-      className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border"
-      style={{
-        color: badge.color,
-        background: `${badge.color}1F`,
-        borderColor: `${badge.color}4D`,
-      }}
+      className={header ? HEADER_CLS : DEFAULT_CLS}
+      style={
+        header
+          ? { color: badge.color, background: `${badge.color}1F` }
+          : { color: badge.color, background: `${badge.color}1F`, borderColor: `${badge.color}4D` }
+      }
       title={badge.description ?? undefined}
     >
       <span>{badge.icon}</span>
