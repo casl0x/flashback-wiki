@@ -95,6 +95,12 @@ export const NOTIFICATION_KINDS: Record<string, NotificationKind> = {
     label: "Favori supprimé",
     href: "/profil#favoris",
   },
+  custom_badge_earned: {
+    icon: Trophy,
+    tone: "live",
+    label: "Nouveau badge",
+    href: "/profil",
+  },
   admin_message: {
     icon: Mail,
     tone: "info",

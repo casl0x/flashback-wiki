@@ -89,3 +89,25 @@ export function BadgePill({ badgeKey }: { badgeKey: string }) {
     </span>
   );
 }
+
+/** Badge personnalisé (écrit dans l'admin) : mêmes teintes que les autres, dérivées de sa couleur. */
+export function CustomBadgePill({
+  badge,
+}: {
+  badge: { label: string; description: string | null; icon: string; color: string };
+}) {
+  return (
+    <span
+      className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border"
+      style={{
+        color: badge.color,
+        background: `${badge.color}1F`,
+        borderColor: `${badge.color}4D`,
+      }}
+      title={badge.description ?? undefined}
+    >
+      <span>{badge.icon}</span>
+      {badge.label}
+    </span>
+  );
+}

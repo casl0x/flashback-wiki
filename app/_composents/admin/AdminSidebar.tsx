@@ -46,6 +46,7 @@ export default function AdminSidebar({
       items: [
         { href: "/admin/creators", label: "Créateurs" },
         { href: "/admin/announcements", label: "Annonces" },
+        { href: "/admin/badges", label: "Badges" },
         { href: "/admin/polls", label: "Sondages" },
       ],
     },

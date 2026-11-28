@@ -6,7 +6,7 @@ import {
   type ThreadMessage,
 } from "@/app/_composents/user/SuggestionThread";
 import { useToast } from "@/app/_composents/toast/ToastProvider";
-import { BadgePill } from "@/app/_composents/user/badges";
+import { BadgePill, CustomBadgePill } from "@/app/_composents/user/badges";
 import { DiscordLink } from "@/app/_composents/user/DiscordLink";
 import { NotificationsSection } from "@/app/_composents/user/NotificationsSection";
 import {
@@ -99,6 +99,13 @@ type MeData = {
   discordLinked: boolean;
   points: number;
   badges: string[];
+  customBadges: {
+    id: string;
+    label: string;
+    description: string | null;
+    icon: string;
+    color: string;
+  }[];
   stats: { pending: number; accepted: number; rejected: number };
   playerId: string | null;
   player: LinkedPlayer | null;
@@ -489,10 +496,13 @@ function ProfilePageContent() {
                   </div>
                 </section>
 
-                {data.badges.length > 0 && (
+                {(data.badges.length > 0 || data.customBadges.length > 0) && (
                   <div className="flex flex-wrap gap-2">
                     {data.badges.map((b) => (
                       <BadgePill key={b} badgeKey={b} />
+                    ))}
+                    {data.customBadges.map((b) => (
+                      <CustomBadgePill key={b.id} badge={b} />
                     ))}
                   </div>
                 )}

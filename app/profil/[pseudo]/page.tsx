@@ -1,5 +1,5 @@
 import { FavoritesGrid } from "@/app/_composents/user/FavoritesGrid";
-import { BadgePill } from "@/app/_composents/user/badges";
+import { BadgePill, CustomBadgePill } from "@/app/_composents/user/badges";
 import { VersionPill } from "@/app/_composents/user/VersionBadges";
 import {
   ProfileCharacters,
@@ -176,12 +176,15 @@ export default async function PublicProfilePage({ params }: Props) {
           )}
         </section>
 
-        {p.badges.length > 0 && (
+        {(p.badges.length > 0 || p.customBadges.length > 0) && (
           <section aria-labelledby="badges-h" className="flex flex-col gap-3">
             <ProfileSectionTitle id="badges-h">Badges</ProfileSectionTitle>
             <div className="flex flex-wrap gap-2">
               {p.badges.map((b) => (
                 <BadgePill key={b} badgeKey={b} />
+              ))}
+              {p.customBadges.map((b) => (
+                <CustomBadgePill key={b.id} badge={b} />
               ))}
             </div>
           </section>

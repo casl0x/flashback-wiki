@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { loadCustomBadges } from "@/lib/custom-badges";
 import { loadFavoriteItems } from "@/lib/favorite-items";
 import { versionRank } from "@/lib/version-rank";
 import { auth, clerkClient } from "@clerk/nextjs/server";
@@ -80,6 +81,7 @@ export async function GET() {
     rejected: suggestionStats.find((s) => s.status === "rejected")?._count ?? 0,
   };
 
+  const customBadges = profile ? await loadCustomBadges(profile.id) : [];
   const favorites = profile ? await loadFavoriteItems(profile.id) : [];
 
   const playerCharacters = profile?.playerId
@@ -116,6 +118,7 @@ export async function GET() {
     ),
     points: profile?.totalPoints ?? 0,
     badges: profile?.badges ?? [],
+    customBadges,
     stats,
     playerId: profile?.playerId ?? null,
     player: profile?.player
