@@ -1,4 +1,4 @@
-import { headerBadges } from "@/lib/badge-thresholds";
+import { hasCreationBadge, headerBadges } from "@/lib/badge-thresholds";
 import { FavoritesGrid } from "@/app/_composents/user/FavoritesGrid";
 import { BadgePill, CustomBadgePill } from "@/app/_composents/user/badges";
 import { VersionPill } from "@/app/_composents/user/VersionBadges";
@@ -104,7 +104,7 @@ export default async function PublicProfilePage({ params }: Props) {
               {p.pseudo}
             </h1>
             <div className="flex flex-wrap items-center gap-2">
-              {isCreator && (
+              {isCreator && !hasCreationBadge(p.badges) && (
                 <ProfilePill bg="#2A2113" color="#F6B26B">
                   Créateur
                 </ProfilePill>
