@@ -73,6 +73,8 @@ export type QueueItem = {
   createdAt: string;
   /** Proposition : l'auteur a répondu à une question, en attente d'une suite côté admin. */
   replied?: boolean;
+  /** Admin qui s'en occupe (null = pas encore pris en charge). */
+  claim?: { userId: string; name: string } | null;
 };
 
 const CREATOR_KIND_LABEL: Record<string, string> = {
@@ -89,7 +91,21 @@ const COLORS = {
   report: "#FF8A8E",
 };
 
+/** File d'attente d'un onglet, avec qui s'occupe de chaque élément. */
 export async function loadQueue(tab: ModTab, take = 50): Promise<QueueItem[]> {
+  const items = await loadQueueItems(tab, take);
+  if (!items.length) return items;
+  const claims = await prisma.moderationClaim.findMany({
+    where: { tab, itemId: { in: items.map((i) => i.id) } },
+  });
+  const byItem = new Map(claims.map((c) => [c.itemId, c]));
+  return items.map((i) => {
+    const c = byItem.get(i.id);
+    return { ...i, claim: c ? { userId: c.adminUserId, name: c.adminName } : null };
+  });
+}
+
+async function loadQueueItems(tab: ModTab, take: number): Promise<QueueItem[]> {
   if (tab === "propositions") {
     const rows = await prisma.suggestion.findMany({
       where: { status: "pending" },

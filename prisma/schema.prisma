@@ -684,3 +684,17 @@ model LoreEventGroupe {
   @@index([groupeId])
   @@map("lore_event_groupes")
 }
+
+// Modération façon « ticket » : qui s'occupe d'un élément en attente (un seul preneur par élément).
+// `tab` + `itemId` désignent l'élément (proposition, création, signalement, lien joueur).
+model ModerationClaim {
+  id          String   @id @default(cuid())
+  tab         String
+  itemId      String   @map("item_id")
+  adminUserId String   @map("admin_user_id")
+  adminName   String   @map("admin_name")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@unique([tab, itemId])
+  @@map("moderation_claims")
+}

@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
+import { ClaimBar } from "./ClaimBar";
 import {
   CreationReview,
   LinkRequestReview,
@@ -24,7 +25,15 @@ import {
 
 export const dynamic = "force-dynamic";
 
-type Props = { searchParams: Promise<{ tab?: string; id?: string }> };
+type Props = {
+  searchParams: Promise<{ tab?: string; id?: string; filtre?: string }>;
+};
+
+const FILTRES = [
+  { key: "tous", label: "Tous" },
+  { key: "libres", label: "Pas encore pris" },
+  { key: "miens", label: "Pris par moi" },
+] as const;
 
 export default async function ModerationPage({ searchParams }: Props) {
   const sp = await searchParams;
@@ -36,13 +45,18 @@ export default async function ModerationPage({ searchParams }: Props) {
   const tab: ModTab = tabs.some((t) => t.key === sp.tab)
     ? (sp.tab as ModTab)
     : "propositions";
-  const [counts, items] = await Promise.all([countPending(level), loadQueue(tab)]);
+  const [counts, allItems] = await Promise.all([countPending(level), loadQueue(tab)]);
+  const filtre = FILTRES.some((f) => f.key === sp.filtre) ? sp.filtre! : "tous";
+  const items = allItems.filter((i) =>
+    filtre === "libres" ? !i.claim : filtre === "miens" ? i.claim?.userId === userId : true,
+  );
+  const fq = filtre === "tous" ? "" : `&filtre=${filtre}`;
 
   const selectedId = items.some((i) => i.id === sp.id) ? sp.id! : items[0]?.id;
   const idx = items.findIndex((i) => i.id === selectedId);
   // Après une action, on passe à l'élément suivant (ou précédent s'il n'y en a plus).
   const nextId = items[idx + 1]?.id ?? items[idx - 1]?.id ?? null;
-  const nextHref = `/admin/moderation?tab=${tab}${nextId ? `&id=${nextId}` : ""}`;
+  const nextHref = `/admin/moderation?tab=${tab}${nextId ? `&id=${nextId}` : ""}${fq}`;
 
   let detail: React.ReactNode = null;
   if (selectedId) {
@@ -73,8 +87,30 @@ export default async function ModerationPage({ searchParams }: Props) {
         }))}
       />
 
+      <div className="flex flex-wrap gap-2">
+        {FILTRES.map((f) => (
+          <Link
+            key={f.key}
+            href={`/admin/moderation?tab=${tab}${f.key === "tous" ? "" : `&filtre=${f.key}`}`}
+            aria-current={f.key === filtre ? "true" : undefined}
+            className={cn(
+              "rounded-full border px-3 py-1 text-[13px] font-semibold",
+              f.key === filtre
+                ? "border-[#2F6FEB] bg-[#1A2233] text-[#ECECEE]"
+                : "border-[#23262D] bg-[#15171B] text-[#9AA0AA] hover:text-[#ECECEE]",
+            )}
+          >
+            {f.label}
+          </Link>
+        ))}
+      </div>
+
       {items.length === 0 ? (
-        <Empty>Rien en attente dans cet onglet.</Empty>
+        <Empty>
+          {allItems.length === 0
+            ? "Rien en attente dans cet onglet."
+            : "Aucun élément ne correspond à ce filtre."}
+        </Empty>
       ) : (
         <div className="flex flex-wrap items-start gap-5">
           <nav
@@ -86,7 +122,7 @@ export default async function ModerationPage({ searchParams }: Props) {
               return (
                 <Link
                   key={i.id}
-                  href={`/admin/moderation?tab=${tab}&id=${i.id}`}
+                  href={`/admin/moderation?tab=${tab}&id=${i.id}${fq}`}
                   aria-current={on ? "true" : undefined}
                   className={cn(
                     "flex flex-col gap-0.5 border-b border-l-[3px] border-b-[#23262D] px-3.5 py-3 last:border-b-0",
@@ -110,11 +146,35 @@ export default async function ModerationPage({ searchParams }: Props) {
                   <span className="text-[12px] text-[#9AA0AA]">
                     par {i.author} · {ago(i.createdAt)}
                   </span>
+                  <span
+                    className="w-fit rounded-full px-2 py-0.5 text-[11px] font-bold"
+                    style={
+                      i.claim
+                        ? i.claim.userId === userId
+                          ? { background: "#12301F", color: "#6EE7A0" }
+                          : { background: "#13213A", color: "#8AB4FF" }
+                        : { background: "#33210F", color: "#F6B26B" }
+                    }
+                  >
+                    {i.claim
+                      ? i.claim.userId === userId
+                        ? "Pris par toi"
+                        : `Pris par ${i.claim.name}`
+                      : "Pas encore pris"}
+                  </span>
                 </Link>
               );
             })}
           </nav>
           <div className="min-w-0 flex-[999_1_520px]">
+            {detail && selectedId && (
+              <ClaimBar
+                tab={tab}
+                itemId={selectedId}
+                claim={items[idx]?.claim ?? null}
+                meId={userId}
+              />
+            )}
             {detail ?? <Empty>Élément introuvable.</Empty>}
           </div>
         </div>
