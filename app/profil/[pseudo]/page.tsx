@@ -1,3 +1,4 @@
+import { MentionText } from "@/app/_composents/MentionText";
 import { hasCreationBadge, headerBadges } from "@/lib/badge-thresholds";
 import { FavoritesGrid } from "@/app/_composents/user/FavoritesGrid";
 import { BadgePill, CustomBadgePill } from "@/app/_composents/user/badges";
@@ -14,7 +15,7 @@ import { anton } from "@/lib/fonts";
 import { youtubeThumbnail } from "@/lib/media-embed";
 import { bannerBackground } from "@/lib/profile-banner";
 import { getPublicProfile } from "@/lib/public-profile";
-import { cn } from "@/lib/utils";
+import { cn, stripFormatting, stripMentions } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import { ExternalLink, Film, User } from "lucide-react";
 import type { Metadata } from "next";
@@ -56,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return { title: "Profil introuvable – Flashback Wiki" };
   return {
     title: `${p.pseudo} – Flashback Wiki`,
-    description: p.bio?.slice(0, 160) ?? undefined,
+    description: p.bio ? stripFormatting(stripMentions(p.bio)).slice(0, 160) : undefined,
   };
 }
 
@@ -144,11 +145,11 @@ export default async function PublicProfilePage({ params }: Props) {
             </p>
             <p
               className={cn(
-                "m-0 whitespace-pre-line text-[17px]",
+                "m-0 whitespace-pre-wrap wrap-break-word text-[17px]",
                 p.bio ? "text-[#D5D7DD]" : "text-[#9AA0AA]",
               )}
             >
-              {p.bio || "Pas encore de bio."}
+              {p.bio ? <MentionText text={p.bio} /> : "Pas encore de bio."}
             </p>
             {p.socialLinks.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1">
