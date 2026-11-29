@@ -59,10 +59,14 @@ type G = {
   statut: "" | GroupeStatut;
   juridiction: "" | GroupeJuridiction;
   dissous: boolean;
+  // Fiche par version (clé = id de version) ; null : tables absentes, un seul état « dissous ».
+  fiches: Record<string, Fiche> | null;
   matriculeLabel: string;
   categorieId: string | null;
   grades: Grade[];
 };
+type Fiche = { description: string; dissous: boolean; raison: string };
+type VersionOption = { id: string; color: string };
 type Categorie = { id: string; nom: string; type: GroupeType };
 type Modele = {
   id: string;
@@ -92,6 +96,7 @@ export default function GroupeEditor({
   others,
   categories,
   modeles,
+  versionOptions,
 }: {
   initial: G;
   backHref: string;
@@ -100,6 +105,7 @@ export default function GroupeEditor({
   others: { id: string; nom: string }[];
   categories: Categorie[];
   modeles: Modele[];
+  versionOptions: VersionOption[];
 }) {
   const router = useRouter();
   const [f, setF] = useState(initial);
@@ -115,6 +121,30 @@ export default function GroupeEditor({
 
   const setGrades = (grades: Grade[]) => setF({ ...f, grades });
   const [modeleId, setModeleId] = useState("");
+  const perVersion = f.fiches !== null;
+  // Version affichée dans le panneau « Par version » : la plus récente qui a déjà une fiche, sinon la plus récente.
+  const [ficheVersion, setFicheVersion] = useState(
+    () =>
+      versionOptions.find((v) => initial.fiches?.[v.id])?.id ??
+      versionOptions[0]?.id ??
+      "",
+  );
+  const fiche: Fiche = f.fiches?.[ficheVersion] ?? {
+    description: "",
+    dissous: false,
+    raison: "",
+  };
+  const setFiche = (patch: Partial<Fiche>) => {
+    const next = { ...fiche, ...patch };
+    const fiches = { ...(f.fiches ?? {}) };
+    // Une fiche vide n'existe pas : on la retire pour ne pas rendre le formulaire « modifié » à tort.
+    if (!next.description.trim() && !next.dissous && !next.raison.trim()) {
+      delete fiches[ficheVersion];
+    } else {
+      fiches[ficheVersion] = next;
+    }
+    setF({ ...f, fiches });
+  };
   const modelesFor = modeles.filter((m) => !m.type || m.type === f.type);
   const applyModele = () => {
     const m = modeles.find((x) => x.id === modeleId);
@@ -161,6 +191,14 @@ export default function GroupeEditor({
         statut: f.statut || null,
         juridiction: f.juridiction || null,
         dissous: f.dissous,
+        fiches: f.fiches
+          ? Object.entries(f.fiches).map(([versionId, x]) => ({
+              versionId,
+              description: x.description,
+              dissous: x.dissous,
+              raison: x.raison,
+            }))
+          : null,
         matriculeLabel: f.matriculeLabel,
         categorieId: f.categorieId,
         grades: f.grades.map((g) => ({
@@ -356,15 +394,27 @@ export default function GroupeEditor({
                   </Select>
                 </Field>
               )}
-              <label className="flex items-center gap-2 text-[13px] font-semibold text-[#C4C7CF] sm:col-span-2">
-                <input
-                  type="checkbox"
-                  checked={f.dissous}
-                  onChange={(e) => setF({ ...f, dissous: e.target.checked })}
-                  className="h-4 w-4"
-                />
-                Groupe dissous
-              </label>
+              {perVersion ? (
+                <p className="m-0 text-[12px] text-[#9AA0AA] sm:col-span-2">
+                  L’état « dissous » se règle version par version, dans le
+                  panneau « Par version » plus bas.
+                  {f.dissous && (
+                    <strong className="ml-1 text-[#FF8A8E]">
+                      Actuellement : dissous.
+                    </strong>
+                  )}
+                </p>
+              ) : (
+                <label className="flex items-center gap-2 text-[13px] font-semibold text-[#C4C7CF] sm:col-span-2">
+                  <input
+                    type="checkbox"
+                    checked={f.dissous}
+                    onChange={(e) => setF({ ...f, dissous: e.target.checked })}
+                    className="h-4 w-4"
+                  />
+                  Groupe dissous
+                </label>
+              )}
               {MATRICULE_TYPES.includes(f.type) && (
                 <Field
                   label="Libellé du numéro"
@@ -587,7 +637,8 @@ export default function GroupeEditor({
               }
               placeholder="Histoire du groupe, changements entre les versions, QG…"
             />
-            {(f.dissous || splitDescription(f.description).dissolution) && (
+            {!perVersion &&
+              (f.dissous || splitDescription(f.description).dissolution) && (
               <div className="mt-3 flex flex-col gap-1">
                 <span className="text-[12px] font-semibold text-[#FF8A8E]">
                   Raison de la dissolution
@@ -608,6 +659,94 @@ export default function GroupeEditor({
               </div>
             )}
           </Panel>
+
+          {perVersion && versionOptions.length > 0 && (
+            <Panel
+              legend="Par version"
+              aside={
+                <span className="text-[12px] text-[#9AA0AA]">
+                  Description et dissolution propres à chaque version
+                </span>
+              }
+            >
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {versionOptions.map((v) => {
+                    const x = f.fiches?.[v.id];
+                    const on = v.id === ficheVersion;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => setFicheVersion(v.id)}
+                        className={cn(
+                          "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold",
+                          on
+                            ? "border-transparent text-white"
+                            : "border-[#3A3E47] bg-[#15171B] text-[#C4C7CF] hover:bg-[#1F2228]",
+                        )}
+                        style={on ? { backgroundColor: v.color } : undefined}
+                      >
+                        {v.id}
+                        {x?.dissous ? (
+                          <span
+                            title="Dissous"
+                            aria-label="dissous"
+                            className="h-2 w-2 rounded-full bg-[#FF8A8E]"
+                          />
+                        ) : x ? (
+                          <span
+                            title="Fiche renseignée"
+                            aria-label="renseignée"
+                            className="h-2 w-2 rounded-full bg-[#8AB4FF]"
+                          />
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <Field
+                  label={`Description ${ficheVersion}`}
+                  hint="Vide : la description générale est affichée pour cette version."
+                >
+                  <TextArea
+                    rows={4}
+                    value={fiche.description}
+                    onChange={(e) => setFiche({ description: e.target.value })}
+                    placeholder="Ce qui change pour le groupe pendant cette version…"
+                  />
+                </Field>
+                <label className="flex items-center gap-2 text-[13px] font-semibold text-[#C4C7CF]">
+                  <input
+                    type="checkbox"
+                    checked={fiche.dissous}
+                    onChange={(e) => setFiche({ dissous: e.target.checked })}
+                    className="h-4 w-4"
+                  />
+                  Groupe dissous en {ficheVersion}
+                </label>
+                {fiche.dissous && (
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[12px] font-semibold text-[#FF8A8E]">
+                      Raison de la dissolution
+                    </span>
+                    <TextArea
+                      rows={3}
+                      value={fiche.raison}
+                      onChange={(e) => setFiche({ raison: e.target.value })}
+                      placeholder="Pourquoi le groupe a-t-il été dissous ? (affiché sur la page du groupe, pour cette version)"
+                    />
+                  </div>
+                )}
+                <p className="m-0 text-[12px] text-[#9AA0AA]">
+                  Le badge « Dissous » et les filtres suivent l’état de la
+                  version la plus récente renseignée ici.
+                </p>
+              </div>
+            </Panel>
+          )}
 
           <div className="flex flex-wrap items-center gap-2.5">
             <Button

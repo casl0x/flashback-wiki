@@ -304,6 +304,7 @@ model Version {
 
   characters       Character[]       @relation("CharacterVersions")
   characterGroupes CharacterGroupe[]
+  groupeFiches     GroupeVersion[]
   suggestions      Suggestion[]
   loreEvents       LoreEvent[]
 
@@ -420,9 +421,29 @@ model Groupe {
   members    CharacterGroupe[]
   grades     GroupeGrade[]
   loreEvents LoreEventGroupe[]
+  fiches     GroupeVersion[]
 
   @@index([type])
   @@map("groupes")
+}
+
+// Fiche d'un groupe pour une version : description propre à la version, état dissous et raison.
+// Sans fiche (ou description vide), la version reprend la description générale du groupe.
+// `Groupe.dissous` reste l'état courant : celui de la version la plus récente renseignée.
+model GroupeVersion {
+  id                String  @id @default(cuid())
+  description       String?
+  dissous           Boolean @default(false)
+  raisonDissolution String? @map("raison_dissolution")
+
+  groupeId String @map("groupe_id")
+  groupe   Groupe @relation(fields: [groupeId], references: [id], onDelete: Cascade)
+
+  versionId String  @map("version_id")
+  version   Version @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@unique([groupeId, versionId])
+  @@map("groupe_versions")
 }
 
 // Catégories de l'annuaire (ex. Automobile, Restauration), gérées dans l'admin.
