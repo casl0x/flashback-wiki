@@ -20,7 +20,7 @@ import { PublishCreatorPostButton } from "@/app/_composents/user/PublishCreatorP
 import { SuggestButton } from "@/app/_composents/user/SuggestEditButton";
 import { FavoritesGrid } from "@/app/_composents/user/FavoritesGrid";
 import { invalidateProfilesCache } from "@/lib/actions";
-import { headerBadges } from "@/lib/badge-thresholds";
+import { hasCreationBadge, headerBadges } from "@/lib/badge-thresholds";
 import type { FavoriteItem } from "@/lib/favorite-items";
 import { cloudinaryUrl } from "@/lib/cloudinary";
 import { anton } from "@/lib/fonts";
@@ -361,7 +361,7 @@ function ProfilePageContent() {
                   {data?.pseudo}
                 </h1>
                 <div className="flex flex-wrap items-center gap-2">
-                  {isCreator && (
+                  {isCreator && !hasCreationBadge(data?.badges ?? []) && (
                     <ProfilePill bg="#2A2113" color="#F6B26B">
                       Créateur
                     </ProfilePill>
