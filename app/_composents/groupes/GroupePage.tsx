@@ -13,7 +13,7 @@ import {
 } from "@/lib/groupe-types";
 import { prisma } from "@/lib/db";
 import { anton } from "@/lib/fonts";
-import { cn, splitDescription } from "@/lib/utils";
+import { cn, splitDescription, stripFormatting, stripMentions } from "@/lib/utils";
 import { versionRank } from "@/lib/version-rank";
 import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
@@ -98,7 +98,10 @@ export async function groupeMetadata(
   }
   const title = `${g.nom} – Flashback Wiki`;
   const description =
-    splitDescription(g.description).histoire.replace(/\s+/g, " ").trim().slice(0, 160) ||
+    stripFormatting(stripMentions(splitDescription(g.description).histoire))
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 160) ||
     `${GROUPE_TYPE_META[type].label} ${g.nom} sur Flashback Wiki : membres, parcours et historique.`;
   return { title, description, openGraph: { title, description } };
 }
@@ -319,8 +322,8 @@ export default async function GroupePage({
         </Link>
 
         {histoire.trim() && (
-          <p className="m-0 max-w-3xl whitespace-pre-line text-[16px] leading-relaxed text-[#D5D7DD]">
-            {histoire}
+          <p className="m-0 max-w-3xl whitespace-pre-wrap wrap-break-word text-[16px] leading-relaxed text-[#D5D7DD]">
+            <MentionText text={histoire.replace(/\r\n?/g, "\n")} />
           </p>
         )}
 

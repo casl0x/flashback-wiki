@@ -1211,8 +1211,8 @@ function BioCard({
           </div>
         </>
       ) : data.bio ? (
-        <p className="m-0 whitespace-pre-line text-[17px] text-[#D5D7DD]">
-          {data.bio}
+        <p className="m-0 whitespace-pre-wrap wrap-break-word text-[17px] text-[#D5D7DD]">
+          <MentionText text={data.bio} />
         </p>
       ) : (
         <p className="m-0 text-[17px] text-[#9AA0AA]">
