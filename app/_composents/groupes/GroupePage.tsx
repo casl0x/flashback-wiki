@@ -68,6 +68,26 @@ export const loadGroupe = unstable_cache(
   { revalidate: 300, tags: ["wiki-data"] },
 );
 
+// Fiches par version (description, dissous, raison). Séparées de `loadGroupe` : tant que la migration
+// n'est pas appliquée la table n'existe pas, et la page du groupe doit continuer à s'afficher.
+const loadFiches = unstable_cache(
+  async (groupeId: string) =>
+    prisma.groupeVersion
+      .findMany({
+        where: { groupeId },
+        select: {
+          versionId: true,
+          description: true,
+          dissous: true,
+          raisonDissolution: true,
+          version: { select: { color: true } },
+        },
+      })
+      .catch(() => []),
+  ["groupe-fiches"],
+  { revalidate: 300, tags: ["wiki-data"] },
+);
+
 export async function groupeMetadata(
   slug: string,
   type: GroupeType,
@@ -101,6 +121,8 @@ export default async function GroupePage({
   }
   const meta = GROUPE_TYPE_META[g.type];
 
+  const fiches = await loadFiches(g.id);
+  const ficheOf = new Map(fiches.map((f) => [f.versionId, f]));
   const accent = g.color ?? "#2F6FEB";
   const description = splitDescription(g.description);
   // Le matricule n'existe que pour les services publics (les autres types l'ignorent).
@@ -125,6 +147,17 @@ export default async function GroupePage({
     }
     periods.get(key)!.members.push(m);
   }
+  // Une version renseignée (ex. dissolution) a son onglet même sans membre.
+  for (const f of fiches) {
+    if (!periods.has(f.versionId)) {
+      periods.set(f.versionId, {
+        id: f.versionId,
+        label: f.versionId,
+        color: f.version.color,
+        members: [],
+      });
+    }
+  }
   const tabs = [...periods.values()].sort(
     (a, b) =>
       versionRank(b.id === NONE ? null : b.id) -
@@ -141,6 +174,17 @@ export default async function GroupePage({
       .at(-1);
     return !!last && last.groupeId !== g.id;
   };
+  // Description et dissolution de la version affichée ; sans fiche, la description générale s'applique.
+  const fiche = current ? ficheOf.get(current.id) : undefined;
+  const histoire = fiche?.description?.trim()
+    ? fiche.description
+    : description.histoire;
+  const dissolution = fiche?.dissous
+    ? (fiche.raisonDissolution ?? "")
+    : fiche
+      ? ""
+      : description.dissolution; // ancien format (bloc caché), avant la migration
+  const showDissolution = fiche ? fiche.dissous : !!description.dissolution.trim();
   const totalMembers = new Set(g.members.map((m) => m.characterId)).size;
 
   // Hiérarchie de la période : une rangée par grade (ordre défini dans l'admin), puis « Sans grade ».
@@ -274,20 +318,22 @@ export default async function GroupePage({
           ← Retour aux groupes
         </Link>
 
-        {description.histoire.trim() && (
+        {histoire.trim() && (
           <p className="m-0 max-w-3xl whitespace-pre-line text-[16px] leading-relaxed text-[#D5D7DD]">
-            {description.histoire}
+            {histoire}
           </p>
         )}
 
-        {description.dissolution.trim() && (
+        {showDissolution && (
           <aside className="max-w-3xl rounded-lg border border-[#5A2A2D] border-l-4 border-l-[#E5484D] bg-[#1E1214] px-4 py-3">
             <div className="mb-1 text-[12px] font-bold uppercase tracking-[0.06em] text-[#FF8A8E]">
-              Raison de la dissolution
+              {fiche ? `Dissous en ${current?.label}` : "Raison de la dissolution"}
             </div>
-            <p className="m-0 whitespace-pre-wrap wrap-break-word text-[15px] leading-relaxed text-[#E8D5D6]">
-              <MentionText text={description.dissolution} />
-            </p>
+            {dissolution.trim() && (
+              <p className="m-0 whitespace-pre-wrap wrap-break-word text-[15px] leading-relaxed text-[#E8D5D6]">
+                <MentionText text={dissolution} />
+              </p>
+            )}
           </aside>
         )}
 
@@ -342,6 +388,11 @@ export default async function GroupePage({
               >
                 {g.grades.length ? "Hiérarchie" : "Membres"} · {current.label}
               </h2>
+              {ranks.length === 0 && (
+                <p className="m-0 text-[14px] text-[#9AA0AA]">
+                  Aucun membre sur cette version.
+                </p>
+              )}
               {ranks.map((r) => (
                 <div key={r.key} className="flex flex-wrap items-start gap-4">
                   <div className="flex flex-[0_0_150px] flex-col pt-1.5">

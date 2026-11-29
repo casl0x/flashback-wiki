@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/admin/auth";
 import { logChange } from "@/lib/changelog";
 import { prisma } from "@/lib/db";
 import { slugify } from "@/lib/admin/slug";
+import { versionRank } from "@/lib/version-rank";
 import {
   CATEGORIE_TYPES,
   GROUPE_JURIDICTIONS,
@@ -17,6 +18,14 @@ import { clean, failure, refreshAll, type ActionResult } from "./shared";
 
 export type GradeInput = { id: string | null; nom: string; color: string | null };
 
+/** Fiche d'un groupe pour une version (description propre, dissous, raison). */
+export type GroupeFicheInput = {
+  versionId: string;
+  description: string | null;
+  dissous: boolean;
+  raison: string | null;
+};
+
 export type GroupeInput = {
   nom: string;
   slug: string;
@@ -26,7 +35,8 @@ export type GroupeInput = {
   type: GroupeType;
   statut: GroupeStatut | null; // type GROUPE uniquement
   juridiction: GroupeJuridiction | null; // type ENTREPRISE uniquement
-  dissous: boolean;
+  dissous: boolean; // ignoré quand `fiches` est fourni : l'état vient alors des fiches
+  fiches: GroupeFicheInput[] | null; // null : tables des fiches absentes (ancien mode, un seul état)
   matriculeLabel: string | null; // services publics ; vide = valeur seule
   categorieId: string | null; // ignoré pour le type GROUPE
   grades: GradeInput[]; // du plus haut au plus bas
@@ -50,11 +60,34 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
       if (!cat || cat.type !== input.type) return { ok: false, error: "Catégorie incompatible avec le type." };
     }
 
+    // Fiches par version : les vides disparaissent ; l'état courant est celui de la version la plus récente.
+    let fiches: GroupeFicheInput[] | null = null;
+    if (input.fiches) {
+      const seen = new Set<string>();
+      fiches = input.fiches
+        .map((f) => ({
+          versionId: f.versionId,
+          description: clean(f.description),
+          dissous: f.dissous,
+          raison: f.dissous ? clean(f.raison) : null,
+        }))
+        .filter((f) => (f.description || f.dissous) && !seen.has(f.versionId) && !!seen.add(f.versionId));
+      if (fiches.length) {
+        const known = await prisma.version.findMany({
+          where: { id: { in: fiches.map((f) => f.versionId) } },
+          select: { id: true },
+        });
+        if (known.length !== fiches.length) return { ok: false, error: "Version inconnue dans les fiches." };
+      }
+    }
+    const latestFiche = fiches?.slice().sort((a, b) => versionRank(b.versionId) - versionRank(a.versionId) || b.versionId.localeCompare(a.versionId))[0];
+    const dissous = fiches ? !!latestFiche?.dissous : input.dissous;
+
     const data = {
       type: input.type,
       statut: input.type === "GROUPE" ? input.statut : null,
       juridiction: input.type === "ENTREPRISE" ? input.juridiction : null,
-      dissous: input.dissous,
+      dissous,
       matriculeLabel: clean(input.matriculeLabel),
       categorieId: CATEGORIE_TYPES.includes(input.type) ? input.categorieId : null,
       nom,
@@ -81,6 +114,18 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
         const gradeData = { nom: gr.nom.trim(), color: clean(gr.color), ordre: i };
         if (gr.id) await tx.groupeGrade.update({ where: { id: gr.id }, data: gradeData });
         else await tx.groupeGrade.create({ data: { ...gradeData, groupeId: g.id } });
+      }
+
+      if (fiches) {
+        await tx.groupeVersion.deleteMany({ where: { groupeId: g.id, versionId: { notIn: fiches.map((f) => f.versionId) } } });
+        for (const f of fiches) {
+          const row = { description: f.description, dissous: f.dissous, raisonDissolution: f.raison };
+          await tx.groupeVersion.upsert({
+            where: { groupeId_versionId: { groupeId: g.id, versionId: f.versionId } },
+            create: { groupeId: g.id, versionId: f.versionId, ...row },
+            update: row,
+          });
+        }
       }
       return g;
     }, { timeout: 20000 });

@@ -14,7 +14,7 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
   const { id } = await params;
   const { back } = await searchParams;
   const isNew = id === "new";
-  const [g, others, versions, categories, modeles] = await Promise.all([
+  const [g, others, versions, categories, modeles, fiches] = await Promise.all([
     isNew
       ? null
       : prisma.groupe.findUnique({
@@ -39,6 +39,15 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
         },
       })
       .catch(() => []),
+    // Fiches par version : null tant que la migration n'est pas appliquée (ancien mode, un seul état « dissous »).
+    isNew
+      ? prisma.groupeVersion.count().then(() => [] as { versionId: string; description: string | null; dissous: boolean; raisonDissolution: string | null }[]).catch(() => null)
+      : prisma.groupeVersion
+          .findMany({
+            where: { groupeId: id },
+            select: { versionId: true, description: true, dissous: true, raisonDissolution: true },
+          })
+          .catch(() => null),
   ]);
   if (!isNew && !g) notFound();
 
@@ -70,6 +79,18 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
         statut: g?.statut ?? "",
         juridiction: g?.juridiction ?? "",
         dissous: g?.dissous ?? false,
+        fiches: fiches
+          ? Object.fromEntries(
+              fiches.map((f) => [
+                f.versionId,
+                {
+                  description: f.description ?? "",
+                  dissous: f.dissous,
+                  raison: f.raisonDissolution ?? "",
+                },
+              ]),
+            )
+          : null,
         matriculeLabel: g ? (g.matriculeLabel ?? "") : "matricule",
         categorieId: g?.categorieId ?? null,
         grades: (g?.grades ?? []).map((gr) => ({ key: gr.id, id: gr.id, nom: gr.nom, color: gr.color ?? "", members: gr._count.members })),
@@ -79,6 +100,9 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
       others={others}
       categories={categories}
       modeles={modeles}
+      versionOptions={[...versions]
+        .sort((a, b) => versionRank(b.id) - versionRank(a.id))
+        .map((v) => ({ id: v.id, color: v.color }))}
     />
   );
 }
