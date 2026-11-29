@@ -324,19 +324,6 @@ export default async function GroupePage({
           </p>
         )}
 
-        {showDissolution && (
-          <aside className="max-w-3xl rounded-lg border border-[#5A2A2D] border-l-4 border-l-[#E5484D] bg-[#1E1214] px-4 py-3">
-            <div className="mb-1 text-[12px] font-bold uppercase tracking-[0.06em] text-[#FF8A8E]">
-              {fiche ? `Dissous en ${current?.label}` : "Raison de la dissolution"}
-            </div>
-            {dissolution.trim() && (
-              <p className="m-0 whitespace-pre-wrap wrap-break-word text-[15px] leading-relaxed text-[#E8D5D6]">
-                <MentionText text={dissolution} />
-              </p>
-            )}
-          </aside>
-        )}
-
         {tabs.length === 0 ? (
           <p className="m-0 rounded-xl border border-dashed border-[#3A3E47] p-8 text-center text-[#9AA0AA]">
             Aucun membre pour l’instant.
@@ -377,6 +364,19 @@ export default async function GroupePage({
                 );
               })}
             </nav>
+
+            {showDissolution && (
+              <aside className="max-w-3xl rounded-lg border border-[#5A2A2D] border-l-4 border-l-[#E5484D] bg-[#1E1214] px-4 py-3">
+                <div className="mb-1 text-[12px] font-bold uppercase tracking-[0.06em] text-[#FF8A8E]">
+                  {fiche ? `Dissous en ${current?.label}` : "Raison de la dissolution"}
+                </div>
+                {dissolution.trim() && (
+                  <p className="m-0 whitespace-pre-wrap wrap-break-word text-[15px] leading-relaxed text-[#E8D5D6]">
+                    <MentionText text={dissolution} />
+                  </p>
+                )}
+              </aside>
+            )}
 
             <section aria-labelledby="hier-h" className="flex flex-col gap-6">
               <h2
