@@ -15,12 +15,13 @@ import {
   type AnnouncementData,
 } from "@/lib/announcements";
 import { Plus, Trash2, User, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AnnouncementEditor from "./AnnouncementEditor";
 import {
   createAnnouncement,
   deleteAnnouncement,
   toggleAnnouncementActive,
+  updateAnnouncement,
 } from "./actions";
 
 type Announcement = {
@@ -53,6 +54,10 @@ export default function AdminAnnouncementsPage() {
   const [userResults, setUserResults] = useState<UserResult[]>([]);
   const [selectedUser, setSelectedUser] = useState<UserResult | null>(null);
   const [sentFeedback, setSentFeedback] = useState<string | null>(null);
+  // Modification d'une annonce existante (null = nouvelle annonce).
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [resend, setResend] = useState(false);
+  const formRef = useRef<HTMLDivElement>(null);
 
   function load() {
     fetch("/api/admin/announcements")
@@ -83,6 +88,23 @@ export default function AdminAnnouncementsPage() {
 
   const visibleResults = !selectedUser && userQuery.trim() ? userResults : [];
 
+  function startEdit(a: Announcement) {
+    setEditingId(a.id);
+    setResend(false);
+    setTarget("all");
+    setDraft(parseAnnouncement(a.message));
+    setFormError(null);
+    setSentFeedback(null);
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setResend(false);
+    setDraft(emptyAnnouncement());
+    setFormError(null);
+  }
+
   async function handleCreate() {
     setFormError(null);
     if (target === "user") {
@@ -94,15 +116,23 @@ export default function AdminAnnouncementsPage() {
 
     setSending(true);
     try {
-      await createAnnouncement(
-        target === "all" ? serializeAnnouncement(draft) : message,
-        selectedUser?.clerkUserId,
-      );
+      if (editingId) {
+        await updateAnnouncement(editingId, serializeAnnouncement(draft), resend);
+      } else {
+        await createAnnouncement(
+          target === "all" ? serializeAnnouncement(draft) : message,
+          selectedUser?.clerkUserId,
+        );
+      }
       setSentFeedback(
-        target === "user"
-          ? `Message envoyé à ${selectedUser?.username}.`
-          : "Annonce publiée pour tout le monde.",
+        editingId
+          ? "Annonce modifiée."
+          : target === "user"
+            ? `Message envoyé à ${selectedUser?.username}.`
+            : "Annonce publiée pour tout le monde.",
       );
+      setEditingId(null);
+      setResend(false);
       setMessage("");
       setDraft(emptyAnnouncement());
       setSelectedUser(null);
@@ -130,6 +160,7 @@ export default function AdminAnnouncementsPage() {
     setPending((p) => ({ ...p, [id]: true }));
     try {
       await deleteAnnouncement(id);
+      if (id === editingId) cancelEdit();
       load();
     } finally {
       setPending((p) => ({ ...p, [id]: false }));
@@ -145,9 +176,30 @@ export default function AdminAnnouncementsPage() {
 
       <div className="p-6 space-y-6">
         {/* Formulaire */}
-        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+        <div ref={formRef} className="rounded-xl border border-border bg-card p-4 space-y-3">
+          {editingId && (
+            <div className="flex flex-wrap items-center gap-3 rounded-md border border-accent/40 bg-accent/10 px-3 py-2 text-[12px] text-accent-light">
+              <span className="font-semibold">Modification d&apos;une annonce existante</span>
+              <label className="flex cursor-pointer items-center gap-1.5 text-text-secondary">
+                <input
+                  type="checkbox"
+                  checked={resend}
+                  onChange={(e) => setResend(e.target.checked)}
+                  className="accent-[#2F6FEB]"
+                />
+                La réafficher à tout le monde, même à ceux qui l&apos;ont déjà vue
+              </label>
+              <button
+                type="button"
+                onClick={cancelEdit}
+                className="ml-auto rounded-md border border-border px-2 py-1 text-text-muted hover:text-text-primary"
+              >
+                Annuler la modification
+              </button>
+            </div>
+          )}
           {/* Destinataire */}
-          <div className="flex gap-1.5">
+          <div className={`flex gap-1.5 ${editingId ? "hidden" : ""}`}>
             {[
               { key: "all" as const, label: "Tout le monde" },
               { key: "user" as const, label: "Un utilisateur" },
@@ -246,9 +298,11 @@ export default function AdminAnnouncementsPage() {
             <Plus className="h-3.5 w-3.5" />
             {sending
               ? "…"
-              : target === "all"
-                ? "Publier l'annonce"
-                : "Envoyer le message"}
+              : editingId
+                ? "Enregistrer les modifications"
+                : target === "all"
+                  ? "Publier l'annonce"
+                  : "Envoyer le message"}
           </button>
 
           {formError && <p className="text-[12px] text-red-400">{formError}</p>}
@@ -295,6 +349,12 @@ export default function AdminAnnouncementsPage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    onClick={() => startEdit(a)}
+                    className="rounded-md border border-border px-2 py-1 text-[11px] text-text-muted hover:text-text-primary hover:bg-elevated transition-colors"
+                  >
+                    Modifier
+                  </button>
                   <button
                     onClick={() => handleToggle(a.id, !a.active)}
                     disabled={pending[a.id]}
