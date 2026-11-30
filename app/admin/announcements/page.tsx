@@ -6,8 +6,17 @@ import {
   MentionTextarea,
   type MentionCharacter,
 } from "@/app/_composents/MentionTextarea";
+import {
+  ANNOUNCEMENT_KINDS,
+  emptyAnnouncement,
+  parseAnnouncement,
+  serializeAnnouncement,
+  validateAnnouncement,
+  type AnnouncementData,
+} from "@/lib/announcements";
 import { Plus, Trash2, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import AnnouncementEditor from "./AnnouncementEditor";
 import {
   createAnnouncement,
   deleteAnnouncement,
@@ -33,6 +42,8 @@ export default function AdminAnnouncementsPage() {
   const [data, setData] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [draft, setDraft] = useState<AnnouncementData>(emptyAnnouncement());
+  const [formError, setFormError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [pending, setPending] = useState<Record<string, boolean>>({});
   const [mentionable, setMentionable] = useState<MentionCharacter[]>([]);
@@ -73,22 +84,33 @@ export default function AdminAnnouncementsPage() {
   const visibleResults = !selectedUser && userQuery.trim() ? userResults : [];
 
   async function handleCreate() {
-    if (!message.trim()) return;
-    if (target === "user" && !selectedUser) return;
+    setFormError(null);
+    if (target === "user") {
+      if (!message.trim() || !selectedUser) return;
+    } else {
+      const problem = validateAnnouncement(draft);
+      if (problem) return setFormError(problem);
+    }
 
     setSending(true);
     try {
-      await createAnnouncement(message, selectedUser?.clerkUserId);
+      await createAnnouncement(
+        target === "all" ? serializeAnnouncement(draft) : message,
+        selectedUser?.clerkUserId,
+      );
       setSentFeedback(
         target === "user"
           ? `Message envoyé à ${selectedUser?.username}.`
           : "Annonce publiée pour tout le monde.",
       );
       setMessage("");
+      setDraft(emptyAnnouncement());
       setSelectedUser(null);
       setUserQuery("");
       if (target === "all") load();
       setTimeout(() => setSentFeedback(null), 4000);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Publication impossible.");
     } finally {
       setSending(false);
     }
@@ -190,31 +212,34 @@ export default function AdminAnnouncementsPage() {
             </div>
           )}
 
-          <MentionTextarea
-            value={message}
-            onChange={setMessage}
-            characters={mentionable}
-            placeholder={
-              target === "all"
-                ? "Ton annonce (maintenance prévue, nouvelle fonctionnalité...). Tape @ pour mentionner un personnage."
-                : "Ton message privé pour cet utilisateur..."
-            }
-            className="min-h-28 w-full resize-y rounded-md border border-border bg-input px-3 py-2 text-[13px] text-text-primary outline-none focus:border-accent"
-          />
-          {message.trim() && (
-            <div className="rounded-md border border-dashed border-border bg-elevated px-3 py-2">
-              <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                Aperçu
-              </p>
-              <p className="m-0 whitespace-pre-wrap text-[13px] text-text-secondary">
-                <MentionText text={message} links />
-              </p>
-            </div>
+          {target === "all" ? (
+            <AnnouncementEditor value={draft} onChange={setDraft} characters={mentionable} />
+          ) : (
+            <>
+              <MentionTextarea
+                value={message}
+                onChange={setMessage}
+                characters={mentionable}
+                placeholder="Ton message privé pour cet utilisateur..."
+                className="min-h-28 w-full resize-y rounded-md border border-border bg-input px-3 py-2 text-[13px] text-text-primary outline-none focus:border-accent"
+              />
+              {message.trim() && (
+                <div className="rounded-md border border-dashed border-border bg-elevated px-3 py-2">
+                  <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                    Aperçu
+                  </p>
+                  <p className="m-0 whitespace-pre-wrap text-[13px] text-text-secondary">
+                    <MentionText text={message} links />
+                  </p>
+                </div>
+              )}
+            </>
           )}
           <button
             onClick={handleCreate}
             disabled={
-              sending || !message.trim() || (target === "user" && !selectedUser)
+              sending ||
+              (target === "user" ? !message.trim() || !selectedUser : !draft.title.trim())
             }
             className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[12px] font-medium text-white hover:bg-accent/90 transition-colors disabled:opacity-50"
           >
@@ -226,6 +251,7 @@ export default function AdminAnnouncementsPage() {
                 : "Envoyer le message"}
           </button>
 
+          {formError && <p className="text-[12px] text-red-400">{formError}</p>}
           {sentFeedback && (
             <p className="text-[11px] text-green-400">{sentFeedback}</p>
           )}
@@ -254,9 +280,7 @@ export default function AdminAnnouncementsPage() {
                 className="flex items-start gap-3 rounded-xl border border-border bg-card p-3"
               >
                 <div className="flex-1 min-w-0">
-                  <p className="whitespace-pre-wrap text-[13px] text-text-secondary">
-                    <MentionText text={a.message} links />
-                  </p>
+                  <AnnouncementSummary message={a.message} />
                   <p className="text-[10px] text-text-muted mt-1.5">
                     {new Date(a.createdAt).toLocaleDateString("fr-FR", {
                       day: "numeric",
@@ -291,6 +315,35 @@ export default function AdminAnnouncementsPage() {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Résumé d'une annonce dans la liste : type, titre, début du message et nombre d'étapes. */
+function AnnouncementSummary({ message }: { message: string }) {
+  const d = parseAnnouncement(message);
+  const kind = ANNOUNCEMENT_KINDS[d.kind];
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <span
+          className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+          style={{ color: kind.color, background: `${kind.color}1F` }}
+        >
+          {kind.label}
+        </span>
+        <span className="text-[13px] font-semibold text-text-primary">{d.title}</span>
+        {d.steps.length > 0 && (
+          <span className="text-[11px] text-text-muted">
+            {d.steps.length} étape{d.steps.length > 1 ? "s" : ""}
+          </span>
+        )}
+      </div>
+      {d.intro && (
+        <p className="m-0 line-clamp-2 whitespace-pre-wrap text-[12px] text-text-secondary">
+          <MentionText text={d.intro} links />
+        </p>
+      )}
     </div>
   );
 }
