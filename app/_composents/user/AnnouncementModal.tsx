@@ -1,8 +1,9 @@
 "use client";
 
-import { MentionText } from "@/app/_composents/MentionText";
+import { AnnouncementCard } from "@/app/_composents/user/AnnouncementCard";
+import { parseAnnouncement } from "@/lib/announcements";
 import { useUser } from "@clerk/nextjs";
-import { Megaphone } from "lucide-react";
+import { X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
@@ -21,6 +22,7 @@ export function AnnouncementModal() {
   const { isLoaded, isSignedIn } = useUser();
   const pathname = usePathname();
   const [items, setItems] = useState<Announcement[]>([]);
+  const [cursor, setCursor] = useState(0);
 
   const hidden = HIDDEN_ON.some((p) => pathname.startsWith(p));
   const open = items.length > 0 && !hidden;
@@ -61,6 +63,7 @@ export function AnnouncementModal() {
   const dismiss = useCallback(() => {
     const latest = Math.max(...items.map((a) => new Date(a.createdAt).getTime()));
     setItems([]);
+    setCursor(0);
     if (isSignedIn) {
       fetch("/api/announcements/seen", { method: "POST" }).catch(() => {});
     } else {
@@ -83,43 +86,33 @@ export function AnnouncementModal() {
 
   if (!open) return null;
 
+  const current = items[Math.min(cursor, items.length - 1)];
+
   return (
-    <div
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 p-4"
-      onClick={dismiss}
-    >
+    // Pas de fermeture au clic sur le fond : une annonce à étapes serait perdue par mégarde.
+    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 p-4">
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="announcement-h"
-        onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[85vh] w-full max-w-md flex-col gap-4 rounded-xl border border-[#23262D] bg-[#15171B] p-5"
+        aria-label="Annonce"
+        className="relative w-full max-w-md"
       >
-        <p
-          id="announcement-h"
-          className="m-0 flex items-center gap-2 text-[16px] font-bold text-[#ECECEE]"
-        >
-          <Megaphone className="h-4 w-4 text-[#8AB4FF]" />
-          {items.length > 1 ? "Annonces" : "Annonce"}
-        </p>
-        <div className="flex flex-col gap-3 overflow-y-auto">
-          {items.map((a) => (
-            <p
-              key={a.id}
-              className="m-0 whitespace-pre-wrap rounded-md bg-[#0E0F12] p-3 text-[14px] leading-relaxed text-[#C4C7CF]"
-            >
-              <MentionText text={a.message} links />
-            </p>
-          ))}
-        </div>
         <button
           type="button"
-          autoFocus
           onClick={dismiss}
-          className="min-h-11 rounded-md bg-[#2F6FEB] px-3.5 text-[14px] font-bold text-white hover:bg-[#4A82F0]"
+          aria-label="Fermer l’annonce"
+          className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full text-[#9AA0AA] hover:bg-white/10 hover:text-[#ECECEE]"
         >
-          J&apos;ai compris
+          <X className="h-4 w-4" />
         </button>
+        <AnnouncementCard
+          key={current.id}
+          data={parseAnnouncement(current.message)}
+          onDone={() => {
+            if (cursor + 1 < items.length) setCursor(cursor + 1);
+            else dismiss();
+          }}
+        />
       </div>
     </div>
   );

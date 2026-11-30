@@ -1,6 +1,7 @@
 "use server";
 import { requireAdmin } from "@/lib/admin/auth";
 import { prisma } from "@/lib/db";
+import { parseAnnouncement, validateAnnouncement } from "@/lib/announcements";
 import { notifyUser } from "@/lib/notifications";
 
 export async function createAnnouncement(
@@ -16,6 +17,9 @@ export async function createAnnouncement(
     return;
   }
 
+  // Annonce publique : JSON structuré (voir lib/announcements.ts), revalidé ici.
+  const problem = validateAnnouncement(parseAnnouncement(trimmed));
+  if (problem) throw new Error(problem);
   await prisma.announcement.create({ data: { message: trimmed } });
 }
 
