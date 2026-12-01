@@ -4,23 +4,29 @@ import { prisma } from "@/lib/db";
 import { parseAnnouncement, validateAnnouncement } from "@/lib/announcements";
 import { notifyUser } from "@/lib/notifications";
 
-export async function createAnnouncement(
-  message: string,
-  targetClerkUserId?: string,
-) {
+/** Publie une annonce pour tout le monde (JSON structuré, voir lib/announcements.ts), revalidée ici. */
+export async function createAnnouncement(message: string) {
   await requireAdmin("announcements");
   const trimmed = message.trim();
   if (!trimmed) throw new Error("Le message ne peut pas être vide.");
-
-  if (targetClerkUserId) {
-    await notifyUser(targetClerkUserId, "admin_message", trimmed);
-    return;
-  }
-
-  // Annonce publique : JSON structuré (voir lib/announcements.ts), revalidé ici.
   const problem = validateAnnouncement(parseAnnouncement(trimmed));
   if (problem) throw new Error(problem);
   await prisma.announcement.create({ data: { message: trimmed } });
+}
+
+const MAX_RECIPIENTS = 50;
+
+/** Envoie un message privé (notification) à un ou plusieurs membres. Renvoie le nombre d'envois. */
+export async function sendAdminMessage(message: string, clerkUserIds: string[]): Promise<number> {
+  await requireAdmin("announcements");
+  const trimmed = message.trim();
+  if (!trimmed) throw new Error("Le message ne peut pas être vide.");
+  if (trimmed.length > 1500) throw new Error("Message : 1500 caractères maximum.");
+  const ids = [...new Set(clerkUserIds.filter((id) => typeof id === "string" && id))];
+  if (ids.length === 0) throw new Error("Choisis au moins un destinataire.");
+  if (ids.length > MAX_RECIPIENTS) throw new Error(`${MAX_RECIPIENTS} destinataires maximum.`);
+  for (const id of ids) await notifyUser(id, "admin_message", trimmed);
+  return ids.length;
 }
 
 /**

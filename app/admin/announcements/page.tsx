@@ -19,6 +19,7 @@ import { useEffect, useRef, useState } from "react";
 import AnnouncementEditor from "./AnnouncementEditor";
 import {
   createAnnouncement,
+  sendAdminMessage,
   deleteAnnouncement,
   toggleAnnouncementActive,
   updateAnnouncement,
@@ -52,7 +53,7 @@ export default function AdminAnnouncementsPage() {
   const [target, setTarget] = useState<Target>("all");
   const [userQuery, setUserQuery] = useState("");
   const [userResults, setUserResults] = useState<UserResult[]>([]);
-  const [selectedUser, setSelectedUser] = useState<UserResult | null>(null);
+  const [selectedUsers, setSelectedUsers] = useState<UserResult[]>([]);
   const [sentFeedback, setSentFeedback] = useState<string | null>(null);
   // Modification d'une annonce existante (null = nouvelle annonce).
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -77,16 +78,19 @@ export default function AdminAnnouncementsPage() {
   }, []);
 
   useEffect(() => {
-    if (!userQuery.trim() || selectedUser) return;
+    if (!userQuery.trim()) return;
     const t = setTimeout(() => {
       fetch(`/api/admin/users?q=${encodeURIComponent(userQuery.trim())}`)
         .then((r) => r.json())
         .then((d) => setUserResults(Array.isArray(d) ? d : []));
     }, 300);
     return () => clearTimeout(t);
-  }, [userQuery, selectedUser]);
+  }, [userQuery]);
 
-  const visibleResults = !selectedUser && userQuery.trim() ? userResults : [];
+  // Déjà choisis : on ne les propose plus.
+  const visibleResults = userQuery.trim()
+    ? userResults.filter((u) => !selectedUsers.some((s) => s.clerkUserId === u.clerkUserId))
+    : [];
 
   function startEdit(a: Announcement) {
     setEditingId(a.id);
@@ -108,35 +112,38 @@ export default function AdminAnnouncementsPage() {
   async function handleCreate() {
     setFormError(null);
     if (target === "user") {
-      if (!message.trim() || !selectedUser) return;
+      if (!message.trim() || selectedUsers.length === 0) return;
     } else {
       const problem = validateAnnouncement(draft);
       if (problem) return setFormError(problem);
     }
 
     setSending(true);
+    let sent = 0;
     try {
       if (editingId) {
         await updateAnnouncement(editingId, serializeAnnouncement(draft), resend);
+      } else if (target === "all") {
+        await createAnnouncement(serializeAnnouncement(draft));
       } else {
-        await createAnnouncement(
-          target === "all" ? serializeAnnouncement(draft) : message,
-          selectedUser?.clerkUserId,
-        );
+        sent = await sendAdminMessage(message, selectedUsers.map((u) => u.clerkUserId));
       }
       setSentFeedback(
         editingId
           ? "Annonce modifiée."
           : target === "user"
-            ? `Message envoyé à ${selectedUser?.username}.`
+            ? sent === 1
+              ? `Message envoyé à ${selectedUsers[0]?.username}.`
+              : `Message envoyé à ${sent} utilisateurs.`
             : "Annonce publiée pour tout le monde.",
       );
       setEditingId(null);
       setResend(false);
       setMessage("");
       setDraft(emptyAnnouncement());
-      setSelectedUser(null);
+      setSelectedUsers([]);
       setUserQuery("");
+      setUserResults([]);
       if (target === "all") load();
       setTimeout(() => setSentFeedback(null), 4000);
     } catch (err) {
@@ -221,49 +228,62 @@ export default function AdminAnnouncementsPage() {
 
           {target === "user" && (
             <div className="flex flex-col gap-1.5">
-              {selectedUser ? (
-                <span className="flex w-fit items-center gap-1.5 rounded-md border border-border bg-elevated px-2.5 py-1 text-[12px] text-text-secondary">
-                  <User className="h-3 w-3" />
-                  {selectedUser.username}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedUser(null)}
-                    className="text-text-muted hover:text-text-primary"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </span>
-              ) : (
-                <div className="relative">
-                  <input
-                    value={userQuery}
-                    onChange={(e) => setUserQuery(e.target.value)}
-                    placeholder="Rechercher un pseudo du wiki..."
-                    className="w-full rounded-md border border-border bg-input px-3 py-2 text-[13px] text-text-primary outline-none focus:border-accent"
-                  />
-                  {visibleResults.length > 0 && (
-                    <div className="absolute z-10 mt-1 w-full rounded-md border border-border bg-card shadow-lg">
-                      {visibleResults.map((u) => (
-                        <button
-                          key={u.clerkUserId}
-                          type="button"
-                          onClick={() => {
-                            setSelectedUser(u);
-                            setUserResults([]);
-                          }}
-                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-text-secondary hover:bg-elevated"
-                        >
-                          <User className="h-3 w-3 text-muted-foreground" />
-                          {u.username}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+              {selectedUsers.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedUsers.map((u) => (
+                    <span
+                      key={u.clerkUserId}
+                      className="flex items-center gap-1.5 rounded-md border border-border bg-elevated px-2.5 py-1 text-[12px] text-text-secondary"
+                    >
+                      <User className="h-3 w-3" />
+                      {u.username}
+                      <button
+                        type="button"
+                        aria-label={`Retirer ${u.username}`}
+                        onClick={() =>
+                          setSelectedUsers((list) => list.filter((x) => x.clerkUserId !== u.clerkUserId))
+                        }
+                        className="text-text-muted hover:text-text-primary"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </span>
+                  ))}
                 </div>
               )}
+              <div className="relative">
+                <input
+                  value={userQuery}
+                  onChange={(e) => setUserQuery(e.target.value)}
+                  placeholder={
+                    selectedUsers.length > 0
+                      ? "Ajouter un autre destinataire…"
+                      : "Rechercher un pseudo du wiki..."
+                  }
+                  className="w-full rounded-md border border-border bg-input px-3 py-2 text-[13px] text-text-primary outline-none focus:border-accent"
+                />
+                {visibleResults.length > 0 && (
+                  <div className="absolute z-10 mt-1 w-full rounded-md border border-border bg-card shadow-lg">
+                    {visibleResults.map((u) => (
+                      <button
+                        key={u.clerkUserId}
+                        type="button"
+                        onClick={() => {
+                          setSelectedUsers((list) => [...list, u]);
+                          setUserQuery("");
+                          setUserResults([]);
+                        }}
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-text-secondary hover:bg-elevated"
+                      >
+                        <User className="h-3 w-3 text-muted-foreground" />
+                        {u.username}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           )}
-
           {target === "all" ? (
             <AnnouncementEditor value={draft} onChange={setDraft} characters={mentionable} />
           ) : (
@@ -291,7 +311,7 @@ export default function AdminAnnouncementsPage() {
             onClick={handleCreate}
             disabled={
               sending ||
-              (target === "user" ? !message.trim() || !selectedUser : !draft.title.trim())
+              (target === "user" ? !message.trim() || selectedUsers.length === 0 : !draft.title.trim())
             }
             className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[12px] font-medium text-white hover:bg-accent/90 transition-colors disabled:opacity-50"
           >
@@ -302,7 +322,9 @@ export default function AdminAnnouncementsPage() {
                 ? "Enregistrer les modifications"
                 : target === "all"
                   ? "Publier l'annonce"
-                  : "Envoyer le message"}
+                  : selectedUsers.length > 1
+                    ? `Envoyer à ${selectedUsers.length} utilisateurs`
+                    : "Envoyer le message"}
           </button>
 
           {formError && <p className="text-[12px] text-red-400">{formError}</p>}
