@@ -3,7 +3,7 @@ import { InlineNotice } from "@/app/_composents/notice/InlineNotice";
 import { SuggestButton } from "@/app/_composents/user/SuggestEditButton";
 import type { CharacterPageData } from "@/lib/character-page";
 import type { Character } from "@/lib/db";
-import { youtubeThumbnail } from "@/lib/media-embed";
+import { videoSource, youtubeThumbnail } from "@/lib/media-embed";
 import { splitDescription } from "@/lib/utils";
 import { Lock, Skull } from "lucide-react";
 import Image from "next/image";
@@ -155,6 +155,7 @@ export default function CharacterPage({
               <div className="flex flex-col gap-2">
                 {c.lienReddifs.map((reddif, i) => {
                   const thumb = youtubeThumbnail(reddif.url);
+                  const source = videoSource(reddif.url);
                   return (
                     <a
                       key={`${reddif.url}-${i}`}
@@ -163,7 +164,9 @@ export default function CharacterPage({
                       rel="noopener noreferrer"
                       className="flex items-center gap-4 rounded-[10px] border border-[#23262D] bg-[#15171B] p-3.5 hover:border-[#3A3E47] sm:gap-4.5"
                     >
-                      <span className="relative flex h-17 w-30 flex-none items-center justify-center overflow-hidden rounded-md bg-[#22252B] text-[#FF0033] sm:h-24 sm:w-42">
+                      <span className="relative flex h-17 w-30 flex-none flex-col items-center justify-center gap-1.5 overflow-hidden rounded-md bg-[#22252B] sm:h-24 sm:w-42"
+                        style={{ color: source.color }}
+                      >
                         {thumb ? (
                           <Image
                             src={thumb}
@@ -174,16 +177,21 @@ export default function CharacterPage({
                             className="object-cover"
                           />
                         ) : (
-                          <svg
-                            aria-hidden
-                            width="34"
-                            height="24"
-                            viewBox="0 0 34 24"
-                            fill="currentColor"
-                          >
-                            <rect width="34" height="24" rx="6" />
-                            <path d="M14 7l7 5-7 5z" fill="#fff" />
-                          </svg>
+                          <>
+                            <svg
+                              aria-hidden
+                              width="34"
+                              height="24"
+                              viewBox="0 0 34 24"
+                              fill="currentColor"
+                            >
+                              <rect width="34" height="24" rx="6" />
+                              <path d="M14 7l7 5-7 5z" fill="#0E0F12" />
+                            </svg>
+                            <span className="max-w-full truncate px-2 text-[11px] font-semibold uppercase tracking-wide">
+                              {source.label}
+                            </span>
+                          </>
                         )}
                       </span>
                       <span className="flex min-w-0 flex-col gap-1">
@@ -191,10 +199,10 @@ export default function CharacterPage({
                           {reddif.titre ||
                             (c.lienReddifs.length > 1
                               ? `Partie ${i + 1}`
-                              : `Revoir l’histoire de ${firstName} sur YouTube`)}
+                              : `Revoir l’histoire de ${firstName} sur ${source.label}`)}
                         </span>
                         <span className="text-[14px] text-[#A3A8B3]">
-                          Ouvre YouTube ↗
+                          Ouvre {source.label} ↗
                         </span>
                       </span>
                     </a>
