@@ -3,10 +3,8 @@ import { InlineNotice } from "@/app/_composents/notice/InlineNotice";
 import { SuggestButton } from "@/app/_composents/user/SuggestEditButton";
 import type { CharacterPageData } from "@/lib/character-page";
 import type { Character } from "@/lib/db";
-import { youtubeThumbnail } from "@/lib/media-embed";
 import { splitDescription } from "@/lib/utils";
 import { Lock, Skull } from "lucide-react";
-import Image from "next/image";
 import { Suspense } from "react";
 import ActeurSwitch from "./ActeurSwitch";
 import { OtherCharacters, PlayerPanel } from "./CharacterAside";
@@ -17,6 +15,7 @@ import CharacterRelations from "./CharacterRelations";
 import CharacterSounds from "./CharacterSounds";
 import { CharacterUserNotices } from "./CharacterUserNotices";
 import OwnCharacterEditor from "./OwnCharacterEditor";
+import { RediffusionRow, RediffusionRowFallback } from "./RediffusionRow";
 import SectionTitle from "./SectionTitle";
 
 /** Forme attendue par le bouton « Proposer une modification » (ancien type Character). */
@@ -154,50 +153,20 @@ export default function CharacterPage({
               <SectionTitle id="reddifs-h">Rediffusions</SectionTitle>
               <div className="flex flex-col gap-2">
                 {c.lienReddifs.map((reddif, i) => {
-                  const thumb = youtubeThumbnail(reddif.url);
+                  const props = {
+                    url: reddif.url,
+                    titre: reddif.titre,
+                    index: i,
+                    total: c.lienReddifs.length,
+                    firstName,
+                  };
                   return (
-                    <a
+                    <Suspense
                       key={`${reddif.url}-${i}`}
-                      href={reddif.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-4 rounded-[10px] border border-[#23262D] bg-[#15171B] p-3.5 hover:border-[#3A3E47] sm:gap-4.5"
+                      fallback={<RediffusionRowFallback {...props} />}
                     >
-                      <span className="relative flex h-17 w-30 flex-none items-center justify-center overflow-hidden rounded-md bg-[#22252B] text-[#FF0033] sm:h-24 sm:w-42">
-                        {thumb ? (
-                          <Image
-                            src={thumb}
-                            alt=""
-                            fill
-                            unoptimized
-                            sizes="168px"
-                            className="object-cover"
-                          />
-                        ) : (
-                          <svg
-                            aria-hidden
-                            width="34"
-                            height="24"
-                            viewBox="0 0 34 24"
-                            fill="currentColor"
-                          >
-                            <rect width="34" height="24" rx="6" />
-                            <path d="M14 7l7 5-7 5z" fill="#fff" />
-                          </svg>
-                        )}
-                      </span>
-                      <span className="flex min-w-0 flex-col gap-1">
-                        <span className="text-[16px] font-semibold sm:text-[18px]">
-                          {reddif.titre ||
-                            (c.lienReddifs.length > 1
-                              ? `Partie ${i + 1}`
-                              : `Revoir l’histoire de ${firstName} sur YouTube`)}
-                        </span>
-                        <span className="text-[14px] text-[#A3A8B3]">
-                          Ouvre YouTube ↗
-                        </span>
-                      </span>
-                    </a>
+                      <RediffusionRow {...props} />
+                    </Suspense>
                   );
                 })}
               </div>

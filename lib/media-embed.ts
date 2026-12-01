@@ -83,3 +83,27 @@ export function youtubeThumbnail(url: string | null | undefined): string | null 
   const id = youtubeVideoId(url);
   return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
 }
+
+// ─── Source d'une rediffusion (YouTube, Twitch, Kick…) ───────────────────────
+
+export type VideoSource = { label: string; color: string };
+
+const VIDEO_SOURCES: { match: (host: string) => boolean; source: VideoSource }[] = [
+  { match: (h) => h.endsWith("youtube.com") || h === "youtu.be", source: { label: "YouTube", color: "#FF0033" } },
+  { match: (h) => h.endsWith("twitch.tv"), source: { label: "Twitch", color: "#9146FF" } },
+  { match: (h) => h.endsWith("kick.com"), source: { label: "Kick", color: "#53FC18" } },
+  { match: (h) => h.endsWith("tiktok.com"), source: { label: "TikTok", color: "#25F4EE" } },
+  { match: (h) => h.endsWith("dailymotion.com") || h === "dai.ly", source: { label: "Dailymotion", color: "#3B8BFF" } },
+  { match: (h) => h.endsWith("vimeo.com"), source: { label: "Vimeo", color: "#1AB7EA" } },
+  { match: (h) => h === "x.com" || h.endsWith("twitter.com"), source: { label: "X", color: "#ECECEE" } },
+  { match: (h) => h.endsWith("facebook.com") || h === "fb.watch", source: { label: "Facebook", color: "#4C8DF6" } },
+  { match: (h) => h.endsWith("instagram.com"), source: { label: "Instagram", color: "#E1306C" } },
+];
+
+/** Plateforme d'une rediffusion, déduite de l'URL ; pour un site inconnu, son nom de domaine. */
+export function videoSource(url: string): VideoSource {
+  const host = (safeUrl(url)?.hostname ?? "").toLowerCase().replace(/^www\./, "");
+  const known = VIDEO_SOURCES.find((s) => s.match(host));
+  if (known) return known.source;
+  return { label: host || "Lien", color: "#A3A8B3" };
+}
