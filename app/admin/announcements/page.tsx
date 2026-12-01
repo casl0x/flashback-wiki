@@ -238,7 +238,7 @@ export default function AdminAnnouncementsPage() {
                   <input
                     value={userQuery}
                     onChange={(e) => setUserQuery(e.target.value)}
-                    placeholder="Rechercher un pseudo..."
+                    placeholder="Rechercher un pseudo du wiki..."
                     className="w-full rounded-md border border-border bg-input px-3 py-2 text-[13px] text-text-primary outline-none focus:border-accent"
                   />
                   {visibleResults.length > 0 && (
