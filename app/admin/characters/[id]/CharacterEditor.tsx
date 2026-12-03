@@ -556,6 +556,18 @@ export default function CharacterEditor({
                         </Select>
                       </div>
                     ))}
+                {g &&
+                  g.type === "SERVICE_PUBLIC" &&
+                  g.sections.some((sc) => m.sectionIds.includes(sc.id) && sc.grades.length === 0) && (
+                    <span className="text-[12px] text-[#9AA0AA]">
+                      Aucun grade défini pour{" "}
+                      {g.sections
+                        .filter((sc) => m.sectionIds.includes(sc.id) && sc.grades.length === 0)
+                        .map((sc) => sc.nom)
+                        .join(", ")}{" "}
+                      : ajoute-en dans l’éditeur du service (panneau Sections).
+                    </span>
+                  )}
               </div>
             );
           })}
