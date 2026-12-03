@@ -39,12 +39,15 @@ export default async function EditCharacterPage({ params, searchParams }: Props)
       select: { id: true, nom: true, player: { select: { pseudo: true } } },
     }),
     prisma.groupeSection
-      .findMany({ orderBy: { ordre: "asc" }, select: { id: true, nom: true, color: true, groupeId: true } })
+      .findMany({
+        orderBy: { ordre: "asc" },
+        select: { id: true, nom: true, color: true, groupeId: true, grades: { orderBy: { ordre: "asc" }, select: { id: true, nom: true } } },
+      })
       .catch(() => []),
     isNew
       ? []
       : prisma.characterGroupeSection
-          .findMany({ where: { characterGroupe: { characterId: id } }, select: { characterGroupeId: true, sectionId: true } })
+          .findMany({ where: { characterGroupe: { characterId: id } }, select: { characterGroupeId: true, sectionId: true, gradeId: true } })
           .catch(() => []),
   ]);
 
@@ -71,6 +74,9 @@ export default async function EditCharacterPage({ params, searchParams }: Props)
           gradeId: m.gradeId,
           matricule: m.matricule ?? "",
           sectionIds: memberSections.filter((x) => x.characterGroupeId === m.id).map((x) => x.sectionId),
+          sectionGrades: Object.fromEntries(
+            memberSections.filter((x) => x.characterGroupeId === m.id && x.gradeId).map((x) => [x.sectionId, x.gradeId!]),
+          ),
         })),
         sounds: c.sounds.map((s) => ({ key: s.id, titre: s.titre, artiste: s.artiste ?? "", url: s.url })),
         // Point de vue de ce perso (voir lib/character-page.ts).
@@ -106,7 +112,7 @@ export default async function EditCharacterPage({ params, searchParams }: Props)
       backHref={backHref}
       players={players}
       versions={[...versions].sort((a, b) => versionRank(a.id) - versionRank(b.id))}
-      groupes={groupes.map((g) => ({ ...g, sections: sectionRows.filter((x) => x.groupeId === g.id).map(({ id, nom, color }) => ({ id, nom, color })) }))}
+      groupes={groupes.map((g) => ({ ...g, sections: sectionRows.filter((x) => x.groupeId === g.id).map(({ id, nom, color, grades }) => ({ id, nom, color, grades })) }))}
       characters={characters.map((x) => ({ id: x.id, nom: x.nom, pseudo: x.player?.pseudo ?? null }))}
     />
   );

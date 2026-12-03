@@ -50,14 +50,14 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
           .catch(() => null),
     // Sections : null tant que la migration n'est pas appliquée (le panneau n'apparaît pas).
     isNew
-      ? prisma.groupeSection.count().then(() => [] as { id: string; nom: string; color: string | null; _count: { members: number } }[]).catch(() => null)
+      ? prisma.groupeSection.count().then(() => [] as { id: string; nom: string; color: string | null; _count: { members: number }; grades: { id: string; nom: string; color: string | null }[] }[]).catch(() => null)
       : prisma.groupeSection
-          .findMany({ where: { groupeId: id }, orderBy: { ordre: "asc" }, select: { id: true, nom: true, color: true, _count: { select: { members: true } } } })
+          .findMany({ where: { groupeId: id }, orderBy: { ordre: "asc" }, select: { id: true, nom: true, color: true, _count: { select: { members: true } }, grades: { orderBy: { ordre: "asc" }, select: { id: true, nom: true, color: true } } } })
           .catch(() => null),
     prisma.sectionModele
       .findMany({
         orderBy: [{ ordre: "asc" }, { nom: "asc" }],
-        select: { id: true, nom: true, sections: { orderBy: { ordre: "asc" }, select: { nom: true, color: true } } },
+        select: { id: true, nom: true, sections: { orderBy: { ordre: "asc" }, select: { nom: true, color: true, grades: { orderBy: { ordre: "asc" }, select: { nom: true, color: true } } } } },
       })
       .catch(() => []),
   ]);
@@ -106,7 +106,7 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
         matriculeLabel: g ? (g.matriculeLabel ?? "") : "matricule",
         categorieId: g?.categorieId ?? null,
         grades: (g?.grades ?? []).map((gr) => ({ key: gr.id, id: gr.id, nom: gr.nom, color: gr.color ?? "", members: gr._count.members })),
-        sections: sections ? sections.map((x) => ({ key: x.id, id: x.id, nom: x.nom, color: x.color ?? "", members: x._count.members })) : null,
+        sections: sections ? sections.map((x) => ({ key: x.id, id: x.id, nom: x.nom, color: x.color ?? "", members: x._count.members, grades: x.grades.map((y) => ({ key: y.id, id: y.id, nom: y.nom, color: y.color ?? "" })) })) : null,
       }}
       members={g ? new Set(g.members.map((m) => m.characterId)).size : 0}
       presence={presence}

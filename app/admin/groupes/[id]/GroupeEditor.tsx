@@ -37,6 +37,7 @@ import {
 import { cloudinaryUrl } from "@/lib/cloudinary";
 import { anton } from "@/lib/fonts";
 import { cn, splitDescription, updateDescription } from "@/lib/utils";
+import SectionGradesEditor, { newGradeKey, type SectionGradeRow } from "@/app/_composents/admin/SectionGradesEditor";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -48,8 +49,12 @@ type Grade = {
   color: string;
   members: number;
 };
-type Section = { key: string; id: string | null; nom: string; color: string; members: number };
-type SectionModele = { id: string; nom: string; sections: { nom: string; color: string | null }[] };
+type Section = { key: string; id: string | null; nom: string; color: string; members: number; grades: SectionGradeRow[] };
+type SectionModele = {
+  id: string;
+  nom: string;
+  sections: { nom: string; color: string | null; grades: { nom: string; color: string | null }[] }[];
+};
 type G = {
   id: string | null;
   nom: string;
@@ -195,6 +200,7 @@ export default function GroupeEditor({
         nom: g.nom,
         color: g.color ?? GRADE_PALETTE[(sections.length + i) % GRADE_PALETTE.length],
         members: 0,
+        grades: g.grades.map((x) => ({ key: newGradeKey(), id: null, nom: x.nom, color: x.color ?? "" })),
       })),
     ]);
     setMsg({ tone: "ok", text: `${add.length} section(s) ajoutée(s) depuis « ${m.nom} ». Pense à enregistrer.` });
@@ -244,7 +250,12 @@ export default function GroupeEditor({
         })),
         sections:
           f.sections && f.type === "SERVICE_PUBLIC"
-            ? f.sections.map((g) => ({ id: g.id, nom: g.nom, color: g.color || null }))
+            ? f.sections.map((g) => ({
+                id: g.id,
+                nom: g.nom,
+                color: g.color || null,
+                grades: g.grades.map((x) => ({ id: x.id ?? null, nom: x.nom, color: x.color || null })),
+              }))
             : null,
       });
       if (!r.ok) return setMsg({ tone: "error", text: r.error });
@@ -751,6 +762,10 @@ export default function GroupeEditor({
                     >
                       <X className="h-4 w-4" />
                     </button>
+                    <SectionGradesEditor
+                      grades={g.grades}
+                      onChange={(grades) => setSections(sections.map((x) => (x.key === g.key ? { ...x, grades } : x)))}
+                    />
                   </div>
                 ))}
                 <Button
@@ -764,6 +779,7 @@ export default function GroupeEditor({
                         nom: "",
                         color: GRADE_PALETTE[sections.length % GRADE_PALETTE.length],
                         members: 0,
+                        grades: [],
                       },
                     ])
                   }

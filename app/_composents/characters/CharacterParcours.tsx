@@ -72,6 +72,22 @@ export default function CharacterParcours({ steps, etatVie }: Props) {
                 {detail && (
                   <span className="text-[13px] text-[#9AA0AA]">{detail}</span>
                 )}
+                {s.sections.length > 0 && (
+                  <span className="mt-0.5 flex flex-wrap gap-1.5">
+                    {s.sections.map((sc) => (
+                      <span
+                        key={sc.nom}
+                        className="rounded-full px-2 py-px text-[11px] font-bold"
+                        style={{
+                          background: sc.color ?? "#3A3E47",
+                          color: textOn(sc.color ?? "#3A3E47"),
+                        }}
+                      >
+                        {sc.grade ? `${sc.nom} · ${sc.grade}` : sc.nom}
+                      </span>
+                    ))}
+                  </span>
+                )}
               </span>
             </li>
           );

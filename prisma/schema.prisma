@@ -488,9 +488,26 @@ model GroupeSection {
   groupe   Groupe @relation(fields: [groupeId], references: [id], onDelete: Cascade)
 
   members CharacterGroupeSection[]
+  grades  GroupeSectionGrade[]
 
   @@unique([groupeId, nom])
   @@map("groupe_sections")
+}
+
+// Grades propres à une section (ex. K-9 : Chef d'unité, Maître-chien), du plus haut (ordre 0) au plus bas.
+model GroupeSectionGrade {
+  id    String  @id @default(cuid())
+  nom   String
+  ordre Int     @default(0)
+  color String?
+
+  sectionId String        @map("section_id")
+  section   GroupeSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  members CharacterGroupeSection[]
+
+  @@unique([sectionId, nom])
+  @@map("groupe_section_grades")
 }
 
 model CharacterGroupeSection {
@@ -498,6 +515,8 @@ model CharacterGroupeSection {
   characterGroupe   CharacterGroupe  @relation(fields: [characterGroupeId], references: [id], onDelete: Cascade)
   sectionId         String           @map("section_id")
   section           GroupeSection    @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  gradeId           String?          @map("grade_id")
+  grade             GroupeSectionGrade? @relation(fields: [gradeId], references: [id], onDelete: SetNull)
 
   @@id([characterGroupeId, sectionId])
   @@index([sectionId])
@@ -520,9 +539,22 @@ model SectionModeleItem {
   ordre    Int           @default(0)
   modeleId String        @map("modele_id")
   modele   SectionModele @relation(fields: [modeleId], references: [id], onDelete: Cascade)
+  grades   SectionModeleGrade[]
 
   @@index([modeleId])
   @@map("section_modele_items")
+}
+
+model SectionModeleGrade {
+  id     String            @id @default(cuid())
+  nom    String
+  color  String?
+  ordre  Int               @default(0)
+  itemId String            @map("item_id")
+  item   SectionModeleItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId])
+  @@map("section_modele_grades")
 }
 
 // Appartenance d'un perso à un groupe, avec son grade et son matricule dans ce groupe

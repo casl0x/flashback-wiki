@@ -6,12 +6,13 @@ import {
   Panel,
   TextInput,
 } from "@/app/_composents/admin/ui";
+import SectionGradesEditor, { type SectionGradeRow } from "@/app/_composents/admin/SectionGradesEditor";
 import { saveSectionModeles } from "@/lib/admin/actions/section-modeles";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-type Section = { key: string; nom: string; color: string };
+type Section = { key: string; nom: string; color: string; grades: SectionGradeRow[] };
 type Modele = {
   key: string;
   id: string | null;
@@ -61,7 +62,11 @@ export default function SectionModelesManager({ initial }: { initial: Modele[] }
         modeles.map((m) => ({
           id: m.id,
           nom: m.nom,
-          sections: m.sections.map((g) => ({ nom: g.nom, color: g.color || null })),
+          sections: m.sections.map((g) => ({
+            nom: g.nom,
+            color: g.color || null,
+            grades: g.grades.map((x) => ({ nom: x.nom, color: x.color || null })),
+          })),
         })),
       );
       if (!r.ok) return setMsg({ tone: "error", text: r.error });
@@ -194,6 +199,12 @@ export default function SectionModelesManager({ initial }: { initial: Modele[] }
                       >
                         <X className="h-4 w-4" />
                       </button>
+                      <SectionGradesEditor
+                        grades={g.grades}
+                        onChange={(grades) =>
+                          setSections(m.sections.map((x) => (x.key === g.key ? { ...x, grades } : x)))
+                        }
+                      />
                     </div>
                   );
                 })}
@@ -207,6 +218,7 @@ export default function SectionModelesManager({ initial }: { initial: Modele[] }
                           key: `new-${++seq}`,
                           nom: "",
                           color: SECTION_PALETTE[m.sections.length % SECTION_PALETTE.length],
+                          grades: [],
                         },
                       ],
                     })

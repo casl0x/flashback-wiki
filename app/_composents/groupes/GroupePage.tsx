@@ -96,7 +96,13 @@ const loadSections = unstable_cache(
       .findMany({
         where: { groupeId },
         orderBy: { ordre: "asc" },
-        select: { id: true, nom: true, color: true, members: { select: { characterGroupeId: true } } },
+        select: {
+          id: true,
+          nom: true,
+          color: true,
+          grades: { orderBy: { ordre: "asc" }, select: { id: true, nom: true, color: true } },
+          members: { select: { characterGroupeId: true, gradeId: true } },
+        },
       })
       .catch(() => []),
   ["groupe-sections"],
@@ -215,7 +221,7 @@ export default async function GroupePage({
           (matriculeOf(b.matricule) ? Number(b.matricule) || 9999 : 9999) ||
         a.character.nom.localeCompare(b.character.nom, "fr"),
     );
-  type Rank = { key: string; label: string; color: string; people: typeof g.members };
+  type Rank = { key: string; label: string; color: string; people: typeof g.members; section?: string };
 
   // Hiérarchie de la période : une rangée par grade (ordre défini dans l'admin), puis « Sans grade ».
   const ranks: Rank[] = current
@@ -243,31 +249,41 @@ export default async function GroupePage({
         .map((r) => ({ ...r, people: sortPeople(r.people) }))
     : [];
 
-  // Vue par sections (services publics) : un perso dans plusieurs sections apparaît dans chacune.
-  const sectionRanks: Rank[] =
-    current && sections.length
-      ? [
-          ...sections.map((sc) => {
-            const ids = new Set(sc.members.map((x) => x.characterGroupeId));
-            return {
-              key: sc.id,
-              label: sc.nom,
-              color: sc.color || FALLBACK_COLOR,
-              people: sortPeople(onePerCharacter(current.members.filter((m) => ids.has(m.id)))),
-            };
-          }),
-          {
-            key: NONE,
-            label: "Sans section",
-            color: "#6E7380",
-            people: sortPeople(
-              onePerCharacter(
-                current.members.filter((m) => !sections.some((sc) => sc.members.some((x) => x.characterGroupeId === m.id))),
-              ),
-            ),
-          },
-        ].filter((r) => r.people.length > 0)
-      : [];
+  // Vue par sections (services publics) : un perso dans plusieurs sections apparaît dans chacune,
+  // rangé par grade de la section (grades propres à chaque section).
+  const sectionRanks: Rank[] = [];
+  if (current && sections.length) {
+    for (const sc of sections) {
+      const gradeOfMember = new Map(sc.members.map((x) => [x.characterGroupeId, x.gradeId]));
+      const inSection = sortPeople(onePerCharacter(current.members.filter((m) => gradeOfMember.has(m.id))));
+      if (inSection.length === 0) continue;
+      const base = sc.color || FALLBACK_COLOR;
+      let rest = inSection;
+      for (const gr of sc.grades) {
+        const people = inSection.filter((m) => gradeOfMember.get(m.id) === gr.id);
+        if (people.length === 0) continue;
+        rest = rest.filter((m) => !people.includes(m));
+        sectionRanks.push({ key: `${sc.id}-${gr.id}`, label: gr.nom, color: gr.color || base, people, section: sc.nom });
+      }
+      if (rest.length) {
+        sectionRanks.push({
+          key: `${sc.id}-none`,
+          label: sc.grades.length ? "Sans grade" : "Membres",
+          color: base,
+          people: rest,
+          section: sc.nom,
+        });
+      }
+    }
+    const without = sortPeople(
+      onePerCharacter(
+        current.members.filter((m) => !sections.some((sc) => sc.members.some((x) => x.characterGroupeId === m.id))),
+      ),
+    );
+    if (without.length) {
+      sectionRanks.push({ key: NONE, label: "Membres", color: "#6E7380", people: without, section: "Sans section" });
+    }
+  }
   const gradeName = new Map(g.grades.map((gr) => [gr.id, gr.nom]));
 
   const renderRanks = (list: Rank[], showGrade: boolean) => (
@@ -275,8 +291,12 @@ export default async function GroupePage({
       {list.length === 0 && (
         <p className="m-0 text-[14px] text-[#9AA0AA]">Aucun membre sur cette version.</p>
       )}
-      {list.map((r) => (
-                <div key={r.key} className="flex flex-wrap items-start gap-4">
+      {list.map((r, idx) => (
+        <div key={r.key} className="flex flex-col gap-3">
+          {r.section && r.section !== list[idx - 1]?.section && (
+            <h3 className="m-0 mt-2 border-b border-[#23262D] pb-1.5 text-[18px] font-bold text-[#ECECEE]">{r.section}</h3>
+          )}
+                <div className="flex flex-wrap items-start gap-4">
                   <div className="flex flex-[0_0_150px] flex-col pt-1.5">
                     <span
                       className="text-[13px] font-bold uppercase tracking-widest"
@@ -368,6 +388,7 @@ export default async function GroupePage({
                     })}
                   </div>
                 </div>
+        </div>
       ))}
     </>
   );

@@ -8,7 +8,7 @@ export default async function AdminSectionModeles() {
   const modeles = await prisma.sectionModele
     .findMany({
       orderBy: [{ ordre: "asc" }, { nom: "asc" }],
-      include: { sections: { orderBy: { ordre: "asc" } } },
+      include: { sections: { orderBy: { ordre: "asc" }, include: { grades: { orderBy: { ordre: "asc" } } } } },
     })
     .catch(() => null);
 
@@ -29,7 +29,12 @@ export default async function AdminSectionModeles() {
             key: m.id,
             id: m.id,
             nom: m.nom,
-            sections: m.sections.map((g) => ({ key: g.id, nom: g.nom, color: g.color ?? "" })),
+            sections: m.sections.map((g) => ({
+              key: g.id,
+              nom: g.nom,
+              color: g.color ?? "",
+              grades: g.grades.map((x) => ({ key: x.id, nom: x.nom, color: x.color ?? "" })),
+            })),
           }))}
         />
       )}
