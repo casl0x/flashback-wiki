@@ -43,12 +43,23 @@ export default async function EditCharacterPage({ params, searchParams }: Props)
         orderBy: { ordre: "asc" },
         select: { id: true, nom: true, color: true, groupeId: true, grades: { orderBy: { ordre: "asc" }, select: { id: true, nom: true } } },
       })
-      .catch(() => []),
+      // Sans la migration des grades de section : on garde au moins les sections.
+      .catch(() =>
+        prisma.groupeSection
+          .findMany({ orderBy: { ordre: "asc" }, select: { id: true, nom: true, color: true, groupeId: true } })
+          .then((rows) => rows.map((r) => ({ ...r, grades: [] as { id: string; nom: string }[] })))
+          .catch(() => [] as { id: string; nom: string; color: string | null; groupeId: string; grades: { id: string; nom: string }[] }[]),
+      ),
     isNew
       ? []
       : prisma.characterGroupeSection
           .findMany({ where: { characterGroupe: { characterId: id } }, select: { characterGroupeId: true, sectionId: true, gradeId: true } })
-          .catch(() => []),
+          .catch(() =>
+            prisma.characterGroupeSection
+              .findMany({ where: { characterGroupe: { characterId: id } }, select: { characterGroupeId: true, sectionId: true } })
+              .then((rows) => rows.map((r) => ({ ...r, gradeId: null as string | null })))
+              .catch(() => [] as { characterGroupeId: string; sectionId: string; gradeId: string | null }[]),
+          ),
   ]);
 
   if (!isNew && !c) notFound();
