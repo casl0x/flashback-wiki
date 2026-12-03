@@ -28,21 +28,27 @@ export default function GroupeCard({
       className="group flex min-h-24 items-center gap-3.5 rounded-xl border border-l-4 border-border bg-card p-3.5 transition-colors hover:bg-muted"
       style={{ borderLeftColor: accent }}
     >
+      {/* Logo : fond neutre (la couleur du groupe reste sur le liseré de la carte) et peu de marge,
+          pour que les logos larges ou transparents restent lisibles. Sans logo : initiales sur la couleur. */}
       <span
-        className="relative flex h-14 w-14 flex-none items-center justify-center overflow-hidden rounded-xl"
-        style={{ background: accent, color: textOn(accent) }}
+        className={cn(
+          "relative flex h-16 w-16 flex-none items-center justify-center overflow-hidden rounded-xl",
+          groupe.imageUrl && "bg-background ring-1 ring-border",
+        )}
+        style={
+          groupe.imageUrl
+            ? undefined
+            : { background: accent, color: textOn(accent) }
+        }
       >
         {groupe.imageUrl ? (
           <Image
-            src={cloudinaryUrl(
-              groupe.imageUrl,
-              "w_120,h_120,c_pad,b_transparent",
-            )}
+            src={cloudinaryUrl(groupe.imageUrl, "w_160,h_160,c_fit")}
             alt=""
             fill
             unoptimized
-            sizes="56px"
-            className="object-contain p-1.5"
+            sizes="64px"
+            className="object-contain p-1"
           />
         ) : (
           <span className={cn(anton.className, "text-[20px] opacity-80")}>
