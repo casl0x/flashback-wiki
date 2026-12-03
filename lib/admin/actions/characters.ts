@@ -14,6 +14,7 @@ export type MembershipInput = {
   versionId: string | null;
   gradeId: string | null;
   matricule: string | null;
+  sectionIds?: string[]; // services publics
 };
 
 export type SoundInput = { titre: string; artiste: string | null; url: string };
@@ -91,16 +92,32 @@ export async function saveCharacter(
       // Groupes : on remplace tout, l'ordre de la liste fait foi.
       await tx.characterGroupe.deleteMany({ where: { characterId: c.id } });
       if (input.memberships.length) {
-        await tx.characterGroupe.createMany({
-          data: input.memberships.map((m, i) => ({
-            characterId: c.id,
-            groupeId: m.groupeId,
-            versionId: m.versionId || null,
-            gradeId: m.gradeId || null,
-            matricule: clean(m.matricule),
-            ordre: i,
-          })),
+        // Sections : on ne garde que celles qui appartiennent bien au groupe de la ligne.
+        const wantIds = [...new Set(input.memberships.flatMap((m) => m.sectionIds ?? []))];
+        const valid = wantIds.length
+          ? await tx.groupeSection.findMany({ where: { id: { in: wantIds } }, select: { id: true, groupeId: true } })
+          : [];
+        const sectionsOf = (m: MembershipInput) => {
+          const ids = new Set(valid.filter((v) => v.groupeId === m.groupeId).map((v) => v.id));
+          return [...new Set(m.sectionIds ?? [])].filter((x) => ids.has(x));
+        };
+        const base = (m: MembershipInput, i: number) => ({
+          characterId: c.id,
+          groupeId: m.groupeId,
+          versionId: m.versionId || null,
+          gradeId: m.gradeId || null,
+          matricule: clean(m.matricule),
+          ordre: i,
         });
+        const plain = input.memberships.map((m, i) => ({ m, i })).filter(({ m }) => sectionsOf(m).length === 0);
+        if (plain.length) await tx.characterGroupe.createMany({ data: plain.map(({ m, i }) => base(m, i)) });
+        for (const [i, m] of input.memberships.entries()) {
+          const ids = sectionsOf(m);
+          if (!ids.length) continue;
+          await tx.characterGroupe.create({
+            data: { ...base(m, i), sections: { create: ids.map((sectionId) => ({ sectionId })) } },
+          });
+        }
       }
 
       // Sons

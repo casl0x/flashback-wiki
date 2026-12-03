@@ -19,6 +19,7 @@ import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
+import ViewSwitch from "./ViewSwitch";
 import { notFound, permanentRedirect } from "next/navigation";
 
 
@@ -88,6 +89,20 @@ const loadFiches = unstable_cache(
   { revalidate: 300, tags: ["wiki-data"] },
 );
 
+// Sections d'un service public et appartenance des membres. Séparé aussi : table absente avant la migration.
+const loadSections = unstable_cache(
+  async (groupeId: string) =>
+    prisma.groupeSection
+      .findMany({
+        where: { groupeId },
+        orderBy: { ordre: "asc" },
+        select: { id: true, nom: true, color: true, members: { select: { characterGroupeId: true } } },
+      })
+      .catch(() => []),
+  ["groupe-sections"],
+  { revalidate: 300, tags: ["wiki-data"] },
+);
+
 export async function groupeMetadata(
   slug: string,
   type: GroupeType,
@@ -124,7 +139,10 @@ export default async function GroupePage({
   }
   const meta = GROUPE_TYPE_META[g.type];
 
-  const fiches = await loadFiches(g.id);
+  const [fiches, sections] = await Promise.all([
+    loadFiches(g.id),
+    g.type === "SERVICE_PUBLIC" ? loadSections(g.id) : Promise.resolve([]),
+  ]);
   const ficheOf = new Map(fiches.map((f) => [f.versionId, f]));
   const accent = g.color ?? "#2F6FEB";
   const description = splitDescription(g.description);
@@ -190,8 +208,17 @@ export default async function GroupePage({
   const showDissolution = fiche ? fiche.dissous : !!description.dissolution.trim();
   const totalMembers = new Set(g.members.map((m) => m.characterId)).size;
 
+  const sortPeople = <T extends { matricule: string | null; character: { nom: string } }>(list: T[]): T[] =>
+    [...list].sort(
+      (a, b) =>
+        (matriculeOf(a.matricule) ? Number(a.matricule) || 9999 : 9999) -
+          (matriculeOf(b.matricule) ? Number(b.matricule) || 9999 : 9999) ||
+        a.character.nom.localeCompare(b.character.nom, "fr"),
+    );
+  type Rank = { key: string; label: string; color: string; people: typeof g.members };
+
   // Hiérarchie de la période : une rangée par grade (ordre défini dans l'admin), puis « Sans grade ».
-  const ranks = current
+  const ranks: Rank[] = current
     ? [
         ...g.grades.map((gr) => ({
           key: gr.id,
@@ -213,16 +240,137 @@ export default async function GroupePage({
         },
       ]
         .filter((r) => r.people.length > 0)
-        .map((r) => ({
-          ...r,
-          people: [...r.people].sort(
-            (a, b) =>
-              (matriculeOf(a.matricule) ? Number(a.matricule) || 9999 : 9999) -
-                (matriculeOf(b.matricule) ? Number(b.matricule) || 9999 : 9999) ||
-              a.character.nom.localeCompare(b.character.nom, "fr"),
-          ),
-        }))
+        .map((r) => ({ ...r, people: sortPeople(r.people) }))
     : [];
+
+  // Vue par sections (services publics) : un perso dans plusieurs sections apparaît dans chacune.
+  const sectionRanks: Rank[] =
+    current && sections.length
+      ? [
+          ...sections.map((sc) => {
+            const ids = new Set(sc.members.map((x) => x.characterGroupeId));
+            return {
+              key: sc.id,
+              label: sc.nom,
+              color: sc.color || FALLBACK_COLOR,
+              people: sortPeople(onePerCharacter(current.members.filter((m) => ids.has(m.id)))),
+            };
+          }),
+          {
+            key: NONE,
+            label: "Sans section",
+            color: "#6E7380",
+            people: sortPeople(
+              onePerCharacter(
+                current.members.filter((m) => !sections.some((sc) => sc.members.some((x) => x.characterGroupeId === m.id))),
+              ),
+            ),
+          },
+        ].filter((r) => r.people.length > 0)
+      : [];
+  const gradeName = new Map(g.grades.map((gr) => [gr.id, gr.nom]));
+
+  const renderRanks = (list: Rank[], showGrade: boolean) => (
+    <>
+      {list.length === 0 && (
+        <p className="m-0 text-[14px] text-[#9AA0AA]">Aucun membre sur cette version.</p>
+      )}
+      {list.map((r) => (
+                <div key={r.key} className="flex flex-wrap items-start gap-4">
+                  <div className="flex flex-[0_0_150px] flex-col pt-1.5">
+                    <span
+                      className="text-[13px] font-bold uppercase tracking-widest"
+                      style={{ color: r.color }}
+                    >
+                      {r.label}
+                    </span>
+                    <span className="text-[12px] text-[#9AA0AA]">
+                      {r.people.length} membre{r.people.length > 1 ? "s" : ""}
+                    </span>
+                  </div>
+                  <div className="grid min-w-0 flex-[999_1_400px] grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5">
+                    {r.people.map((m) => {
+                      const dead = m.character.etatVie === "MORT";
+                      // Grisé s'il n'est pas en vie (mort, parti, disparu, prison) ou a quitté le groupe ;
+                      // seule la croix reste réservée aux morts.
+                      const faded = m.character.etatVie !== "EN_VIE" || hasLeft(m);
+                      const matricule = matriculeOf(m.matricule);
+                      // Court : dans le rond ; long : sous le nom (le rond garde la photo).
+                      const shortMatricule = matricule.length > 0 && matricule.length <= 4;
+                      return (
+                        <Link
+                          key={m.id}
+                          href={`/personnages/${m.character.id}`}
+                          className={cn(
+                            "flex min-h-16 items-center gap-3 rounded-[10px] border border-l-[3px] border-[#23262D] px-3 py-2.5 hover:bg-[#1A1D23]",
+                            faded ? "bg-[#131316] opacity-50 hover:opacity-80" : "bg-[#15171B]",
+                          )}
+                          style={{ borderLeftColor: r.color }}
+                        >
+                          <span
+                            aria-hidden
+                            className={cn(
+                              "relative flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-full bg-[#2B2E35] text-[15px] text-[#C4C7CF]",
+                              anton.className,
+                            )}
+                          >
+                            {shortMatricule ? (
+                              matricule
+                            ) : m.character.imageUrl ? (
+                              <Image
+                                src={cloudinaryUrl(
+                                  m.character.imageUrl,
+                                  "w_80,h_80,c_fill,g_face",
+                                )}
+                                alt=""
+                                fill
+                                unoptimized
+                                sizes="40px"
+                                className={cn(
+                                  "object-cover",
+                                  faded && "grayscale",
+                                )}
+                              />
+                            ) : (
+                              m.character.nom.slice(0, 1)
+                            )}
+                          </span>
+                          <span className="flex min-w-0 flex-col">
+                            <span className="text-[14px] font-semibold leading-tight">
+                              {m.character.nom}
+                              {dead && (
+                                <span
+                                  className="ml-1 text-[#FF8A8E]"
+                                  aria-label="mort"
+                                >
+                                  {"✝\uFE0E"}
+                                </span>
+                              )}
+                            </span>
+                            {showGrade && m.gradeId && gradeName.get(m.gradeId) && (
+                              <span className="text-[12px] text-[#C4C7CF]">
+                                {gradeName.get(m.gradeId)}
+                              </span>
+                            )}
+                            {matricule && !shortMatricule && (
+                              <span className="text-[12px] text-[#C4C7CF]">
+                                {matricule}
+                              </span>
+                            )}
+                            {m.character.player && (
+                              <span className="text-[12px] text-[#9AA0AA]">
+                                Joué par {m.character.player.pseudo}
+                              </span>
+                            )}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+      ))}
+    </>
+  );
 
   return (
     <div className="min-h-full bg-[#0E0F12] text-[15px] leading-normal text-[#ECECEE]">
@@ -381,111 +529,26 @@ export default async function GroupePage({
               </aside>
             )}
 
-            <section aria-labelledby="hier-h" className="flex flex-col gap-6">
-              <h2
-                id="hier-h"
-                className={cn(
-                  anton.className,
-                  "m-0 text-[28px] font-normal uppercase sm:text-[34px]",
-                )}
-              >
-                {g.grades.length ? "Hiérarchie" : "Membres"} · {current.label}
-              </h2>
-              {ranks.length === 0 && (
-                <p className="m-0 text-[14px] text-[#9AA0AA]">
-                  Aucun membre sur cette version.
-                </p>
-              )}
-              {ranks.map((r) => (
-                <div key={r.key} className="flex flex-wrap items-start gap-4">
-                  <div className="flex flex-[0_0_150px] flex-col pt-1.5">
-                    <span
-                      className="text-[13px] font-bold uppercase tracking-widest"
-                      style={{ color: r.color }}
-                    >
-                      {r.label}
-                    </span>
-                    <span className="text-[12px] text-[#9AA0AA]">
-                      {r.people.length} membre{r.people.length > 1 ? "s" : ""}
-                    </span>
-                  </div>
-                  <div className="grid min-w-0 flex-[999_1_400px] grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5">
-                    {r.people.map((m) => {
-                      const dead = m.character.etatVie === "MORT";
-                      // Grisé s'il n'est pas en vie (mort, parti, disparu, prison) ou a quitté le groupe ;
-                      // seule la croix reste réservée aux morts.
-                      const faded = m.character.etatVie !== "EN_VIE" || hasLeft(m);
-                      const matricule = matriculeOf(m.matricule);
-                      // Court : dans le rond ; long : sous le nom (le rond garde la photo).
-                      const shortMatricule = matricule.length > 0 && matricule.length <= 4;
-                      return (
-                        <Link
-                          key={m.id}
-                          href={`/personnages/${m.character.id}`}
-                          className={cn(
-                            "flex min-h-16 items-center gap-3 rounded-[10px] border border-l-[3px] border-[#23262D] px-3 py-2.5 hover:bg-[#1A1D23]",
-                            faded ? "bg-[#131316] opacity-50 hover:opacity-80" : "bg-[#15171B]",
-                          )}
-                          style={{ borderLeftColor: r.color }}
-                        >
-                          <span
-                            aria-hidden
-                            className={cn(
-                              "relative flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-full bg-[#2B2E35] text-[15px] text-[#C4C7CF]",
-                              anton.className,
-                            )}
-                          >
-                            {shortMatricule ? (
-                              matricule
-                            ) : m.character.imageUrl ? (
-                              <Image
-                                src={cloudinaryUrl(
-                                  m.character.imageUrl,
-                                  "w_80,h_80,c_fill,g_face",
-                                )}
-                                alt=""
-                                fill
-                                unoptimized
-                                sizes="40px"
-                                className={cn(
-                                  "object-cover",
-                                  faded && "grayscale",
-                                )}
-                              />
-                            ) : (
-                              m.character.nom.slice(0, 1)
-                            )}
-                          </span>
-                          <span className="flex min-w-0 flex-col">
-                            <span className="text-[14px] font-semibold leading-tight">
-                              {m.character.nom}
-                              {dead && (
-                                <span
-                                  className="ml-1 text-[#FF8A8E]"
-                                  aria-label="mort"
-                                >
-                                  {"✝\uFE0E"}
-                                </span>
-                              )}
-                            </span>
-                            {matricule && !shortMatricule && (
-                              <span className="text-[12px] text-[#C4C7CF]">
-                                {matricule}
-                              </span>
-                            )}
-                            {m.character.player && (
-                              <span className="text-[12px] text-[#9AA0AA]">
-                                Joué par {m.character.player.pseudo}
-                              </span>
-                            )}
-                          </span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </section>
+            {sectionRanks.length > 0 ? (
+              <ViewSwitch
+                title={`Membres · ${current.label}`}
+                grades={<div className="flex flex-col gap-6">{renderRanks(ranks, false)}</div>}
+                sections={<div className="flex flex-col gap-6">{renderRanks(sectionRanks, true)}</div>}
+              />
+            ) : (
+              <section aria-labelledby="hier-h" className="flex flex-col gap-6">
+                <h2
+                  id="hier-h"
+                  className={cn(
+                    anton.className,
+                    "m-0 text-[28px] font-normal uppercase sm:text-[34px]",
+                  )}
+                >
+                  {g.grades.length ? "Hiérarchie" : "Membres"} · {current.label}
+                </h2>
+                {renderRanks(ranks, false)}
+              </section>
+            )}
           </>
         )}
       </main>

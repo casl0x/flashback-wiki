@@ -66,6 +66,7 @@ export type EditorCharacter = {
     versionId: string | null;
     gradeId: string | null;
     matricule: string;
+    sectionIds: string[];
   }[];
   sounds: { key: string; titre: string; artiste: string; url: string }[];
   relations: { key: string; otherId: string; type: string; inverse: string }[];
@@ -83,6 +84,7 @@ type Props = {
     type: "GROUPE" | "ENTREPRISE" | "SERVICE_PUBLIC" | "ASSOCIATION";
     matriculeLabel: string | null;
     grades: { id: string; nom: string }[];
+    sections: { id: string; nom: string; color: string | null }[];
   }[];
   characters: { id: string; nom: string; pseudo: string | null }[];
 };
@@ -290,6 +292,7 @@ export default function CharacterEditor({
         versionId: m.versionId,
         gradeId: m.gradeId,
         matricule: m.matricule,
+        sectionIds: m.sectionIds,
       })),
       sounds: f.sounds.map((s) => ({
         titre: s.titre,
@@ -426,7 +429,7 @@ export default function CharacterEditor({
                       }))}
                     value={m.groupeId || null}
                     allowClear={false}
-                    onChange={(v) => update({ groupeId: v ?? "", gradeId: null })}
+                    onChange={(v) => update({ groupeId: v ?? "", gradeId: null, sectionIds: [] })}
                     placeholder={isParcours ? "Entreprise ou service public…" : "Groupe…"}
                   />
                   {last && (
@@ -490,6 +493,35 @@ export default function CharacterEditor({
                       />
                     ))}
                 </div>
+                {/* Étage 3 : sections du service public (plusieurs possibles). */}
+                {g && g.type === "SERVICE_PUBLIC" && g.sections.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[12px] text-[#9AA0AA]">Sections :</span>
+                    {g.sections.map((sc) => {
+                      const on = m.sectionIds.includes(sc.id);
+                      return (
+                        <button
+                          key={sc.id}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() =>
+                            update({
+                              sectionIds: on
+                                ? m.sectionIds.filter((x) => x !== sc.id)
+                                : [...m.sectionIds, sc.id],
+                            })
+                          }
+                          className={`rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${
+                            on ? "text-[#0B0C0F]" : "border-[#2C3038] text-[#A3A8B3] hover:text-white"
+                          }`}
+                          style={on ? { background: sc.color ?? "#9AA0AA", borderColor: sc.color ?? "#9AA0AA" } : undefined}
+                        >
+                          {sc.nom}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             );
           })}
@@ -505,6 +537,7 @@ export default function CharacterEditor({
                   versionId: f.versionIds.at(-1) ?? null,
                   gradeId: null,
                   matricule: "",
+                  sectionIds: [],
                 },
               ])
             }

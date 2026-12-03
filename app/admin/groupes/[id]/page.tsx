@@ -14,7 +14,7 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
   const { id } = await params;
   const { back } = await searchParams;
   const isNew = id === "new";
-  const [g, others, versions, categories, modeles, fiches] = await Promise.all([
+  const [g, others, versions, categories, modeles, fiches, sections, sectionModeles] = await Promise.all([
     isNew
       ? null
       : prisma.groupe.findUnique({
@@ -48,6 +48,18 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
             select: { versionId: true, description: true, dissous: true, raisonDissolution: true },
           })
           .catch(() => null),
+    // Sections : null tant que la migration n'est pas appliquée (le panneau n'apparaît pas).
+    isNew
+      ? prisma.groupeSection.count().then(() => [] as { id: string; nom: string; color: string | null; _count: { members: number } }[]).catch(() => null)
+      : prisma.groupeSection
+          .findMany({ where: { groupeId: id }, orderBy: { ordre: "asc" }, select: { id: true, nom: true, color: true, _count: { select: { members: true } } } })
+          .catch(() => null),
+    prisma.sectionModele
+      .findMany({
+        orderBy: [{ ordre: "asc" }, { nom: "asc" }],
+        select: { id: true, nom: true, sections: { orderBy: { ordre: "asc" }, select: { nom: true, color: true } } },
+      })
+      .catch(() => []),
   ]);
   if (!isNew && !g) notFound();
 
@@ -94,12 +106,14 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
         matriculeLabel: g ? (g.matriculeLabel ?? "") : "matricule",
         categorieId: g?.categorieId ?? null,
         grades: (g?.grades ?? []).map((gr) => ({ key: gr.id, id: gr.id, nom: gr.nom, color: gr.color ?? "", members: gr._count.members })),
+        sections: sections ? sections.map((x) => ({ key: x.id, id: x.id, nom: x.nom, color: x.color ?? "", members: x._count.members })) : null,
       }}
       members={g ? new Set(g.members.map((m) => m.characterId)).size : 0}
       presence={presence}
       others={others}
       categories={categories}
       modeles={modeles}
+      sectionModeles={sectionModeles}
       versionOptions={[...versions]
         .sort((a, b) => versionRank(b.id) - versionRank(a.id))
         .map((v) => ({ id: v.id, color: v.color }))}

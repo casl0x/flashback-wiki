@@ -48,6 +48,8 @@ type Grade = {
   color: string;
   members: number;
 };
+type Section = { key: string; id: string | null; nom: string; color: string; members: number };
+type SectionModele = { id: string; nom: string; sections: { nom: string; color: string | null }[] };
 type G = {
   id: string | null;
   nom: string;
@@ -64,6 +66,7 @@ type G = {
   matriculeLabel: string;
   categorieId: string | null;
   grades: Grade[];
+  sections: Section[] | null; // null : tables absentes (migration non appliquée)
 };
 type Fiche = { description: string; dissous: boolean; raison: string };
 type VersionOption = { id: string; color: string };
@@ -96,6 +99,7 @@ export default function GroupeEditor({
   others,
   categories,
   modeles,
+  sectionModeles,
   versionOptions,
 }: {
   initial: G;
@@ -105,6 +109,7 @@ export default function GroupeEditor({
   others: { id: string; nom: string }[];
   categories: Categorie[];
   modeles: Modele[];
+  sectionModeles: SectionModele[];
   versionOptions: VersionOption[];
 }) {
   const router = useRouter();
@@ -170,6 +175,37 @@ export default function GroupeEditor({
       text: `${add.length} grade(s) ajouté(s) depuis « ${m.nom} ». Pense à enregistrer.`,
     });
   };
+  const [sModeleId, setSModeleId] = useState("");
+  const sections = f.sections ?? [];
+  const setSections = (next: Section[]) => setF({ ...f, sections: next });
+  const applySectionModele = () => {
+    const m = sectionModeles.find((x) => x.id === sModeleId);
+    if (!m) return;
+    const have = new Set(sections.map((g) => g.nom.trim().toLowerCase()));
+    const add = m.sections.filter((g) => !have.has(g.nom.trim().toLowerCase()));
+    if (add.length === 0) {
+      setMsg({ tone: "ok", text: `Toutes les sections de « ${m.nom} » sont déjà là.` });
+      return;
+    }
+    setSections([
+      ...sections,
+      ...add.map((g, i) => ({
+        key: `new-${++seq}`,
+        id: null,
+        nom: g.nom,
+        color: g.color ?? GRADE_PALETTE[(sections.length + i) % GRADE_PALETTE.length],
+        members: 0,
+      })),
+    ]);
+    setMsg({ tone: "ok", text: `${add.length} section(s) ajoutée(s) depuis « ${m.nom} ». Pense à enregistrer.` });
+  };
+  const moveSection = (i: number, to: number) => {
+    if (to < 0 || to >= sections.length) return;
+    const g = [...sections];
+    const [x] = g.splice(i, 1);
+    g.splice(to, 0, x);
+    setSections(g);
+  };
   const moveGrade = (i: number, to: number) => {
     if (to < 0 || to >= f.grades.length) return;
     const g = [...f.grades];
@@ -206,6 +242,10 @@ export default function GroupeEditor({
           nom: g.nom,
           color: g.color || null,
         })),
+        sections:
+          f.sections && f.type === "SERVICE_PUBLIC"
+            ? f.sections.map((g) => ({ id: g.id, nom: g.nom, color: g.color || null }))
+            : null,
       });
       if (!r.ok) return setMsg({ tone: "error", text: r.error });
       router.push(backHref);
@@ -622,6 +662,121 @@ export default function GroupeEditor({
               </span>
             </div>
           </Panel>
+
+          {f.type === "SERVICE_PUBLIC" && f.sections !== null && (
+            <Panel
+              legend="Sections"
+              aside={<span className="text-[12px] text-[#9AA0AA]">DOA, Crime, K-9…</span>}
+            >
+              <div className="flex flex-col gap-2">
+                {sectionModeles.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-[#2C3038] p-2">
+                    <Select
+                      aria-label="Modèle de sections"
+                      value={sModeleId}
+                      onChange={(e) => setSModeleId(e.target.value)}
+                      className="min-w-40 flex-[1_1_180px]"
+                    >
+                      <option value="">Modèle de sections…</option>
+                      {sectionModeles.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.nom}
+                        </option>
+                      ))}
+                    </Select>
+                    <Button disabled={!sModeleId} onClick={applySectionModele}>
+                      Appliquer
+                    </Button>
+                    <span className="w-full text-[12px] text-[#9AA0AA]">
+                      Ajoute seulement les sections qui manquent, sans en retirer.
+                    </span>
+                  </div>
+                )}
+                {sections.length === 0 && (
+                  <p className="m-0 text-[13px] text-[#9AA0AA]">
+                    Aucune section. La page du service n’affiche que les grades.
+                  </p>
+                )}
+                {sections.map((g, i) => (
+                  <div
+                    key={g.key}
+                    className="flex flex-wrap items-center gap-2 rounded-lg border border-[#23262D] bg-[#0B0C0F] p-2"
+                  >
+                    <span className="flex flex-none flex-col">
+                      <button
+                        type="button"
+                        aria-label={`Monter ${g.nom || "cette section"}`}
+                        disabled={i === 0}
+                        onClick={() => moveSection(i, i - 1)}
+                        className="flex h-4 w-7 items-center justify-center text-[#9AA0AA] hover:text-white disabled:opacity-30"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Descendre ${g.nom || "cette section"}`}
+                        disabled={i === sections.length - 1}
+                        onClick={() => moveSection(i, i + 1)}
+                        className="flex h-4 w-7 items-center justify-center text-[#9AA0AA] hover:text-white disabled:opacity-30"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                    </span>
+                    <TextInput
+                      aria-label="Nom de la section"
+                      placeholder="Ex. K-9"
+                      value={g.nom}
+                      onChange={(e) =>
+                        setSections(sections.map((x) => (x.key === g.key ? { ...x, nom: e.target.value } : x)))
+                      }
+                      className="min-w-40 flex-[1_1_200px]"
+                    />
+                    <input
+                      type="color"
+                      aria-label={`Couleur de ${g.nom || "cette section"}`}
+                      value={g.color || "#9AA0AA"}
+                      onChange={(e) =>
+                        setSections(sections.map((x) => (x.key === g.key ? { ...x, color: e.target.value } : x)))
+                      }
+                      className="h-9 w-10 flex-none cursor-pointer rounded-md border border-[#3A3E47] bg-transparent p-1"
+                    />
+                    <span className="w-22 flex-none text-[12px] text-[#9AA0AA]">
+                      {g.members ? `${g.members} membre${g.members > 1 ? "s" : ""}` : ""}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Retirer ${g.nom || "cette section"}`}
+                      onClick={() => setSections(sections.filter((x) => x.key !== g.key))}
+                      className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-[#2C3038] text-[#A3A8B3] hover:text-[#FF8A8E]"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+                <Button
+                  className="self-start"
+                  onClick={() =>
+                    setSections([
+                      ...sections,
+                      {
+                        key: `new-${++seq}`,
+                        id: null,
+                        nom: "",
+                        color: GRADE_PALETTE[sections.length % GRADE_PALETTE.length],
+                        members: 0,
+                      },
+                    ])
+                  }
+                >
+                  + Ajouter une section
+                </Button>
+                <span className="text-[12px] text-[#9AA0AA]">
+                  Un membre peut avoir plusieurs sections (choisies sur la fiche du perso). La page publique propose
+                  un bouton pour basculer entre sections et grades.
+                </span>
+              </div>
+            </Panel>
+          )}
 
           <Panel legend="Description">
             <TextArea
