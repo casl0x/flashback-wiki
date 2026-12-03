@@ -31,7 +31,7 @@ export type ParcoursStep = {
   groupe: GroupeTag;
   grade: string | null;
   matricule: string | null;
-  sections: { nom: string; color: string | null }[]; // services publics
+  sections: { nom: string; color: string | null; grade: string | null }[]; // services publics
 };
 
 export type LinkedCharacter = {
@@ -371,12 +371,14 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
     .findMany({
       where: { characterGroupeId: { in: c.groupes.map((m) => m.id) } },
       orderBy: { section: { ordre: "asc" } },
-      select: { characterGroupeId: true, section: { select: { nom: true, color: true } } },
+      select: { characterGroupeId: true, section: { select: { nom: true, color: true } }, grade: { select: { nom: true } } },
     })
     .catch(() => []);
   const parcours = sortParcours(c.groupes).map((m) => ({
     ...toStep(m),
-    sections: sectionRows.filter((x) => x.characterGroupeId === m.id).map((x) => x.section),
+    sections: sectionRows
+      .filter((x) => x.characterGroupeId === m.id)
+      .map((x) => ({ nom: x.section.nom, color: x.section.color, grade: x.grade?.nom ?? null })),
   }));
 
   return {

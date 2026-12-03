@@ -15,6 +15,7 @@ export type MembershipInput = {
   gradeId: string | null;
   matricule: string | null;
   sectionIds?: string[]; // services publics
+  sectionGrades?: Record<string, string | null>; // grade par section (clé = id de section)
 };
 
 export type SoundInput = { titre: string; artiste: string | null; url: string };
@@ -97,6 +98,14 @@ export async function saveCharacter(
         const valid = wantIds.length
           ? await tx.groupeSection.findMany({ where: { id: { in: wantIds } }, select: { id: true, groupeId: true } })
           : [];
+        const gradeIds = [...new Set(input.memberships.flatMap((m) => Object.values(m.sectionGrades ?? {})).filter(Boolean))] as string[];
+        const validGrades = gradeIds.length
+          ? await tx.groupeSectionGrade.findMany({ where: { id: { in: gradeIds } }, select: { id: true, sectionId: true } })
+          : [];
+        const gradeOf = (m: MembershipInput, sectionId: string) => {
+          const gid = m.sectionGrades?.[sectionId];
+          return gid && validGrades.some((v) => v.id === gid && v.sectionId === sectionId) ? gid : null;
+        };
         const sectionsOf = (m: MembershipInput) => {
           const ids = new Set(valid.filter((v) => v.groupeId === m.groupeId).map((v) => v.id));
           return [...new Set(m.sectionIds ?? [])].filter((x) => ids.has(x));
@@ -115,7 +124,7 @@ export async function saveCharacter(
           const ids = sectionsOf(m);
           if (!ids.length) continue;
           await tx.characterGroupe.create({
-            data: { ...base(m, i), sections: { create: ids.map((sectionId) => ({ sectionId })) } },
+            data: { ...base(m, i), sections: { create: ids.map((sectionId) => ({ sectionId, ...(gradeOf(m, sectionId) ? { gradeId: gradeOf(m, sectionId) } : {}) })) } },
           });
         }
       }

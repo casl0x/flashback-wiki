@@ -67,6 +67,8 @@ export type EditorCharacter = {
     gradeId: string | null;
     matricule: string;
     sectionIds: string[];
+    /** Grade choisi dans chaque section (clé = id de section). */
+    sectionGrades: Record<string, string>;
   }[];
   sounds: { key: string; titre: string; artiste: string; url: string }[];
   relations: { key: string; otherId: string; type: string; inverse: string }[];
@@ -84,7 +86,7 @@ type Props = {
     type: "GROUPE" | "ENTREPRISE" | "SERVICE_PUBLIC" | "ASSOCIATION";
     matriculeLabel: string | null;
     grades: { id: string; nom: string }[];
-    sections: { id: string; nom: string; color: string | null }[];
+    sections: { id: string; nom: string; color: string | null; grades: { id: string; nom: string }[] }[];
   }[];
   characters: { id: string; nom: string; pseudo: string | null }[];
 };
@@ -293,6 +295,7 @@ export default function CharacterEditor({
         gradeId: m.gradeId,
         matricule: m.matricule,
         sectionIds: m.sectionIds,
+        sectionGrades: m.sectionGrades,
       })),
       sounds: f.sounds.map((s) => ({
         titre: s.titre,
@@ -429,7 +432,7 @@ export default function CharacterEditor({
                       }))}
                     value={m.groupeId || null}
                     allowClear={false}
-                    onChange={(v) => update({ groupeId: v ?? "", gradeId: null, sectionIds: [] })}
+                    onChange={(v) => update({ groupeId: v ?? "", gradeId: null, sectionIds: [], sectionGrades: {} })}
                     placeholder={isParcours ? "Entreprise ou service public…" : "Groupe…"}
                   />
                   {last && (
@@ -509,6 +512,9 @@ export default function CharacterEditor({
                               sectionIds: on
                                 ? m.sectionIds.filter((x) => x !== sc.id)
                                 : [...m.sectionIds, sc.id],
+                              sectionGrades: on
+                                ? Object.fromEntries(Object.entries(m.sectionGrades).filter(([k]) => k !== sc.id))
+                                : m.sectionGrades,
                             })
                           }
                           className={`rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${
@@ -522,6 +528,34 @@ export default function CharacterEditor({
                     })}
                   </div>
                 )}
+                {/* Grade dans chaque section choisie (si la section en a). */}
+                {g &&
+                  g.type === "SERVICE_PUBLIC" &&
+                  g.sections
+                    .filter((sc) => m.sectionIds.includes(sc.id) && sc.grades.length > 0)
+                    .map((sc) => (
+                      <div key={sc.id} className="flex flex-wrap items-center gap-2">
+                        <span className="w-24 flex-none truncate text-[12px] text-[#9AA0AA]">{sc.nom}</span>
+                        <Select
+                          aria-label={`Grade dans ${sc.nom}`}
+                          value={m.sectionGrades[sc.id] ?? ""}
+                          onChange={(e) => {
+                            const next = { ...m.sectionGrades };
+                            if (e.target.value) next[sc.id] = e.target.value;
+                            else delete next[sc.id];
+                            update({ sectionGrades: next });
+                          }}
+                          className="w-44 flex-none"
+                        >
+                          <option value="">Grade : —</option>
+                          {sc.grades.map((gr) => (
+                            <option key={gr.id} value={gr.id}>
+                              {gr.nom}
+                            </option>
+                          ))}
+                        </Select>
+                      </div>
+                    ))}
               </div>
             );
           })}
@@ -538,6 +572,7 @@ export default function CharacterEditor({
                   gradeId: null,
                   matricule: "",
                   sectionIds: [],
+                  sectionGrades: {},
                 },
               ])
             }

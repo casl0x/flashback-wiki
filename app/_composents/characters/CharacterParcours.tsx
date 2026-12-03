@@ -83,7 +83,7 @@ export default function CharacterParcours({ steps, etatVie }: Props) {
                           color: textOn(sc.color ?? "#3A3E47"),
                         }}
                       >
-                        {sc.nom}
+                        {sc.grade ? `${sc.nom} · ${sc.grade}` : sc.nom}
                       </span>
                     ))}
                   </span>
