@@ -31,6 +31,7 @@ export type ParcoursStep = {
   groupe: GroupeTag;
   grade: string | null;
   matricule: string | null;
+  sections: { nom: string; color: string | null }[]; // services publics
 };
 
 export type LinkedCharacter = {
@@ -166,6 +167,7 @@ function toStep(m: Membership): ParcoursStep {
     },
     grade: m.grade?.nom ?? null,
     matricule: matriculeText(m),
+    sections: [],
   };
 }
 
@@ -364,6 +366,19 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
         a.nom.localeCompare(b.nom, "fr"),
     );
 
+  // Sections des services publics : requête à part, la table n'existe pas avant la migration.
+  const sectionRows = await prisma.characterGroupeSection
+    .findMany({
+      where: { characterGroupeId: { in: c.groupes.map((m) => m.id) } },
+      orderBy: { section: { ordre: "asc" } },
+      select: { characterGroupeId: true, section: { select: { nom: true, color: true } } },
+    })
+    .catch(() => []);
+  const parcours = sortParcours(c.groupes).map((m) => ({
+    ...toStep(m),
+    sections: sectionRows.filter((x) => x.characterGroupeId === m.id).map((x) => x.section),
+  }));
+
   return {
     id: c.id,
     nom: c.nom,
@@ -375,7 +390,7 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
     locationX: c.locationX,
     locationY: c.locationY,
     versions: [...c.versions].sort(byVersion).map(toVersionTag),
-    parcours: sortParcours(c.groupes).map(toStep),
+    parcours,
     currentLegal: lastStep(c.groupes, (m) => PARCOURS_TYPES.includes(m.groupe.type)),
     currentIllegal: lastStep(c.groupes, (m) => !PARCOURS_TYPES.includes(m.groupe.type)),
     acteurs,
