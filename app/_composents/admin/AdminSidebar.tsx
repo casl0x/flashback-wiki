@@ -36,6 +36,7 @@ export default function AdminSidebar({
         { href: "/admin/groupes", label: "Groupes" },
         { href: "/admin/categories", label: "Catégories" },
         { href: "/admin/grade-modeles", label: "Modèles de grades" },
+        { href: "/admin/section-modeles", label: "Modèles de sections" },
         { href: "/admin/versions", label: "Versions" },
         { href: "/admin/lore", label: "Lore" },
         { href: "/admin/clips", label: "Clips Twitch" },

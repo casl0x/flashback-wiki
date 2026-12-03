@@ -1,0 +1,38 @@
+import { Notice, PageHeader } from "@/app/_composents/admin/ui";
+import { prisma } from "@/lib/db";
+import SectionModelesManager from "./SectionModelesManager";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminSectionModeles() {
+  const modeles = await prisma.sectionModele
+    .findMany({
+      orderBy: [{ ordre: "asc" }, { nom: "asc" }],
+      include: { sections: { orderBy: { ordre: "asc" } } },
+    })
+    .catch(() => null);
+
+  return (
+    <>
+      <PageHeader
+        title="Modèles de sections"
+        meta="Listes de sections réutilisables (ex. Police : DOA, Crime…), à appliquer depuis l’éditeur d’un service public"
+      />
+      {modeles === null ? (
+        <Notice tone="error">
+          Les tables des sections n’existent pas encore dans la base : exécute
+          d’abord le SQL de la migration « groupe_sections ».
+        </Notice>
+      ) : (
+        <SectionModelesManager
+          initial={modeles.map((m) => ({
+            key: m.id,
+            id: m.id,
+            nom: m.nom,
+            sections: m.sections.map((g) => ({ key: g.id, nom: g.nom, color: g.color ?? "" })),
+          }))}
+        />
+      )}
+    </>
+  );
+}

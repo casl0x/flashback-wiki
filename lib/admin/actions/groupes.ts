@@ -17,6 +17,7 @@ import {
 import { clean, failure, refreshAll, type ActionResult } from "./shared";
 
 export type GradeInput = { id: string | null; nom: string; color: string | null };
+export type SectionInput = GradeInput;
 
 /** Fiche d'un groupe pour une version (description propre, dissous, raison). */
 export type GroupeFicheInput = {
@@ -40,6 +41,7 @@ export type GroupeInput = {
   matriculeLabel: string | null; // services publics ; vide = valeur seule
   categorieId: string | null; // ignoré pour le type GROUPE
   grades: GradeInput[]; // du plus haut au plus bas
+  sections: SectionInput[] | null; // services publics ; null : tables absentes ou autre type (on n'y touche pas)
 };
 
 
@@ -52,6 +54,13 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
     const gradeNames = input.grades.map((g) => g.nom.trim().toLowerCase());
     if (gradeNames.some((n) => !n)) return { ok: false, error: "Chaque grade doit avoir un nom." };
     if (new Set(gradeNames).size !== gradeNames.length) return { ok: false, error: "Deux grades portent le même nom." };
+
+    const sections = input.type === "SERVICE_PUBLIC" ? input.sections : null;
+    if (sections) {
+      const sn = sections.map((g) => g.nom.trim().toLowerCase());
+      if (sn.some((n) => !n)) return { ok: false, error: "Chaque section doit avoir un nom." };
+      if (new Set(sn).size !== sn.length) return { ok: false, error: "Deux sections portent le même nom." };
+    }
 
     if (input.statut && !GROUPE_STATUTS.includes(input.statut)) return { ok: false, error: "Statut inconnu." };
     if (input.juridiction && !GROUPE_JURIDICTIONS.includes(input.juridiction)) return { ok: false, error: "Juridiction inconnue." };
@@ -114,6 +123,19 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
         const gradeData = { nom: gr.nom.trim(), color: clean(gr.color), ordre: i };
         if (gr.id) await tx.groupeGrade.update({ where: { id: gr.id }, data: gradeData });
         else await tx.groupeGrade.create({ data: { ...gradeData, groupeId: g.id } });
+      }
+
+      if (sections) {
+        const keepS = sections.filter((x) => x.id).map((x) => x.id!);
+        await tx.groupeSection.deleteMany({ where: { groupeId: g.id, id: { notIn: keepS } } });
+        for (const sc of sections.filter((x) => x.id)) {
+          await tx.groupeSection.update({ where: { id: sc.id! }, data: { nom: `__tmp_${sc.id}` } });
+        }
+        for (const [i, sc] of sections.entries()) {
+          const sd = { nom: sc.nom.trim(), color: clean(sc.color), ordre: i };
+          if (sc.id) await tx.groupeSection.update({ where: { id: sc.id }, data: sd });
+          else await tx.groupeSection.create({ data: { ...sd, groupeId: g.id } });
+        }
       }
 
       if (fiches) {

@@ -420,6 +420,7 @@ model Groupe {
 
   members    CharacterGroupe[]
   grades     GroupeGrade[]
+  sections   GroupeSection[]
   loreEvents LoreEventGroupe[]
   fiches     GroupeVersion[]
 
@@ -476,6 +477,54 @@ model GroupeGrade {
   @@map("groupe_grades")
 }
 
+// Sections d'un service public (ex. police : DOA, Crime, PA, K-9…). Un membre peut en avoir plusieurs.
+model GroupeSection {
+  id    String  @id @default(cuid())
+  nom   String
+  ordre Int     @default(0)
+  color String?
+
+  groupeId String @map("groupe_id")
+  groupe   Groupe @relation(fields: [groupeId], references: [id], onDelete: Cascade)
+
+  members CharacterGroupeSection[]
+
+  @@unique([groupeId, nom])
+  @@map("groupe_sections")
+}
+
+model CharacterGroupeSection {
+  characterGroupeId String           @map("character_groupe_id")
+  characterGroupe   CharacterGroupe  @relation(fields: [characterGroupeId], references: [id], onDelete: Cascade)
+  sectionId         String           @map("section_id")
+  section           GroupeSection    @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@id([characterGroupeId, sectionId])
+  @@index([sectionId])
+  @@map("character_groupe_sections")
+}
+
+model SectionModele {
+  id       String              @id @default(cuid())
+  nom      String              @unique
+  ordre    Int                 @default(0)
+  sections SectionModeleItem[]
+
+  @@map("section_modeles")
+}
+
+model SectionModeleItem {
+  id       String        @id @default(cuid())
+  nom      String
+  color    String?
+  ordre    Int           @default(0)
+  modeleId String        @map("modele_id")
+  modele   SectionModele @relation(fields: [modeleId], references: [id], onDelete: Cascade)
+
+  @@index([modeleId])
+  @@map("section_modele_items")
+}
+
 // Appartenance d'un perso à un groupe, avec son grade et son matricule dans ce groupe
 model CharacterGroupe {
   id        String  @id @default(uuid())
@@ -497,6 +546,8 @@ model CharacterGroupe {
 
   // Un perso peut avoir plusieurs passages dans le même groupe (départ puis retour,
   // changement de grade), même au sein d'une version : `ordre` les distingue.
+  sections CharacterGroupeSection[]
+
   @@index([characterId])
   @@index([groupeId])
   @@map("character_groupes")
