@@ -214,6 +214,16 @@ export default async function GroupePage({
   const showDissolution = fiche ? fiche.dissous : !!description.dissolution.trim();
   const totalMembers = new Set(g.members.map((m) => m.characterId)).size;
 
+  // Un perso qui a eu plusieurs passages dans ce groupe sur la même période (ex. retour après un autre job)
+  // n'apparaît qu'une fois : on garde son passage le plus récent (grade, matricule, sections).
+  const periodMembers = (() => {
+    const latest = new Map<string, (typeof g.members)[number]>();
+    for (const m of current?.members ?? []) {
+      const prev = latest.get(m.characterId);
+      if (!prev || m.ordre >= prev.ordre) latest.set(m.characterId, m);
+    }
+    return [...latest.values()];
+  })();
   const sortPeople = <T extends { matricule: string | null; character: { nom: string } }>(list: T[]): T[] =>
     [...list].sort(
       (a, b) =>
@@ -231,7 +241,7 @@ export default async function GroupePage({
           label: gr.nom,
           color: gr.color || FALLBACK_COLOR,
           people: onePerCharacter(
-            current.members.filter((m) => m.gradeId === gr.id),
+            periodMembers.filter((m) => m.gradeId === gr.id),
           ),
         })),
         {
@@ -239,7 +249,7 @@ export default async function GroupePage({
           label: g.grades.length ? "Sans grade" : "Membres",
           color: "#6E7380",
           people: onePerCharacter(
-            current.members.filter(
+            periodMembers.filter(
               (m) => !m.gradeId || !g.grades.some((gr) => gr.id === m.gradeId),
             ),
           ),
@@ -255,7 +265,7 @@ export default async function GroupePage({
   if (current && sections.length) {
     for (const sc of sections) {
       const gradeOfMember = new Map(sc.members.map((x) => [x.characterGroupeId, x.gradeId]));
-      const inSection = sortPeople(onePerCharacter(current.members.filter((m) => gradeOfMember.has(m.id))));
+      const inSection = sortPeople(onePerCharacter(periodMembers.filter((m) => gradeOfMember.has(m.id))));
       if (inSection.length === 0) continue;
       const base = sc.color || FALLBACK_COLOR;
       let rest = inSection;
@@ -277,7 +287,7 @@ export default async function GroupePage({
     }
     const without = sortPeople(
       onePerCharacter(
-        current.members.filter((m) => !sections.some((sc) => sc.members.some((x) => x.characterGroupeId === m.id))),
+        periodMembers.filter((m) => !sections.some((sc) => sc.members.some((x) => x.characterGroupeId === m.id))),
       ),
     );
     if (without.length) {
