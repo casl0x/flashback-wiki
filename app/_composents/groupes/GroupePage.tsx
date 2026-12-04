@@ -307,17 +307,20 @@ export default async function GroupePage({
             <h3 className="m-0 mt-2 border-b border-[#23262D] pb-1.5 text-[18px] font-bold text-[#ECECEE]">{r.section}</h3>
           )}
                 <div className="flex flex-wrap items-start gap-4">
-                  <div className="flex flex-[0_0_150px] flex-col pt-1.5">
-                    <span
-                      className="text-[13px] font-bold uppercase tracking-widest"
-                      style={{ color: r.color }}
-                    >
-                      {r.label}
-                    </span>
-                    <span className="text-[12px] text-[#9AA0AA]">
-                      {r.people.length} membre{r.people.length > 1 ? "s" : ""}
-                    </span>
-                  </div>
+                  {/* Pas de colonne de grade quand il n'y en a pas : juste les membres. */}
+                  {r.label !== "Membres" && (
+                    <div className="flex flex-[0_0_150px] flex-col pt-1.5">
+                      <span
+                        className="text-[13px] font-bold uppercase tracking-widest"
+                        style={{ color: r.color }}
+                      >
+                        {r.label}
+                      </span>
+                      <span className="text-[12px] text-[#9AA0AA]">
+                        {r.people.length} membre{r.people.length > 1 ? "s" : ""}
+                      </span>
+                    </div>
+                  )}
                   <div className="grid min-w-0 flex-[999_1_400px] grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5">
                     {r.people.map((m) => {
                       const dead = m.character.etatVie === "MORT";
@@ -560,7 +563,18 @@ export default async function GroupePage({
               </aside>
             )}
 
-            {sectionRanks.length > 0 ? (
+            {sectionRanks.length > 0 && g.grades.length === 0 ? (
+              // Pas de grades de service : la vue par grades n'aurait rien à montrer, on affiche les sections seules.
+              <section aria-labelledby="hier-h" className="flex flex-col gap-6">
+                <h2
+                  id="hier-h"
+                  className={cn(anton.className, "m-0 text-[28px] font-normal uppercase sm:text-[34px]")}
+                >
+                  Membres · {current.label}
+                </h2>
+                {renderRanks(sectionRanks, false)}
+              </section>
+            ) : sectionRanks.length > 0 ? (
               <ViewSwitch
                 title={`Membres · ${current.label}`}
                 grades={<div className="flex flex-col gap-6">{renderRanks(ranks, false)}</div>}
