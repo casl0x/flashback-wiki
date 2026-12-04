@@ -446,7 +446,15 @@ export default function CharacterEditor({
                   />
                 </div>
                 {/* Étage 2 : grade et numéro. */}
+                {(() => {
+                  const showGrade = !!g && (g.grades.length > 0 || !!m.gradeId);
+                  // Sans libellé de numéro, le champ n'a pas lieu d'être (sauf s'il contient déjà une valeur).
+                  const showMatricule =
+                    !!g && MATRICULE_TYPES.includes(g.type) && (!!g.matriculeLabel?.trim() || !!m.matricule);
+                  if (!showGrade && !showMatricule) return null;
+                  return (
                 <div className="flex flex-wrap items-center gap-2">
+                  {showGrade && (
                   <Select
                     aria-label="Grade"
                     value={m.gradeId ?? ""}
@@ -463,8 +471,8 @@ export default function CharacterEditor({
                       </option>
                     ))}
                   </Select>
-                  {g &&
-                    MATRICULE_TYPES.includes(g.type) &&
+                  )}
+                  {showMatricule && g &&
                     (MATRICULE_OPTIONS[g.type] ? (
                       <Select
                         aria-label={g.matriculeLabel || "Valeur"}
@@ -496,6 +504,8 @@ export default function CharacterEditor({
                       />
                     ))}
                 </div>
+                  );
+                })()}
                 {/* Étage 3 : sections du service public (plusieurs possibles). */}
                 {g && g.type === "SERVICE_PUBLIC" && g.sections.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5">
