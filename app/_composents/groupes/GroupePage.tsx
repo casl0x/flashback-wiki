@@ -296,7 +296,11 @@ export default async function GroupePage({
   }
   const gradeName = new Map(g.grades.map((gr) => [gr.id, gr.nom]));
 
-  const renderRanks = (list: Rank[], showGrade: boolean) => (
+  // Noms des sections d'un passage (pour les persos sans grade : on montre la section à la place).
+  const sectionNamesOf = (membershipId: string) =>
+    sections.filter((sc) => sc.members.some((x) => x.characterGroupeId === membershipId)).map((sc) => sc.nom);
+
+  const renderRanks = (list: Rank[], showGrade: boolean, showSections = false) => (
     <>
       {list.length === 0 && (
         <p className="m-0 text-[14px] text-[#9AA0AA]">Aucun membre sur cette version.</p>
@@ -380,6 +384,11 @@ export default async function GroupePage({
                                 </span>
                               )}
                             </span>
+                            {showSections && !m.gradeId && sectionNamesOf(m.id).length > 0 && (
+                              <span className="text-[12px] text-[#C4C7CF]">
+                                {sectionNamesOf(m.id).join(" · ")}
+                              </span>
+                            )}
                             {showGrade && m.gradeId && gradeName.get(m.gradeId) && (
                               <span className="text-[12px] text-[#C4C7CF]">
                                 {gradeName.get(m.gradeId)}
@@ -577,7 +586,7 @@ export default async function GroupePage({
             ) : sectionRanks.length > 0 ? (
               <ViewSwitch
                 title={`Membres · ${current.label}`}
-                grades={<div className="flex flex-col gap-6">{renderRanks(ranks, false)}</div>}
+                grades={<div className="flex flex-col gap-6">{renderRanks(ranks, false, true)}</div>}
                 sections={<div className="flex flex-col gap-6">{renderRanks(sectionRanks, true)}</div>}
               />
             ) : (
@@ -591,7 +600,7 @@ export default async function GroupePage({
                 >
                   {g.grades.length ? "Hiérarchie" : "Membres"} · {current.label}
                 </h2>
-                {renderRanks(ranks, false)}
+                {renderRanks(ranks, false, true)}
               </section>
             )}
           </>

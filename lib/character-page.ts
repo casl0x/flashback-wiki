@@ -374,6 +374,12 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
       select: { characterGroupeId: true, section: { select: { nom: true, color: true } }, grade: { select: { nom: true } } },
     })
     .catch(() => []);
+  const sectionsOfStep = (key: string) =>
+    sectionRows
+      .filter((x) => x.characterGroupeId === key)
+      .map((x) => ({ nom: x.section.nom, color: x.section.color, grade: x.grade?.nom ?? null }));
+  const withSections = (step: ParcoursStep | null): ParcoursStep | null =>
+    step ? { ...step, sections: sectionsOfStep(step.key) } : null;
   const parcours = sortParcours(c.groupes).map((m) => ({
     ...toStep(m),
     sections: sectionRows
@@ -393,8 +399,8 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
     locationY: c.locationY,
     versions: [...c.versions].sort(byVersion).map(toVersionTag),
     parcours,
-    currentLegal: lastStep(c.groupes, (m) => PARCOURS_TYPES.includes(m.groupe.type)),
-    currentIllegal: lastStep(c.groupes, (m) => !PARCOURS_TYPES.includes(m.groupe.type)),
+    currentLegal: withSections(lastStep(c.groupes, (m) => PARCOURS_TYPES.includes(m.groupe.type))),
+    currentIllegal: withSections(lastStep(c.groupes, (m) => !PARCOURS_TYPES.includes(m.groupe.type))),
     acteurs,
     sounds: c.sounds.map((s) => ({
       id: s.id,

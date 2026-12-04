@@ -124,7 +124,7 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
           {sides.length > 0 && (
             <div className="mt-3 flex flex-col gap-1 text-[16px] text-[#C4C7CF] sm:text-[18px]">
               {sides.map(({ step, label }) => {
-                const detail = [step.grade, step.matricule]
+                const detail = [step.grade ?? (step.sections.length ? step.sections.map((x) => x.nom).join(", ") : null), step.matricule]
                   .filter(Boolean)
                   .join(" · ");
                 return (
