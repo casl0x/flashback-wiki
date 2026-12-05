@@ -31,7 +31,7 @@ type Props = {
 };
 
 const FILTRES = [
-  { key: "tous", label: "Tous les éléments" },
+  { key: "tous", label: "Tous" },
   { key: "libres", label: "Pas encore pris" },
   { key: "miens", label: "Pris par moi" },
 ] as const;
@@ -105,16 +105,24 @@ export default async function ModerationPage({ searchParams }: Props) {
         }))}
       />
 
-      <div className="flex flex-wrap items-center gap-4">
-        <TypeFilter
-          label="Prise en charge"
-          value={filtre}
-          options={FILTRES.map((f) => ({
-            key: f.key,
-            label: f.label,
-            href: `/admin/moderation?tab=${tab}${f.key === "tous" ? "" : `&filtre=${f.key}`}${typeQ}`,
-          }))}
-        />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="flex flex-wrap gap-2">
+          {FILTRES.map((f) => (
+            <Link
+              key={f.key}
+              href={`/admin/moderation?tab=${tab}${f.key === "tous" ? "" : `&filtre=${f.key}`}${typeQ}`}
+              aria-current={f.key === filtre ? "true" : undefined}
+              className={cn(
+                "rounded-full border px-3 py-1 text-[13px] font-semibold",
+                f.key === filtre
+                  ? "border-[#2F6FEB] bg-[#1A2233] text-[#ECECEE]"
+                  : "border-[#23262D] bg-[#15171B] text-[#9AA0AA] hover:text-[#ECECEE]",
+              )}
+            >
+              {f.label}
+            </Link>
+          ))}
+        </div>
         {tab === "propositions" && (
           <TypeFilter
             label="Type"

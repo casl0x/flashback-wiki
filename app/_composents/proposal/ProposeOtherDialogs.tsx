@@ -10,6 +10,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cloudinaryUrl, CLOUDINARY_FOLDER } from "@/lib/cloudinary";
 import { GROUPE_TYPES, GROUPE_TYPE_META, type GroupeType } from "@/lib/groupe-types";
 import { detectSoundPlatform } from "@/lib/media-embed";
@@ -249,28 +256,34 @@ function RelationSelect({
   const isCustom = custom || (value !== "" && !RELATION_LABELS.includes(value));
   return (
     <div className="flex flex-col gap-2">
-      <select
-        id={id}
-        value={isCustom ? OTHER : value}
-        onChange={(e) => {
-          if (e.target.value === OTHER) {
+      <Select
+        value={isCustom ? OTHER : value || null}
+        items={[
+          ...RELATION_LABELS.map((l) => ({ value: l, label: l })),
+          { value: OTHER, label: "Autre…" },
+        ]}
+        onValueChange={(v) => {
+          if (v === OTHER) {
             setCustom(true);
             onChange("");
           } else {
             setCustom(false);
-            onChange(e.target.value);
+            onChange(v ?? "");
           }
         }}
-        className="h-10 w-full rounded-lg border border-[#25262A] bg-[#16171B] px-3 text-[14px] text-[#ECECEE] outline-none focus:border-[#2D70E9]"
       >
-        <option value="">Choisir un lien…</option>
-        {RELATION_LABELS.map((l) => (
-          <option key={l} value={l}>
-            {l}
-          </option>
-        ))}
-        <option value={OTHER}>Autre…</option>
-      </select>
+        <SelectTrigger id={id} className="w-full">
+          <SelectValue placeholder="Choisir un lien…" />
+        </SelectTrigger>
+        <SelectContent alignItemWithTrigger={false}>
+          {RELATION_LABELS.map((l) => (
+            <SelectItem key={l} value={l}>
+              {l}
+            </SelectItem>
+          ))}
+          <SelectItem value={OTHER}>Autre…</SelectItem>
+        </SelectContent>
+      </Select>
       {isCustom && (
         <Input
           aria-label="Lien personnalisé"
