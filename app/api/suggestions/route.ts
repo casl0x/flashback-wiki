@@ -44,6 +44,8 @@ export async function POST(req: Request) {
       characterId: character?.id ?? null,
       nom: text(body.nom, 200),
       groupe: text(body.groupe, 200),
+      grade: text(body.grade, 100),
+      section: text(body.section, 200),
       joueur: text(body.joueur, 200),
       lienReddif: text(body.lienReddif, 500),
       description: text(body.description),
