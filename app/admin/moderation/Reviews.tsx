@@ -212,8 +212,8 @@ export function SuggestionReview({
 
   return (
     <Shell
-      kind={d.isNew ? "NOUVEAU PERSO" : "MODIFICATION"}
-      kindColor={d.isNew ? "#8AB4FF" : "#F6B26B"}
+      kind={d.kindLabel}
+      kindColor={d.kindColor}
       title={d.title}
       meta={
         <>

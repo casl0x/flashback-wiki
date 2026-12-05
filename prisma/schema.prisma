@@ -621,6 +621,10 @@ model Suggestion {
   lienReddif  String?    @map("lien_reddif")
   // public_id Cloudinary de l'image proposée (supprimée de Cloudinary si refus).
   imageUrl    String?    @map("image_url")
+  // Type de proposition : character (fiche perso, par défaut) | relation | sound | groupe.
+  // Les données propres aux trois autres types sont dans `payload` (voir lib/suggestion-kinds.ts).
+  kind        String     @default("character")
+  payload     Json?
   status      String     @default("pending") // pending | accepted | rejected
   createdAt   DateTime   @default(now())
 

@@ -1,0 +1,98 @@
+"use client";
+
+import {
+  GroupeDialog,
+  RelationDialog,
+  SoundDialog,
+  type PickedCharacter,
+} from "@/app/_composents/proposal/ProposeOtherDialogs";
+import { CreateCharacterDialog } from "@/app/_composents/user/CreateCharacterWizard";
+import { Menu } from "@base-ui/react/menu";
+import { useUser } from "@clerk/nextjs";
+import { ChevronDown, Plus } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+
+export type ProposalKind = "character" | "relation" | "sound" | "groupe";
+
+const ITEMS: { kind: ProposalKind; title: string; text: string }[] = [
+  { kind: "character", title: "Un personnage", text: "Créer une fiche" },
+  { kind: "relation", title: "Une relation", text: "Lier deux personnages" },
+  { kind: "sound", title: "Une musique", text: "Un titre pour une fiche" },
+  { kind: "groupe", title: "Une entreprise ou un groupe", text: "Service public, gang, association…" },
+];
+
+/** Ouvre le formulaire d'un type de proposition (fenêtre montée à l'ouverture, démontée à la fermeture). */
+export function ProposalDialog({
+  kind,
+  character,
+  onClose,
+}: {
+  kind: ProposalKind;
+  character?: PickedCharacter;
+  onClose: () => void;
+}) {
+  if (kind === "character") return <CreateCharacterDialog onClose={onClose} />;
+  if (kind === "relation") return <RelationDialog onClose={onClose} character={character} />;
+  if (kind === "sound") return <SoundDialog onClose={onClose} character={character} />;
+  return <GroupeDialog onClose={onClose} />;
+}
+
+/** Menu « Proposer » : un seul point d'entrée pour tous les types de proposition. */
+export default function ProposeMenu({ className }: { className?: string }) {
+  const { isSignedIn } = useUser();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [kind, setKind] = useState<ProposalKind | null>(null);
+
+  function choose(k: ProposalKind) {
+    if (!isSignedIn) {
+      router.push(`/sign-in?redirect_url=${pathname}`);
+      return;
+    }
+    setKind(k);
+  }
+
+  return (
+    <>
+      <Menu.Root>
+        <Menu.Trigger
+          className={
+            className ??
+            "flex min-h-11 items-center gap-1.5 rounded-md border border-[#2D70E9] bg-[#1A2332] px-3.5 text-[14px] font-bold text-[#ECECEE] hover:bg-[#1F2B44]"
+          }
+        >
+          <Plus className="h-3.5 w-3.5" aria-hidden />
+          Proposer
+          <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner align="end" sideOffset={6} className="z-50">
+            <Menu.Popup className="w-72 rounded-xl border border-[#2E3036] bg-[#151316] p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.55)] outline-none">
+              {ITEMS.map((it) => (
+                <Menu.Item
+                  key={it.kind}
+                  onClick={() => choose(it.kind)}
+                  className="flex cursor-pointer flex-col gap-0.5 rounded-lg px-3 py-2 text-left outline-none data-highlighted:bg-[#1A2332]"
+                >
+                  <span className="text-[14px] font-bold text-[#ECECEE]">{it.title}</span>
+                  <span className="text-[12px] text-[#9FA5AE]">{it.text}</span>
+                </Menu.Item>
+              ))}
+              <div className="mt-1 border-t border-[#25262A] pt-1">
+                <Menu.LinkItem
+                  render={<Link href="/profil#propositions" />}
+                  className="block rounded-lg px-3 py-2 text-[13px] text-[#8AB4FF] outline-none data-highlighted:bg-[#1A2332]"
+                >
+                  Voir mes propositions →
+                </Menu.LinkItem>
+              </div>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+      {kind && <ProposalDialog kind={kind} onClose={() => setKind(null)} />}
+    </>
+  );
+}

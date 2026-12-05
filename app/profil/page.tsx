@@ -17,7 +17,7 @@ import {
 } from "@/app/_composents/user/ProfileParts";
 import ImageUpload from "@/app/_composents/admin/ImageUpload";
 import { PublishCreatorPostButton } from "@/app/_composents/user/PublishCreatorPostButton";
-import { SuggestButton } from "@/app/_composents/user/SuggestEditButton";
+import ProposeMenu from "@/app/_composents/proposal/ProposeMenu";
 import { FavoritesGrid } from "@/app/_composents/user/FavoritesGrid";
 import { invalidateProfilesCache } from "@/lib/actions";
 import { hasCreationBadge, headerBadges } from "@/lib/badge-thresholds";
@@ -79,6 +79,8 @@ type CreatorRole = {
 type Suggestion = {
   id: string;
   nom: string;
+  kindLabel: string;
+  kindColor: string;
   createdAt: string;
   status: string;
   rejectReason: string | null;
@@ -653,18 +655,7 @@ function ProfilePageContent() {
                   >
                     Mes propositions
                   </h2>
-                  <SuggestButton
-                    mode="create"
-                    renderTrigger={(onClick) => (
-                      <button
-                        onClick={onClick}
-                        className="flex min-h-11 items-center gap-1.5 rounded-md border border-[#3A3E47] px-3.5 text-[14px] font-bold text-[#ECECEE] hover:border-[#6E7380]"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                        Proposer un personnage
-                      </button>
-                    )}
-                  />
+                  <ProposeMenu />
                 </div>
 
                 {data.suggestions.length === 0 ? (
@@ -682,8 +673,14 @@ function ProfilePageContent() {
                           className="flex flex-col gap-1.5 rounded-[10px] border border-[#23262D] bg-[#15171B] px-4 py-3"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[14px] font-semibold text-[#ECECEE]">
+                            <span className="flex flex-wrap items-baseline gap-x-2 text-[14px] font-semibold text-[#ECECEE]">
                               {s.nom}
+                              <span
+                                className="text-[10px] font-bold tracking-widest"
+                                style={{ color: s.kindColor }}
+                              >
+                                {s.kindLabel}
+                              </span>
                             </span>
                             <div className="flex items-center gap-2">
                               <span className="text-[13px] text-[#9AA0AA]">

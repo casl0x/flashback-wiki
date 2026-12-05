@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { suggestionKindLabel } from "@/lib/suggestion-kinds";
 import { loadCustomBadges } from "@/lib/custom-badges";
 import { loadFavoriteItems } from "@/lib/favorite-items";
 import { versionRank } from "@/lib/version-rank";
@@ -145,7 +146,9 @@ export async function GET() {
     })),
     suggestions: suggestions.map((s) => ({
       id: s.id,
-      nom: s.character?.nom ?? s.nom ?? "Personnage",
+      nom: (s.kind === "character" ? s.character?.nom : null) ?? s.nom ?? "Personnage",
+      kindLabel: suggestionKindLabel(s).label,
+      kindColor: suggestionKindLabel(s).color,
       createdAt: s.createdAt,
       status: s.status,
       rejectReason: s.rejectReason,

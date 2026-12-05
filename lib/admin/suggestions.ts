@@ -6,8 +6,11 @@ import { invalidateWikiCache } from "@/lib/actions";
 import { computeBadges } from "@/lib/badge-thresholds";
 import { syncDiscordRoles } from "@/lib/bot-sync";
 import { logChange } from "@/lib/changelog";
+import { slugify } from "@/lib/admin/slug";
 import { parseRediffusions, prisma } from "@/lib/db";
+import { detectSoundPlatform } from "@/lib/media-embed";
 import { notifyBadgesEarned } from "@/lib/notifications";
+import type { GroupePayload, RelationPayload, SoundPayload } from "@/lib/suggestion-kinds";
 import type { Prisma, Suggestion } from "@prisma/client";
 
 /**
@@ -18,6 +21,11 @@ import type { Prisma, Suggestion } from "@prisma/client";
  * Renvoie l'id du perso touché (ou null).
  */
 export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | null> {
+  if (s.kind === "relation" || s.kind === "sound" || s.kind === "groupe") {
+    const characterId = await applyOtherSuggestion(s);
+    await creditAuthor(s);
+    return characterId;
+  }
   const [groupe, joueur] = await Promise.all([
     s.groupe
       ? prisma.groupe.findFirst({ where: { nom: { equals: s.groupe.trim(), mode: "insensitive" } } })
@@ -128,6 +136,14 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
     }
   }
 
+  await creditAuthor(s);
+
+  if (characterId) await invalidateWikiCache();
+  return characterId;
+}
+
+/** Points, compteur et badges de l'auteur d'une proposition acceptée. */
+async function creditAuthor(s: Suggestion): Promise<void> {
   if (s.clerkUserId) {
     const before = await prisma.userProfile.findUnique({
       where: { clerkUserId: s.clerkUserId },
@@ -148,7 +164,60 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
       await syncDiscordRoles(s.clerkUserId);
     }
   }
+}
 
-  if (characterId) await invalidateWikiCache();
-  return characterId;
+/** Relation, musique ou groupe : crée l'élément proposé. Renvoie le perso touché, s'il y en a un. */
+async function applyOtherSuggestion(s: Suggestion): Promise<string | null> {
+  if (s.kind === "relation") {
+    const p = s.payload as RelationPayload | null;
+    if (!p) throw new Error("Proposition de relation sans données.");
+    // Une ligne par paire (A < B) ; typeRelation décrit B pour A.
+    const aFirst = p.aId < p.bId;
+    const [a, b] = aFirst ? [p.aId, p.bId] : [p.bId, p.aId];
+    const typeRelation = aFirst ? p.label : p.inverse;
+    const typeRelationInverse = aFirst ? p.inverse : p.label;
+    await prisma.relation.upsert({
+      where: { personnageAId_personnageBId: { personnageAId: a, personnageBId: b } },
+      update: { typeRelation, typeRelationInverse },
+      create: { personnageAId: a, personnageBId: b, typeRelation, typeRelationInverse },
+    });
+    await logChange("add_relation", s.nom ?? `${p.aNom} ↔ ${p.bNom}`);
+    await invalidateWikiCache();
+    return p.aId;
+  }
+
+  if (s.kind === "sound") {
+    const p = s.payload as SoundPayload | null;
+    if (!p || !s.characterId) throw new Error("Proposition de musique sans données.");
+    const last = await prisma.sound.aggregate({
+      where: { characterId: s.characterId },
+      _max: { ordre: true },
+    });
+    await prisma.sound.create({
+      data: {
+        characterId: s.characterId,
+        titre: p.titre,
+        artiste: p.artiste,
+        url: p.url,
+        platform: detectSoundPlatform(p.url),
+        ordre: (last._max.ordre ?? -1) + 1,
+      },
+    });
+    await invalidateWikiCache();
+    return s.characterId;
+  }
+
+  const p = s.payload as GroupePayload | null;
+  if (!p || !s.nom) throw new Error("Proposition de groupe sans données.");
+  const slug = slugify(s.nom);
+  const taken = await prisma.groupe.findFirst({
+    where: { OR: [{ slug }, { nom: { equals: s.nom, mode: "insensitive" } }] },
+    select: { nom: true },
+  });
+  if (taken) throw new Error(`« ${taken.nom} » existe déjà : refuse la proposition ou fusionne à la main.`);
+  await prisma.groupe.create({
+    data: { nom: s.nom, slug, type: p.type, description: p.description, imageUrl: s.imageUrl },
+  });
+  await invalidateWikiCache();
+  return null;
 }

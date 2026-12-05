@@ -86,41 +86,39 @@ function Field({
 const labelOf = (list: { label: string; value: string }[], v: string) =>
   list.find((x) => x.value === v)?.label ?? v;
 
-interface Props {
-  /** Trigger personnalisé (ex. lien inline) ; par défaut, le bouton habituel. */
-  renderTrigger?: (onClick: () => void) => React.ReactNode;
-  triggerLabel?: string;
-  triggerClassName?: string;
+
+function readDraft(): { form: Form; imageUrl: string | null } {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw) as { form?: Form; imageUrl?: string | null };
+      return { form: { ...EMPTY, ...saved.form }, imageUrl: saved.imageUrl ?? null };
+    }
+  } catch {
+    /* brouillon illisible */
+  }
+  return { form: EMPTY, imageUrl: null };
 }
 
 /** Proposer un nouveau personnage : assistant en 3 étapes, brouillon gardé, aperçu en direct. */
-export function CreateCharacterWizard({
-  renderTrigger,
-  triggerLabel,
-  triggerClassName,
-}: Props) {
-  const { isSignedIn } = useUser();
-  const router = useRouter();
-  const pathname = usePathname();
+export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
   const toast = useToast();
 
-  const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState<Form>(EMPTY);
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  // Monté à l'ouverture seulement : on lit le brouillon une fois, côté client.
+  const [initial] = useState(readDraft);
+  const [form, setForm] = useState<Form>(initial.form);
+  const [imageUrl, setImageUrl] = useState<string | null>(initial.imageUrl);
   const [loading, setLoading] = useState(false);
   const [versions, setVersions] = useState<Version[]>([]);
   const [groupeNames, setGroupeNames] = useState<string[]>([]);
   const [playerPseudos, setPlayerPseudos] = useState<string[]>([]);
-  const [optionsLoaded, setOptionsLoaded] = useState(false);
 
   const set = (k: keyof Form, v: string) => setForm((p) => ({ ...p, [k]: v }));
   const parts = splitDescription(form.description);
 
   // Listes de suggestions : chacune se charge seule, une qui échoue n'empêche pas les autres.
-  function loadOptions() {
-    if (optionsLoaded) return;
-    setOptionsLoaded(true);
+  useEffect(() => {
     const get = (url: string) =>
       fetch(url)
         .then((r) => (r.ok ? r.json() : []))
@@ -140,11 +138,10 @@ export function CreateCharacterWizard({
           setPlayerPseudos(p.map((x: { pseudo: string }) => x.pseudo));
       },
     );
-  }
+  }, []);
 
-  // Brouillon : sauvegarde à chaque frappe, relu à l'ouverture.
+  // Brouillon : sauvegarde à chaque frappe.
   useEffect(() => {
-    if (!open) return;
     try {
       if (form.nom || form.description || form.note || imageUrl) {
         localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, imageUrl }));
@@ -152,27 +149,7 @@ export function CreateCharacterWizard({
     } catch {
       /* stockage indisponible */
     }
-  }, [open, form, imageUrl]);
-
-  function handleClick() {
-    if (!isSignedIn) {
-      router.push(`/sign-in?redirect_url=${pathname}`);
-      return;
-    }
-    try {
-      const raw = localStorage.getItem(DRAFT_KEY);
-      if (raw) {
-        const saved = JSON.parse(raw) as { form?: Form; imageUrl?: string | null };
-        setForm({ ...EMPTY, ...saved.form });
-        setImageUrl(saved.imageUrl ?? null);
-      }
-    } catch {
-      /* brouillon illisible */
-    }
-    setStep(0);
-    loadOptions();
-    setOpen(true);
-  }
+  }, [form, imageUrl]);
 
   async function submit() {
     setLoading(true);
@@ -201,9 +178,7 @@ export function CreateCharacterWizard({
       } catch {
         /* sans importance */
       }
-      setForm(EMPTY);
-      setImageUrl(null);
-      setOpen(false);
+      onClose();
       toast({
         tone: "success",
         title: "Proposition envoyée",
@@ -247,16 +222,12 @@ export function CreateCharacterWizard({
   const filled = recap.filter(([, v]) => v.trim() !== "");
 
   return (
-    <>
-      {renderTrigger ? (
-        renderTrigger(handleClick)
-      ) : (
-        <button type="button" onClick={handleClick} className={triggerClassName}>
-          {triggerLabel ?? "Proposer un personnage"}
-        </button>
-      )}
-
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog
+        open
+        onOpenChange={(o) => {
+          if (!o) onClose();
+        }}
+      >
         <DialogContent className="max-h-[92vh] max-w-3xl gap-0 overflow-hidden border-border-mid bg-[#151316] p-0 sm:max-w-3xl">
           <DialogHeader className="px-6 pb-3 pt-5">
             <DialogTitle className="text-[18px] font-semibold">
@@ -601,7 +572,7 @@ export function CreateCharacterWizard({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => (step === 0 ? setOpen(false) : setStep(step - 1))}
+              onClick={() => (step === 0 ? onClose() : setStep(step - 1))}
               className="cursor-pointer border-border-mid text-text-secondary"
             >
               {step === 0 ? "Annuler" : "Retour"}
@@ -628,6 +599,41 @@ export function CreateCharacterWizard({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+  );
+}
+
+interface Props {
+  /** Trigger personnalisé (ex. lien inline) ; par défaut, le bouton habituel. */
+  renderTrigger?: (onClick: () => void) => React.ReactNode;
+  triggerLabel?: string;
+  triggerClassName?: string;
+}
+
+/** Bouton « Proposer un personnage » : vérifie la connexion puis ouvre l'assistant. */
+export function CreateCharacterWizard({ renderTrigger, triggerLabel, triggerClassName }: Props) {
+  const { isSignedIn } = useUser();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  function handleClick() {
+    if (!isSignedIn) {
+      router.push(`/sign-in?redirect_url=${pathname}`);
+      return;
+    }
+    setOpen(true);
+  }
+
+  return (
+    <>
+      {renderTrigger ? (
+        renderTrigger(handleClick)
+      ) : (
+        <button type="button" onClick={handleClick} className={triggerClassName}>
+          {triggerLabel ?? "Proposer un personnage"}
+        </button>
+      )}
+      {open && <CreateCharacterDialog onClose={() => setOpen(false)} />}
     </>
   );
 }

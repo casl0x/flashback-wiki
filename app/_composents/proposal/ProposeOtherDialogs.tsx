@@ -1,0 +1,489 @@
+"use client";
+
+import { useToast } from "@/app/_composents/toast/ToastProvider";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { cloudinaryUrl, CLOUDINARY_FOLDER } from "@/lib/cloudinary";
+import { GROUPE_TYPES, GROUPE_TYPE_META, type GroupeType } from "@/lib/groupe-types";
+import { detectSoundPlatform } from "@/lib/media-embed";
+import { cn } from "@/lib/utils";
+import { CldUploadWidget } from "next-cloudinary";
+import { useEffect, useState } from "react";
+
+const LABEL = "text-[11px] font-bold uppercase tracking-widest text-[#8087BA]";
+const TEXTAREA =
+  "min-h-20 w-full resize-y rounded-[10px] border border-[#23232E] bg-[#1E1E2A] px-3 py-2 text-[14px] text-[#ECECEE] outline-none focus:border-[#2D70E9]";
+const PILL =
+  "rounded-full border px-3.5 py-1.5 text-[13px] transition-colors";
+
+export type PickedCharacter = { id: string; nom: string };
+
+function Field({
+  label,
+  htmlFor,
+  hint,
+  children,
+}: {
+  label: string;
+  htmlFor?: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={htmlFor} className={LABEL}>
+        {label}
+      </label>
+      {children}
+      {hint && <span className="text-[12px] text-[#9FA5AE]">{hint}</span>}
+    </div>
+  );
+}
+
+/** Fenêtre commune : titre, contenu, boutons Annuler / Envoyer. */
+function Shell({
+  title,
+  onClose,
+  onSubmit,
+  canSubmit,
+  sending,
+  submitLabel = "Envoyer",
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  onSubmit: () => void;
+  canSubmit: boolean;
+  sending: boolean;
+  submitLabel?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Dialog
+      open
+      onOpenChange={(o) => {
+        if (!o) onClose();
+      }}
+    >
+      <DialogContent className="max-h-[92vh] max-w-md overflow-y-auto border-border-mid bg-[#151316]">
+        <DialogHeader>
+          <DialogTitle className="text-[18px] font-semibold">{title}</DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-col gap-4">{children}</div>
+        <DialogFooter>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onClose}
+            className="cursor-pointer border-border-mid text-text-secondary"
+          >
+            Annuler
+          </Button>
+          <Button
+            size="sm"
+            onClick={onSubmit}
+            disabled={!canSubmit || sending}
+            className="cursor-pointer border-0 bg-accent text-white hover:bg-accent-hover"
+          >
+            {sending ? "Envoi…" : submitLabel}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Envoie une proposition ; en cas d'erreur, montre le message du serveur (ex. « existe déjà »). */
+function useSend(onClose: () => void) {
+  const toast = useToast();
+  const [sending, setSending] = useState(false);
+  async function send(body: Record<string, unknown>) {
+    setSending(true);
+    try {
+      const res = await fetch("/api/suggestions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        toast({ tone: "error", title: "Envoi impossible", text: data?.error });
+        return;
+      }
+      onClose();
+      toast({
+        tone: "success",
+        title: "Proposition envoyée",
+        text: "Un modérateur va la vérifier. Tu seras notifié du résultat.",
+        action: { label: "Voir mes propositions", href: "/profil#propositions" },
+      });
+    } catch {
+      toast({ tone: "error", title: "Envoi impossible", text: "Vérifie ta connexion et réessaie." });
+    } finally {
+      setSending(false);
+    }
+  }
+  return { send, sending };
+}
+
+/** Choix d'un personnage par recherche (nom ou pseudo du joueur). */
+function CharacterPicker({
+  id,
+  value,
+  onChange,
+  excludeId,
+  locked = false,
+}: {
+  id: string;
+  value: PickedCharacter | null;
+  onChange: (c: PickedCharacter | null) => void;
+  excludeId?: string;
+  locked?: boolean;
+}) {
+  const [q, setQ] = useState("");
+  const [results, setResults] = useState<{ id: string; nom: string; joueur: string | null }[]>([]);
+
+  useEffect(() => {
+    if (q.trim().length < 2) return;
+    const t = setTimeout(() => {
+      fetch(`/api/characters/search?q=${encodeURIComponent(q.trim())}`)
+        .then((r) => (r.ok ? r.json() : []))
+        .then((rows) => setResults(Array.isArray(rows) ? rows : []))
+        .catch(() => setResults([]));
+    }, 250);
+    return () => clearTimeout(t);
+  }, [q]);
+
+  if (value) {
+    return (
+      <div className="flex h-10 items-center justify-between rounded-[10px] border border-[#2D70E9] bg-[#18181C] px-3 text-[14px]">
+        <span className="truncate font-semibold">{value.nom}</span>
+        {!locked && (
+          <button
+            type="button"
+            onClick={() => {
+              onChange(null);
+              setQ("");
+              setResults([]);
+            }}
+            className="text-[13px] text-[#9FA5AE] underline"
+          >
+            Changer
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  const shown = q.trim().length >= 2 ? results.filter((r) => r.id !== excludeId) : [];
+  return (
+    <div className="flex flex-col gap-1">
+      <Input
+        id={id}
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Rechercher un personnage…"
+        autoComplete="off"
+      />
+      {q.trim().length >= 2 && (
+        <ul className="m-0 flex max-h-44 list-none flex-col overflow-y-auto rounded-[10px] border border-[#2E3036] bg-[#18181C] p-1">
+          {shown.length === 0 && (
+            <li className="px-3 py-2 text-[13px] text-[#9FA5AE]">Aucun personnage trouvé.</li>
+          )}
+          {shown.map((r) => (
+            <li key={r.id}>
+              <button
+                type="button"
+                onClick={() => onChange({ id: r.id, nom: r.nom })}
+                className="flex w-full items-baseline justify-between gap-2 rounded-md px-3 py-1.5 text-left text-[14px] hover:bg-[#1A2332]"
+              >
+                <span className="truncate font-semibold">{r.nom}</span>
+                {r.joueur && <span className="shrink-0 text-[12px] text-[#9FA5AE]">{r.joueur}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// ─── Relation ────────────────────────────────────────────────────────────────
+
+const RELATION_LABELS = [
+  "Ami",
+  "Collègue",
+  "Couple",
+  "Marié(e)",
+  "Ex",
+  "Père",
+  "Mère",
+  "Frère",
+  "Sœur",
+  "Fils",
+  "Fille",
+  "Cousin(e)",
+];
+
+export function RelationDialog({
+  onClose,
+  character,
+}: {
+  onClose: () => void;
+  /** Depuis une fiche : le personnage A est déjà choisi. */
+  character?: PickedCharacter;
+}) {
+  const { send, sending } = useSend(onClose);
+  const [a, setA] = useState<PickedCharacter | null>(character ?? null);
+  const [b, setB] = useState<PickedCharacter | null>(null);
+  const [label, setLabel] = useState("");
+  const [inverse, setInverse] = useState("");
+  const [note, setNote] = useState("");
+
+  const ready = !!a && !!b && label.trim() !== "";
+  return (
+    <Shell
+      title="Proposer une relation"
+      onClose={onClose}
+      sending={sending}
+      canSubmit={ready}
+      onSubmit={() =>
+        send({ kind: "relation", aId: a?.id, bId: b?.id, label, inverse, note })
+      }
+    >
+      <Field label="Personnage A" htmlFor="rel-a">
+        <CharacterPicker id="rel-a" value={a} onChange={setA} excludeId={b?.id} locked={!!character} />
+      </Field>
+      <Field label="Personnage B" htmlFor="rel-b">
+        <CharacterPicker id="rel-b" value={b} onChange={setB} excludeId={a?.id} />
+      </Field>
+      <Field label="Lien de B avec A" hint="Choisis un lien ou écris le tien.">
+        <div className="flex flex-wrap gap-2">
+          {RELATION_LABELS.map((l) => (
+            <button
+              key={l}
+              type="button"
+              aria-pressed={label === l}
+              onClick={() => setLabel(label === l ? "" : l)}
+              className={cn(
+                PILL,
+                label === l
+                  ? "border-[#2D70E9] bg-[#1A2332] font-semibold text-[#ECECEE]"
+                  : "border-[#25262A] bg-[#16171B] text-[#9FA5AE] hover:border-[#3A3E47]",
+              )}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+        <Input
+          aria-label="Autre lien"
+          value={label}
+          onChange={(e) => setLabel(e.target.value)}
+          placeholder="Autre : Beau-père, Associé…"
+        />
+      </Field>
+      {a && b && label.trim() && (
+        <div className="rounded-[10px] bg-[#18181C] px-3.5 py-2.5 text-[14px]">
+          <span className="text-[#9FA5AE]">Aperçu : </span>
+          {b.nom} <span className="text-[#8AB4FF]">est {label.trim().toLowerCase()} de</span> {a.nom}
+        </div>
+      )}
+      <Field label="Dans l’autre sens (facultatif)" htmlFor="rel-inv" hint="Ex. si B est le père de A, A est le fils de B.">
+        <Input
+          id="rel-inv"
+          value={inverse}
+          onChange={(e) => setInverse(e.target.value)}
+          placeholder="Ex. Fils"
+        />
+      </Field>
+      <Field label="Note (facultatif)" htmlFor="rel-note">
+        <textarea
+          id="rel-note"
+          className={TEXTAREA}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Où l’as-tu vu, précisions… Rien d’obligatoire."
+        />
+      </Field>
+    </Shell>
+  );
+}
+
+// ─── Musique ─────────────────────────────────────────────────────────────────
+
+const PLATFORM_LABEL: Record<string, string> = {
+  spotify: "Spotify",
+  youtube: "YouTube",
+  soundcloud: "SoundCloud",
+};
+
+export function SoundDialog({
+  onClose,
+  character,
+}: {
+  onClose: () => void;
+  character?: PickedCharacter;
+}) {
+  const { send, sending } = useSend(onClose);
+  const [c, setC] = useState<PickedCharacter | null>(character ?? null);
+  const [titre, setTitre] = useState("");
+  const [artiste, setArtiste] = useState("");
+  const [url, setUrl] = useState("");
+  const [note, setNote] = useState("");
+
+  const platform = url.trim() ? detectSoundPlatform(url.trim()) : null;
+  const validUrl = /^https?:\/\/\S+$/i.test(url.trim());
+  return (
+    <Shell
+      title="Proposer une musique"
+      onClose={onClose}
+      sending={sending}
+      canSubmit={!!c && titre.trim() !== "" && validUrl}
+      onSubmit={() => send({ kind: "sound", characterId: c?.id, titre, artiste, url, note })}
+    >
+      <Field label="Personnage" htmlFor="snd-c">
+        <CharacterPicker id="snd-c" value={c} onChange={setC} locked={!!character} />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Titre" htmlFor="snd-titre">
+          <Input id="snd-titre" value={titre} onChange={(e) => setTitre(e.target.value)} placeholder="Nom du titre" />
+        </Field>
+        <Field label="Artiste (facultatif)" htmlFor="snd-artiste">
+          <Input id="snd-artiste" value={artiste} onChange={(e) => setArtiste(e.target.value)} placeholder="Artiste" />
+        </Field>
+      </div>
+      <Field
+        label="Lien"
+        htmlFor="snd-url"
+        hint={
+          url.trim() && !validUrl
+            ? "Le lien doit commencer par https://"
+            : platform
+              ? `Plateforme détectée : ${PLATFORM_LABEL[platform] ?? "autre"}`
+              : "Spotify, YouTube ou SoundCloud."
+        }
+      >
+        <Input id="snd-url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://open.spotify.com/track/…" />
+      </Field>
+      <Field label="Note (facultatif)" htmlFor="snd-note">
+        <textarea
+          id="snd-note"
+          className={TEXTAREA}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Dans quelle scène elle passe…"
+        />
+      </Field>
+    </Shell>
+  );
+}
+
+// ─── Entreprise ou groupe ────────────────────────────────────────────────────
+
+export function GroupeDialog({ onClose }: { onClose: () => void }) {
+  const { send, sending } = useSend(onClose);
+  const [nom, setNom] = useState("");
+  const [type, setType] = useState<GroupeType>("ENTREPRISE");
+  const [description, setDescription] = useState("");
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+
+  return (
+    <Shell
+      title="Proposer une entreprise ou un groupe"
+      onClose={onClose}
+      sending={sending}
+      canSubmit={nom.trim() !== ""}
+      onSubmit={() => send({ kind: "groupe", nom, type, description, imageUrl, note })}
+    >
+      <Field label="Nom" htmlFor="grp-nom">
+        <Input id="grp-nom" value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Nom de l’entreprise ou du groupe" />
+      </Field>
+      <Field label="Type">
+        <div className="flex flex-wrap gap-2">
+          {GROUPE_TYPES.map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={type === t}
+              onClick={() => setType(t)}
+              className={cn(
+                PILL,
+                type === t
+                  ? "border-[#2D70E9] bg-[#1A2332] font-semibold text-[#ECECEE]"
+                  : "border-[#25262A] bg-[#16171B] text-[#9FA5AE] hover:border-[#3A3E47]",
+              )}
+            >
+              {GROUPE_TYPE_META[t].label}
+            </button>
+          ))}
+        </div>
+      </Field>
+      <Field label="Description (facultatif)" htmlFor="grp-desc">
+        <textarea
+          id="grp-desc"
+          className={TEXTAREA}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Ce que fait le groupe, son histoire…"
+        />
+      </Field>
+      <Field label="Logo (facultatif)" hint="Les grades, sections et catégories sont configurés par la modération après acceptation.">
+        <div className="flex items-center gap-3">
+          {imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={cloudinaryUrl(imageUrl, "w_112,h_112,c_fill")}
+              alt="Aperçu du logo"
+              className="h-14 w-14 rounded-md border border-[#25262A] object-cover"
+            />
+          ) : (
+            <div className="h-14 w-14 rounded-md border border-dashed border-[#3A3E47] bg-[#18181C]" />
+          )}
+          <CldUploadWidget
+            uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET!}
+            options={{ folder: CLOUDINARY_FOLDER }}
+            onSuccess={(result) => {
+              const info = result?.info;
+              const id =
+                typeof info === "object" && info && "public_id" in info ? String(info.public_id) : "";
+              if (id) setImageUrl(id);
+            }}
+          >
+            {({ open }) => (
+              <button
+                type="button"
+                onClick={() => open()}
+                className="rounded-md border border-[#3A3E47] px-3 py-1.5 text-[13px] font-bold text-[#ECECEE] hover:border-[#6E7380]"
+              >
+                {imageUrl ? "Changer" : "Choisir une image"}
+              </button>
+            )}
+          </CldUploadWidget>
+          {imageUrl && (
+            <button type="button" onClick={() => setImageUrl(null)} className="text-[13px] text-[#9FA5AE] underline">
+              Retirer
+            </button>
+          )}
+        </div>
+      </Field>
+      <Field label="Note (facultatif)" htmlFor="grp-note">
+        <textarea
+          id="grp-note"
+          className={TEXTAREA}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Précisions pour les modérateurs…"
+        />
+      </Field>
+    </Shell>
+  );
+}

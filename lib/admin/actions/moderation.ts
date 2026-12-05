@@ -11,6 +11,10 @@ import { clean, failure, refreshAll, type ActionResult } from "./shared";
 const label = (nom: string | null | undefined) =>
   nom ? ` pour « ${nom} »` : "";
 
+/** Nom cité dans les notifications : le perso pour une fiche, le titre (« A ↔ B », musique, groupe) sinon. */
+const titleOf = (s: { kind: string; nom: string | null; character: { nom: string } | null }) =>
+  s.kind === "character" ? (s.character?.nom ?? s.nom) : s.nom;
+
 export async function acceptSuggestion(
   id: string,
   message?: string,
@@ -26,14 +30,24 @@ export async function acceptSuggestion(
       },
       include: { character: { select: { nom: true } } },
     });
-    const characterId = await applyAcceptedSuggestion(s);
+    let characterId: string | null;
+    try {
+      characterId = await applyAcceptedSuggestion(s);
+    } catch (e) {
+      // Rien n'a été appliqué : la proposition reste à traiter.
+      await prisma.suggestion.update({
+        where: { id },
+        data: { status: "pending", reviewedAt: null, moderatorMessage: null },
+      });
+      throw e;
+    }
     // Décision prise : la conversation n'a plus lieu d'être.
     await prisma.suggestionMessage.deleteMany({ where: { suggestionId: id } });
     if (s.clerkUserId) {
       await notifyUser(
         s.clerkUserId,
         "suggestion_accepted",
-        `Ta proposition${label(s.character?.nom ?? s.nom)} a été acceptée !${clean(message) ? ` ${clean(message)}` : ""}`,
+        `Ta proposition${label(titleOf(s))} a été acceptée !${clean(message) ? ` ${clean(message)}` : ""}`,
       );
     }
     await refreshAll();
@@ -70,7 +84,7 @@ export async function rejectSuggestion(
       await notifyUser(
         s.clerkUserId,
         "suggestion_rejected",
-        `Ta proposition${label(s.character?.nom ?? s.nom)} a été refusée${clean(reason) ? ` (${clean(reason)})` : ""}.${clean(message) ? ` ${clean(message)}` : ""}`,
+        `Ta proposition${label(titleOf(s))} a été refusée${clean(reason) ? ` (${clean(reason)})` : ""}.${clean(message) ? ` ${clean(message)}` : ""}`,
       );
     }
     await refreshAll();
@@ -107,7 +121,7 @@ export async function askSuggestionDetails(
     await notifyUser(
       s.clerkUserId,
       "suggestion_question",
-      `Question sur ta proposition${label(s.character?.nom ?? s.nom)} : ${text} (réponds depuis Mes propositions)`,
+      `Question sur ta proposition${label(titleOf(s))} : ${text} (réponds depuis Mes propositions)`,
     );
     return { ok: true };
   } catch (e) {
