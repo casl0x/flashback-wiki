@@ -1,10 +1,6 @@
 "use client";
 
 import { MentionText } from "@/app/_composents/MentionText";
-import {
-  SuggestionThread,
-  type ThreadMessage,
-} from "@/app/_composents/user/SuggestionThread";
 import { useToast } from "@/app/_composents/toast/ToastProvider";
 import { BadgePill, CustomBadgePill } from "@/app/_composents/user/badges";
 import { DiscordLink } from "@/app/_composents/user/DiscordLink";
@@ -17,7 +13,7 @@ import {
 } from "@/app/_composents/user/ProfileParts";
 import ImageUpload from "@/app/_composents/admin/ImageUpload";
 import { PublishCreatorPostButton } from "@/app/_composents/user/PublishCreatorPostButton";
-import ProposeMenu from "@/app/_composents/proposal/ProposeMenu";
+import ProposalsSection, { type ProfileSuggestion } from "./ProposalsSection";
 import { FavoritesGrid } from "@/app/_composents/user/FavoritesGrid";
 import { invalidateProfilesCache } from "@/lib/actions";
 import { hasCreationBadge, headerBadges } from "@/lib/badge-thresholds";
@@ -52,7 +48,6 @@ import {
   deleteMyAccount,
   fetchMyKickAvatar,
   fetchMyTwitchAvatar,
-  replyToSuggestion,
   requestPlayerLink,
   syncMyDiscordRoles,
   updateBannerColor,
@@ -76,17 +71,7 @@ type CreatorRole = {
   type: "ARTISTE" | "EDITEUR" | "BESTOF";
   posts: CreatorPost[];
 };
-type Suggestion = {
-  id: string;
-  nom: string;
-  kindLabel: string;
-  kindColor: string;
-  createdAt: string;
-  status: string;
-  rejectReason: string | null;
-  moderatorMessage: string | null;
-  messages: ThreadMessage[];
-};
+type Suggestion = ProfileSuggestion;
 type MeData = {
   pseudo: string;
   profilePseudo: string | null;
@@ -177,12 +162,6 @@ const PROVIDER_LABELS: Record<string, string> = {
   oauth_discord: "Discord",
   oauth_google: "Google",
   oauth_github: "GitHub",
-};
-
-const SUGGESTION_STYLE: Record<string, { color: string; label: string }> = {
-  pending: { color: "#F6B26B", label: "En attente" },
-  accepted: { color: "#6EE7A0", label: "Acceptée" },
-  rejected: { color: "#FF8A8E", label: "Refusée" },
 };
 
 export default function ProfilePage() {
@@ -640,91 +619,8 @@ function ProfilePageContent() {
 
             {/* Mes propositions */}
             {tab === "propositions" && (
-              <section
-                id="propositions"
-                aria-labelledby="props-h"
-                className="flex flex-col gap-4"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2
-                    id="props-h"
-                    className={cn(
-                      anton.className,
-                      "m-0 text-[28px] uppercase tracking-[0.02em]",
-                    )}
-                  >
-                    Mes propositions
-                  </h2>
-                  <ProposeMenu />
-                </div>
-
-                {data.suggestions.length === 0 ? (
-                  <p className="rounded-[10px] border border-dashed border-[#3A3E47] px-5 py-8 text-center text-[13px] text-[#9AA0AA]">
-                    Aucune proposition envoyée pour l&apos;instant.
-                  </p>
-                ) : (
-                  <ul className="m-0 flex list-none flex-col gap-2 p-0">
-                    {data.suggestions.map((s) => {
-                      const style =
-                        SUGGESTION_STYLE[s.status] ?? SUGGESTION_STYLE.pending;
-                      return (
-                        <li
-                          key={s.id}
-                          className="flex flex-col gap-1.5 rounded-[10px] border border-[#23262D] bg-[#15171B] px-4 py-3"
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="flex flex-wrap items-baseline gap-x-2 text-[14px] font-semibold text-[#ECECEE]">
-                              {s.nom}
-                              <span
-                                className="text-[10px] font-bold tracking-widest"
-                                style={{ color: s.kindColor }}
-                              >
-                                {s.kindLabel}
-                              </span>
-                            </span>
-                            <div className="flex items-center gap-2">
-                              <span className="text-[13px] text-[#9AA0AA]">
-                                {new Date(s.createdAt).toLocaleDateString(
-                                  "fr-FR",
-                                )}
-                              </span>
-                              <span
-                                className="rounded-full border px-2 py-0.5 text-[11px] font-bold"
-                                style={{
-                                  color: style.color,
-                                  borderColor: `${style.color}60`,
-                                }}
-                              >
-                                {style.label}
-                              </span>
-                            </div>
-                          </div>
-                          {s.status === "rejected" &&
-                            (s.rejectReason || s.moderatorMessage) && (
-                              <div className="flex flex-col gap-0.5 text-[13px] text-[#C4C7CF]">
-                                {s.rejectReason && (
-                                  <span>
-                                    Motif :{" "}
-                                    <span className="text-[#FF8A8E]">
-                                      {s.rejectReason}
-                                    </span>
-                                  </span>
-                                )}
-                                {s.moderatorMessage && (
-                                  <span className="break-words">
-                                    <MentionText text={s.moderatorMessage} links />
-                                  </span>
-                                )}
-                              </div>
-                            )}
-                          {s.status === "pending" && s.messages.length > 0 && (
-                            <SuggestionConversation s={s} onSent={loadMe} />
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
+              <div className="flex flex-col gap-4">
+                <ProposalsSection suggestions={data.suggestions} onChange={loadMe} />
 
                 {data.pointEntries.length > 0 && (
                   <>
@@ -759,7 +655,7 @@ function ProfilePageContent() {
                     </ul>
                   </>
                 )}
-              </section>
+              </div>
             )}
 
             {/* Profil créateur */}
@@ -773,68 +669,6 @@ function ProfilePageContent() {
           </>
         )}
       </main>
-    </div>
-  );
-}
-
-/** Questions de la modération sur une proposition en attente, et réponse de l'auteur. */
-function SuggestionConversation({
-  s,
-  onSent,
-}: {
-  s: Suggestion;
-  onSent: () => void;
-}) {
-  const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
-  const toast = useToast();
-  const waitingForMe = s.messages[s.messages.length - 1]?.fromAdmin === true;
-
-  async function send() {
-    if (!text.trim()) return;
-    setSending(true);
-    try {
-      await replyToSuggestion(s.id, text);
-      setText("");
-      onSent();
-    } catch (err) {
-      toast({
-        tone: "error",
-        title: "Envoi impossible",
-        text: err instanceof Error ? err.message : undefined,
-      });
-    } finally {
-      setSending(false);
-    }
-  }
-
-  return (
-    <div className="flex flex-col gap-2 border-t border-[#23262D] pt-2.5">
-      <SuggestionThread messages={s.messages} viewer="author" />
-      {waitingForMe ? (
-        <div className="flex flex-col gap-2">
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            maxLength={1000}
-            rows={3}
-            aria-label="Ta réponse à la modération"
-            placeholder="Ta réponse à la modération…"
-            className="resize-y rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 py-2 text-[14px] text-[#ECECEE] placeholder-[#6E7380] outline-none focus:border-[#2F6FEB]"
-          />
-          <button
-            onClick={send}
-            disabled={sending || !text.trim()}
-            className="min-h-11 w-fit rounded-md bg-[#2F6FEB] px-4 text-[14px] font-bold text-white hover:bg-[#4A82F0] disabled:opacity-50"
-          >
-            {sending ? "Envoi…" : "Répondre"}
-          </button>
-        </div>
-      ) : (
-        <p className="m-0 text-[12px] text-[#9AA0AA]">
-          Réponse envoyée, la modération reviendra vers toi.
-        </p>
-      )}
     </div>
   );
 }

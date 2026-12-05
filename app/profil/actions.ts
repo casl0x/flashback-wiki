@@ -550,3 +550,24 @@ export async function replyToSuggestion(suggestionId: string, text: string) {
     data: { suggestionId, fromAdmin: false, text: reply },
   });
 }
+
+/**
+ * Retire une proposition en attente (la sienne). `keepImage` : on la reprend dans un brouillon,
+ * l'image envoyée doit rester sur Cloudinary.
+ */
+export async function withdrawSuggestion(suggestionId: string, keepImage = false) {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Non authentifié");
+  const s = await prisma.suggestion.findUnique({
+    where: { id: suggestionId },
+    select: { clerkUserId: true, status: true, imageUrl: true },
+  });
+  if (!s || s.clerkUserId !== userId) throw new Error("Proposition introuvable.");
+  if (s.status !== "pending") throw new Error("Cette proposition a déjà été traitée.");
+  await prisma.$transaction([
+    prisma.suggestionMessage.deleteMany({ where: { suggestionId } }),
+    prisma.moderationClaim.deleteMany({ where: { tab: "propositions", itemId: suggestionId } }),
+    prisma.suggestion.delete({ where: { id: suggestionId } }),
+  ]);
+  if (!keepImage) await cleanupReplacedImage(s.imageUrl, null);
+}

@@ -1,0 +1,82 @@
+import type { GroupePayload, RelationPayload, SoundPayload } from "@/lib/suggestion-kinds";
+import { GROUPE_TYPE_META } from "@/lib/groupe-types";
+
+export type SummaryLine = { label: string; before: string | null; after: string };
+
+const ROLE: Record<string, string> = { civil: "Civil", illegal: "Illégal" };
+const ETAT: Record<string, string> = {
+  EN_VIE: "En vie",
+  MORT: "Mort",
+  PARTI: "Parti",
+  DISPARU: "Disparu",
+  PRISON: "En prison",
+};
+
+type Sug = {
+  kind: string;
+  nom: string | null;
+  groupe: string | null;
+  grade: string | null;
+  section: string | null;
+  description: string | null;
+  role: string | null;
+  etatVie: string | null;
+  joueur: string | null;
+  versionId: string | null;
+  lienReddif: string | null;
+  imageUrl: string | null;
+  payload: unknown;
+};
+
+type Char = {
+  nom: string;
+  role: string | null;
+  etatVie: string;
+  description: string | null;
+  player: { pseudo: string } | null;
+} | null;
+
+/** Ce que la proposition change, ligne par ligne, pour « Mes propositions » (avant → après). */
+export function summarizeSuggestion(s: Sug, c: Char): SummaryLine[] {
+  const lines: SummaryLine[] = [];
+  const add = (label: string, before: string | null | undefined, after: string | null | undefined) => {
+    if (!after || (before ?? "") === after) return;
+    lines.push({ label, before: before || null, after });
+  };
+
+  if (s.kind === "relation") {
+    const p = s.payload as RelationPayload | null;
+    if (p) {
+      add(`${p.bNom} pour ${p.aNom}`, null, p.label);
+      add(`${p.aNom} pour ${p.bNom}`, null, p.inverse);
+    }
+  } else if (s.kind === "sound") {
+    const p = s.payload as SoundPayload | null;
+    if (p) {
+      add("Titre", null, p.titre);
+      add("Artiste", null, p.artiste);
+      add("Lien", null, p.url);
+    }
+  } else if (s.kind === "groupe") {
+    const p = s.payload as GroupePayload | null;
+    if (p) {
+      add("Type", null, GROUPE_TYPE_META[p.type]?.label ?? p.type);
+      add("Description", null, p.description);
+    }
+  } else {
+    add("Nom", c?.nom, s.nom);
+    add("Joueur", c?.player?.pseudo, s.joueur);
+    add("Version", null, s.versionId);
+    add("Groupe", null, s.groupe);
+    add("Grade", null, s.grade);
+    add("Section", null, s.section);
+    add("Rôle", c?.role ? ROLE[c.role] : null, s.role ? ROLE[s.role] : null);
+    add("État", c ? ETAT[c.etatVie] : null, s.etatVie ? ETAT[s.etatVie] : null);
+    add("Rediffusion", null, s.lienReddif);
+    if (s.description && s.description !== (c?.description ?? "")) {
+      lines.push({ label: "Description", before: null, after: "modifiée" });
+    }
+    if (s.imageUrl) lines.push({ label: "Image", before: null, after: "nouvelle image" });
+  }
+  return lines;
+}

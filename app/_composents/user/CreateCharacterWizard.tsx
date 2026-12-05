@@ -144,7 +144,7 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     try {
       if (form.nom || form.description || form.note || imageUrl) {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, imageUrl }));
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, imageUrl, savedAt: Date.now() }));
       }
     } catch {
       /* stockage indisponible */
