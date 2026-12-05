@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { ClaimBar } from "./ClaimBar";
+import { TypeFilter } from "./TypeFilter";
 import {
   CreationReview,
   LinkRequestReview,
@@ -123,27 +124,15 @@ export default async function ModerationPage({ searchParams }: Props) {
       </div>
 
       {tab === "propositions" && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrer par type">
-          {TYPES.map((t) => {
-            const n = typeCount(t.key);
-            const on = t.key === type;
-            return (
-              <Link
-                key={t.key}
-                href={`/admin/moderation?tab=${tab}${filtreQ}${t.key === "tous" ? "" : `&type=${t.key}`}`}
-                aria-current={on ? "true" : undefined}
-                className={cn(
-                  "rounded-full border px-3 py-1 text-[13px] font-semibold",
-                  on
-                    ? "border-[#2F6FEB] bg-[#1A2233] text-[#ECECEE]"
-                    : "border-[#23262D] bg-[#15171B] text-[#9AA0AA] hover:text-[#ECECEE]",
-                )}
-              >
-                {t.label} <span className="font-normal opacity-70">{n}</span>
-              </Link>
-            );
-          })}
-        </div>
+        <TypeFilter
+          value={type}
+          options={TYPES.map((t) => ({
+            key: t.key,
+            label: t.label,
+            count: typeCount(t.key),
+            href: `/admin/moderation?tab=${tab}${filtreQ}${t.key === "tous" ? "" : `&type=${t.key}`}`,
+          }))}
+        />
       )}
 
       {items.length === 0 ? (
