@@ -218,10 +218,9 @@ function CharacterPicker({
 // ─── Relation ────────────────────────────────────────────────────────────────
 
 const RELATION_LABELS = [
-  "Ami",
-  "Collègue",
   "Couple",
-  "Marié(e)",
+  "Mari",
+  "Femme",
   "Ex",
   "Père",
   "Mère",
@@ -231,7 +230,9 @@ const RELATION_LABELS = [
   "Fille",
   "Cousin(e)",
 ];
-const SYMMETRIC = ["Ami", "Collègue", "Couple", "Marié(e)", "Ex", "Frère", "Sœur", "Cousin(e)"];
+const SYMMETRIC = ["Couple", "Ex", "Frère", "Sœur", "Cousin(e)"];
+// Si B est le mari de A, alors A est la femme de B (et inversement).
+const COUPLE_INVERSE: Record<string, string> = { Mari: "Femme", Femme: "Mari" };
 const OTHER = "__autre";
 
 /** Liste déroulante des liens, avec « Autre… » pour saisir un lien libre. */
@@ -303,6 +304,7 @@ export function RelationDialog({
   function pickLabel(v: string) {
     setLabel(v);
     if (SYMMETRIC.includes(v)) setInverse(v);
+    else if (COUPLE_INVERSE[v]) setInverse(COUPLE_INVERSE[v]);
   }
   return (
     <Shell
