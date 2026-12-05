@@ -99,6 +99,24 @@ const GRADE_PALETTE = [
 
 let seq = 0;
 
+/**
+ * Range des lignes dans l'ordre d'un modèle : chaque ligne qui porte le nom d'un élément du modèle suit son ordre,
+ * et une ligne propre au groupe reste juste après celle qui la précédait (même règle que la synchronisation).
+ */
+function orderLikeModele<T extends { nom: string }>(rows: T[], modeleNames: string[]): T[] {
+  const norm = (x: string) => x.trim().toLowerCase();
+  const rank = new Map(modeleNames.map((n, i) => [norm(n), i]));
+  const head: T[] = [];
+  const blocks: T[][] = [];
+  for (const r of rows) {
+    if (rank.has(norm(r.nom))) blocks.push([r]);
+    else if (blocks.length) blocks[blocks.length - 1].push(r);
+    else head.push(r);
+  }
+  blocks.sort((a, b) => rank.get(norm(a[0].nom))! - rank.get(norm(b[0].nom))!);
+  return [...head, ...blocks.flat()];
+}
+
 export default function GroupeEditor({
   initial,
   backHref,
@@ -167,24 +185,28 @@ export default function GroupeEditor({
     if (!m) return;
     const have = new Set(f.grades.map((g) => g.nom.trim().toLowerCase()));
     const add = m.grades.filter((g) => !have.has(g.nom.trim().toLowerCase()));
+    const names = m.grades.map((g) => g.nom);
     if (add.length === 0) {
-      setF({ ...f, gradeModeleId: m.id });
-      setMsg({ tone: "ok", text: `Tous les grades de « ${m.nom} » sont déjà là ; groupe lié au modèle. Pense à enregistrer.` });
+      setF({ ...f, gradeModeleId: m.id, grades: orderLikeModele(f.grades, names) });
+      setMsg({ tone: "ok", text: `Tous les grades de « ${m.nom} » sont déjà là ; groupe lié au modèle, ordre du modèle repris. Pense à enregistrer.` });
       return;
     }
     setF({
       ...f,
       gradeModeleId: m.id,
-      grades: [
-        ...f.grades,
-        ...add.map((g, i) => ({
-          key: `new-${++seq}`,
-          id: null,
-          nom: g.nom,
-          color: g.color ?? GRADE_PALETTE[(f.grades.length + i) % GRADE_PALETTE.length],
-          members: 0,
-        })),
-      ],
+      grades: orderLikeModele(
+        [
+          ...f.grades,
+          ...add.map((g, i) => ({
+            key: `new-${++seq}`,
+            id: null,
+            nom: g.nom,
+            color: g.color ?? GRADE_PALETTE[(f.grades.length + i) % GRADE_PALETTE.length],
+            members: 0,
+          })),
+        ],
+        names,
+      ),
     });
     setMsg({
       tone: "ok",
@@ -222,17 +244,24 @@ export default function GroupeEditor({
     setF({
       ...f,
       sectionModeleId: m.id,
-      sections: [
-        ...completed,
-        ...add.map((g, i) => ({
-          key: `new-${++seq}`,
-          id: null,
-          nom: g.nom,
-          color: g.color ?? GRADE_PALETTE[(sections.length + i) % GRADE_PALETTE.length],
-          members: 0,
-          grades: g.grades.map((x) => ({ key: newGradeKey(), id: null, nom: x.nom, color: x.color ?? "" })),
-        })),
-      ],
+      // Sections et grades de chaque section rangés dans l'ordre du modèle.
+      sections: orderLikeModele(
+        [
+          ...completed,
+          ...add.map((g, i) => ({
+            key: `new-${++seq}`,
+            id: null,
+            nom: g.nom,
+            color: g.color ?? GRADE_PALETTE[(sections.length + i) % GRADE_PALETTE.length],
+            members: 0,
+            grades: g.grades.map((x) => ({ key: newGradeKey(), id: null, nom: x.nom, color: x.color ?? "" })),
+          })),
+        ],
+        m.sections.map((x) => x.nom),
+      ).map((sc) => {
+        const ms = m.sections.find((x) => norm(x.nom) === norm(sc.nom));
+        return ms ? { ...sc, grades: orderLikeModele(sc.grades, ms.grades.map((x) => x.nom)) } : sc;
+      }),
     });
     setMsg({
       tone: "ok",
