@@ -231,6 +231,57 @@ const RELATION_LABELS = [
   "Fille",
   "Cousin(e)",
 ];
+const SYMMETRIC = ["Ami", "Collègue", "Couple", "Marié(e)", "Ex", "Frère", "Sœur", "Cousin(e)"];
+const OTHER = "__autre";
+
+/** Liste déroulante des liens, avec « Autre… » pour saisir un lien libre. */
+function RelationSelect({
+  id,
+  value,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const [custom, setCustom] = useState(false);
+  const isCustom = custom || (value !== "" && !RELATION_LABELS.includes(value));
+  return (
+    <div className="flex flex-col gap-2">
+      <select
+        id={id}
+        value={isCustom ? OTHER : value}
+        onChange={(e) => {
+          if (e.target.value === OTHER) {
+            setCustom(true);
+            onChange("");
+          } else {
+            setCustom(false);
+            onChange(e.target.value);
+          }
+        }}
+        className="h-10 w-full rounded-lg border border-[#25262A] bg-[#16171B] px-3 text-[14px] text-[#ECECEE] outline-none focus:border-[#2D70E9]"
+      >
+        <option value="">Choisir un lien…</option>
+        {RELATION_LABELS.map((l) => (
+          <option key={l} value={l}>
+            {l}
+          </option>
+        ))}
+        <option value={OTHER}>Autre…</option>
+      </select>
+      {isCustom && (
+        <Input
+          aria-label="Lien personnalisé"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="Ex. Beau-père, Associé…"
+          autoFocus
+        />
+      )}
+    </div>
+  );
+}
 
 export function RelationDialog({
   onClose,
@@ -247,7 +298,12 @@ export function RelationDialog({
   const [inverse, setInverse] = useState("");
   const [note, setNote] = useState("");
 
-  const ready = !!a && !!b && label.trim() !== "";
+  const ready = !!a && !!b && label.trim() !== "" && inverse.trim() !== "";
+  // Liens symétriques : le sens inverse se remplit tout seul (modifiable).
+  function pickLabel(v: string) {
+    setLabel(v);
+    if (SYMMETRIC.includes(v)) setInverse(v);
+  }
   return (
     <Shell
       title="Proposer une relation"
@@ -264,46 +320,24 @@ export function RelationDialog({
       <Field label="Personnage B" htmlFor="rel-b">
         <CharacterPicker id="rel-b" value={b} onChange={setB} excludeId={a?.id} />
       </Field>
-      <Field label="Lien de B avec A" hint="Choisis un lien ou écris le tien.">
-        <div className="flex flex-wrap gap-2">
-          {RELATION_LABELS.map((l) => (
-            <button
-              key={l}
-              type="button"
-              aria-pressed={label === l}
-              onClick={() => setLabel(label === l ? "" : l)}
-              className={cn(
-                PILL,
-                label === l
-                  ? "border-[#2D70E9] bg-[#1A2332] font-semibold text-[#ECECEE]"
-                  : "border-[#25262A] bg-[#16171B] text-[#9FA5AE] hover:border-[#3A3E47]",
-              )}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
-        <Input
-          aria-label="Autre lien"
-          value={label}
-          onChange={(e) => setLabel(e.target.value)}
-          placeholder="Autre : Beau-père, Associé…"
-        />
-      </Field>
-      {a && b && label.trim() && (
+      {a && b && (
+        <>
+          <Field label={`${b.nom} est pour ${a.nom}…`} htmlFor="rel-label">
+            <RelationSelect id="rel-label" value={label} onChange={pickLabel} />
+          </Field>
+          <Field label={`${a.nom} est pour ${b.nom}…`} htmlFor="rel-inv" hint="Les deux sens sont obligatoires. Ex. si B est le père de A, A est le fils de B.">
+            <RelationSelect id="rel-inv" value={inverse} onChange={setInverse} />
+          </Field>
+        </>
+      )}
+      {a && b && label.trim() && inverse.trim() && (
         <div className="rounded-[10px] bg-[#18181C] px-3.5 py-2.5 text-[14px]">
           <span className="text-[#9FA5AE]">Aperçu : </span>
           {b.nom} <span className="text-[#8AB4FF]">est {label.trim().toLowerCase()} de</span> {a.nom}
+          <span className="text-[#6E7380]"> · </span>
+          {a.nom} <span className="text-[#8AB4FF]">est {inverse.trim().toLowerCase()} de</span> {b.nom}
         </div>
       )}
-      <Field label="Dans l’autre sens (facultatif)" htmlFor="rel-inv" hint="Ex. si B est le père de A, A est le fils de B.">
-        <Input
-          id="rel-inv"
-          value={inverse}
-          onChange={(e) => setInverse(e.target.value)}
-          placeholder="Ex. Fils"
-        />
-      </Field>
       <Field label="Note (facultatif)" htmlFor="rel-note">
         <textarea
           id="rel-note"

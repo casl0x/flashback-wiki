@@ -49,7 +49,9 @@ async function createOtherSuggestion(
     const aId = text(body.aId, 64);
     const bId = text(body.bId, 64);
     const label = text(body.label, 100);
-    if (!aId || !bId || !label) return bad("Choisis deux personnages et un type de relation.");
+    const inverse = text(body.inverse, 100);
+    if (!aId || !bId || !label || !inverse)
+      return bad("Choisis deux personnages et la relation dans les deux sens.");
     if (aId === bId) return bad("Un personnage ne peut pas être en relation avec lui-même.");
     const found = await prisma.character.findMany({
       where: { id: { in: [aId, bId] } },
@@ -64,7 +66,7 @@ async function createOtherSuggestion(
       aNom: a.nom,
       bNom: b.nom,
       label,
-      inverse: text(body.inverse, 100),
+      inverse,
     };
     const s = await prisma.suggestion.create({
       data: {
