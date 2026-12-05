@@ -58,7 +58,7 @@ export function AnnouncementCard({
           {step ? step.title : data.title}
         </h2>
         <div className="max-h-[38vh] w-full max-w-[38ch] overflow-y-auto">
-          <p className="m-0 whitespace-pre-wrap text-[14.5px] leading-relaxed text-[#C4C7CF]">
+          <p className="m-0 whitespace-pre-wrap text-left text-[14.5px] leading-relaxed text-[#C4C7CF]">
             <MentionText text={step ? step.text : data.intro} links />
           </p>
         </div>
