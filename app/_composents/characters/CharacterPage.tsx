@@ -181,7 +181,7 @@ export default function CharacterPage({
             </section>
           )}
 
-          <CharacterSounds sounds={c.sounds} />
+          <CharacterSounds sounds={c.sounds} character={{ id: c.id, nom: c.nom }} />
         </div>
 
         <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-5">

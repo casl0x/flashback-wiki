@@ -21,6 +21,7 @@ import { Info } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import CharacterAvatar from "./CharacterAvatar";
+import ProposeShortcut from "@/app/_composents/proposal/ProposeShortcut";
 import SectionTitle from "./SectionTitle";
 
 type View = "arbre" | "liste";
@@ -500,7 +501,23 @@ export default function CharacterRelations({ c }: { c: CharacterPageData }) {
   const tree = useMemo(() => buildFamilyTree(c), [c]);
   const [view, setView] = useState<View>("arbre");
 
-  if (c.relations.length === 0) return null;
+  const shortcut = (
+    <ProposeShortcut
+      kind="relation"
+      character={{ id: c.id, nom: c.nom }}
+      label="Proposer une relation"
+    />
+  );
+  if (c.relations.length === 0)
+    return (
+      <section aria-labelledby="rel-h" className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <SectionTitle id="rel-h">Relations</SectionTitle>
+          {shortcut}
+        </div>
+        <p className="m-0 text-[13px] text-[#9AA0AA]">Aucune relation pour l&apos;instant.</p>
+      </section>
+    );
 
   // Partenaires absents de l'arbre (ex, autres conjoints) et liens « autre ».
   const placed = new Set(tree?.cards.map((k) => k.key));
@@ -538,6 +555,7 @@ export default function CharacterRelations({ c }: { c: CharacterPageData }) {
             })}
           </div>
         )}
+        {shortcut}
       </div>
 
       <span className="sr-only">{sentences.join(". ")}.</span>
