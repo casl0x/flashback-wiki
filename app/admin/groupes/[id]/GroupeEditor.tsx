@@ -10,9 +10,10 @@ import {
   PageHeader,
   Panel,
   Select,
-  TextArea,
   TextInput,
+  inputCls,
 } from "@/app/_composents/admin/ui";
+import { MentionTextarea, type MentionCharacter } from "@/app/_composents/MentionTextarea";
 import {
   deleteGroupe,
   mergeGroupe,
@@ -105,6 +106,7 @@ export default function GroupeEditor({
   categories,
   modeles,
   sectionModeles,
+  characters,
   versionOptions,
 }: {
   initial: G;
@@ -115,6 +117,7 @@ export default function GroupeEditor({
   categories: Categorie[];
   modeles: Modele[];
   sectionModeles: SectionModele[];
+  characters: MentionCharacter[];
   versionOptions: VersionOption[];
 }) {
   const router = useRouter();
@@ -795,18 +798,19 @@ export default function GroupeEditor({
           )}
 
           <Panel legend="Description">
-            <TextArea
-              rows={5}
+            <MentionTextarea
               value={splitDescription(f.description).histoire}
-              onChange={(e) =>
+              onChange={(v) =>
                 setF({
                   ...f,
                   description: updateDescription(f.description, {
-                    histoire: e.target.value,
+                    histoire: v,
                   }),
                 })
               }
+              characters={characters}
               placeholder="Histoire du groupe, changements entre les versions, QG…"
+              className={`${inputCls} min-h-24 resize-y py-2.5 font-normal leading-relaxed`}
             />
             {!perVersion &&
               (f.dissous || splitDescription(f.description).dissolution) && (
@@ -814,18 +818,19 @@ export default function GroupeEditor({
                 <span className="text-[12px] font-semibold text-[#FF8A8E]">
                   Raison de la dissolution
                 </span>
-                <TextArea
-                  rows={3}
+                <MentionTextarea
                   value={splitDescription(f.description).dissolution}
-                  onChange={(e) =>
+                  onChange={(v) =>
                     setF({
                       ...f,
                       description: updateDescription(f.description, {
-                        dissolution: e.target.value,
+                        dissolution: v,
                       }),
                     })
                   }
+                  characters={characters}
                   placeholder="Pourquoi le groupe a-t-il été dissous ? (affiché sur la page du groupe)"
+                  className={`${inputCls} min-h-20 resize-y py-2.5 font-normal leading-relaxed`}
                 />
               </div>
             )}
@@ -882,11 +887,12 @@ export default function GroupeEditor({
                   label={`Description ${ficheVersion}`}
                   hint="Vide : la description générale est affichée pour cette version."
                 >
-                  <TextArea
-                    rows={4}
+                  <MentionTextarea
                     value={fiche.description}
-                    onChange={(e) => setFiche({ description: e.target.value })}
+                    onChange={(v) => setFiche({ description: v })}
+                    characters={characters}
                     placeholder="Ce qui change pour le groupe pendant cette version…"
+                    className={`${inputCls} min-h-24 resize-y py-2.5 font-normal leading-relaxed`}
                   />
                 </Field>
                 <label className="flex items-center gap-2 text-[13px] font-semibold text-[#C4C7CF]">
@@ -903,11 +909,12 @@ export default function GroupeEditor({
                     <span className="text-[12px] font-semibold text-[#FF8A8E]">
                       Raison de la dissolution
                     </span>
-                    <TextArea
-                      rows={3}
+                    <MentionTextarea
                       value={fiche.raison}
-                      onChange={(e) => setFiche({ raison: e.target.value })}
+                      onChange={(v) => setFiche({ raison: v })}
+                      characters={characters}
                       placeholder="Pourquoi le groupe a-t-il été dissous ? (affiché sur la page du groupe, pour cette version)"
+                      className={`${inputCls} min-h-20 resize-y py-2.5 font-normal leading-relaxed`}
                     />
                   </div>
                 )}

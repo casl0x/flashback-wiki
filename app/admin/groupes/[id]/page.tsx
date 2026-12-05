@@ -14,7 +14,7 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
   const { id } = await params;
   const { back } = await searchParams;
   const isNew = id === "new";
-  const [g, others, versions, categories, modeles, fiches, sections, sectionModeles] = await Promise.all([
+  const [g, others, versions, categories, modeles, fiches, sections, sectionModeles, characters] = await Promise.all([
     isNew
       ? null
       : prisma.groupe.findUnique({
@@ -60,6 +60,7 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
         select: { id: true, nom: true, sections: { orderBy: { ordre: "asc" }, select: { nom: true, color: true, grades: { orderBy: { ordre: "asc" }, select: { nom: true, color: true } } } } },
       })
       .catch(() => []),
+    prisma.character.findMany({ orderBy: { nom: "asc" }, select: { id: true, nom: true, player: { select: { pseudo: true } } } }),
   ]);
   if (!isNew && !g) notFound();
 
@@ -114,6 +115,7 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
       categories={categories}
       modeles={modeles}
       sectionModeles={sectionModeles}
+      characters={characters}
       versionOptions={[...versions]
         .sort((a, b) => versionRank(b.id) - versionRank(a.id))
         .map((v) => ({ id: v.id, color: v.color }))}
