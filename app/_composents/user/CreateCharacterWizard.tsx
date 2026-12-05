@@ -1,0 +1,633 @@
+"use client";
+
+import { useToast } from "@/app/_composents/toast/ToastProvider";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { cloudinaryUrl, CLOUDINARY_FOLDER } from "@/lib/cloudinary";
+import type { Version } from "@/lib/db";
+import { PARCOURS_TYPES } from "@/lib/groupe-types";
+import { cn, splitDescription, updateDescription } from "@/lib/utils";
+import { useUser } from "@clerk/nextjs";
+import { Check } from "lucide-react";
+import { CldUploadWidget } from "next-cloudinary";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+const ROLES = [
+  { label: "Civil", value: "civil" },
+  { label: "Illégal", value: "illegal" },
+];
+const ETATS_VIE = [
+  { label: "En vie", value: "EN_VIE" },
+  { label: "Mort", value: "MORT" },
+  { label: "Parti", value: "PARTI" },
+  { label: "Disparu", value: "DISPARU" },
+  { label: "En prison", value: "PRISON" },
+];
+const STEPS = ["Identité", "Histoire et sources", "Récapitulatif"];
+
+const EMPTY = {
+  nom: "",
+  groupe: "",
+  grade: "",
+  section: "",
+  role: "",
+  etatVie: "",
+  joueur: "",
+  versionId: "",
+  lienReddif: "",
+  description: "",
+  note: "",
+};
+type Form = typeof EMPTY;
+
+const DRAFT_KEY = "proposal-draft:new";
+const LABEL = "text-[11px] font-bold uppercase tracking-widest text-[#8087BA]";
+const TEXTAREA =
+  "min-h-20 w-full resize-y rounded-[10px] border border-[#23232E] bg-[#1E1E2A] px-3 py-2 text-[14px] text-[#ECECEE] outline-none focus:border-[#2D70E9]";
+
+function Field({
+  label,
+  htmlFor,
+  hint,
+  children,
+}: {
+  label: string;
+  htmlFor?: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={htmlFor} className={LABEL}>
+        {label}
+      </label>
+      {children}
+      {hint && <span className="text-[12px] text-[#9FA5AE]">{hint}</span>}
+    </div>
+  );
+}
+
+const labelOf = (list: { label: string; value: string }[], v: string) =>
+  list.find((x) => x.value === v)?.label ?? v;
+
+interface Props {
+  /** Trigger personnalisé (ex. lien inline) ; par défaut, le bouton habituel. */
+  renderTrigger?: (onClick: () => void) => React.ReactNode;
+  triggerLabel?: string;
+  triggerClassName?: string;
+}
+
+/** Proposer un nouveau personnage : assistant en 3 étapes, brouillon gardé, aperçu en direct. */
+export function CreateCharacterWizard({
+  renderTrigger,
+  triggerLabel,
+  triggerClassName,
+}: Props) {
+  const { isSignedIn } = useUser();
+  const router = useRouter();
+  const pathname = usePathname();
+  const toast = useToast();
+
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState(0);
+  const [form, setForm] = useState<Form>(EMPTY);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [versions, setVersions] = useState<Version[]>([]);
+  const [groupeNames, setGroupeNames] = useState<string[]>([]);
+  const [playerPseudos, setPlayerPseudos] = useState<string[]>([]);
+  const [optionsLoaded, setOptionsLoaded] = useState(false);
+
+  const set = (k: keyof Form, v: string) => setForm((p) => ({ ...p, [k]: v }));
+  const parts = splitDescription(form.description);
+
+  // Listes de suggestions : chacune se charge seule, une qui échoue n'empêche pas les autres.
+  function loadOptions() {
+    if (optionsLoaded) return;
+    setOptionsLoaded(true);
+    const get = (url: string) =>
+      fetch(url)
+        .then((r) => (r.ok ? r.json() : []))
+        .catch(() => []);
+    Promise.all([get("/api/versions"), get("/api/groupes"), get("/api/players")]).then(
+      ([v, g, p]) => {
+        if (Array.isArray(v)) setVersions(v);
+        if (Array.isArray(g))
+          setGroupeNames(
+            g
+              .filter((x: { type: string }) =>
+                (PARCOURS_TYPES as string[]).includes(x.type),
+              )
+              .map((x: { nom: string }) => x.nom),
+          );
+        if (Array.isArray(p))
+          setPlayerPseudos(p.map((x: { pseudo: string }) => x.pseudo));
+      },
+    );
+  }
+
+  // Brouillon : sauvegarde à chaque frappe, relu à l'ouverture.
+  useEffect(() => {
+    if (!open) return;
+    try {
+      if (form.nom || form.description || form.note || imageUrl) {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, imageUrl }));
+      }
+    } catch {
+      /* stockage indisponible */
+    }
+  }, [open, form, imageUrl]);
+
+  function handleClick() {
+    if (!isSignedIn) {
+      router.push(`/sign-in?redirect_url=${pathname}`);
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw) as { form?: Form; imageUrl?: string | null };
+        setForm({ ...EMPTY, ...saved.form });
+        setImageUrl(saved.imageUrl ?? null);
+      }
+    } catch {
+      /* brouillon illisible */
+    }
+    setStep(0);
+    loadOptions();
+    setOpen(true);
+  }
+
+  async function submit() {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/suggestions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nom: form.nom,
+          groupe: form.groupe,
+          grade: form.grade,
+          section: form.section,
+          description: form.description,
+          note: form.note,
+          role: form.role || null,
+          etatVie: form.etatVie || null,
+          joueur: form.joueur || null,
+          versionId: form.versionId || null,
+          lienReddif: form.lienReddif || null,
+          imageUrl,
+        }),
+      });
+      if (!res.ok) throw new Error();
+      try {
+        localStorage.removeItem(DRAFT_KEY);
+      } catch {
+        /* sans importance */
+      }
+      setForm(EMPTY);
+      setImageUrl(null);
+      setOpen(false);
+      toast({
+        tone: "success",
+        title: "Proposition envoyée",
+        text: "Un modérateur va la vérifier. Tu seras notifié du résultat.",
+        action: { label: "Voir mes propositions", href: "/profil#propositions" },
+      });
+    } catch {
+      toast({
+        tone: "error",
+        title: "Envoi impossible",
+        text: "Ton brouillon est gardé, tu peux réessayer.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const canContinue = step === 0 ? form.nom.trim().length > 0 : true;
+
+  const recap: [string, string][] = [
+    ["Nom", form.nom],
+    ["Entreprise / service public", form.groupe],
+    ["Grade", form.grade],
+    ["Section(s)", form.section],
+    ["Rôle", labelOf(ROLES, form.role)],
+    ["État de vie", labelOf(ETATS_VIE, form.etatVie)],
+    ["Joueur", form.joueur],
+    [
+      "Version",
+      versions.find((v) => v.id === form.versionId)
+        ? `${form.versionId} — ${versions.find((v) => v.id === form.versionId)?.label}`
+        : form.versionId,
+    ],
+    ["Histoire", parts.histoire],
+    ["Motif de l’incarcération", parts.prison],
+    ["Cause de la mort", parts.mort],
+    ["Lien de rediffusion", form.lienReddif],
+    ["Note", form.note],
+    ["Image", imageUrl ? "Image ajoutée" : ""],
+  ];
+  const filled = recap.filter(([, v]) => v.trim() !== "");
+
+  return (
+    <>
+      {renderTrigger ? (
+        renderTrigger(handleClick)
+      ) : (
+        <button type="button" onClick={handleClick} className={triggerClassName}>
+          {triggerLabel ?? "Proposer un personnage"}
+        </button>
+      )}
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[92vh] max-w-3xl gap-0 overflow-hidden border-border-mid bg-[#151316] p-0 sm:max-w-3xl">
+          <DialogHeader className="px-6 pb-3 pt-5">
+            <DialogTitle className="text-[18px] font-semibold">
+              Proposer un nouveau personnage
+            </DialogTitle>
+          </DialogHeader>
+
+          {/* Étapes */}
+          <ol
+            aria-label="Étapes"
+            className="m-0 flex list-none items-center gap-2 border-b border-[#25262A] px-6 pb-4"
+          >
+            {STEPS.map((label, i) => (
+              <li key={label} className="flex flex-1 items-center gap-2 last:flex-none">
+                <span
+                  aria-current={i === step ? "step" : undefined}
+                  className={cn(
+                    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold",
+                    i < step && "bg-[#14532d] text-[#7FF0B0]",
+                    i === step && "bg-accent text-white",
+                    i > step && "border border-[#3A3E47] text-[#9FA5AE]",
+                  )}
+                >
+                  {i < step ? <Check className="h-3 w-3" aria-hidden /> : i + 1}
+                </span>
+                <span
+                  className={cn(
+                    "hidden text-[13px] sm:inline",
+                    i === step ? "font-semibold text-[#ECECEE]" : "text-[#9FA5AE]",
+                  )}
+                >
+                  {label}
+                </span>
+                {i < STEPS.length - 1 && (
+                  <span
+                    className={cn(
+                      "h-0.5 flex-1",
+                      i < step ? "bg-[#14532d]" : "bg-[#2E3036]",
+                    )}
+                    aria-hidden
+                  />
+                )}
+              </li>
+            ))}
+          </ol>
+
+          <div className="grid max-h-[62vh] min-h-0 gap-0 overflow-y-auto md:grid-cols-[1fr_260px]">
+            <div className="flex flex-col gap-4 p-6">
+              {step === 0 && (
+                <>
+                  <Field label="Nom" htmlFor="cw-nom">
+                    <Input
+                      id="cw-nom"
+                      autoFocus
+                      value={form.nom}
+                      onChange={(e) => set("nom", e.target.value)}
+                      placeholder="Nom du personnage"
+                    />
+                  </Field>
+                  <Field label="Entreprise / service public" htmlFor="cw-groupe">
+                    <Input
+                      id="cw-groupe"
+                      list="cw-groupes"
+                      value={form.groupe}
+                      onChange={(e) => set("groupe", e.target.value)}
+                      placeholder="Entreprise ou service public"
+                    />
+                    <datalist id="cw-groupes">
+                      {groupeNames.map((n) => (
+                        <option key={n} value={n} />
+                      ))}
+                    </datalist>
+                  </Field>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Grade (facultatif)" htmlFor="cw-grade">
+                      <Input
+                        id="cw-grade"
+                        value={form.grade}
+                        onChange={(e) => set("grade", e.target.value)}
+                        placeholder="Ex. Lieutenant"
+                      />
+                    </Field>
+                    <Field label="Section(s) (facultatif)" htmlFor="cw-section">
+                      <Input
+                        id="cw-section"
+                        value={form.section}
+                        onChange={(e) => set("section", e.target.value)}
+                        placeholder="Ex. K-9, PA"
+                      />
+                    </Field>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Rôle">
+                      <Select value={form.role} onValueChange={(v) => set("role", v ?? "")}>
+                        <SelectTrigger className="w-full" aria-label="Rôle">
+                          <SelectValue placeholder="Rôle" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            {ROLES.map((r) => (
+                              <SelectItem key={r.value} value={r.value}>
+                                {r.label}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                    <Field label="État de vie">
+                      <Select value={form.etatVie} onValueChange={(v) => set("etatVie", v ?? "")}>
+                        <SelectTrigger className="w-full" aria-label="État de vie">
+                          <SelectValue placeholder="État" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            {ETATS_VIE.map((e) => (
+                              <SelectItem key={e.value} value={e.value}>
+                                {e.label}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Joueur" htmlFor="cw-joueur">
+                      <Input
+                        id="cw-joueur"
+                        list="cw-joueurs"
+                        value={form.joueur}
+                        onChange={(e) => set("joueur", e.target.value)}
+                        placeholder="Pseudo du joueur"
+                      />
+                      <datalist id="cw-joueurs">
+                        {playerPseudos.map((p) => (
+                          <option key={p} value={p} />
+                        ))}
+                      </datalist>
+                    </Field>
+                    <Field label="Version">
+                      <Select value={form.versionId} onValueChange={(v) => set("versionId", v ?? "")}>
+                        <SelectTrigger className="w-full" aria-label="Version">
+                          <SelectValue placeholder="Aucune" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            {versions.map((v) => (
+                              <SelectItem key={v.id} value={v.id}>
+                                {v.id} — {v.label}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                  </div>
+                </>
+              )}
+
+              {step === 1 && (
+                <>
+                  <p className="m-0 text-[13px] text-[#9FA5AE]">
+                    Rien n’est obligatoire ici. En cas de doute, un modérateur te posera la
+                    question.
+                  </p>
+                  <Field label="Histoire" htmlFor="cw-histoire">
+                    <textarea
+                      id="cw-histoire"
+                      className={TEXTAREA}
+                      value={parts.histoire}
+                      onChange={(e) =>
+                        set("description", updateDescription(form.description, { histoire: e.target.value }))
+                      }
+                      placeholder="Description du personnage"
+                    />
+                  </Field>
+                  {(form.etatVie === "PRISON" || parts.prison) && (
+                    <Field label="Motif de l’incarcération" htmlFor="cw-prison">
+                      <textarea
+                        id="cw-prison"
+                        className={TEXTAREA}
+                        value={parts.prison}
+                        onChange={(e) =>
+                          set("description", updateDescription(form.description, { prison: e.target.value }))
+                        }
+                        placeholder="Pourquoi le personnage est-il en prison ?"
+                      />
+                    </Field>
+                  )}
+                  {(form.etatVie === "MORT" || parts.mort) && (
+                    <Field label="Cause de la mort" htmlFor="cw-mort">
+                      <textarea
+                        id="cw-mort"
+                        className={TEXTAREA}
+                        value={parts.mort}
+                        onChange={(e) =>
+                          set("description", updateDescription(form.description, { mort: e.target.value }))
+                        }
+                        placeholder="Comment le personnage est-il mort ?"
+                      />
+                    </Field>
+                  )}
+                  <Field label="Lien de rediffusion (facultatif)" htmlFor="cw-lien">
+                    <Input
+                      id="cw-lien"
+                      value={form.lienReddif}
+                      onChange={(e) => set("lienReddif", e.target.value)}
+                      placeholder="https://youtube.com/…"
+                    />
+                  </Field>
+                  <Field label="Note pour les modérateurs (facultatif)" htmlFor="cw-note">
+                    <textarea
+                      id="cw-note"
+                      className={TEXTAREA}
+                      value={form.note}
+                      onChange={(e) => set("note", e.target.value)}
+                      placeholder="Relations, localisation, précisions…"
+                    />
+                  </Field>
+                  <Field label="Image (facultatif)" hint="Elle sera vérifiée par un modérateur avant d’être publiée.">
+                    <div className="flex items-center gap-3">
+                      {imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={cloudinaryUrl(imageUrl, "w_112,h_112,c_fill,g_face")}
+                          alt="Aperçu"
+                          className="h-14 w-14 rounded-md border border-[#25262A] object-cover"
+                        />
+                      ) : (
+                        <div className="h-14 w-14 rounded-md border border-dashed border-[#3A3E47] bg-[#18181C]" />
+                      )}
+                      <CldUploadWidget
+                        uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET!}
+                        options={{ folder: CLOUDINARY_FOLDER }}
+                        onSuccess={(result) => {
+                          const info = result?.info;
+                          const id =
+                            typeof info === "object" && info && "public_id" in info
+                              ? String(info.public_id)
+                              : "";
+                          if (id) setImageUrl(id);
+                        }}
+                      >
+                        {({ open: openWidget }) => (
+                          <button
+                            type="button"
+                            onClick={() => openWidget()}
+                            className="rounded-md border border-[#3A3E47] px-3 py-1.5 text-[13px] font-bold text-[#ECECEE] hover:border-[#6E7380]"
+                          >
+                            {imageUrl ? "Changer l’image" : "Choisir une image"}
+                          </button>
+                        )}
+                      </CldUploadWidget>
+                      {imageUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setImageUrl(null)}
+                          className="text-[13px] text-[#9FA5AE] underline"
+                        >
+                          Retirer
+                        </button>
+                      )}
+                    </div>
+                  </Field>
+                </>
+              )}
+
+              {step === 2 && (
+                <div className="flex flex-col gap-3">
+                  <p className="m-0 text-[13px] text-[#9FA5AE]">
+                    Relis ta proposition. Elle sera vérifiée par un modérateur avant d’être publiée.
+                  </p>
+                  <dl className="m-0 overflow-hidden rounded-[10px] border border-[#23262D]">
+                    {filled.map(([label, value]) => (
+                      <div
+                        key={label}
+                        className="grid grid-cols-[150px_1fr] gap-3 border-t border-[#23262D] px-3 py-2 first:border-t-0"
+                      >
+                        <dt className="text-[13px] font-semibold text-[#C4C7CF]">{label}</dt>
+                        <dd className="m-0 whitespace-pre-line break-words text-[13px] text-[#7FF0B0]">
+                          {value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+            </div>
+
+            {/* Aperçu en direct */}
+            <aside
+              aria-label="Aperçu"
+              className="hidden flex-col gap-3 border-l border-[#25262A] bg-[#121316] p-5 md:flex"
+            >
+              <span className={LABEL}>Aperçu de la fiche</span>
+              <div className="flex flex-col gap-3 rounded-[12px] border border-[#2E3036] bg-[#121418] p-4">
+                <div className="flex items-center gap-3">
+                  {imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={cloudinaryUrl(imageUrl, "w_104,h_104,c_fill,g_face")}
+                      alt=""
+                      className="h-13 w-13 rounded-[10px] object-cover"
+                    />
+                  ) : (
+                    <div className="h-13 w-13 rounded-[10px] bg-[#23262D]" />
+                  )}
+                  <div className="min-w-0">
+                    <div className="truncate text-[15px] font-semibold text-[#ECECEE]">
+                      {form.nom || "Nom du personnage"}
+                    </div>
+                    <div className="truncate text-[13px] text-[#9FA5AE]">
+                      {[labelOf(ROLES, form.role), form.joueur && `joué par ${form.joueur}`]
+                        .filter(Boolean)
+                        .join(" · ") || "—"}
+                    </div>
+                  </div>
+                </div>
+                {[
+                  ["Groupe", form.groupe],
+                  ["Grade", form.grade],
+                  ["Section", form.section],
+                  ["État", labelOf(ETATS_VIE, form.etatVie)],
+                  ["Version", form.versionId],
+                ]
+                  .filter(([, v]) => v)
+                  .map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-3 border-t border-[#23262D] pt-2 text-[13px]">
+                      <span className="text-[#9FA5AE]">{k}</span>
+                      <span className="text-right font-semibold text-[#ECECEE]">{v}</span>
+                    </div>
+                  ))}
+              </div>
+              <span className="text-[12px] text-[#9FA5AE]">
+                Ton brouillon est gardé automatiquement sur cet appareil.
+              </span>
+            </aside>
+          </div>
+
+          <DialogFooter className="flex-row items-center justify-between border-t border-[#25262A] px-6 py-4 sm:justify-between">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => (step === 0 ? setOpen(false) : setStep(step - 1))}
+              className="cursor-pointer border-border-mid text-text-secondary"
+            >
+              {step === 0 ? "Annuler" : "Retour"}
+            </Button>
+            {step < STEPS.length - 1 ? (
+              <Button
+                size="sm"
+                disabled={!canContinue}
+                onClick={() => setStep(step + 1)}
+                className="cursor-pointer border-0 bg-accent text-white hover:bg-accent-hover"
+              >
+                Continuer
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                onClick={submit}
+                disabled={loading || !form.nom.trim()}
+                className="cursor-pointer border-0 bg-accent text-white hover:bg-accent-hover"
+              >
+                {loading ? "Envoi…" : "Envoyer la proposition"}
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

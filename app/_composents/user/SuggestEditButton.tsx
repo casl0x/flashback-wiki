@@ -1,4 +1,5 @@
 "use client";
+import { CreateCharacterWizard } from "@/app/_composents/user/CreateCharacterWizard";
 import { PARCOURS_TYPES } from "@/lib/groupe-types";
 import { useToast } from "@/app/_composents/toast/ToastProvider";
 import { Button } from "@/components/ui/button";
@@ -67,7 +68,24 @@ const ETATS_VIE = [
   { label: "En prison", value: "PRISON" },
 ];
 
-export function SuggestButton({
+/**
+ * Création : l'assistant en 3 étapes. Modification : la fiche a son propre mode
+ * proposition (ProposeEditButton), cette modale ne sert plus que de secours.
+ */
+export function SuggestButton(props: SuggestButtonProps) {
+  if (props.mode === "create") {
+    return (
+      <CreateCharacterWizard
+        renderTrigger={props.renderTrigger}
+        triggerLabel={props.triggerLabel}
+        triggerClassName={props.triggerClassName}
+      />
+    );
+  }
+  return <SuggestEditDialog {...props} />;
+}
+
+function SuggestEditDialog({
   mode,
   character,
   renderTrigger,
