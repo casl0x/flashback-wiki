@@ -26,13 +26,22 @@ import {
 export const dynamic = "force-dynamic";
 
 type Props = {
-  searchParams: Promise<{ tab?: string; id?: string; filtre?: string }>;
+  searchParams: Promise<{ tab?: string; id?: string; filtre?: string; type?: string }>;
 };
 
 const FILTRES = [
   { key: "tous", label: "Tous" },
   { key: "libres", label: "Pas encore pris" },
   { key: "miens", label: "Pris par moi" },
+] as const;
+
+const TYPES = [
+  { key: "tous", label: "Tous les types" },
+  { key: "modification", label: "Modifications" },
+  { key: "nouveau", label: "Nouveaux persos" },
+  { key: "relation", label: "Relations" },
+  { key: "musique", label: "Musiques" },
+  { key: "groupe", label: "Entreprises et groupes" },
 ] as const;
 
 export default async function ModerationPage({ searchParams }: Props) {
@@ -47,10 +56,18 @@ export default async function ModerationPage({ searchParams }: Props) {
     : "propositions";
   const [counts, allItems] = await Promise.all([countPending(level), loadQueue(tab)]);
   const filtre = FILTRES.some((f) => f.key === sp.filtre) ? sp.filtre! : "tous";
-  const items = allItems.filter((i) =>
+  // Le filtre par type n'existe que pour les propositions.
+  const type =
+    tab === "propositions" && TYPES.some((t) => t.key === sp.type) ? sp.type! : "tous";
+  const byClaim = allItems.filter((i) =>
     filtre === "libres" ? !i.claim : filtre === "miens" ? i.claim?.userId === userId : true,
   );
-  const fq = filtre === "tous" ? "" : `&filtre=${filtre}`;
+  const items = byClaim.filter((i) => type === "tous" || i.type === type);
+  const typeCount = (k: string) =>
+    k === "tous" ? byClaim.length : byClaim.filter((i) => i.type === k).length;
+  const fq = `${filtre === "tous" ? "" : `&filtre=${filtre}`}${type === "tous" ? "" : `&type=${type}`}`;
+  const typeQ = type === "tous" ? "" : `&type=${type}`;
+  const filtreQ = filtre === "tous" ? "" : `&filtre=${filtre}`;
 
   const selectedId = items.some((i) => i.id === sp.id) ? sp.id! : items[0]?.id;
   const idx = items.findIndex((i) => i.id === selectedId);
@@ -91,7 +108,7 @@ export default async function ModerationPage({ searchParams }: Props) {
         {FILTRES.map((f) => (
           <Link
             key={f.key}
-            href={`/admin/moderation?tab=${tab}${f.key === "tous" ? "" : `&filtre=${f.key}`}`}
+            href={`/admin/moderation?tab=${tab}${f.key === "tous" ? "" : `&filtre=${f.key}`}${typeQ}`}
             aria-current={f.key === filtre ? "true" : undefined}
             className={cn(
               "rounded-full border px-3 py-1 text-[13px] font-semibold",
@@ -104,6 +121,30 @@ export default async function ModerationPage({ searchParams }: Props) {
           </Link>
         ))}
       </div>
+
+      {tab === "propositions" && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrer par type">
+          {TYPES.map((t) => {
+            const n = typeCount(t.key);
+            const on = t.key === type;
+            return (
+              <Link
+                key={t.key}
+                href={`/admin/moderation?tab=${tab}${filtreQ}${t.key === "tous" ? "" : `&type=${t.key}`}`}
+                aria-current={on ? "true" : undefined}
+                className={cn(
+                  "rounded-full border px-3 py-1 text-[13px] font-semibold",
+                  on
+                    ? "border-[#2F6FEB] bg-[#1A2233] text-[#ECECEE]"
+                    : "border-[#23262D] bg-[#15171B] text-[#9AA0AA] hover:text-[#ECECEE]",
+                )}
+              >
+                {t.label} <span className="font-normal opacity-70">{n}</span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
 
       {items.length === 0 ? (
         <Empty>

@@ -78,6 +78,8 @@ export type QueueItem = {
   title: string;
   author: string;
   createdAt: string;
+  /** Proposition : type pour le filtre (modification, nouveau, relation, musique, groupe). */
+  type?: string;
   /** Proposition : l'auteur a répondu à une question, en attente d'une suite côté admin. */
   replied?: boolean;
   /** Admin qui s'en occupe (null = pas encore pris en charge). */
@@ -128,6 +130,16 @@ async function loadQueueItems(tab: ModTab, take: number): Promise<QueueItem[]> {
       id: r.id,
       tab,
       replied: r.messages[0] ? !r.messages[0].fromAdmin : false,
+      type:
+        r.kind === "relation"
+          ? "relation"
+          : r.kind === "sound"
+            ? "musique"
+            : r.kind === "groupe"
+              ? "groupe"
+              : r.characterId
+                ? "modification"
+                : "nouveau",
       kind: suggestionKindLabel(r).label,
       color: suggestionKindLabel(r).color,
       title: (r.kind === "character" ? r.character?.nom : null) ?? r.nom ?? "Sans nom",
