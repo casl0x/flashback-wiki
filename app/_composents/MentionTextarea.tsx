@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Character } from "@/lib/db";
 
 // Le minimum utile pour proposer une mention : un Character complet convient.
@@ -19,6 +19,22 @@ type Props = {
 };
 
 type Trigger = { start: number; query: string };
+
+// Groupes mentionnables : chargés une seule fois (liste publique) à la première frappe de « @ ».
+type GroupeOption = { slug: string; nom: string };
+let groupesCache: Promise<GroupeOption[]> | null = null;
+function loadGroupes(): Promise<GroupeOption[]> {
+  groupesCache ??= fetch("/api/groupes")
+    .then((r) => (r.ok ? r.json() : []))
+    .then((list: { slug: string; nom: string }[]) => list.map((g) => ({ slug: g.slug, nom: g.nom })))
+    .catch(() => {
+      groupesCache = null;
+      return [];
+    });
+  return groupesCache;
+}
+
+type Suggestion = { key: string; nom: string; insertId: string; hint?: string | null; groupe?: boolean };
 
 // Cherche un « @mot » juste avant le curseur (le @ doit être en début de
 // texte ou précédé d'un espace / retour à la ligne).
@@ -69,10 +85,21 @@ export function MentionTextarea({
   const [trigger, setTrigger] = useState<Trigger | null>(null);
   const [active, setActive] = useState(0);
 
-  const suggestions = useMemo(() => {
+  const [groupes, setGroupes] = useState<GroupeOption[]>([]);
+  const wantsGroupes = trigger !== null;
+  useEffect(() => {
+    if (!wantsGroupes) return;
+    let alive = true;
+    loadGroupes().then((g) => alive && setGroupes(g));
+    return () => {
+      alive = false;
+    };
+  }, [wantsGroupes]);
+
+  const suggestions = useMemo<Suggestion[]>(() => {
     if (!trigger) return [];
     const q = trigger.query.toLowerCase();
-    return characters
+    const chars: Suggestion[] = characters
       .filter((c) => {
         const pseudo = c.player?.pseudo ?? "";
         return (
@@ -81,19 +108,24 @@ export function MentionTextarea({
           pseudo.toLowerCase().includes(q)
         );
       })
-      .slice(0, 8);
-  }, [trigger, characters]);
+      .map((c) => ({ key: c.id, nom: c.nom, insertId: c.id, hint: c.player?.pseudo }));
+    const grps: Suggestion[] = groupes
+      .filter((g) => !q || g.nom.toLowerCase().includes(q))
+      .map((g) => ({ key: `g:${g.slug}`, nom: g.nom, insertId: `g:${g.slug}`, hint: "Groupe", groupe: true }));
+    // Les groupes dont le nom commence par la saisie passent avant les persos qui la contiennent seulement.
+    return [...grps.filter((g) => q && g.nom.toLowerCase().startsWith(q)), ...chars, ...grps.filter((g) => !q || !g.nom.toLowerCase().startsWith(q))].slice(0, 8);
+  }, [trigger, characters, groupes]);
 
   function refresh(el: HTMLTextAreaElement) {
     setTrigger(findTrigger(el.value, el.selectionStart));
     setActive(0);
   }
 
-  function pick(c: MentionCharacter) {
+  function pick(c: Suggestion) {
     const el = ref.current;
     if (!trigger || !el) return;
     const caret = el.selectionStart;
-    const insert = `@[${c.nom}](${c.id}) `;
+    const insert = `@[${c.nom}](${c.insertId}) `;
     const next = value.slice(0, trigger.start) + insert + value.slice(caret);
     onChange(next);
     setTrigger(null);
@@ -269,7 +301,7 @@ export function MentionTextarea({
       {trigger && suggestions.length > 0 && (
         <ul className="absolute left-0 top-full z-20 mt-1 max-h-60 w-72 overflow-auto rounded-lg border border-[#3A3E47] bg-[#14161B] py-1 shadow-lg">
           {suggestions.map((c, i) => (
-            <li key={c.id}>
+            <li key={c.key}>
               <button
                 type="button"
                 // mouseDown pour agir avant le blur du textarea
@@ -282,9 +314,11 @@ export function MentionTextarea({
                 }`}
               >
                 <span>{c.nom}</span>
-                {c.player?.pseudo && (
-                  <span className="text-[11px] text-[#9AA0AA]">
-                    {c.player.pseudo}
+                {c.hint && (
+                  <span
+                    className={`text-[11px] ${c.groupe ? "rounded bg-[#23262D] px-1.5 font-bold uppercase tracking-wide text-[#8AB4FF]" : "text-[#9AA0AA]"}`}
+                  >
+                    {c.hint}
                   </span>
                 )}
               </button>

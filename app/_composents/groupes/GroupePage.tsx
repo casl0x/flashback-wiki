@@ -19,7 +19,8 @@ import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
-import ViewSwitch from "./ViewSwitch";
+import { Fragment } from "react";
+import MembersView from "./MembersView";
 import { notFound, permanentRedirect } from "next/navigation";
 
 
@@ -231,7 +232,7 @@ export default async function GroupePage({
           (matriculeOf(b.matricule) ? Number(b.matricule) || 9999 : 9999) ||
         a.character.nom.localeCompare(b.character.nom, "fr"),
     );
-  type Rank = { key: string; label: string; color: string; people: typeof g.members; section?: string };
+  type Rank = { key: string; label: string; color: string; people: typeof g.members; section?: string; plain?: boolean };
 
   // Hiérarchie de la période : une rangée par grade (ordre défini dans l'admin), puis « Sans grade ».
   const ranks: Rank[] = current
@@ -247,6 +248,7 @@ export default async function GroupePage({
         {
           key: NONE,
           label: g.grades.length ? "Sans grade" : "Membres",
+          plain: g.grades.length === 0,
           color: "#6E7380",
           people: onePerCharacter(
             periodMembers.filter(
@@ -279,6 +281,7 @@ export default async function GroupePage({
         sectionRanks.push({
           key: `${sc.id}-none`,
           label: sc.grades.length ? "Sans grade" : "Membres",
+          plain: sc.grades.length === 0,
           color: base,
           people: rest,
           section: sc.nom,
@@ -291,10 +294,15 @@ export default async function GroupePage({
       ),
     );
     if (without.length) {
-      sectionRanks.push({ key: NONE, label: "Membres", color: "#6E7380", people: without, section: "Sans section" });
+      sectionRanks.push({ key: NONE, label: "Membres", plain: true, color: "#6E7380", people: without, section: "Sans section" });
     }
   }
   const gradeName = new Map(g.grades.map((gr) => [gr.id, gr.nom]));
+
+  // « Ancien » : le joueur ne joue plus ce perso (mort, parti, disparu, prison) ou il a quitté le groupe.
+  const isFormer = (m: (typeof g.members)[number]) => m.character.etatVie !== "EN_VIE" || hasLeft(m);
+  const formerCount = periodMembers.filter(isFormer).length;
+  const HIDE_FORMER = "group-data-[anciens=off]/m:hidden";
 
   // Noms des sections d'un passage (pour les persos sans grade : on montre la section à la place).
   const sectionNamesOf = (membershipId: string) =>
@@ -305,14 +313,26 @@ export default async function GroupePage({
       {list.length === 0 && (
         <p className="m-0 text-[14px] text-[#9AA0AA]">Aucun membre sur cette version.</p>
       )}
-      {list.map((r, idx) => (
-        <div key={r.key} className="flex flex-col gap-3">
+      {list.map((r, idx) => {
+        const allFormer = r.people.every(isFormer);
+        // Titre de section : masqué avec l'interrupteur éteint quand toutes les rangées de la section sont d'anciens.
+        const sectionAllFormer =
+          !!r.section && list.filter((x) => x.section === r.section).every((x) => x.people.every(isFormer));
+        return (
+        <Fragment key={r.key}>
           {r.section && r.section !== list[idx - 1]?.section && (
-            <h3 className="m-0 mt-2 border-b border-[#23262D] pb-1.5 text-[18px] font-bold text-[#ECECEE]">{r.section}</h3>
+            <h3
+              className={cn(
+                "m-0 mt-2 border-b border-[#23262D] pb-1.5 text-[18px] font-bold text-[#ECECEE]",
+                sectionAllFormer && HIDE_FORMER,
+              )}
+            >
+              {r.section}
+            </h3>
           )}
-                <div className="flex flex-wrap items-start gap-4">
+                <div className={cn("flex flex-wrap items-start gap-4", allFormer && HIDE_FORMER)}>
                   {/* Pas de colonne de grade quand il n'y en a pas : juste les membres. */}
-                  {r.label !== "Membres" && (
+                  {!r.plain && (
                     <div className="flex flex-[0_0_150px] flex-col pt-1.5">
                       <span
                         className="text-[13px] font-bold uppercase tracking-widest"
@@ -330,7 +350,7 @@ export default async function GroupePage({
                       const dead = m.character.etatVie === "MORT";
                       // Grisé s'il n'est pas en vie (mort, parti, disparu, prison) ou a quitté le groupe ;
                       // seule la croix reste réservée aux morts.
-                      const faded = m.character.etatVie !== "EN_VIE" || hasLeft(m);
+                      const faded = isFormer(m);
                       const matricule = matriculeOf(m.matricule);
                       // Court : dans le rond ; long : sous le nom (le rond garde la photo).
                       const shortMatricule = matricule.length > 0 && matricule.length <= 4;
@@ -340,7 +360,7 @@ export default async function GroupePage({
                           href={`/personnages/${m.character.id}`}
                           className={cn(
                             "flex min-h-16 items-center gap-3 rounded-[10px] border border-l-[3px] border-[#23262D] px-3 py-2.5 hover:bg-[#1A1D23]",
-                            faded ? "bg-[#131316] opacity-50 hover:opacity-80" : "bg-[#15171B]",
+                            faded ? cn("bg-[#131316] opacity-50 hover:opacity-80", HIDE_FORMER) : "bg-[#15171B]",
                           )}
                           style={{ borderLeftColor: r.color }}
                         >
@@ -410,8 +430,9 @@ export default async function GroupePage({
                     })}
                   </div>
                 </div>
-        </div>
-      ))}
+        </Fragment>
+        );
+      })}
     </>
   );
 
@@ -572,37 +593,22 @@ export default async function GroupePage({
               </aside>
             )}
 
-            {sectionRanks.length > 0 && g.grades.length === 0 ? (
-              // Pas de grades de service : la vue par grades n'aurait rien à montrer, on affiche les sections seules.
-              <section aria-labelledby="hier-h" className="flex flex-col gap-6">
-                <h2
-                  id="hier-h"
-                  className={cn(anton.className, "m-0 text-[28px] font-normal uppercase sm:text-[34px]")}
-                >
-                  Membres · {current.label}
-                </h2>
-                {renderRanks(sectionRanks, false)}
-              </section>
-            ) : sectionRanks.length > 0 ? (
-              <ViewSwitch
-                title={`Membres · ${current.label}`}
-                grades={<div className="flex flex-col gap-6">{renderRanks(ranks, false, true)}</div>}
-                sections={<div className="flex flex-col gap-6">{renderRanks(sectionRanks, true)}</div>}
-              />
-            ) : (
-              <section aria-labelledby="hier-h" className="flex flex-col gap-6">
-                <h2
-                  id="hier-h"
-                  className={cn(
-                    anton.className,
-                    "m-0 text-[28px] font-normal uppercase sm:text-[34px]",
-                  )}
-                >
-                  {g.grades.length ? "Hiérarchie" : "Membres"} · {current.label}
-                </h2>
-                {renderRanks(ranks, false, true)}
-              </section>
-            )}
+            <MembersView
+              key={current.id}
+              title={`${g.grades.length ? "Hiérarchie" : "Membres"} · ${current.label}`}
+              grades={
+                sectionRanks.length > 0 && g.grades.length === 0 ? null : (
+                  <div className="flex flex-col gap-6">{renderRanks(ranks, false, true)}</div>
+                )
+              }
+              sections={
+                sectionRanks.length > 0 ? (
+                  <div className="flex flex-col gap-6">{renderRanks(sectionRanks, true)}</div>
+                ) : null
+              }
+              formerCount={formerCount}
+              defaultFormer={formerCount > 0 && formerCount === periodMembers.length}
+            />
           </>
         )}
       </main>
