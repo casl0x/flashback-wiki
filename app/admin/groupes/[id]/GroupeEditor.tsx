@@ -72,6 +72,7 @@ type G = {
   matriculeLabel: string;
   categorieId: string | null;
   grades: Grade[];
+  gradeModeleId: string | null; // modèle de grades lié (ses changements se répercutent ici)
   sections: Section[] | null; // null : tables absentes (migration non appliquée)
 };
 type Fiche = { description: string; dissous: boolean; raison: string };
@@ -133,7 +134,7 @@ export default function GroupeEditor({
   const dirty = JSON.stringify(f) !== JSON.stringify(initial);
 
   const setGrades = (grades: Grade[]) => setF({ ...f, grades });
-  const [modeleId, setModeleId] = useState("");
+  const [modeleId, setModeleId] = useState(initial.gradeModeleId ?? "");
   const perVersion = f.fiches !== null;
   // Version affichée dans le panneau « Par version » : la plus récente qui a déjà une fiche, sinon la plus récente.
   const [ficheVersion, setFicheVersion] = useState(
@@ -158,29 +159,35 @@ export default function GroupeEditor({
     }
     setF({ ...f, fiches });
   };
-  const modelesFor = modeles.filter((m) => !m.type || m.type === f.type);
+  const modelesFor = modeles.filter((m) => !m.type || m.type === f.type || m.id === f.gradeModeleId);
+  const linkedModele = modeles.find((m) => m.id === f.gradeModeleId) ?? null;
   const applyModele = () => {
     const m = modeles.find((x) => x.id === modeleId);
     if (!m) return;
     const have = new Set(f.grades.map((g) => g.nom.trim().toLowerCase()));
     const add = m.grades.filter((g) => !have.has(g.nom.trim().toLowerCase()));
     if (add.length === 0) {
-      setMsg({ tone: "ok", text: `Tous les grades de « ${m.nom} » sont déjà là.` });
+      setF({ ...f, gradeModeleId: m.id });
+      setMsg({ tone: "ok", text: `Tous les grades de « ${m.nom} » sont déjà là ; groupe lié au modèle. Pense à enregistrer.` });
       return;
     }
-    setGrades([
-      ...f.grades,
-      ...add.map((g, i) => ({
-        key: `new-${++seq}`,
-        id: null,
-        nom: g.nom,
-        color: g.color ?? GRADE_PALETTE[(f.grades.length + i) % GRADE_PALETTE.length],
-        members: 0,
-      })),
-    ]);
+    setF({
+      ...f,
+      gradeModeleId: m.id,
+      grades: [
+        ...f.grades,
+        ...add.map((g, i) => ({
+          key: `new-${++seq}`,
+          id: null,
+          nom: g.nom,
+          color: g.color ?? GRADE_PALETTE[(f.grades.length + i) % GRADE_PALETTE.length],
+          members: 0,
+        })),
+      ],
+    });
     setMsg({
       tone: "ok",
-      text: `${add.length} grade(s) ajouté(s) depuis « ${m.nom} ». Pense à enregistrer.`,
+      text: `${add.length} grade(s) ajouté(s) depuis « ${m.nom} », groupe lié au modèle. Pense à enregistrer.`,
     });
   };
   const [sModeleId, setSModeleId] = useState("");
@@ -251,6 +258,7 @@ export default function GroupeEditor({
           nom: g.nom,
           color: g.color || null,
         })),
+        gradeModeleId: f.gradeModeleId,
         sections:
           f.sections && f.type === "SERVICE_PUBLIC"
             ? f.sections.map((g) => ({
@@ -554,10 +562,22 @@ export default function GroupeEditor({
                     ))}
                   </Select>
                   <Button disabled={!modeleId} onClick={applyModele}>
-                    Appliquer
+                    {modeleId && modeleId === f.gradeModeleId ? "Compléter" : "Appliquer et lier"}
                   </Button>
+                  {linkedModele && (
+                    <Button
+                      onClick={() => {
+                        setF({ ...f, gradeModeleId: null });
+                        setModeleId("");
+                      }}
+                    >
+                      Délier
+                    </Button>
+                  )}
                   <span className="w-full text-[12px] text-[#9AA0AA]">
-                    Ajoute seulement les grades qui manquent, sans en retirer.
+                    {linkedModele
+                      ? `Lié à « ${linkedModele.nom} » : ses changements (ajout, renommage, suppression, ordre) se répercutent sur ces grades. Les grades ajoutés ici restent propres au groupe.`
+                      : "Ajoute les grades qui manquent, sans en retirer, et lie le groupe au modèle pour qu’il suive ses changements."}
                   </span>
                 </div>
               )}

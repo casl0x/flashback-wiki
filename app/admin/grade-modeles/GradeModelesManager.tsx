@@ -17,13 +17,14 @@ import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-type Grade = { key: string; nom: string; color: string };
+type Grade = { key: string; id: string | null; nom: string; color: string };
 type Modele = {
   key: string;
   id: string | null;
   nom: string;
   type: "" | GroupeType;
   grades: Grade[];
+  groupes: string[]; // groupes liés non dissous (lecture seule)
 };
 
 // Mêmes couleurs par défaut que l'éditeur de groupe, du plus haut au plus bas.
@@ -69,11 +70,17 @@ export default function GradeModelesManager({ initial }: { initial: Modele[] }) 
           id: m.id,
           nom: m.nom,
           type: m.type || null,
-          grades: m.grades.map((g) => ({ nom: g.nom, color: g.color || null })),
+          grades: m.grades.map((g) => ({ id: g.id, nom: g.nom, color: g.color || null })),
         })),
       );
       if (!r.ok) return setMsg({ tone: "error", text: r.error });
-      setMsg({ tone: "ok", text: "Modèles enregistrés." });
+      const synced = r.data.synced;
+      setMsg({
+        tone: "ok",
+        text: synced.length
+          ? `Modèles enregistrés. Groupes mis à jour : ${synced.join(" ; ")}.`
+          : "Modèles enregistrés.",
+      });
       router.refresh();
     });
 
@@ -148,6 +155,12 @@ export default function GradeModelesManager({ initial }: { initial: Modele[] }) 
                   ))}
                 </Select>
               </div>
+
+              {m.groupes.length > 0 && (
+                <p className="m-0 text-[12px] text-[#9AA0AA]">
+                  Groupes liés : {m.groupes.join(", ")}
+                </p>
+              )}
 
               <div className="flex flex-col gap-2">
                 {m.grades.length === 0 && (
@@ -228,6 +241,7 @@ export default function GradeModelesManager({ initial }: { initial: Modele[] }) 
                         ...m.grades,
                         {
                           key: `new-${++seq}`,
+                          id: null,
                           nom: "",
                           color: GRADE_PALETTE[m.grades.length % GRADE_PALETTE.length],
                         },
@@ -248,7 +262,7 @@ export default function GradeModelesManager({ initial }: { initial: Modele[] }) 
           onClick={() =>
             setModeles([
               ...modeles,
-              { key: `new-${++seq}`, id: null, nom: "", type: "", grades: [] },
+              { key: `new-${++seq}`, id: null, nom: "", type: "", grades: [], groupes: [] },
             ])
           }
         >
@@ -261,8 +275,9 @@ export default function GradeModelesManager({ initial }: { initial: Modele[] }) 
           Annuler
         </Button>
         <span className="text-[12px] text-[#9AA0AA]">
-          Du plus haut au plus bas. Un modèle se copie dans un groupe depuis son
-          éditeur : le changer ici n’affecte pas les groupes déjà créés.
+          Du plus haut au plus bas. Un modèle s’applique à un groupe depuis son
+          éditeur ; les groupes liés (non dissous) suivent ensuite ses changements.
+          Un grade retiré reste dans les groupes où des persos l’ont encore.
         </span>
       </div>
     </div>

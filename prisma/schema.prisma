@@ -418,6 +418,11 @@ model Groupe {
   categorieId String?          @map("categorie_id")
   categorie   GroupeCategorie? @relation(fields: [categorieId], references: [id], onDelete: SetNull)
 
+  // Modèle de grades lié : ses modifications (ajout, renommage, suppression, ordre) se répercutent
+  // sur les grades du groupe tant qu'il n'est pas dissous.
+  gradeModeleId String?      @map("grade_modele_id")
+  gradeModele   GradeModele? @relation(fields: [gradeModeleId], references: [id], onDelete: SetNull)
+
   members    CharacterGroupe[]
   grades     GroupeGrade[]
   sections   GroupeSection[]
@@ -471,9 +476,14 @@ model GroupeGrade {
   groupeId String @map("groupe_id")
   groupe   Groupe @relation(fields: [groupeId], references: [id], onDelete: Cascade)
 
+  // Grade du modèle lié dont celui-ci provient (vide : grade propre au groupe).
+  modeleItemId String?          @map("modele_item_id")
+  modeleItem   GradeModeleItem? @relation(fields: [modeleItemId], references: [id], onDelete: SetNull)
+
   members CharacterGroupe[]
 
   @@unique([groupeId, nom])
+  @@index([modeleItemId])
   @@map("groupe_grades")
 }
 
@@ -511,11 +521,11 @@ model GroupeSectionGrade {
 }
 
 model CharacterGroupeSection {
-  characterGroupeId String           @map("character_groupe_id")
-  characterGroupe   CharacterGroupe  @relation(fields: [characterGroupeId], references: [id], onDelete: Cascade)
-  sectionId         String           @map("section_id")
-  section           GroupeSection    @relation(fields: [sectionId], references: [id], onDelete: Cascade)
-  gradeId           String?          @map("grade_id")
+  characterGroupeId String              @map("character_groupe_id")
+  characterGroupe   CharacterGroupe     @relation(fields: [characterGroupeId], references: [id], onDelete: Cascade)
+  sectionId         String              @map("section_id")
+  section           GroupeSection       @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  gradeId           String?             @map("grade_id")
   grade             GroupeSectionGrade? @relation(fields: [gradeId], references: [id], onDelete: SetNull)
 
   @@id([characterGroupeId, sectionId])
@@ -533,12 +543,12 @@ model SectionModele {
 }
 
 model SectionModeleItem {
-  id       String        @id @default(cuid())
+  id       String               @id @default(cuid())
   nom      String
   color    String?
-  ordre    Int           @default(0)
-  modeleId String        @map("modele_id")
-  modele   SectionModele @relation(fields: [modeleId], references: [id], onDelete: Cascade)
+  ordre    Int                  @default(0)
+  modeleId String               @map("modele_id")
+  modele   SectionModele        @relation(fields: [modeleId], references: [id], onDelete: Cascade)
   grades   SectionModeleGrade[]
 
   @@index([modeleId])
@@ -693,14 +703,16 @@ model PollVote {
   @@unique([userId, optionId])
 }
 
-// Modèles de grades : listes de grades réutilisables, copiées dans un groupe depuis l'éditeur de groupe.
+// Modèles de grades : listes de grades réutilisables, appliquées à un groupe depuis l'éditeur de groupe.
+// Un groupe appliquant un modèle y reste lié : les modifications du modèle se répercutent sur ses grades.
 // `type` (facultatif) sert à ne proposer un modèle que pour les groupes de ce type.
 model GradeModele {
-  id     String            @id @default(cuid())
-  nom    String            @unique
-  type   GroupeType?
-  ordre  Int               @default(0)
-  grades GradeModeleItem[]
+  id      String            @id @default(cuid())
+  nom     String            @unique
+  type    GroupeType?
+  ordre   Int               @default(0)
+  grades  GradeModeleItem[]
+  groupes Groupe[]
 
   @@map("grade_modeles")
 }
@@ -714,6 +726,8 @@ model GradeModeleItem {
   modeleId String      @map("modele_id")
   modele   GradeModele @relation(fields: [modeleId], references: [id], onDelete: Cascade)
 
+  groupeGrades GroupeGrade[]
+
   @@index([modeleId])
   @@map("grade_modele_items")
 }
@@ -725,20 +739,20 @@ enum LoreKind {
 
 // Lore : événements marquants du serveur, rangés par version (page Explorer > Lore).
 model LoreEvent {
-  id      String   @id @default(cuid())
+  id        String   @id @default(cuid())
   // EVENT : événement de la frise (résumé, clips, liens). TEXT : bloc de texte mis en forme
   // (lore hors gameplay), affiché dans la version sans point de frise ni clips.
-  kind    LoreKind @default(EVENT)
-  titre   String
-  resume  String   @default("")
+  kind      LoreKind @default(EVENT)
+  titre     String
+  resume    String   @default("")
   // Texte des blocs TEXT : Markdown léger (voir LoreText).
-  contenu String?
+  contenu   String?
   // Événement majeur : mis en avant sur la page publique.
-  major   Boolean @default(false)
+  major     Boolean  @default(false)
   // Position dans sa version (du plus ancien au plus récent).
-  ordre   Int     @default(0)
+  ordre     Int      @default(0)
   // Clips à revoir, dans l'ordre d'affichage : [{ url, titre }] (titre optionnel).
-  clips   Json    @default("[]")
+  clips     Json     @default("[]")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 

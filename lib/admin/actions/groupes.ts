@@ -14,6 +14,7 @@ import {
   type GroupeStatut,
   type GroupeType,
 } from "@/lib/groupe-types";
+import { matchGradesToModele } from "@/lib/admin/grade-modele-sync";
 import { clean, failure, refreshAll, type ActionResult } from "./shared";
 
 export type GradeInput = { id: string | null; nom: string; color: string | null };
@@ -41,6 +42,7 @@ export type GroupeInput = {
   matriculeLabel: string | null; // services publics ; vide = valeur seule
   categorieId: string | null; // ignoré pour le type GROUPE
   grades: GradeInput[]; // du plus haut au plus bas
+  gradeModeleId: string | null; // modèle de grades lié : ses changements se répercutent sur les grades
   sections: SectionInput[] | null; // services publics ; null : tables absentes ou autre type (on n'y touche pas)
 };
 
@@ -65,6 +67,13 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
         if (gn.some((n) => !n)) return { ok: false, error: `Chaque grade de la section « ${sc.nom} » doit avoir un nom.` };
         if (new Set(gn).size !== gn.length) return { ok: false, error: `Deux grades de la section « ${sc.nom} » portent le même nom.` };
       }
+    }
+
+    const modeleItems = input.gradeModeleId
+      ? await prisma.gradeModeleItem.findMany({ where: { modeleId: input.gradeModeleId }, select: { id: true, nom: true } })
+      : [];
+    if (input.gradeModeleId && !(await prisma.gradeModele.findUnique({ where: { id: input.gradeModeleId }, select: { id: true } }))) {
+      return { ok: false, error: "Modèle de grades introuvable." };
     }
 
     if (input.statut && !GROUPE_STATUTS.includes(input.statut)) return { ok: false, error: "Statut inconnu." };
@@ -109,6 +118,7 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
       color: clean(input.color),
       description: clean(input.description),
       imageUrl: clean(input.imageUrl),
+      gradeModeleId: input.gradeModeleId,
     };
 
     const previousImage = id
@@ -118,6 +128,17 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
     const saved = await prisma.$transaction(async (tx) => {
       const g = id ? await tx.groupe.update({ where: { id }, data }) : await tx.groupe.create({ data });
 
+      // Lien de chaque grade avec le modèle : lien existant gardé, sinon rapprochement par nom.
+      const currentLinks = new Map(
+        (id ? await tx.groupeGrade.findMany({ where: { groupeId: id }, select: { id: true, modeleItemId: true } }) : []).map(
+          (x) => [x.id, x.modeleItemId],
+        ),
+      );
+      const links = matchGradesToModele(
+        input.grades.map((gr) => ({ nom: gr.nom, currentItemId: gr.id ? (currentLinks.get(gr.id) ?? null) : null })),
+        modeleItems,
+      );
+
       const keep = input.grades.filter((x) => x.id).map((x) => x.id!);
       await tx.groupeGrade.deleteMany({ where: { groupeId: g.id, id: { notIn: keep } } });
       // Renommage en deux temps pour éviter les collisions de nom uniques.
@@ -125,7 +146,7 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
         await tx.groupeGrade.update({ where: { id: gr.id! }, data: { nom: `__tmp_${gr.id}` } });
       }
       for (const [i, gr] of input.grades.entries()) {
-        const gradeData = { nom: gr.nom.trim(), color: clean(gr.color), ordre: i };
+        const gradeData = { nom: gr.nom.trim(), color: clean(gr.color), ordre: i, modeleItemId: links[i] };
         if (gr.id) await tx.groupeGrade.update({ where: { id: gr.id }, data: gradeData });
         else await tx.groupeGrade.create({ data: { ...gradeData, groupeId: g.id } });
       }
