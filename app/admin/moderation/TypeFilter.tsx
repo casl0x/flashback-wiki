@@ -2,14 +2,22 @@
 
 import { useRouter } from "next/navigation";
 
-type Option = { key: string; label: string; count: number; href: string };
+type Option = { key: string; label: string; count?: number; href: string };
 
 /** Filtre par type : une liste déroulante qui change l'adresse (le filtrage se fait côté serveur). */
-export function TypeFilter({ options, value }: { options: Option[]; value: string }) {
+export function TypeFilter({
+  label,
+  options,
+  value,
+}: {
+  label: string;
+  options: Option[];
+  value: string;
+}) {
   const router = useRouter();
   return (
     <label className="flex items-center gap-2 text-[13px] text-[#9AA0AA]">
-      Type
+      {label}
       <select
         value={value}
         onChange={(e) => {
@@ -20,7 +28,7 @@ export function TypeFilter({ options, value }: { options: Option[]; value: strin
       >
         {options.map((o) => (
           <option key={o.key} value={o.key}>
-            {o.label} ({o.count})
+            {o.count === undefined ? o.label : `${o.label} (${o.count})`}
           </option>
         ))}
       </select>
