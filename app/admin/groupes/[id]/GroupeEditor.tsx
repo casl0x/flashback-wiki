@@ -73,6 +73,7 @@ type G = {
   categorieId: string | null;
   grades: Grade[];
   gradeModeleId: string | null; // modèle de grades lié (ses changements se répercutent ici)
+  sectionModeleId: string | null; // modèle de sections lié (services publics)
   sections: Section[] | null; // null : tables absentes (migration non appliquée)
 };
 type Fiche = { description: string; dissous: boolean; raison: string };
@@ -190,30 +191,53 @@ export default function GroupeEditor({
       text: `${add.length} grade(s) ajouté(s) depuis « ${m.nom} », groupe lié au modèle. Pense à enregistrer.`,
     });
   };
-  const [sModeleId, setSModeleId] = useState("");
+  const [sModeleId, setSModeleId] = useState(initial.sectionModeleId ?? "");
+  const linkedSectionModele = sectionModeles.find((m) => m.id === f.sectionModeleId) ?? null;
   const sections = f.sections ?? [];
   const setSections = (next: Section[]) => setF({ ...f, sections: next });
   const applySectionModele = () => {
     const m = sectionModeles.find((x) => x.id === sModeleId);
     if (!m) return;
-    const have = new Set(sections.map((g) => g.nom.trim().toLowerCase()));
-    const add = m.sections.filter((g) => !have.has(g.nom.trim().toLowerCase()));
-    if (add.length === 0) {
-      setMsg({ tone: "ok", text: `Toutes les sections de « ${m.nom} » sont déjà là.` });
-      return;
-    }
-    setSections([
-      ...sections,
-      ...add.map((g, i) => ({
-        key: `new-${++seq}`,
-        id: null,
-        nom: g.nom,
-        color: g.color ?? GRADE_PALETTE[(sections.length + i) % GRADE_PALETTE.length],
-        members: 0,
-        grades: g.grades.map((x) => ({ key: newGradeKey(), id: null, nom: x.nom, color: x.color ?? "" })),
-      })),
-    ]);
-    setMsg({ tone: "ok", text: `${add.length} section(s) ajoutée(s) depuis « ${m.nom} ». Pense à enregistrer.` });
+    const norm = (x: string) => x.trim().toLowerCase();
+    const have = new Set(sections.map((g) => norm(g.nom)));
+    const add = m.sections.filter((g) => !have.has(norm(g.nom)));
+    // Sections déjà présentes : on y ajoute les grades du modèle qui manquent.
+    let gradesAdded = 0;
+    const completed = sections.map((sc) => {
+      const ms = m.sections.find((x) => norm(x.nom) === norm(sc.nom));
+      if (!ms) return sc;
+      const haveG = new Set(sc.grades.map((x) => norm(x.nom)));
+      const missing = ms.grades.filter((x) => !haveG.has(norm(x.nom)));
+      gradesAdded += missing.length;
+      return missing.length
+        ? {
+            ...sc,
+            grades: [
+              ...sc.grades,
+              ...missing.map((x) => ({ key: newGradeKey(), id: null, nom: x.nom, color: x.color ?? "" })),
+            ],
+          }
+        : sc;
+    });
+    setF({
+      ...f,
+      sectionModeleId: m.id,
+      sections: [
+        ...completed,
+        ...add.map((g, i) => ({
+          key: `new-${++seq}`,
+          id: null,
+          nom: g.nom,
+          color: g.color ?? GRADE_PALETTE[(sections.length + i) % GRADE_PALETTE.length],
+          members: 0,
+          grades: g.grades.map((x) => ({ key: newGradeKey(), id: null, nom: x.nom, color: x.color ?? "" })),
+        })),
+      ],
+    });
+    setMsg({
+      tone: "ok",
+      text: `${add.length} section(s) et ${gradesAdded} grade(s) ajouté(s) depuis « ${m.nom} », service lié au modèle. Pense à enregistrer.`,
+    });
   };
   const moveSection = (i: number, to: number) => {
     if (to < 0 || to >= sections.length) return;
@@ -259,6 +283,7 @@ export default function GroupeEditor({
           color: g.color || null,
         })),
         gradeModeleId: f.gradeModeleId,
+        sectionModeleId: f.sectionModeleId,
         sections:
           f.sections && f.type === "SERVICE_PUBLIC"
             ? f.sections.map((g) => ({
@@ -719,10 +744,22 @@ export default function GroupeEditor({
                       ))}
                     </Select>
                     <Button disabled={!sModeleId} onClick={applySectionModele}>
-                      Appliquer
+                      {sModeleId && sModeleId === f.sectionModeleId ? "Compléter" : "Appliquer et lier"}
                     </Button>
+                    {linkedSectionModele && (
+                      <Button
+                        onClick={() => {
+                          setF({ ...f, sectionModeleId: null });
+                          setSModeleId("");
+                        }}
+                      >
+                        Délier
+                      </Button>
+                    )}
                     <span className="w-full text-[12px] text-[#9AA0AA]">
-                      Ajoute seulement les sections qui manquent, sans en retirer.
+                      {linkedSectionModele
+                        ? `Lié à « ${linkedSectionModele.nom} » : ses changements (ajout, renommage, suppression, ordre, grades de section) se répercutent sur ces sections. Les sections et grades ajoutés ici restent propres au service.`
+                        : "Ajoute les sections et grades qui manquent, sans en retirer, et lie le service au modèle pour qu’il suive ses changements."}
                     </span>
                   </div>
                 )}

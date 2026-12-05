@@ -422,6 +422,9 @@ model Groupe {
   // sur les grades du groupe tant qu'il n'est pas dissous.
   gradeModeleId String?      @map("grade_modele_id")
   gradeModele   GradeModele? @relation(fields: [gradeModeleId], references: [id], onDelete: SetNull)
+  // Modèle de sections lié (services publics) : ses changements se répercutent sur les sections du groupe.
+  sectionModeleId String?        @map("section_modele_id")
+  sectionModele   SectionModele? @relation(fields: [sectionModeleId], references: [id], onDelete: SetNull)
 
   members    CharacterGroupe[]
   grades     GroupeGrade[]
@@ -497,9 +500,14 @@ model GroupeSection {
   groupeId String @map("groupe_id")
   groupe   Groupe @relation(fields: [groupeId], references: [id], onDelete: Cascade)
 
+  // Section du modèle d'où elle vient (suivi des renommages, ajouts, suppressions du modèle).
+  modeleItemId String?            @map("modele_item_id")
+  modeleItem   SectionModeleItem? @relation(fields: [modeleItemId], references: [id], onDelete: SetNull)
+
   members CharacterGroupeSection[]
   grades  GroupeSectionGrade[]
 
+  @@index([modeleItemId])
   @@unique([groupeId, nom])
   @@map("groupe_sections")
 }
@@ -514,8 +522,12 @@ model GroupeSectionGrade {
   sectionId String        @map("section_id")
   section   GroupeSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
 
+  modeleGradeId String?              @map("modele_grade_id")
+  modeleGrade   SectionModeleGrade?  @relation(fields: [modeleGradeId], references: [id], onDelete: SetNull)
+
   members CharacterGroupeSection[]
 
+  @@index([modeleGradeId])
   @@unique([sectionId, nom])
   @@map("groupe_section_grades")
 }
@@ -538,6 +550,7 @@ model SectionModele {
   nom      String              @unique
   ordre    Int                 @default(0)
   sections SectionModeleItem[]
+  groupes  Groupe[]
 
   @@map("section_modeles")
 }
@@ -550,6 +563,7 @@ model SectionModeleItem {
   modeleId String               @map("modele_id")
   modele   SectionModele        @relation(fields: [modeleId], references: [id], onDelete: Cascade)
   grades   SectionModeleGrade[]
+  sections GroupeSection[]
 
   @@index([modeleId])
   @@map("section_modele_items")
@@ -562,6 +576,7 @@ model SectionModeleGrade {
   ordre  Int               @default(0)
   itemId String            @map("item_id")
   item   SectionModeleItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  sectionGrades GroupeSectionGrade[]
 
   @@index([itemId])
   @@map("section_modele_grades")

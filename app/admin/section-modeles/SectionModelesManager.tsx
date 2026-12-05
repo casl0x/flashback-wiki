@@ -12,12 +12,13 @@ import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-type Section = { key: string; nom: string; color: string; grades: SectionGradeRow[] };
+type Section = { key: string; id: string | null; nom: string; color: string; grades: SectionGradeRow[] };
 type Modele = {
   key: string;
   id: string | null;
   nom: string;
   sections: Section[];
+  groupes: string[]; // services liés non dissous (lecture seule)
 };
 
 // Mêmes couleurs par défaut que l'éditeur de groupe, du plus haut au plus bas.
@@ -63,14 +64,21 @@ export default function SectionModelesManager({ initial }: { initial: Modele[] }
           id: m.id,
           nom: m.nom,
           sections: m.sections.map((g) => ({
+            id: g.id,
             nom: g.nom,
             color: g.color || null,
-            grades: g.grades.map((x) => ({ nom: x.nom, color: x.color || null })),
+            grades: g.grades.map((x) => ({ id: x.id ?? null, nom: x.nom, color: x.color || null })),
           })),
         })),
       );
       if (!r.ok) return setMsg({ tone: "error", text: r.error });
-      setMsg({ tone: "ok", text: "Modèles enregistrés." });
+      const synced = r.data.synced;
+      setMsg({
+        tone: "ok",
+        text: synced.length
+          ? `Modèles enregistrés. Services mis à jour : ${synced.join(" ; ")}.`
+          : "Modèles enregistrés.",
+      });
       router.refresh();
     });
 
@@ -130,6 +138,10 @@ export default function SectionModelesManager({ initial }: { initial: Modele[] }
                   className="min-w-40 flex-[1_1_180px]"
                 />
               </div>
+
+              {m.groupes.length > 0 && (
+                <p className="m-0 text-[12px] text-[#9AA0AA]">Services liés : {m.groupes.join(", ")}</p>
+              )}
 
               <div className="flex flex-col gap-2">
                 {m.sections.length === 0 && (
@@ -216,6 +228,7 @@ export default function SectionModelesManager({ initial }: { initial: Modele[] }
                         ...m.sections,
                         {
                           key: `new-${++seq}`,
+                          id: null,
                           nom: "",
                           color: SECTION_PALETTE[m.sections.length % SECTION_PALETTE.length],
                           grades: [],
@@ -237,7 +250,7 @@ export default function SectionModelesManager({ initial }: { initial: Modele[] }
           onClick={() =>
             setModeles([
               ...modeles,
-              { key: `new-${++seq}`, id: null, nom: "", sections: [] },
+              { key: `new-${++seq}`, id: null, nom: "", sections: [], groupes: [] },
             ])
           }
         >
@@ -250,7 +263,7 @@ export default function SectionModelesManager({ initial }: { initial: Modele[] }
           Annuler
         </Button>
         <span className="text-[12px] text-[#9AA0AA]">
-          Un modèle se copie dans un groupe depuis l’éditeur du service : le changer ici n’affecte pas les groupes déjà créés.
+          Un modèle s’applique à un service depuis son éditeur ; les services liés (non dissous) suivent ensuite ses changements, grades de section compris. Une section ou un grade retiré reste dans les services où des persos l’ont encore.
         </span>
       </div>
     </div>
