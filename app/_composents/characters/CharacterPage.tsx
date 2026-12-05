@@ -1,8 +1,13 @@
 import { MentionText } from "@/app/_composents/MentionText";
 import { InlineNotice } from "@/app/_composents/notice/InlineNotice";
-import { SuggestButton } from "@/app/_composents/user/SuggestEditButton";
+import ProposalBar from "@/app/_composents/proposal/ProposalBar";
+import ProposalPanel from "@/app/_composents/proposal/ProposalPanel";
+import {
+  ProposalProvider,
+  type ProposalInitial,
+} from "@/app/_composents/proposal/ProposalProvider";
+import ProposeEditButton from "@/app/_composents/proposal/ProposeEditButton";
 import type { CharacterPageData } from "@/lib/character-page";
-import type { Character } from "@/lib/db";
 import { splitDescription } from "@/lib/utils";
 import { Lock, Skull } from "lucide-react";
 import { Suspense } from "react";
@@ -18,30 +23,32 @@ import OwnCharacterEditor from "./OwnCharacterEditor";
 import { RediffusionRow, RediffusionRowFallback } from "./RediffusionRow";
 import SectionTitle from "./SectionTitle";
 
-/** Forme attendue par le bouton « Proposer une modification » (ancien type Character). */
-function toSuggestCharacter(c: CharacterPageData): Character {
+/** Valeurs de départ du mode proposition : ce que la fiche affiche aujourd'hui. */
+function toProposalInitial(c: CharacterPageData): ProposalInitial {
+  const parts = splitDescription(c.description);
+  const last = c.parcours.at(-1);
   return {
-    id: c.id,
-    nom: c.nom,
-    role: c.role,
-    groupes: c.parcours.map((p) => p.groupe),
-    description: c.description,
-    lienReddifs: c.lienReddifs,
-    imageUrl: c.imageUrl,
-    playerId: c.player?.id ?? null,
-    versionId: c.versions.at(-1)?.id ?? null,
-    createdAt: "",
-    etatVie: c.etatVie,
-    player: c.player
-      ? {
-          id: c.player.id,
-          pseudo: c.player.pseudo,
-          stream: false,
-          chaines: c.player.chaines.map((ch) => ch.url),
-          reseaux: c.player.reseaux,
-          badges: c.player.badges,
-        }
-      : null,
+    description: c.description ?? "",
+    values: {
+      nom: c.nom,
+      // Parcours en ordre chronologique : le dernier est l'actuel.
+      groupe: last?.groupe.nom ?? "",
+      grade: "",
+      section: "",
+      role: c.role ?? "",
+      etatVie: c.etatVie,
+      joueur: c.player?.pseudo ?? "",
+      versionId: c.versions.at(-1)?.id ?? "",
+      lienReddif: "",
+      histoire: parts.histoire,
+      prison: parts.prison,
+      mort: parts.mort,
+    },
+    // Un grade / une section proposés s'ajoutent : on montre l'actuel sous le champ.
+    current: {
+      grade: last?.grade ?? "",
+      section: last?.sections.map((x) => x.nom).join(", ") ?? "",
+    },
   };
 }
 
@@ -60,6 +67,7 @@ export default function CharacterPage({
   const firstName = c.nom.split(/\s+/)[0];
 
   return (
+    <ProposalProvider characterId={c.id} initial={toProposalInitial(c)}>
     <div className="min-h-full bg-[#0E0F12] text-[15px] leading-normal text-[#ECECEE]">
       <CharacterHero c={c} />
 
@@ -68,6 +76,8 @@ export default function CharacterPage({
           <ActeurSwitch acteurs={c.acteurs} />
 
           <CharacterUserNotices characterId={c.id} />
+
+          <ProposalPanel />
 
           {isOwner && (
             <OwnCharacterEditor
@@ -90,9 +100,7 @@ export default function CharacterPage({
               tone="info"
               action={{
                 render: (
-                  <SuggestButton
-                    mode="edit"
-                    character={toSuggestCharacter(c)}
+                  <ProposeEditButton
                     triggerLabel="propose-la"
                     triggerClassName="font-semibold underline text-[#8AB4FF]"
                   />
@@ -180,7 +188,7 @@ export default function CharacterPage({
           {c.player && <PlayerPanel player={c.player} />}
           {c.player && <OtherCharacters player={c.player} />}
           <div className="flex justify-center rounded-lg border border-dashed border-[#3A3E47] p-3">
-            <SuggestButton mode="edit" character={toSuggestCharacter(c)} />
+            <ProposeEditButton />
           </div>
         </aside>
 
@@ -191,6 +199,8 @@ export default function CharacterPage({
           </Suspense>
         </div>
       </div>
+      <ProposalBar />
     </div>
+    </ProposalProvider>
   );
 }
