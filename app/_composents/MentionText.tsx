@@ -57,7 +57,7 @@ function render(text: string, links: boolean, depth = 0): React.ReactNode[] {
       nodes.push(
         <Link
           key={key}
-          href={`/personnages/${id}`}
+          href={id.startsWith("g:") ? `/groupes/${id.slice(2)}` : `/personnages/${id}`}
           className="text-accent hover:underline font-medium"
         >
           {nom}
