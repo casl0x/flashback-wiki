@@ -9,7 +9,10 @@ export default async function AdminGradeModeles() {
   const modeles = await prisma.gradeModele
     .findMany({
       orderBy: [{ ordre: "asc" }, { nom: "asc" }],
-      include: { grades: { orderBy: { ordre: "asc" } } },
+      include: {
+        grades: { orderBy: { ordre: "asc" } },
+        groupes: { orderBy: { nom: "asc" }, select: { nom: true, dissous: true } },
+      },
     })
     .catch(() => null);
 
@@ -31,8 +34,10 @@ export default async function AdminGradeModeles() {
             id: m.id,
             nom: m.nom,
             type: m.type ?? "",
+            groupes: m.groupes.filter((g) => !g.dissous).map((g) => g.nom),
             grades: m.grades.map((g) => ({
               key: g.id,
+              id: g.id,
               nom: g.nom,
               color: g.color ?? "",
             })),
