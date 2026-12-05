@@ -231,7 +231,7 @@ export default async function GroupePage({
           (matriculeOf(b.matricule) ? Number(b.matricule) || 9999 : 9999) ||
         a.character.nom.localeCompare(b.character.nom, "fr"),
     );
-  type Rank = { key: string; label: string; color: string; people: typeof g.members; section?: string };
+  type Rank = { key: string; label: string; color: string; people: typeof g.members; section?: string; plain?: boolean };
 
   // Hiérarchie de la période : une rangée par grade (ordre défini dans l'admin), puis « Sans grade ».
   const ranks: Rank[] = current
@@ -247,6 +247,7 @@ export default async function GroupePage({
         {
           key: NONE,
           label: g.grades.length ? "Sans grade" : "Membres",
+          plain: g.grades.length === 0,
           color: "#6E7380",
           people: onePerCharacter(
             periodMembers.filter(
@@ -279,6 +280,7 @@ export default async function GroupePage({
         sectionRanks.push({
           key: `${sc.id}-none`,
           label: sc.grades.length ? "Sans grade" : "Membres",
+          plain: sc.grades.length === 0,
           color: base,
           people: rest,
           section: sc.nom,
@@ -291,7 +293,7 @@ export default async function GroupePage({
       ),
     );
     if (without.length) {
-      sectionRanks.push({ key: NONE, label: "Membres", color: "#6E7380", people: without, section: "Sans section" });
+      sectionRanks.push({ key: NONE, label: "Membres", plain: true, color: "#6E7380", people: without, section: "Sans section" });
     }
   }
   const gradeName = new Map(g.grades.map((gr) => [gr.id, gr.nom]));
@@ -312,7 +314,7 @@ export default async function GroupePage({
           )}
                 <div className="flex flex-wrap items-start gap-4">
                   {/* Pas de colonne de grade quand il n'y en a pas : juste les membres. */}
-                  {r.label !== "Membres" && (
+                  {!r.plain && (
                     <div className="flex flex-[0_0_150px] flex-col pt-1.5">
                       <span
                         className="text-[13px] font-bold uppercase tracking-widest"
