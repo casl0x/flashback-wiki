@@ -43,6 +43,8 @@ interface SuggestButtonProps {
 const EMPTY_FORM = {
   nom: "",
   groupe: "",
+  grade: "",
+  section: "",
   role: "",
   etatVie: "",
   joueur: "",
@@ -91,6 +93,8 @@ export function SuggestButton({
           nom: character.nom,
           // Groupes en ordre chronologique : le dernier est l'actuel.
           groupe: character.groupes?.at(-1)?.nom ?? "",
+          grade: "",
+          section: "",
           role: character.role ?? "",
           etatVie: character.etatVie ?? "",
           joueur: character.player?.pseudo ?? "",
@@ -148,6 +152,8 @@ export function SuggestButton({
       ...(mode === "edit" ? { characterId: character?.id } : {}),
       nom: form.nom,
       groupe: form.groupe,
+      grade: form.grade,
+      section: form.section,
       description: form.description,
       note: form.note,
       role: form.role || null,
@@ -190,7 +196,7 @@ export function SuggestButton({
 
   const fields: {
     label: string;
-    key: "nom" | "groupe";
+    key: "nom" | "groupe" | "grade" | "section";
     placeholder: string;
     listId?: string;
   }[] = [
@@ -206,6 +212,16 @@ export function SuggestButton({
         ? (character?.groupes?.at(-1)?.nom ?? "—")
         : "Entreprise ou service public",
       listId: "suggest-groupes",
+    },
+    {
+      label: "Grade (facultatif)",
+      key: "grade",
+      placeholder: "Ex. Lieutenant",
+    },
+    {
+      label: "Section(s) (facultatif)",
+      key: "section",
+      placeholder: "Ex. K-9, PA (service public)",
     },
   ];
 

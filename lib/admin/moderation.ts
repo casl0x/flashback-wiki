@@ -261,6 +261,8 @@ export async function loadSuggestionDetail(id: string) {
     c ? c.groupes.map((g) => g.groupe.nom).join(", ") : null,
     s.groupe ? `+ ${s.groupe}` : null,
   );
+  push("Grade", null, s.grade);
+  push("Section", null, s.section);
   push("Rôle", c?.role ? ROLE[c.role] : null, s.role ? ROLE[s.role] : null);
   push("État", c ? ETAT[c.etatVie] : null, s.etatVie ? ETAT[s.etatVie] : null);
   push(

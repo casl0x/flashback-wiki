@@ -92,14 +92,39 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
         where: { characterId },
         _max: { ordre: true },
       });
-      await prisma.characterGroupe.create({
+      // Grade du groupe repris par nom (insensible à la casse) ; sinon laissé vide pour le modérateur.
+      const grade = s.grade
+        ? await prisma.groupeGrade.findFirst({
+            where: { groupeId: groupe.id, nom: { equals: s.grade.trim(), mode: "insensitive" } },
+          })
+        : null;
+      const membership = await prisma.characterGroupe.create({
         data: {
           characterId,
           groupeId: groupe.id,
           versionId: s.versionId ?? null,
+          gradeId: grade?.id ?? null,
           ordre: (last._max.ordre ?? -1) + 1,
         },
       });
+      // Sections (services publics) : noms séparés par des virgules ; les inconnues sont ignorées.
+      const wanted = (s.section ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+      if (wanted.length) {
+        try {
+          const found = await prisma.groupeSection.findMany({
+            where: { groupeId: groupe.id, OR: wanted.map((nom) => ({ nom: { equals: nom, mode: "insensitive" as const } })) },
+            select: { id: true },
+          });
+          if (found.length) {
+            await prisma.characterGroupeSection.createMany({
+              data: found.map((x) => ({ characterGroupeId: membership.id, sectionId: x.id })),
+              skipDuplicates: true,
+            });
+          }
+        } catch {
+          // Tables des sections absentes : la proposition est appliquée sans.
+        }
+      }
     }
   }
 

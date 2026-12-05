@@ -608,6 +608,9 @@ model Suggestion {
   character   Character? @relation(fields: [characterId], references: [id], onDelete: Cascade)
   nom         String?
   groupe      String?
+  // Grade et section(s) proposés dans ce groupe (texte libre ; sections séparées par des virgules).
+  grade       String?
+  section     String?
   description String?
   note        String?
   role        Role?
