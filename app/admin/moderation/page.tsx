@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
+import { AutoRefresh } from "./AutoRefresh";
 import { ClaimBar } from "./ClaimBar";
 import { TypeFilter } from "./TypeFilter";
 import {
@@ -95,6 +96,7 @@ export default async function ModerationPage({ searchParams }: Props) {
 
   return (
     <>
+      <AutoRefresh />
       <PageHeader title="Modération" />
       <LinkTabs
         tabs={tabs.map((t) => ({
