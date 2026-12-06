@@ -1,6 +1,8 @@
 "use server";
 
+import { invalidateWikiCacheNow } from "@/lib/actions";
 import { requireAdmin } from "@/lib/admin/auth";
+import { revalidatePath } from "next/cache";
 import { applyAcceptedSuggestion } from "@/lib/admin/suggestions";
 import { deleteCloudinaryImage } from "@/lib/cloudinary-server";
 import { syncDiscordRoles } from "@/lib/bot-sync";
@@ -51,6 +53,11 @@ export async function acceptSuggestion(
       );
     }
     await refreshAll();
+    // La proposition vient d'être appliquée : les fiches concernées doivent l'afficher tout de suite
+    // (la relation touche deux fiches, la musique une).
+    await invalidateWikiCacheNow();
+    const touched = [characterId, (s.payload as { aId?: string; bId?: string } | null)?.aId, (s.payload as { bId?: string } | null)?.bId];
+    for (const id of new Set(touched.filter((x): x is string => !!x))) revalidatePath(`/personnages/${id}`);
     return { ok: true, data: { characterId } };
   } catch (e) {
     return failure(e);
