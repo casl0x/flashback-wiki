@@ -14,6 +14,7 @@ import {
   type GroupeStatut,
   type GroupeType,
 } from "@/lib/groupe-types";
+import { matchGradesToModele } from "@/lib/admin/grade-modele-sync";
 import { clean, failure, refreshAll, type ActionResult } from "./shared";
 
 export type GradeInput = { id: string | null; nom: string; color: string | null };
@@ -41,6 +42,8 @@ export type GroupeInput = {
   matriculeLabel: string | null; // services publics ; vide = valeur seule
   categorieId: string | null; // ignoré pour le type GROUPE
   grades: GradeInput[]; // du plus haut au plus bas
+  gradeModeleId: string | null; // modèle de grades lié : ses changements se répercutent sur les grades
+  sectionModeleId: string | null; // modèle de sections lié (services publics) : ses changements se répercutent
   sections: SectionInput[] | null; // services publics ; null : tables absentes ou autre type (on n'y touche pas)
 };
 
@@ -65,6 +68,25 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
         if (gn.some((n) => !n)) return { ok: false, error: `Chaque grade de la section « ${sc.nom} » doit avoir un nom.` };
         if (new Set(gn).size !== gn.length) return { ok: false, error: `Deux grades de la section « ${sc.nom} » portent le même nom.` };
       }
+    }
+
+    const modeleItems = input.gradeModeleId
+      ? await prisma.gradeModeleItem.findMany({ where: { modeleId: input.gradeModeleId }, select: { id: true, nom: true } })
+      : [];
+    if (input.gradeModeleId && !(await prisma.gradeModele.findUnique({ where: { id: input.gradeModeleId }, select: { id: true } }))) {
+      return { ok: false, error: "Modèle de grades introuvable." };
+    }
+
+    // Modèle de sections lié : uniquement pour un service public dont les sections sont gérées ici.
+    const sectionModeleId = sections && input.type === "SERVICE_PUBLIC" ? input.sectionModeleId : null;
+    const sectionModeleItems = sectionModeleId
+      ? await prisma.sectionModeleItem.findMany({
+          where: { modeleId: sectionModeleId },
+          select: { id: true, nom: true, grades: { select: { id: true, nom: true } } },
+        })
+      : [];
+    if (sectionModeleId && !(await prisma.sectionModele.findUnique({ where: { id: sectionModeleId }, select: { id: true } }))) {
+      return { ok: false, error: "Modèle de sections introuvable." };
     }
 
     if (input.statut && !GROUPE_STATUTS.includes(input.statut)) return { ok: false, error: "Statut inconnu." };
@@ -109,6 +131,8 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
       color: clean(input.color),
       description: clean(input.description),
       imageUrl: clean(input.imageUrl),
+      gradeModeleId: input.gradeModeleId,
+      ...(sections ? { sectionModeleId } : {}),
     };
 
     const previousImage = id
@@ -118,6 +142,17 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
     const saved = await prisma.$transaction(async (tx) => {
       const g = id ? await tx.groupe.update({ where: { id }, data }) : await tx.groupe.create({ data });
 
+      // Lien de chaque grade avec le modèle : lien existant gardé, sinon rapprochement par nom.
+      const currentLinks = new Map(
+        (id ? await tx.groupeGrade.findMany({ where: { groupeId: id }, select: { id: true, modeleItemId: true } }) : []).map(
+          (x) => [x.id, x.modeleItemId],
+        ),
+      );
+      const links = matchGradesToModele(
+        input.grades.map((gr) => ({ nom: gr.nom, currentItemId: gr.id ? (currentLinks.get(gr.id) ?? null) : null })),
+        modeleItems,
+      );
+
       const keep = input.grades.filter((x) => x.id).map((x) => x.id!);
       await tx.groupeGrade.deleteMany({ where: { groupeId: g.id, id: { notIn: keep } } });
       // Renommage en deux temps pour éviter les collisions de nom uniques.
@@ -125,30 +160,49 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
         await tx.groupeGrade.update({ where: { id: gr.id! }, data: { nom: `__tmp_${gr.id}` } });
       }
       for (const [i, gr] of input.grades.entries()) {
-        const gradeData = { nom: gr.nom.trim(), color: clean(gr.color), ordre: i };
+        const gradeData = { nom: gr.nom.trim(), color: clean(gr.color), ordre: i, modeleItemId: links[i] };
         if (gr.id) await tx.groupeGrade.update({ where: { id: gr.id }, data: gradeData });
         else await tx.groupeGrade.create({ data: { ...gradeData, groupeId: g.id } });
       }
 
       if (sections) {
+        // Liens avec le modèle : lien existant gardé, sinon rapprochement par nom (sections, puis grades de chaque section).
+        const currentSections = id
+          ? await tx.groupeSection.findMany({
+              where: { groupeId: id },
+              select: { id: true, modeleItemId: true, grades: { select: { id: true, modeleGradeId: true } } },
+            })
+          : [];
+        const currentItem = new Map(currentSections.map((x) => [x.id, x.modeleItemId]));
+        const currentGrade = new Map(currentSections.flatMap((x) => x.grades.map((y) => [y.id, y.modeleGradeId] as const)));
+        const itemLinks = matchGradesToModele(
+          sections.map((sc) => ({ nom: sc.nom, currentItemId: sc.id ? (currentItem.get(sc.id) ?? null) : null })),
+          sectionModeleItems,
+        );
+
         const keepS = sections.filter((x) => x.id).map((x) => x.id!);
         await tx.groupeSection.deleteMany({ where: { groupeId: g.id, id: { notIn: keepS } } });
         for (const sc of sections.filter((x) => x.id)) {
           await tx.groupeSection.update({ where: { id: sc.id! }, data: { nom: `__tmp_${sc.id}` } });
         }
         for (const [i, sc] of sections.entries()) {
-          const sd = { nom: sc.nom.trim(), color: clean(sc.color), ordre: i };
+          const sd = { nom: sc.nom.trim(), color: clean(sc.color), ordre: i, modeleItemId: itemLinks[i] };
           const row = sc.id
             ? await tx.groupeSection.update({ where: { id: sc.id }, data: sd })
             : await tx.groupeSection.create({ data: { ...sd, groupeId: g.id } });
           // Grades de la section : même logique que les grades du service.
+          const modeleGrades = sectionModeleItems.find((x) => x.id === itemLinks[i])?.grades ?? [];
+          const gradeLinks = matchGradesToModele(
+            sc.grades.map((gr) => ({ nom: gr.nom, currentItemId: gr.id ? (currentGrade.get(gr.id) ?? null) : null })),
+            modeleGrades,
+          );
           const keepG = sc.grades.filter((x) => x.id).map((x) => x.id!);
           await tx.groupeSectionGrade.deleteMany({ where: { sectionId: row.id, id: { notIn: keepG } } });
           for (const gr of sc.grades.filter((x) => x.id)) {
             await tx.groupeSectionGrade.update({ where: { id: gr.id! }, data: { nom: `__tmp_${gr.id}` } });
           }
           for (const [k, gr] of sc.grades.entries()) {
-            const gd = { nom: gr.nom.trim(), color: clean(gr.color), ordre: k };
+            const gd = { nom: gr.nom.trim(), color: clean(gr.color), ordre: k, modeleGradeId: gradeLinks[k] };
             if (gr.id) await tx.groupeSectionGrade.update({ where: { id: gr.id }, data: gd });
             else await tx.groupeSectionGrade.create({ data: { ...gd, sectionId: row.id } });
           }

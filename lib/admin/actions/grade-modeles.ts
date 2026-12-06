@@ -3,17 +3,22 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { prisma } from "@/lib/db";
 import { GROUPE_TYPES, type GroupeType } from "@/lib/groupe-types";
+import { syncGroupesWithModele } from "@/lib/admin/grade-modele-sync";
 import { clean, failure, refreshAll, type ActionResult } from "./shared";
 
 export type GradeModeleInput = {
   id: string | null;
   nom: string;
   type: GroupeType | null; // null = proposé pour tous les types
-  grades: { nom: string; color: string | null }[]; // du plus haut au plus bas
+  // Du plus haut au plus bas. `id` garde le lien avec les grades des groupes (renommage, suppression).
+  grades: { id: string | null; nom: string; color: string | null }[];
 };
 
-/** Remplace la liste des modèles de grades (ordre de la liste = ordre d'affichage). */
-export async function saveGradeModeles(list: GradeModeleInput[]): Promise<ActionResult> {
+/**
+ * Remplace la liste des modèles de grades (ordre de la liste = ordre d'affichage) et répercute
+ * les changements sur les groupes liés. Retourne le récap des groupes modifiés.
+ */
+export async function saveGradeModeles(list: GradeModeleInput[]): Promise<ActionResult<{ synced: string[] }>> {
   try {
     await requireAdmin("grade-modeles");
 
@@ -29,8 +34,9 @@ export async function saveGradeModeles(list: GradeModeleInput[]): Promise<Action
       }
     }
 
-    await prisma.$transaction(
+    const synced = await prisma.$transaction(
       async (tx) => {
+        const report: string[] = [];
         const keep = list.filter((m) => m.id).map((m) => m.id!);
         await tx.gradeModele.deleteMany({ where: { id: { notIn: keep } } });
         // Renommage en deux temps pour éviter les collisions de nom uniques.
@@ -42,24 +48,37 @@ export async function saveGradeModeles(list: GradeModeleInput[]): Promise<Action
           const row = m.id
             ? await tx.gradeModele.update({ where: { id: m.id }, data })
             : await tx.gradeModele.create({ data });
-          await tx.gradeModeleItem.deleteMany({ where: { modeleId: row.id } });
-          if (m.grades.length) {
-            await tx.gradeModeleItem.createMany({
-              data: m.grades.map((g, j) => ({
-                modeleId: row.id,
-                nom: g.nom.trim(),
-                color: clean(g.color),
-                ordre: j,
-              })),
-            });
+
+          // Grades mis à jour sur place (et non recréés) pour que les groupes suivent les renommages.
+          const before = await tx.gradeModeleItem.findMany({
+            where: { modeleId: row.id },
+            select: { id: true, nom: true, color: true },
+          });
+          const known = new Set(before.map((x) => x.id));
+          const after = [];
+          for (const [j, g] of m.grades.entries()) {
+            const gd = { nom: g.nom.trim(), color: clean(g.color), ordre: j };
+            const item =
+              g.id && known.has(g.id)
+                ? await tx.gradeModeleItem.update({ where: { id: g.id }, data: gd })
+                : await tx.gradeModeleItem.create({ data: { ...gd, modeleId: row.id } });
+            after.push({ id: item.id, nom: item.nom, color: item.color });
           }
+
+          // Les groupes sont synchronisés avant la suppression des grades retirés, pour savoir lesquels
+          // en dépendaient.
+          report.push(...(await syncGroupesWithModele(tx, row.id, before, after)));
+          await tx.gradeModeleItem.deleteMany({
+            where: { modeleId: row.id, id: { notIn: after.map((x) => x.id) } },
+          });
         }
+        return report;
       },
-      { timeout: 20000 },
+      { timeout: 30000 },
     );
 
     await refreshAll();
-    return { ok: true };
+    return { ok: true, data: { synced } };
   } catch (e) {
     return failure(e);
   }

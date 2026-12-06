@@ -72,6 +72,8 @@ type G = {
   matriculeLabel: string;
   categorieId: string | null;
   grades: Grade[];
+  gradeModeleId: string | null; // modèle de grades lié (ses changements se répercutent ici)
+  sectionModeleId: string | null; // modèle de sections lié (services publics)
   sections: Section[] | null; // null : tables absentes (migration non appliquée)
 };
 type Fiche = { description: string; dissous: boolean; raison: string };
@@ -96,6 +98,24 @@ const GRADE_PALETTE = [
 ];
 
 let seq = 0;
+
+/**
+ * Range des lignes dans l'ordre d'un modèle : chaque ligne qui porte le nom d'un élément du modèle suit son ordre,
+ * et une ligne propre au groupe reste juste après celle qui la précédait (même règle que la synchronisation).
+ */
+function orderLikeModele<T extends { nom: string }>(rows: T[], modeleNames: string[]): T[] {
+  const norm = (x: string) => x.trim().toLowerCase();
+  const rank = new Map(modeleNames.map((n, i) => [norm(n), i]));
+  const head: T[] = [];
+  const blocks: T[][] = [];
+  for (const r of rows) {
+    if (rank.has(norm(r.nom))) blocks.push([r]);
+    else if (blocks.length) blocks[blocks.length - 1].push(r);
+    else head.push(r);
+  }
+  blocks.sort((a, b) => rank.get(norm(a[0].nom))! - rank.get(norm(b[0].nom))!);
+  return [...head, ...blocks.flat()];
+}
 
 export default function GroupeEditor({
   initial,
@@ -133,7 +153,7 @@ export default function GroupeEditor({
   const dirty = JSON.stringify(f) !== JSON.stringify(initial);
 
   const setGrades = (grades: Grade[]) => setF({ ...f, grades });
-  const [modeleId, setModeleId] = useState("");
+  const [modeleId, setModeleId] = useState(initial.gradeModeleId ?? "");
   const perVersion = f.fiches !== null;
   // Version affichée dans le panneau « Par version » : la plus récente qui a déjà une fiche, sinon la plus récente.
   const [ficheVersion, setFicheVersion] = useState(
@@ -158,55 +178,95 @@ export default function GroupeEditor({
     }
     setF({ ...f, fiches });
   };
-  const modelesFor = modeles.filter((m) => !m.type || m.type === f.type);
+  const modelesFor = modeles.filter((m) => !m.type || m.type === f.type || m.id === f.gradeModeleId);
+  const linkedModele = modeles.find((m) => m.id === f.gradeModeleId) ?? null;
   const applyModele = () => {
     const m = modeles.find((x) => x.id === modeleId);
     if (!m) return;
     const have = new Set(f.grades.map((g) => g.nom.trim().toLowerCase()));
     const add = m.grades.filter((g) => !have.has(g.nom.trim().toLowerCase()));
+    const names = m.grades.map((g) => g.nom);
     if (add.length === 0) {
-      setMsg({ tone: "ok", text: `Tous les grades de « ${m.nom} » sont déjà là.` });
+      setF({ ...f, gradeModeleId: m.id, grades: orderLikeModele(f.grades, names) });
+      setMsg({ tone: "ok", text: `Tous les grades de « ${m.nom} » sont déjà là ; groupe lié au modèle, ordre du modèle repris. Pense à enregistrer.` });
       return;
     }
-    setGrades([
-      ...f.grades,
-      ...add.map((g, i) => ({
-        key: `new-${++seq}`,
-        id: null,
-        nom: g.nom,
-        color: g.color ?? GRADE_PALETTE[(f.grades.length + i) % GRADE_PALETTE.length],
-        members: 0,
-      })),
-    ]);
+    setF({
+      ...f,
+      gradeModeleId: m.id,
+      grades: orderLikeModele(
+        [
+          ...f.grades,
+          ...add.map((g, i) => ({
+            key: `new-${++seq}`,
+            id: null,
+            nom: g.nom,
+            color: g.color ?? GRADE_PALETTE[(f.grades.length + i) % GRADE_PALETTE.length],
+            members: 0,
+          })),
+        ],
+        names,
+      ),
+    });
     setMsg({
       tone: "ok",
-      text: `${add.length} grade(s) ajouté(s) depuis « ${m.nom} ». Pense à enregistrer.`,
+      text: `${add.length} grade(s) ajouté(s) depuis « ${m.nom} », groupe lié au modèle. Pense à enregistrer.`,
     });
   };
-  const [sModeleId, setSModeleId] = useState("");
+  const [sModeleId, setSModeleId] = useState(initial.sectionModeleId ?? "");
+  const linkedSectionModele = sectionModeles.find((m) => m.id === f.sectionModeleId) ?? null;
   const sections = f.sections ?? [];
   const setSections = (next: Section[]) => setF({ ...f, sections: next });
   const applySectionModele = () => {
     const m = sectionModeles.find((x) => x.id === sModeleId);
     if (!m) return;
-    const have = new Set(sections.map((g) => g.nom.trim().toLowerCase()));
-    const add = m.sections.filter((g) => !have.has(g.nom.trim().toLowerCase()));
-    if (add.length === 0) {
-      setMsg({ tone: "ok", text: `Toutes les sections de « ${m.nom} » sont déjà là.` });
-      return;
-    }
-    setSections([
-      ...sections,
-      ...add.map((g, i) => ({
-        key: `new-${++seq}`,
-        id: null,
-        nom: g.nom,
-        color: g.color ?? GRADE_PALETTE[(sections.length + i) % GRADE_PALETTE.length],
-        members: 0,
-        grades: g.grades.map((x) => ({ key: newGradeKey(), id: null, nom: x.nom, color: x.color ?? "" })),
-      })),
-    ]);
-    setMsg({ tone: "ok", text: `${add.length} section(s) ajoutée(s) depuis « ${m.nom} ». Pense à enregistrer.` });
+    const norm = (x: string) => x.trim().toLowerCase();
+    const have = new Set(sections.map((g) => norm(g.nom)));
+    const add = m.sections.filter((g) => !have.has(norm(g.nom)));
+    // Sections déjà présentes : on y ajoute les grades du modèle qui manquent.
+    let gradesAdded = 0;
+    const completed = sections.map((sc) => {
+      const ms = m.sections.find((x) => norm(x.nom) === norm(sc.nom));
+      if (!ms) return sc;
+      const haveG = new Set(sc.grades.map((x) => norm(x.nom)));
+      const missing = ms.grades.filter((x) => !haveG.has(norm(x.nom)));
+      gradesAdded += missing.length;
+      return missing.length
+        ? {
+            ...sc,
+            grades: [
+              ...sc.grades,
+              ...missing.map((x) => ({ key: newGradeKey(), id: null, nom: x.nom, color: x.color ?? "" })),
+            ],
+          }
+        : sc;
+    });
+    setF({
+      ...f,
+      sectionModeleId: m.id,
+      // Sections et grades de chaque section rangés dans l'ordre du modèle.
+      sections: orderLikeModele(
+        [
+          ...completed,
+          ...add.map((g, i) => ({
+            key: `new-${++seq}`,
+            id: null,
+            nom: g.nom,
+            color: g.color ?? GRADE_PALETTE[(sections.length + i) % GRADE_PALETTE.length],
+            members: 0,
+            grades: g.grades.map((x) => ({ key: newGradeKey(), id: null, nom: x.nom, color: x.color ?? "" })),
+          })),
+        ],
+        m.sections.map((x) => x.nom),
+      ).map((sc) => {
+        const ms = m.sections.find((x) => norm(x.nom) === norm(sc.nom));
+        return ms ? { ...sc, grades: orderLikeModele(sc.grades, ms.grades.map((x) => x.nom)) } : sc;
+      }),
+    });
+    setMsg({
+      tone: "ok",
+      text: `${add.length} section(s) et ${gradesAdded} grade(s) ajouté(s) depuis « ${m.nom} », service lié au modèle. Pense à enregistrer.`,
+    });
   };
   const moveSection = (i: number, to: number) => {
     if (to < 0 || to >= sections.length) return;
@@ -251,6 +311,8 @@ export default function GroupeEditor({
           nom: g.nom,
           color: g.color || null,
         })),
+        gradeModeleId: f.gradeModeleId,
+        sectionModeleId: f.sectionModeleId,
         sections:
           f.sections && f.type === "SERVICE_PUBLIC"
             ? f.sections.map((g) => ({
@@ -554,10 +616,22 @@ export default function GroupeEditor({
                     ))}
                   </Select>
                   <Button disabled={!modeleId} onClick={applyModele}>
-                    Appliquer
+                    {modeleId && modeleId === f.gradeModeleId ? "Compléter" : "Appliquer et lier"}
                   </Button>
+                  {linkedModele && (
+                    <Button
+                      onClick={() => {
+                        setF({ ...f, gradeModeleId: null });
+                        setModeleId("");
+                      }}
+                    >
+                      Délier
+                    </Button>
+                  )}
                   <span className="w-full text-[12px] text-[#9AA0AA]">
-                    Ajoute seulement les grades qui manquent, sans en retirer.
+                    {linkedModele
+                      ? `Lié à « ${linkedModele.nom} » : ses changements (ajout, renommage, suppression, ordre) se répercutent sur ces grades. Les grades ajoutés ici restent propres au groupe.`
+                      : "Ajoute les grades qui manquent, sans en retirer, et lie le groupe au modèle pour qu’il suive ses changements."}
                   </span>
                 </div>
               )}
@@ -699,10 +773,22 @@ export default function GroupeEditor({
                       ))}
                     </Select>
                     <Button disabled={!sModeleId} onClick={applySectionModele}>
-                      Appliquer
+                      {sModeleId && sModeleId === f.sectionModeleId ? "Compléter" : "Appliquer et lier"}
                     </Button>
+                    {linkedSectionModele && (
+                      <Button
+                        onClick={() => {
+                          setF({ ...f, sectionModeleId: null });
+                          setSModeleId("");
+                        }}
+                      >
+                        Délier
+                      </Button>
+                    )}
                     <span className="w-full text-[12px] text-[#9AA0AA]">
-                      Ajoute seulement les sections qui manquent, sans en retirer.
+                      {linkedSectionModele
+                        ? `Lié à « ${linkedSectionModele.nom} » : ses changements (ajout, renommage, suppression, ordre, grades de section) se répercutent sur ces sections. Les sections et grades ajoutés ici restent propres au service.`
+                        : "Ajoute les sections et grades qui manquent, sans en retirer, et lie le service au modèle pour qu’il suive ses changements."}
                     </span>
                   </div>
                 )}

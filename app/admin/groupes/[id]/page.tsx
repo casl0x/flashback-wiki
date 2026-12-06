@@ -106,6 +106,8 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
           : null,
         matriculeLabel: g ? (g.matriculeLabel ?? "") : "matricule",
         categorieId: g?.categorieId ?? null,
+        gradeModeleId: g?.gradeModeleId ?? null,
+        sectionModeleId: g?.sectionModeleId ?? null,
         grades: (g?.grades ?? []).map((gr) => ({ key: gr.id, id: gr.id, nom: gr.nom, color: gr.color ?? "", members: gr._count.members })),
         sections: sections ? sections.map((x) => ({ key: x.id, id: x.id, nom: x.nom, color: x.color ?? "", members: x._count.members, grades: x.grades.map((y) => ({ key: y.id, id: y.id, nom: y.nom, color: y.color ?? "" })) })) : null,
       }}
