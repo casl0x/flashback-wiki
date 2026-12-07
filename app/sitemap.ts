@@ -22,6 +22,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/classement`, changeFrequency: "daily", priority: 0.6 },
     { url: `${SITE_URL}/musiques`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${SITE_URL}/createurs`, changeFrequency: "weekly", priority: 0.6 },
+    { url: `${SITE_URL}/mentions-legales`, changeFrequency: "yearly", priority: 0.1 },
+    { url: `${SITE_URL}/confidentialite`, changeFrequency: "yearly", priority: 0.1 },
+    { url: `${SITE_URL}/conditions-utilisation`, changeFrequency: "yearly", priority: 0.1 },
   ];
 
   return [
