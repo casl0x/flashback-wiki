@@ -1,4 +1,5 @@
-import { Notice, PageHeader } from "@/app/_composents/admin/ui";
+import StructureTabs from "@/app/_composents/admin/StructureTabs";
+import { Notice } from "@/app/_composents/admin/ui";
 import { prisma } from "@/lib/db";
 import SectionModelesManager from "./SectionModelesManager";
 
@@ -17,10 +18,7 @@ export default async function AdminSectionModeles() {
 
   return (
     <>
-      <PageHeader
-        title="Modèles de sections"
-        meta="Listes de sections réutilisables (ex. Police : DOA, Crime…), à appliquer depuis l’éditeur d’un service public"
-      />
+      <StructureTabs active="/admin/section-modeles" meta="Listes de sections réutilisables (ex. Police : DOA, Crime…), reprises automatiquement par les services publics liés." />
       {modeles === null ? (
         <Notice tone="error">
           Les tables des sections n’existent pas encore dans la base : exécute
