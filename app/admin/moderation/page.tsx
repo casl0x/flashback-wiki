@@ -17,6 +17,7 @@ import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { AutoRefresh } from "./AutoRefresh";
 import { ClaimBar } from "./ClaimBar";
+import { QueueShortcuts } from "./QueueShortcuts";
 import { TypeFilter } from "./TypeFilter";
 import {
   CreationReview,
@@ -28,7 +29,7 @@ import {
 export const dynamic = "force-dynamic";
 
 type Props = {
-  searchParams: Promise<{ tab?: string; id?: string; filtre?: string; type?: string }>;
+  searchParams: Promise<{ tab?: string; id?: string; file?: string; filtre?: string; type?: string }>;
 };
 
 const FILTRES = [
@@ -52,11 +53,16 @@ export default async function ModerationPage({ searchParams }: Props) {
   const level = await getAdminLevel(userId);
   const allowed = allowedModTabs(level);
   const tabs = MOD_TABS.filter((t) => allowed.includes(t.key));
-  // Un onglet interdit (URL tapée à la main) retombe sur Propositions.
-  const tab: ModTab = tabs.some((t) => t.key === sp.tab)
-    ? (sp.tab as ModTab)
-    : "propositions";
-  const [counts, allItems] = await Promise.all([countPending(level), loadQueue(tab)]);
+  // « Tout » (par défaut) réunit les files accessibles ; un onglet interdit retombe dessus.
+  const tab: ModTab | "tout" = tabs.some((t) => t.key === sp.tab) ? (sp.tab as ModTab) : "tout";
+  const [counts, allItems] = await Promise.all([
+    countPending(level),
+    tab === "tout"
+      ? Promise.all(tabs.map((t) => loadQueue(t.key))).then((qs) =>
+          qs.flat().sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+        )
+      : loadQueue(tab),
+  ]);
   const filtre = FILTRES.some((f) => f.key === sp.filtre) ? sp.filtre! : "tous";
   // Le filtre par type n'existe que pour les propositions.
   const type =
@@ -71,21 +77,31 @@ export default async function ModerationPage({ searchParams }: Props) {
   const typeQ = type === "tous" ? "" : `&type=${type}`;
   const filtreQ = filtre === "tous" ? "" : `&filtre=${filtre}`;
 
-  const selectedId = items.some((i) => i.id === sp.id) ? sp.id! : items[0]?.id;
-  const idx = items.findIndex((i) => i.id === selectedId);
+  // En vue « Tout », un même id peut exister dans deux files : on cible aussi par file.
+  const sameItem = (i: (typeof items)[number]) =>
+    i.id === sp.id && (tab !== "tout" || !sp.file || i.tab === sp.file);
+  const selected = items.find(sameItem) ?? items[0];
+  const selectedId = selected?.id;
+  const selectedTab: ModTab = selected?.tab ?? (tab === "tout" ? "propositions" : tab);
+  const idx = selected ? items.indexOf(selected) : -1;
+  const itemHref = (i: (typeof items)[number]) =>
+    `/admin/moderation?tab=${tab}&id=${i.id}${tab === "tout" ? `&file=${i.tab}` : ""}${fq}`;
   // Après une action, on passe à l'élément suivant (ou précédent s'il n'y en a plus).
-  const nextId = items[idx + 1]?.id ?? items[idx - 1]?.id ?? null;
-  const nextHref = `/admin/moderation?tab=${tab}${nextId ? `&id=${nextId}` : ""}${fq}`;
+  const next = items[idx + 1] ?? items[idx - 1] ?? null;
+  const nextHref = next ? itemHref(next) : `/admin/moderation?tab=${tab}${fq}`;
+  // Raccourcis J / K : élément suivant / précédent.
+  const downHref = items[idx + 1] ? itemHref(items[idx + 1]) : null;
+  const upHref = idx > 0 ? itemHref(items[idx - 1]) : null;
 
   let detail: React.ReactNode = null;
   if (selectedId) {
-    if (tab === "propositions") {
+    if (selectedTab === "propositions") {
       const d = await loadSuggestionDetail(selectedId);
       if (d) detail = <SuggestionReview d={d} nextHref={nextHref} />;
-    } else if (tab === "creations") {
+    } else if (selectedTab === "creations") {
       const d = await loadCreationDetail(selectedId);
       if (d) detail = <CreationReview d={d} nextHref={nextHref} />;
-    } else if (tab === "signalements") {
+    } else if (selectedTab === "signalements") {
       const d = await loadReportDetail(selectedId);
       if (d) detail = <ReportReview d={d} nextHref={nextHref} />;
     } else {
@@ -97,14 +113,23 @@ export default async function ModerationPage({ searchParams }: Props) {
   return (
     <>
       <AutoRefresh />
-      <PageHeader title="Modération" />
+      <QueueShortcuts upHref={upHref} downHref={downHref} />
+      <PageHeader
+        title="Boîte de réception"
+        meta="Raccourcis : J élément suivant · K élément précédent"
+      />
       <LinkTabs
-        tabs={tabs.map((t) => ({
-          href: `/admin/moderation?tab=${t.key}`,
-          label: t.label,
-          count: counts[t.key],
-          active: t.key === tab,
-        }))}
+        tabs={[
+          ...(tabs.length > 1
+            ? [{ href: "/admin/moderation?tab=tout", label: "Tout", count: counts.total, active: tab === "tout" }]
+            : []),
+          ...tabs.map((t) => ({
+            href: `/admin/moderation?tab=${t.key}`,
+            label: t.label,
+            count: counts[t.key],
+            active: t.key === tab || (tab === "tout" && tabs.length === 1),
+          })),
+        ]}
       />
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -152,11 +177,11 @@ export default async function ModerationPage({ searchParams }: Props) {
             className="flex max-h-[70vh] min-w-0 flex-[1_1_280px] flex-col overflow-y-auto rounded-[10px] border border-[#23262D] lg:max-w-85"
           >
             {items.map((i) => {
-              const on = i.id === selectedId;
+              const on = i === selected;
               return (
                 <Link
-                  key={i.id}
-                  href={`/admin/moderation?tab=${tab}&id=${i.id}${fq}`}
+                  key={`${i.tab}-${i.id}`}
+                  href={itemHref(i)}
                   aria-current={on ? "true" : undefined}
                   className={cn(
                     "flex flex-col gap-0.5 border-b border-l-[3px] border-b-[#23262D] px-3.5 py-3 last:border-b-0",
@@ -203,7 +228,7 @@ export default async function ModerationPage({ searchParams }: Props) {
           <div className="min-w-0 flex-[999_1_520px]">
             {detail && selectedId && (
               <ClaimBar
-                tab={tab}
+                tab={selectedTab}
                 itemId={selectedId}
                 claim={items[idx]?.claim ?? null}
                 meId={userId}
