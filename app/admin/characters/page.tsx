@@ -6,6 +6,7 @@ import {
 } from "@/lib/admin/character-list";
 import { prisma } from "@/lib/db";
 import AdminCharacterFilters from "../../_composents/admin/AdminCharacterFilters";
+import Link from "next/link";
 import CharactersTable from "./CharactersTable";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +30,7 @@ export default async function AdminCharacters({ searchParams }: Props) {
   const page = Math.max(1, Number(sp.page) || 1);
   const where = characterWhere(sp);
 
-  const [total, rows, versionRows] = await Promise.all([
+  const [total, rows, versionRows, players] = await Promise.all([
     prisma.character.count({ where }),
     prisma.character.findMany({
       where,
@@ -42,19 +43,20 @@ export default async function AdminCharacters({ searchParams }: Props) {
       orderBy: [{ ordre: "asc" }, { id: "asc" }],
       select: { id: true, label: true, color: true, ordre: true },
     }),
+    prisma.player.findMany({ orderBy: { pseudo: "asc" }, select: { id: true, pseudo: true } }),
   ]);
   const versions = versionRows.map((v) => ({ ...v, ordre: String(v.ordre) }));
 
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
   const qs = (p: number) => {
     const params = new URLSearchParams();
-    for (const k of ["q", "version", "etat", "groupe", "role", "sort"] as const)
+    for (const k of ["q", "version", "etat", "groupe", "role", "incomplet", "sort"] as const)
       if (sp[k]) params.set(k, sp[k]!);
     params.set("page", String(p));
     return `?${params}`;
   };
   const exportParams = new URLSearchParams();
-  for (const k of ["q", "version", "etat", "groupe", "role", "sort"] as const)
+  for (const k of ["q", "version", "etat", "groupe", "role", "incomplet", "sort"] as const)
     if (sp[k]) exportParams.set(k, sp[k]!);
 
   return (
@@ -86,8 +88,29 @@ export default async function AdminCharacters({ searchParams }: Props) {
 
       <AdminCharacterFilters versions={versions} resultCount={rows.length} />
 
+      <div className="flex flex-wrap items-center gap-2">
+        <Link
+          href={`?${(() => {
+            const p = new URLSearchParams(exportParams);
+            if (sp.incomplet === "1") p.delete("incomplet");
+            else p.set("incomplet", "1");
+            return p.toString();
+          })()}`}
+          aria-pressed={sp.incomplet === "1"}
+          className={
+            sp.incomplet === "1"
+              ? "rounded-full border border-[#2A4C8F] bg-[#13203A] px-3 py-1 text-[13px] font-semibold text-[#B9D2FF]"
+              : "rounded-full border border-[#2B2E35] px-3 py-1 text-[13px] font-semibold text-[#C4C7CF] hover:text-[#ECECEE]"
+          }
+        >
+          {sp.incomplet === "1" ? "Fiches incomplètes ✕" : "Fiches incomplètes"}
+        </Link>
+        <span className="text-[12px] text-[#9AA0AA]">sans image, sans joueur ou sans organisation</span>
+      </div>
+
       <CharactersTable
         versions={versions}
+        players={players}
         rows={rows.map((c) => ({
           id: c.id,
           nom: c.nom,
