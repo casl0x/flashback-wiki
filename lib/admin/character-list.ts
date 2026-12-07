@@ -2,7 +2,20 @@ import "server-only";
 
 import type { EtatVie, Prisma, Role } from "@prisma/client";
 
-export type CharacterFilters = { q?: string; version?: string; etat?: string; groupe?: string; role?: string };
+export type CharacterFilters = {
+  q?: string;
+  version?: string;
+  etat?: string;
+  groupe?: string;
+  role?: string;
+  /** "1" : fiches incomplètes (sans image, sans joueur ou sans organisation). */
+  incomplet?: string;
+};
+
+/** Fiche incomplète : sans image, sans joueur lié ou sans aucune organisation. */
+export const INCOMPLETE_CHARACTER: Prisma.CharacterWhereInput = {
+  OR: [{ imageUrl: null }, { imageUrl: "" }, { playerId: null }, { groupes: { none: {} } }],
+};
 
 const ETATS = ["EN_VIE", "MORT", "PARTI", "DISPARU", "PRISON"];
 
@@ -25,6 +38,7 @@ export function characterWhere(f: CharacterFilters): Prisma.CharacterWhereInput 
   if (f.role === "civil" || f.role === "illegal") and.push({ role: f.role as Role });
   if (f.groupe === "none") and.push({ groupes: { none: {} } });
   else if (f.groupe) and.push({ groupes: { some: { groupeId: f.groupe } } });
+  if (f.incomplet === "1") and.push(INCOMPLETE_CHARACTER);
   return and.length ? { AND: and } : {};
 }
 

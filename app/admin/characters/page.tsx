@@ -18,6 +18,7 @@ type Props = {
     etat?: string;
     groupe?: string;
     role?: string;
+    incomplet?: string;
     sort?: string;
     page?: string;
   }>;
