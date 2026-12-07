@@ -12,16 +12,21 @@ export default function OnboardingPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pseudo, setPseudo] = useState("");
+  const [acceptTerms, setAcceptTerms] = useState(false);
 
   async function handleSubmit() {
     if (!pseudo.trim()) {
       setError("Le pseudo est obligatoire.");
       return;
     }
+    if (!acceptTerms) {
+      setError("Tu dois accepter les conditions d'utilisation pour continuer.");
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
-      const res = await completeOnboarding({ pseudo: pseudo.trim() });
+      const res = await completeOnboarding({ pseudo: pseudo.trim(), acceptTerms });
       if (res.error) {
         setError(res.error);
         setLoading(false);
@@ -88,27 +93,35 @@ export default function OnboardingPage() {
               />
             </div>
 
+            <label className="flex cursor-pointer items-start gap-2.5 text-[12px] leading-relaxed text-text-secondary">
+              <input
+                type="checkbox"
+                checked={acceptTerms}
+                onChange={(e) => setAcceptTerms(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-accent"
+              />
+              <span>
+                J&apos;ai au moins 13 ans et j&apos;accepte les{" "}
+                <Link href="/conditions-utilisation" target="_blank" className="text-accent-light underline hover:text-text-primary">
+                  conditions d&apos;utilisation
+                </Link>
+                . J&apos;ai lu la{" "}
+                <Link href="/confidentialite" target="_blank" className="text-accent-light underline hover:text-text-primary">
+                  politique de confidentialité
+                </Link>
+                .
+              </span>
+            </label>
+
             {error && <p className="text-[12px] text-red-400">{error}</p>}
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !acceptTerms}
               className="w-full rounded-md bg-accent py-2.5 text-[13px] font-medium text-white hover:bg-accent/90 transition-colors disabled:opacity-50"
             >
               {loading ? "..." : "Terminer"}
             </button>
-
-            <p className="text-center text-[11px] leading-relaxed text-text-muted">
-              En créant ton profil, tu confirmes avoir au moins 13 ans et accepter les{" "}
-              <Link href="/conditions-utilisation" target="_blank" className="underline hover:text-text-primary">
-                conditions d&apos;utilisation
-              </Link>{" "}
-              et la{" "}
-              <Link href="/confidentialite" target="_blank" className="underline hover:text-text-primary">
-                politique de confidentialité
-              </Link>
-              .
-            </p>
           </form>
         </div>
       </div>

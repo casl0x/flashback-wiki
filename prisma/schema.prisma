@@ -89,6 +89,8 @@ model UserProfile {
   showFavorites          Boolean   @default(false)
   // Acceptation des règles de publication créateur (pas de validation admin, trace en cas de litige).
   creatorRulesAcceptedAt DateTime?
+  // Acceptation des conditions d'utilisation à l'onboarding (trace en cas de litige).
+  termsAcceptedAt        DateTime?
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
 
