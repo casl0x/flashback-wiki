@@ -1,4 +1,5 @@
-import { PageHeader, Panel } from "@/app/_composents/admin/ui";
+import StructureTabs from "@/app/_composents/admin/StructureTabs";
+import { Panel } from "@/app/_composents/admin/ui";
 import { prisma } from "@/lib/db";
 import { GROUPE_STATUTS, GROUPE_STATUT_LABEL } from "@/lib/groupe-types";
 import CategoriesManager from "./CategoriesManager";
@@ -24,10 +25,7 @@ export default async function AdminCategories() {
 
   return (
     <>
-      <PageHeader
-        title="Catégories"
-        meta="Classement des entreprises, des services publics et des groupes"
-      />
+      <StructureTabs active="/admin/categories" meta="Classement des entreprises, des services publics et des groupes." />
       <div className="flex flex-wrap items-start gap-5">
         <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-3">
           <Panel
