@@ -267,18 +267,92 @@ export async function fetchSoundMeta(url: string): Promise<{ titre: string | nul
   }
 }
 
-export type QuickCharacterInput = { nom: string; etatVie: EtatVie; playerId: string | null };
+export type QuickCharacterInput = {
+  nom: string;
+  etatVie: EtatVie;
+  playerId: string | null;
+  description: string | null;
+  imageUrl: string | null;
+};
 
-/** Édition rapide depuis la liste de l'admin : nom, état et joueur, sans toucher au reste de la fiche. */
+export type QuickMembership = {
+  id: string;
+  groupe: string;
+  type: string;
+  grade: string | null;
+  version: { id: string; color: string } | null;
+};
+
+export type QuickCharacterDetails = {
+  description: string;
+  memberships: QuickMembership[];
+  mentionChars: { id: string; nom: string; pseudo: string | null }[];
+};
+
+/** Ce dont le panneau d'édition rapide a besoin en plus de la ligne du tableau (chargé à l'ouverture). */
+export async function getQuickCharacterDetails(id: string): Promise<ActionResult<QuickCharacterDetails>> {
+  try {
+    await requireAdmin("characters");
+    const [c, chars] = await Promise.all([
+      prisma.character.findUnique({
+        where: { id },
+        select: {
+          description: true,
+          groupes: {
+            orderBy: { ordre: "asc" },
+            select: {
+              id: true,
+              groupe: { select: { nom: true, type: true } },
+              grade: { select: { nom: true } },
+              version: { select: { id: true, color: true } },
+            },
+          },
+        },
+      }),
+      prisma.character.findMany({
+        orderBy: { nom: "asc" },
+        select: { id: true, nom: true, player: { select: { pseudo: true } } },
+      }),
+    ]);
+    if (!c) return { ok: false, error: "Personnage introuvable." };
+    return {
+      ok: true,
+      data: {
+        description: c.description ?? "",
+        memberships: c.groupes.map((m) => ({
+          id: m.id,
+          groupe: m.groupe.nom,
+          type: m.groupe.type,
+          grade: m.grade?.nom ?? null,
+          version: m.version,
+        })),
+        mentionChars: chars.map((x) => ({ id: x.id, nom: x.nom, pseudo: x.player?.pseudo ?? null })),
+      },
+    };
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+/** Édition rapide depuis la liste de l'admin : nom, état, joueur, description et image, sans toucher au reste de la fiche. */
 export async function quickUpdateCharacter(id: string, input: QuickCharacterInput): Promise<ActionResult> {
   try {
     await requireAdmin("characters");
     const nom = input.nom.trim();
     if (!nom) return { ok: false, error: "Le nom est requis." };
+    const imageUrl = clean(input.imageUrl);
+    const previous = await prisma.character.findUnique({ where: { id }, select: { imageUrl: true } });
     await prisma.character.update({
       where: { id },
-      data: { nom, etatVie: input.etatVie, playerId: input.playerId },
+      data: {
+        nom,
+        etatVie: input.etatVie,
+        playerId: input.playerId,
+        description: clean(input.description),
+        imageUrl,
+      },
     });
+    await cleanupReplacedImage(previous?.imageUrl ?? null, imageUrl);
     await notifyFavoriteUpdated("CHARACTER", id, nom);
     await logChange("edit_info", nom);
     await refreshAll();
