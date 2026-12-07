@@ -266,3 +266,37 @@ export async function fetchSoundMeta(url: string): Promise<{ titre: string | nul
     return { titre: null, artiste: null };
   }
 }
+
+export type QuickCharacterInput = { nom: string; etatVie: EtatVie; playerId: string | null };
+
+/** Édition rapide depuis la liste de l'admin : nom, état et joueur, sans toucher au reste de la fiche. */
+export async function quickUpdateCharacter(id: string, input: QuickCharacterInput): Promise<ActionResult> {
+  try {
+    await requireAdmin("characters");
+    const nom = input.nom.trim();
+    if (!nom) return { ok: false, error: "Le nom est requis." };
+    await prisma.character.update({
+      where: { id },
+      data: { nom, etatVie: input.etatVie, playerId: input.playerId },
+    });
+    await notifyFavoriteUpdated("CHARACTER", id, nom);
+    await logChange("edit_info", nom);
+    await refreshAll();
+    return { ok: true };
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+/** Change l'état (en vie, mort…) de plusieurs persos d'un coup. */
+export async function bulkSetEtat(ids: string[], etatVie: EtatVie): Promise<ActionResult<{ count: number }>> {
+  try {
+    await requireAdmin("characters");
+    if (!ids.length) return { ok: false, error: "Sélection vide." };
+    const r = await prisma.character.updateMany({ where: { id: { in: ids } }, data: { etatVie } });
+    await refreshAll();
+    return { ok: true, data: { count: r.count } };
+  } catch (e) {
+    return failure(e);
+  }
+}

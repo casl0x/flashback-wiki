@@ -7,28 +7,24 @@ import {
   Notice,
   Select,
 } from "@/app/_composents/admin/ui";
-import { bulkSetVersion } from "@/lib/admin/actions/characters";
+import { bulkSetEtat, bulkSetVersion } from "@/lib/admin/actions/characters";
+import type { EtatVie } from "@prisma/client";
+import QuickEditPanel, { type QuickRow } from "./QuickEditPanel";
 import { cloudinaryUrl, initials } from "@/lib/cloudinary";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 
-type Row = {
-  id: string;
-  nom: string;
-  imageUrl: string | null;
-  versions: { id: string; color: string }[];
-  job: string | null;
-  player: { id: string; pseudo: string } | null;
-  etatVie: keyof typeof ETAT_LABELS;
-};
+type Row = QuickRow;
 
 export default function CharactersTable({
   rows,
   versions,
+  players,
 }: {
   rows: Row[];
   versions: { id: string; label: string }[];
+  players: { id: string; pseudo: string }[];
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -39,6 +35,9 @@ export default function CharactersTable({
   };
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [version, setVersion] = useState(versions[0]?.id ?? "");
+  const [etat, setEtat] = useState<EtatVie>("EN_VIE");
+  const [quickId, setQuickId] = useState<string | null>(null);
+  const quickRow = rows.find((r) => r.id === quickId) ?? null;
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ tone: "ok" | "error"; text: string } | null>(
     null,
@@ -62,8 +61,26 @@ export default function CharactersTable({
       router.refresh();
     });
 
+  const bulkEtat = () =>
+    start(async () => {
+      const r = await bulkSetEtat([...selected], etat);
+      if (!r.ok) return setMsg({ tone: "error", text: r.error });
+      setMsg({ tone: "ok", text: `${r.data.count} fiche(s) mise(s) à jour.` });
+      setSelected(new Set());
+      router.refresh();
+    });
+
   return (
     <div className="flex flex-col gap-3">
+      {quickRow && (
+        <QuickEditPanel
+          key={quickRow.id}
+          row={quickRow}
+          players={players}
+          fullHref={editHref(quickRow.id)}
+          onClose={() => setQuickId(null)}
+        />
+      )}
       {selected.size > 0 && (
         <div className="flex flex-wrap items-center gap-2.5 rounded-[10px] border border-[#22385E] bg-[#13213A] px-3.5 py-2.5">
           <span className="font-semibold">{selected.size} sélectionné(s)</span>
@@ -85,6 +102,22 @@ export default function CharactersTable({
           </Button>
           <Button disabled={pending} onClick={() => bulk("remove")}>
             Retirer
+          </Button>
+          <span className="ml-2 text-[#A3A8B3]">État :</span>
+          <Select
+            value={etat}
+            onChange={(e) => setEtat(e.target.value as EtatVie)}
+            aria-label="État"
+            className="w-auto"
+          >
+            {(Object.keys(ETAT_LABELS) as (keyof typeof ETAT_LABELS)[]).map((k) => (
+              <option key={k} value={k}>
+                {ETAT_LABELS[k]}
+              </option>
+            ))}
+          </Select>
+          <Button disabled={pending} onClick={bulkEtat}>
+            Appliquer
           </Button>
           <Button variant="ghost" onClick={() => setSelected(new Set())}>
             Annuler
@@ -219,12 +252,21 @@ export default function CharactersTable({
                   {ETAT_LABELS[r.etatVie]}
                 </td>
                 <td className="px-3 py-2 text-right">
-                  <Link
-                    href={editHref(r.id)}
-                    className="inline-flex min-h-8 items-center rounded-md border border-[#3A3E47] px-2.5 text-[13px] text-[#ECECEE] hover:bg-[#1F2228]"
-                  >
-                    Modifier
-                  </Link>
+                  <span className="inline-flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setQuickId(r.id)}
+                      className="inline-flex min-h-8 items-center rounded-md border border-[#3A3E47] px-2.5 text-[13px] text-[#ECECEE] hover:bg-[#1F2228]"
+                    >
+                      Édition rapide
+                    </button>
+                    <Link
+                      href={editHref(r.id)}
+                      className="inline-flex min-h-8 items-center rounded-md border border-[#3A3E47] px-2.5 text-[13px] text-[#ECECEE] hover:bg-[#1F2228]"
+                    >
+                      Fiche
+                    </Link>
+                  </span>
                 </td>
               </tr>
             ))}
