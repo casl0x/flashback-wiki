@@ -111,6 +111,12 @@ const RELATION_TYPES = [
   "Nièce",
   "Cousin",
   "Cousine",
+  "Beau-père (belle-famille)",
+  "Belle-mère (belle-famille)",
+  "Gendre",
+  "Belle-fille (belle-famille)",
+  "Beau-frère",
+  "Belle-sœur",
   "Mari",
   "Femme",
   "En couple avec",
@@ -140,6 +146,7 @@ const KIND_LABEL: Record<string, string> = {
   cousin: "Famille élargie",
   "neveu-niece": "Famille élargie",
   "petit-enfant": "Famille élargie",
+  "belle-famille": "Belle-famille",
   autre: "Autres liens",
 };
 
