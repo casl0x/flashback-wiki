@@ -26,7 +26,7 @@ export default function ConditionsUtilisationPage() {
         <p>
           Le {SITE_NAME} est un wiki communautaire, gratuit et non officiel, sur
           l&apos;univers du serveur Flashback WL. Il est édité par{" "}
-          <strong>{LEGAL_EDITOR}</strong> à titre personnel et n&apos;a aucun lien avec
+          <strong>{LEGAL_EDITOR}</strong>{" "}à titre personnel et n&apos;a aucun lien avec
           l&apos;équipe du serveur (voir les{" "}
           <Link href="/mentions-legales">mentions légales</Link>).
         </p>
@@ -41,7 +41,7 @@ export default function ConditionsUtilisationPage() {
       <LegalSection title="Votre compte">
         <ul>
           <li>
-            Il faut avoir au moins <strong>{LEGAL_MIN_AGE} ans</strong> pour créer un
+            Il faut avoir au moins{" "}<strong>{LEGAL_MIN_AGE} ans</strong>{" "}pour créer un
             compte.
           </li>
           <li>
@@ -65,7 +65,7 @@ export default function ConditionsUtilisationPage() {
         <p>
           En proposant un contenu, vous confirmez en avoir le droit, et vous autorisez
           le {SITE_NAME} à le publier, le modifier, le corriger et le conserver sur le
-          wiki, <strong>gratuitement et sans limite de durée</strong>. Un texte accepté
+          wiki,{" "}<strong>gratuitement et sans limite de durée</strong>. Un texte accepté
           et intégré à une page du wiki y reste, même si vous supprimez votre compte.
         </p>
       </LegalSection>
@@ -74,11 +74,11 @@ export default function ConditionsUtilisationPage() {
         <p>Sur le wiki, il est interdit de publier :</p>
         <ul>
           <li>
-            des <strong>informations sur la vie réelle des joueurs</strong> (nom,
+            des{" "}<strong>informations sur la vie réelle des joueurs</strong>{" "}(nom,
             adresse, visage, etc.) sans leur accord ;
           </li>
           <li>
-            du <strong>contenu inapproprié</strong> : sexuel, violent ou choquant (le
+            du{" "}<strong>contenu inapproprié</strong>{" "}: sexuel, violent ou choquant (le
             site est ouvert dès {LEGAL_MIN_AGE} ans) ;
           </li>
           <li>du contenu offensant, haineux ou discriminatoire ;</li>
@@ -91,7 +91,7 @@ export default function ConditionsUtilisationPage() {
           <li>du contenu dont vous n&apos;avez pas les droits.</li>
         </ul>
         <p>
-          Les <strong>créateurs</strong> s&apos;engagent aussi à respecter les règles de
+          Les{" "}<strong>créateurs</strong>{" "}s&apos;engagent aussi à respecter les règles de
           publication affichées avant chaque publication :
         </p>
         <ul>
@@ -118,7 +118,7 @@ export default function ConditionsUtilisationPage() {
         <p>
           Les vidéos, clips, images et musiques présentés sur le wiki restent la
           propriété de leurs auteurs. Un auteur qui souhaite le retrait de son contenu
-          peut écrire à <MailLink /> : il sera retiré rapidement.
+          peut écrire à{" "}<MailLink />{" "}: il sera retiré rapidement.
         </p>
       </LegalSection>
 
@@ -132,7 +132,7 @@ export default function ConditionsUtilisationPage() {
       <LegalSection title="Droit applicable">
         <p>
           Ces conditions sont soumises au droit belge. En cas de désaccord, contactez
-          d&apos;abord <MailLink /> pour trouver une solution amiable.
+          d&apos;abord{" "}<MailLink />{" "}pour trouver une solution amiable.
         </p>
       </LegalSection>
     </LegalPage>

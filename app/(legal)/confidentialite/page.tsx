@@ -58,7 +58,7 @@ export default function ConfidentialitePage() {
     >
       <LegalSection title="Responsable du traitement">
         <p>
-          Le responsable du traitement est <strong>{LEGAL_EDITOR}</strong>, éditeur du
+          Le responsable du traitement est{" "}<strong>{LEGAL_EDITOR}</strong>, éditeur du
           site, particulier résidant en Belgique. Pour toute question ou demande :{" "}
           <MailLink />.
         </p>
@@ -71,22 +71,22 @@ export default function ConfidentialitePage() {
         </p>
         <ul>
           <li>
-            les <strong>statistiques de visite</strong> de Vercel Web Analytics, anonymes
+            les{" "}<strong>statistiques de visite</strong>{" "}de Vercel Web Analytics, anonymes
             et sans cookie (pages vues, pays, type d&apos;appareil). Elles servent
             notamment au classement des pages les plus consultées ;
           </li>
           <li>
-            les <strong>journaux techniques</strong> de l&apos;hébergeur (adresse IP,
+            les{" "}<strong>journaux techniques</strong>{" "}de l&apos;hébergeur (adresse IP,
             navigateur, page demandée), conservés peu de temps pour la sécurité et le
             bon fonctionnement du site ;
           </li>
           <li>
-            un <strong>identifiant anonyme de vote</strong> (cookie <code>poll_vid</code>
+            un{" "}<strong>identifiant anonyme de vote</strong>{" "}(cookie{" "}<code>poll_vid</code>
             ) si vous votez à un sondage sans être connecté, pour éviter les votes
             multiples ;
           </li>
           <li>
-            le contenu d&apos;un <strong>retour</strong> (bug ou suggestion) si vous en
+            le contenu d&apos;un{" "}<strong>retour</strong>{" "}(bug ou suggestion) si vous en
             envoyez un, avec le pseudo Discord que vous choisissez d&apos;indiquer. Ce
             retour est transmis sur notre serveur Discord. Votre adresse IP sert
             seulement à limiter le nombre d&apos;envois par jour et n&apos;est pas
@@ -99,16 +99,16 @@ export default function ConfidentialitePage() {
         <p>Si vous créez un compte, nous traitons en plus :</p>
         <ul>
           <li>
-            <strong>Compte :</strong> adresse e-mail, et si vous vous connectez avec
+            <strong>Compte :</strong>{" "}adresse e-mail, et si vous vous connectez avec
             Discord, votre identifiant, pseudo et avatar Discord (gérés par Clerk) ;
           </li>
           <li>
-            <strong>Profil :</strong> pseudo, bio, couleur de bannière, liens vers vos
+            <strong>Profil :</strong>{" "}pseudo, bio, couleur de bannière, liens vers vos
             réseaux, réglages de visibilité, fiche joueur liée si un admin l&apos;a
             validée ;
           </li>
           <li>
-            <strong>Activité :</strong> propositions de modification (et leurs images),
+            <strong>Activité :</strong>{" "}propositions de modification (et leurs images),
             échanges avec la modération, votes et options proposées aux sondages,
             favoris, likes, publications créateurs, signalements, notifications, points
             et badges.
@@ -131,12 +131,12 @@ export default function ConfidentialitePage() {
             <Link href="/conditions-utilisation">conditions d&apos;utilisation</Link>).
           </li>
           <li>
-            <strong>Vous ajouter au serveur Discord</strong> et vous attribuer des rôles
+            <strong>Vous ajouter au serveur Discord</strong>{" "}et vous attribuer des rôles
             selon vos badges, quand vous vous inscrivez avec Discord : vous l&apos;acceptez
             lors de la connexion Discord.
           </li>
           <li>
-            <strong>Sécurité, lutte contre les abus et statistiques anonymes</strong> :
+            <strong>Sécurité, lutte contre les abus et statistiques anonymes</strong>{" "}:
             intérêt légitime de l&apos;éditeur à protéger le site et à savoir quelles
             pages sont utiles.
           </li>
@@ -151,7 +151,7 @@ export default function ConfidentialitePage() {
         <ul>
           {PROVIDERS.map((p) => (
             <li key={p.name}>
-              <strong>{p.name}</strong> ({p.place}) : {p.role}.{" "}
+              <strong>{p.name}</strong>{" "}({p.place}) : {p.role}.{" "}
               <a href={p.url} target="_blank" rel="noopener noreferrer">
                 Sa politique de confidentialité
               </a>
@@ -181,7 +181,7 @@ export default function ConfidentialitePage() {
             <strong>tant que votre compte existe</strong>.
           </li>
           <li>
-            Quand vous <strong>supprimez votre compte</strong>, ces données et les
+            Quand vous{" "}<strong>supprimez votre compte</strong>, ces données et les
             images que vous avez envoyées sont supprimées définitivement. Les textes
             déjà acceptés et intégrés aux pages du wiki restent en ligne (voir les{" "}
             <Link href="/conditions-utilisation">conditions d&apos;utilisation</Link>),
@@ -201,11 +201,11 @@ export default function ConfidentialitePage() {
         <p>Le site n&apos;utilise que des cookies nécessaires à son fonctionnement :</p>
         <ul>
           <li>
-            les <strong>cookies de connexion de Clerk</strong>, qui vous gardent
+            les{" "}<strong>cookies de connexion de Clerk</strong>, qui vous gardent
             connecté ;
           </li>
           <li>
-            le cookie <strong><code>poll_vid</code></strong> (1 an), qui empêche de
+            le cookie{" "}<strong><code>poll_vid</code></strong>{" "}(1 an), qui empêche de
             voter plusieurs fois à un sondage sans compte.
           </li>
         </ul>
@@ -223,7 +223,7 @@ export default function ConfidentialitePage() {
 
       <LegalSection title="Âge minimum">
         <p>
-          Il faut avoir au moins <strong>{LEGAL_MIN_AGE} ans</strong> pour créer un
+          Il faut avoir au moins{" "}<strong>{LEGAL_MIN_AGE} ans</strong>{" "}pour créer un
           compte, ce qui correspond à l&apos;âge du consentement numérique en Belgique.
         </p>
       </LegalSection>
@@ -241,7 +241,7 @@ export default function ConfidentialitePage() {
             <strong>supprimer votre compte</strong>.
           </li>
           <li>
-            Pour toute autre demande, écrivez à <MailLink />. Nous répondons dans un
+            Pour toute autre demande, écrivez à{" "}<MailLink />. Nous répondons dans un
             délai d&apos;un mois.
           </li>
         </ul>
