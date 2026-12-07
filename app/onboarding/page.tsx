@@ -2,6 +2,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useSession } from "@clerk/nextjs";
 import { useState } from "react";
 import { completeOnboarding } from "./action";
@@ -96,6 +97,18 @@ export default function OnboardingPage() {
             >
               {loading ? "..." : "Terminer"}
             </button>
+
+            <p className="text-center text-[11px] leading-relaxed text-text-muted">
+              En créant ton profil, tu confirmes avoir au moins 13 ans et accepter les{" "}
+              <Link href="/conditions-utilisation" target="_blank" className="underline hover:text-text-primary">
+                conditions d&apos;utilisation
+              </Link>{" "}
+              et la{" "}
+              <Link href="/confidentialite" target="_blank" className="underline hover:text-text-primary">
+                politique de confidentialité
+              </Link>
+              .
+            </p>
           </form>
         </div>
       </div>
