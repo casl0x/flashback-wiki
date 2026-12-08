@@ -15,23 +15,44 @@ const BATCH_SIZE = 10;
  */
 export async function resyncDiscordBatch(
   cursor: string | null,
-): Promise<ActionResult<{ processed: number; next: string | null; done: boolean }>> {
+): Promise<
+  ActionResult<{
+    processed: number;
+    sent: number;
+    errors: number;
+    /** Pseudos des membres sans compte Discord relié. */
+    noDiscord: string[];
+    next: string | null;
+    done: boolean;
+  }>
+> {
   try {
     await requireAdmin("users");
     const profiles = await prisma.userProfile.findMany({
       where: cursor ? { id: { gt: cursor } } : {},
       orderBy: { id: "asc" },
       take: BATCH_SIZE,
-      select: { id: true, clerkUserId: true },
+      select: { id: true, clerkUserId: true, pseudo: true },
     });
 
-    for (const p of profiles) await syncDiscordRoles(p.clerkUserId);
+    let sent = 0;
+    let errors = 0;
+    const noDiscord: string[] = [];
+    for (const p of profiles) {
+      const r = await syncDiscordRoles(p.clerkUserId);
+      if (r === "sent") sent++;
+      else if (r === "no-discord") noDiscord.push(p.pseudo ?? "(sans pseudo)");
+      else errors++;
+    }
 
     const last = profiles.at(-1);
     return {
       ok: true,
       data: {
         processed: profiles.length,
+        sent,
+        errors,
+        noDiscord,
         next: last?.id ?? null,
         done: profiles.length < BATCH_SIZE,
       },
