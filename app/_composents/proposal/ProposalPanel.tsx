@@ -12,6 +12,7 @@ import {
 import {
   GradePicker,
   GroupePicker,
+  MissingHint,
   SectionPicker,
 } from "@/app/_composents/proposal/GroupeChoices";
 import { Input } from "@/components/ui/input";
@@ -80,41 +81,40 @@ function FieldEditor({ k }: { k: FieldKey }) {
     );
   }
 
-  if (k === "groupe") {
+  if (k === "groupe" || k === "grade" || k === "section") {
     return (
-      <GroupePicker
-        id={id}
-        choices={options.choices}
-        value={v}
-        onChange={(nom) => {
-          setValue("groupe", nom);
-          // Le grade et les sections dépendent du groupe choisi.
-          setValue("grade", "");
-          setValue("section", "");
-        }}
-      />
-    );
-  }
-
-  if (k === "grade") {
-    return (
-      <GradePicker
-        choices={options.choices}
-        groupe={values.groupe}
-        value={v}
-        onChange={(g) => setValue("grade", g)}
-      />
-    );
-  }
-
-  if (k === "section") {
-    return (
-      <SectionPicker
-        choices={options.choices}
-        groupe={values.groupe}
-        value={v}
-        onChange={(x) => setValue("section", x)}
-      />
+      <div className="flex flex-col gap-2">
+        {k === "groupe" && (
+          <GroupePicker
+            id={id}
+            choices={options.choices}
+            value={v}
+            onChange={(nom) => {
+              setValue("groupe", nom);
+              // Le grade et les sections dépendent du groupe choisi.
+              setValue("grade", "");
+              setValue("section", "");
+            }}
+          />
+        )}
+        {k === "grade" && (
+          <GradePicker
+            choices={options.choices}
+            groupe={values.groupe}
+            value={v}
+            onChange={(g) => setValue("grade", g)}
+          />
+        )}
+        {k === "section" && (
+          <SectionPicker
+            choices={options.choices}
+            groupe={values.groupe}
+            value={v}
+            onChange={(x) => setValue("section", x)}
+          />
+        )}
+        <MissingHint />
+      </div>
     );
   }
 

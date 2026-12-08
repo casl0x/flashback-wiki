@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { GradePicker, GroupePicker, SectionPicker, useGroupeChoices } from "@/app/_composents/proposal/GroupeChoices";
+import { GradePicker, GroupePicker, MissingHint, SectionPicker, useGroupeChoices } from "@/app/_composents/proposal/GroupeChoices";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -305,6 +305,7 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                       />
                     </Field>
                   </div>
+                  <MissingHint />
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Rôle">
                       <Select value={form.role} onValueChange={(v) => set("role", v ?? "")}>

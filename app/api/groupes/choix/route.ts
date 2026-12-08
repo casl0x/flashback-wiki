@@ -12,14 +12,17 @@ export async function GET() {
     select: {
       nom: true,
       grades: { orderBy: { ordre: "asc" }, select: { nom: true } },
-      sections: { orderBy: { ordre: "asc" }, select: { nom: true } },
+      sections: {
+        orderBy: { ordre: "asc" },
+        select: { nom: true, grades: { orderBy: { ordre: "asc" }, select: { nom: true } } },
+      },
     },
   });
   return NextResponse.json(
     groupes.map((g) => ({
       nom: g.nom,
       grades: g.grades.map((x) => x.nom),
-      sections: g.sections.map((x) => x.nom),
+      sections: g.sections.map((x) => ({ nom: x.nom, grades: x.grades.map((y) => y.nom) })),
     })),
   );
 }

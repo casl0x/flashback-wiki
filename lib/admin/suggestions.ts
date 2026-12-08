@@ -9,6 +9,7 @@ import { logChange } from "@/lib/changelog";
 import { slugify } from "@/lib/admin/slug";
 import { parseRediffusions, prisma } from "@/lib/db";
 import { detectSoundPlatform } from "@/lib/media-embed";
+import { parseSectionPicks } from "@/lib/section-picks";
 import { notifyBadgesEarned } from "@/lib/notifications";
 import type { GroupePayload, RelationPayload, SoundPayload } from "@/lib/suggestion-kinds";
 import type { Prisma, Suggestion } from "@prisma/client";
@@ -115,17 +116,26 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
           ordre: (last._max.ordre ?? -1) + 1,
         },
       });
-      // Sections (services publics) : noms séparés par des virgules ; les inconnues sont ignorées.
-      const wanted = (s.section ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+      // Sections (services publics) : « Section › Grade, Section » ; les noms inconnus sont ignorés.
+      const wanted = parseSectionPicks(s.section ?? "");
       if (wanted.length) {
         try {
           const found = await prisma.groupeSection.findMany({
-            where: { groupeId: groupe.id, OR: wanted.map((nom) => ({ nom: { equals: nom, mode: "insensitive" as const } })) },
-            select: { id: true },
+            where: {
+              groupeId: groupe.id,
+              OR: wanted.map((w) => ({ nom: { equals: w.section, mode: "insensitive" as const } })),
+            },
+            select: { id: true, nom: true, grades: { select: { id: true, nom: true } } },
           });
           if (found.length) {
             await prisma.characterGroupeSection.createMany({
-              data: found.map((x) => ({ characterGroupeId: membership.id, sectionId: x.id })),
+              data: found.map((x) => {
+                const w = wanted.find((y) => y.section.toLowerCase() === x.nom.toLowerCase());
+                const g = w?.grade
+                  ? x.grades.find((y) => y.nom.toLowerCase() === w.grade!.toLowerCase())
+                  : null;
+                return { characterGroupeId: membership.id, sectionId: x.id, gradeId: g?.id ?? null };
+              }),
               skipDuplicates: true,
             });
           }
