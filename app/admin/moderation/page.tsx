@@ -15,7 +15,6 @@ import {
 import { cn } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
-import { AutoRefresh } from "./AutoRefresh";
 import { ClaimBar } from "./ClaimBar";
 import { QueueShortcuts } from "./QueueShortcuts";
 import { TypeFilter } from "./TypeFilter";
@@ -112,7 +111,6 @@ export default async function ModerationPage({ searchParams }: Props) {
 
   return (
     <>
-      <AutoRefresh />
       <QueueShortcuts upHref={upHref} downHref={downHref} />
       <PageHeader
         title="Boîte de réception"
