@@ -1,0 +1,19 @@
+// Informations affichées dans les pages légales (mentions, confidentialité, CGU).
+
+/** Éditeur du site (pseudonyme). */
+export const LEGAL_EDITOR = "Caslox";
+
+/** Contact pour les demandes RGPD, les retraits de contenu et les signalements. */
+export const LEGAL_EMAIL = "caslox.contact@gmail.com";
+
+/** Âge minimum pour créer un compte. */
+export const LEGAL_MIN_AGE = 13;
+
+/** Date de dernière mise à jour des pages légales (affichée en haut de chaque page). */
+export const LEGAL_UPDATED_AT = "7 décembre 2026";
+
+export const LEGAL_LINKS = [
+  { href: "/mentions-legales", label: "Mentions légales" },
+  { href: "/confidentialite", label: "Confidentialité" },
+  { href: "/conditions-utilisation", label: "Conditions d'utilisation" },
+] as const;

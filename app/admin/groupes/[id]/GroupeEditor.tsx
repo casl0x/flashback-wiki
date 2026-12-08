@@ -103,6 +103,8 @@ let seq = 0;
  * Range des lignes dans l'ordre d'un modèle : chaque ligne qui porte le nom d'un élément du modèle suit son ordre,
  * et une ligne propre au groupe reste juste après celle qui la précédait (même règle que la synchronisation).
  */
+type EditorTab = "general" | "hierarchie" | "versions";
+
 function orderLikeModele<T extends { nom: string }>(rows: T[], modeleNames: string[]): T[] {
   const norm = (x: string) => x.trim().toLowerCase();
   const rank = new Map(modeleNames.map((n, i) => [norm(n), i]));
@@ -151,6 +153,8 @@ export default function GroupeEditor({
   const [mergeTarget, setMergeTarget] = useState<string | null>(null);
   const [mergeOpen, setMergeOpen] = useState(false);
   const dirty = JSON.stringify(f) !== JSON.stringify(initial);
+  // L'éditeur est découpé en onglets ; tout reste dans le même formulaire (un seul « Enregistrer »).
+  const [tab, setTab] = useState<EditorTab>("general");
 
   const setGrades = (grades: Grade[]) => setF({ ...f, grades });
   const [modeleId, setModeleId] = useState(initial.gradeModeleId ?? "");
@@ -351,8 +355,8 @@ export default function GroupeEditor({
   return (
     <>
       <PageHeader
-        back={{ href: backHref, label: "Groupes" }}
-        title={f.nom || "Nouveau groupe"}
+        back={{ href: backHref, label: "Organisations" }}
+        title={f.nom || "Nouvelle organisation"}
         meta={
           f.id
             ? `${members} membre${members > 1 ? "s" : ""} · ${presence.length} période${presence.length > 1 ? "s" : ""}`
@@ -377,6 +381,30 @@ export default function GroupeEditor({
       />
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
 
+      <div role="tablist" aria-label="Sections de l’organisation" className="flex flex-wrap gap-1 border-b border-[#23262D]">
+        {(
+          [
+            { key: "general", label: "Général" },
+            { key: "hierarchie", label: `Hiérarchie${f.grades.length ? ` (${f.grades.length})` : ""}` },
+            ...(perVersion && versionOptions.length > 0 ? [{ key: "versions", label: "Versions" }] : []),
+          ] as { key: EditorTab; label: string }[]
+        ).map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.key}
+            onClick={() => setTab(t.key)}
+            className={cn(
+              "min-h-11 px-3.5 text-[14px] font-semibold",
+              tab === t.key ? "text-white shadow-[inset_0_-2px_0_#2F6FEB]" : "text-[#A3A8B3] hover:text-[#ECECEE]",
+            )}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
       <div className="flex flex-wrap items-start gap-5">
         <form
           className="flex min-w-0 flex-[999_1_560px] flex-col gap-4"
@@ -385,6 +413,7 @@ export default function GroupeEditor({
             save();
           }}
         >
+          {tab === "general" && (
           <Panel legend="Identité">
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <Field label="Nom">
@@ -590,7 +619,9 @@ export default function GroupeEditor({
               )}
             </div>
           </Panel>
+          )}
 
+          {tab === "hierarchie" && (
           <Panel
             legend="Grades"
             aside={
@@ -751,7 +782,9 @@ export default function GroupeEditor({
             </div>
           </Panel>
 
-          {f.type === "SERVICE_PUBLIC" && f.sections !== null && (
+          )}
+
+          {tab === "hierarchie" && f.type === "SERVICE_PUBLIC" && f.sections !== null && (
             <Panel
               legend="Sections"
               aside={<span className="text-[12px] text-[#9AA0AA]">DOA, Crime, K-9…</span>}
@@ -883,6 +916,7 @@ export default function GroupeEditor({
             </Panel>
           )}
 
+          {tab === "general" && (
           <Panel legend="Description">
             <MentionTextarea
               value={splitDescription(f.description).histoire}
@@ -922,7 +956,9 @@ export default function GroupeEditor({
             )}
           </Panel>
 
-          {perVersion && versionOptions.length > 0 && (
+          )}
+
+          {tab === "versions" && perVersion && versionOptions.length > 0 && (
             <Panel
               legend="Par version"
               aside={
@@ -1012,7 +1048,10 @@ export default function GroupeEditor({
             </Panel>
           )}
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-2.5 border-t border-[#23262D] bg-[#0B0C0F]/95 px-1 py-3 backdrop-blur">
+            {dirty && (
+              <span className="text-[13px] font-semibold text-[#F0C766]">Modifications non enregistrées</span>
+            )}
             <Button
               type="submit"
               variant="primary"
@@ -1029,7 +1068,7 @@ export default function GroupeEditor({
                   onClick={() => setMergeOpen((o) => !o)}
                   aria-expanded={mergeOpen}
                 >
-                  Fusionner avec un autre groupe…
+                  Fusionner avec une autre organisation…
                 </Button>
                 <Button variant="danger" disabled={pending} onClick={remove}>
                   {confirmDelete ? "Confirmer la suppression" : "Supprimer"}
@@ -1066,6 +1105,7 @@ export default function GroupeEditor({
           )}
         </form>
 
+        {tab === "general" && (
         <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
           <Panel legend="Logo">
             <ImageUpload
@@ -1112,6 +1152,7 @@ export default function GroupeEditor({
             </div>
           </Panel>
         </aside>
+        )}
       </div>
     </>
   );

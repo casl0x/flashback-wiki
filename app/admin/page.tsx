@@ -1,4 +1,5 @@
 import { getAdminLevel } from "@/lib/admin/auth";
+import { INCOMPLETE_CHARACTER } from "@/lib/admin/character-list";
 import { CHANGELOG_STYLE, ago } from "@/lib/admin/format";
 import {
   MOD_TABS,
@@ -12,7 +13,7 @@ import { anton } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
-import { ButtonLink, PageHeader } from "../_composents/admin/ui";
+import { PageHeader } from "../_composents/admin/ui";
 import { fetchTopPersonnages } from "../_composents/homepage/TopPages";
 
 export const dynamic = "force-dynamic";
@@ -39,7 +40,7 @@ export default async function AdminDashboard() {
     charsMonth,
     players,
     playersMonth,
-    versions,
+    incomplete,
     pending,
     changelog,
     top,
@@ -49,9 +50,9 @@ export default async function AdminDashboard() {
     prisma.character.count({ where: { createdAt: { gte: monthStart } } }),
     prisma.player.count(),
     prisma.player.count({ where: { createdAt: { gte: monthStart } } }),
-    prisma.version.count(),
+    prisma.character.count({ where: INCOMPLETE_CHARACTER }),
     countPending(level),
-    prisma.changelogEntry.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
+    prisma.changelogEntry.findMany({ orderBy: { createdAt: "desc" }, take: 8 }),
     topViewed(),
     ...MOD_TABS.filter((t) => modTabs.includes(t.key)).map((t) => loadQueue(t.key, 5)),
   ]);
@@ -61,27 +62,39 @@ export default async function AdminDashboard() {
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     .slice(0, 6);
 
+  const pendingDetail = MOD_TABS.filter((t) => modTabs.includes(t.key))
+    .map((t) => `${pending[t.key]} ${t.label.toLowerCase()}`)
+    .join(" · ");
+
+  // « À faire » d'abord, puis l'état du contenu.
   const stats = [
+    {
+      label: "À modérer",
+      value: pending.total,
+      sub: pendingDetail,
+      c: "#FF8A8E",
+      href: "/admin/moderation",
+    },
+    {
+      label: "Fiches incomplètes",
+      value: incomplete,
+      sub: "sans image, joueur ou organisation",
+      c: "#F0C766",
+      href: "/admin/characters?incomplet=1",
+    },
     {
       label: "Personnages",
       value: chars,
       sub: `+${charsMonth} ce mois`,
-      c: "#2F6FEB",
+      c: "#8AB4FF",
+      href: "/admin/characters",
     },
     {
       label: "Joueurs",
       value: players,
       sub: `+${playersMonth} ce mois`,
-      c: "#9146FF",
-    },
-    { label: "Versions", value: versions, sub: "", c: "#E4B44A" },
-    {
-      label: "À modérer",
-      value: pending.total,
-      sub: MOD_TABS.filter((t) => modTabs.includes(t.key))
-        .map((t) => t.label.toLowerCase())
-        .join(", "),
-      c: "#E5484D",
+      c: "#C9A2FF",
+      href: "/admin/players",
     },
   ];
 
@@ -89,32 +102,27 @@ export default async function AdminDashboard() {
     <>
       <PageHeader
         title="Tableau de bord"
-        actions={
-          <>
-            <ButtonLink href="/admin/characters/new" variant="primary">
-              + Personnage
-            </ButtonLink>
-            <ButtonLink href="/admin/players/new">+ Joueur</ButtonLink>
-            <ButtonLink href="/admin/groupes/new">+ Groupe</ButtonLink>
-          </>
-        }
+        meta="Ce qui demande ton attention, puis les dernières modifications du wiki."
       />
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
         {stats.map((s) => (
-          <div
+          <Link
             key={s.label}
-            className="flex flex-col gap-0.5 rounded-[10px] border border-[#23262D] bg-[#15171B] p-4"
-            style={{ borderTop: `3px solid ${s.c}` }}
+            href={s.href}
+            className="flex flex-col gap-1 rounded-[10px] border border-[#23262D] bg-[#15171B] p-4 hover:border-[#3A3E47] hover:bg-[#1A1D23]"
           >
-            <span className="text-[12px] font-bold uppercase tracking-widest text-[#A3A8B3]">
+            <span
+              className="text-[12px] font-bold uppercase tracking-widest"
+              style={{ color: s.c }}
+            >
               {s.label}
             </span>
             <span className={cn(anton.className, "text-[40px] leading-[1.05]")}>
               {s.value}
             </span>
             <span className="text-[12px] text-[#9AA0AA]">{s.sub}</span>
-          </div>
+          </Link>
         ))}
       </div>
 
@@ -127,7 +135,7 @@ export default async function AdminDashboard() {
             id="todo-h"
             className="m-0 text-[13px] font-bold uppercase tracking-[0.12em] text-[#C4C7CF]"
           >
-            À traiter
+            Boîte de réception
           </h2>
           {queue.length === 0 ? (
             <p className="m-0 rounded-[10px] border border-[#23262D] bg-[#15171B] p-4 text-[#9AA0AA]">
@@ -153,8 +161,8 @@ export default async function AdminDashboard() {
                       par {q.author} · {ago(q.createdAt)}
                     </span>
                   </span>
-                  <span className="hidden text-[13px] text-[#A3A8B3] sm:inline">
-                    Examiner →
+                  <span className="hidden text-[12px] text-[#A3A8B3] sm:inline">
+                    {q.claim ? `Pris par ${q.claim.name}` : "Non attribué"}
                   </span>
                 </Link>
               ))}
@@ -164,7 +172,7 @@ export default async function AdminDashboard() {
             href="/admin/moderation"
             className="self-start text-[13px] font-semibold text-[#8AB4FF] hover:text-[#B9D2FF]"
           >
-            Tout voir dans Modération →
+            Ouvrir la boîte de réception →
           </Link>
         </section>
 
@@ -176,11 +184,11 @@ export default async function AdminDashboard() {
             id="act-h"
             className="m-0 text-[13px] font-bold uppercase tracking-[0.12em] text-[#C4C7CF]"
           >
-            Dernières mises à jour
+            Dernières modifications
           </h2>
           <ol className="m-0 flex list-none flex-col gap-3.5 rounded-[10px] border border-[#23262D] bg-[#15171B] p-4">
             {changelog.length === 0 && (
-              <li className="text-[#9AA0AA]">Aucune mise à jour.</li>
+              <li className="text-[#9AA0AA]">Aucune modification.</li>
             )}
             {changelog.map((e) => {
               const st = CHANGELOG_STYLE[e.type] ?? {

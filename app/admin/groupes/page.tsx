@@ -35,6 +35,7 @@ export default async function AdminGroupes({
       orderBy: { nom: "asc" },
       include: {
         categorie: { select: { nom: true } },
+        gradeModele: { select: { nom: true } },
         _count: { select: { grades: true } },
         members: { select: { characterId: true, versionId: true } },
       },
@@ -65,6 +66,7 @@ export default async function AdminGroupes({
       ...new Set(g.members.map((m) => m.versionId).filter((v): v is string => !!v)),
     ].sort((a, b) => versionRank(a) - versionRank(b)),
     grades: g._count.grades,
+    modele: g.gradeModele?.nom ?? null,
   }));
 
   // Seules les versions où au moins un groupe a eu des membres sont proposées en filtre.
@@ -79,11 +81,11 @@ export default async function AdminGroupes({
   return (
     <>
       <PageHeader
-        title="Groupes"
-        meta={`${groupes.length} groupe${groupes.length > 1 ? "s" : ""}`}
+        title="Organisations"
+        meta={`${groupes.length} organisation${groupes.length > 1 ? "s" : ""} : groupes, entreprises, services publics et associations`}
         actions={
           <ButtonLink href="/admin/groupes/new?back=%2Fadmin%2Fgroupes" variant="primary">
-            + Nouveau groupe
+            + Nouvelle organisation
           </ButtonLink>
         }
       />

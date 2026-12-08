@@ -1,4 +1,5 @@
-import { Notice, PageHeader } from "@/app/_composents/admin/ui";
+import StructureTabs from "@/app/_composents/admin/StructureTabs";
+import { Notice } from "@/app/_composents/admin/ui";
 import { prisma } from "@/lib/db";
 import GradeModelesManager from "./GradeModelesManager";
 
@@ -18,10 +19,7 @@ export default async function AdminGradeModeles() {
 
   return (
     <>
-      <PageHeader
-        title="Modèles de grades"
-        meta="Listes de grades réutilisables, à appliquer depuis l’éditeur de groupe"
-      />
+      <StructureTabs active="/admin/grade-modeles" meta="Listes de grades réutilisables. Une modification est reprise automatiquement par les organisations liées." />
       {modeles === null ? (
         <Notice tone="error">
           Les tables des modèles de grades n’existent pas encore dans la base :
