@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { GradePicker, GroupePicker, SectionPicker, useGroupeChoices } from "@/app/_composents/proposal/GroupeChoices";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -20,7 +21,6 @@ import {
 } from "@/components/ui/select";
 import { cloudinaryUrl, CLOUDINARY_FOLDER } from "@/lib/cloudinary";
 import type { Version } from "@/lib/db";
-import { PARCOURS_TYPES } from "@/lib/groupe-types";
 import { cn, splitDescription, updateDescription } from "@/lib/utils";
 import { useUser } from "@clerk/nextjs";
 import { Check } from "lucide-react";
@@ -111,7 +111,7 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
   const [imageUrl, setImageUrl] = useState<string | null>(initial.imageUrl);
   const [loading, setLoading] = useState(false);
   const [versions, setVersions] = useState<Version[]>([]);
-  const [groupeNames, setGroupeNames] = useState<string[]>([]);
+  const choices = useGroupeChoices(true);
   const [playerPseudos, setPlayerPseudos] = useState<string[]>([]);
 
   const set = (k: keyof Form, v: string) => setForm((p) => ({ ...p, [k]: v }));
@@ -123,17 +123,9 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
       fetch(url)
         .then((r) => (r.ok ? r.json() : []))
         .catch(() => []);
-    Promise.all([get("/api/versions"), get("/api/groupes"), get("/api/players")]).then(
-      ([v, g, p]) => {
+    Promise.all([get("/api/versions"), get("/api/players")]).then(
+      ([v, p]) => {
         if (Array.isArray(v)) setVersions(v);
-        if (Array.isArray(g))
-          setGroupeNames(
-            g
-              .filter((x: { type: string }) =>
-                (PARCOURS_TYPES as string[]).includes(x.type),
-              )
-              .map((x: { nom: string }) => x.nom),
-          );
         if (Array.isArray(p))
           setPlayerPseudos(p.map((x: { pseudo: string }) => x.pseudo));
       },
@@ -288,34 +280,28 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                     />
                   </Field>
                   <Field label="Entreprise / service public" htmlFor="cw-groupe">
-                    <Input
+                    <GroupePicker
                       id="cw-groupe"
-                      list="cw-groupes"
+                      choices={choices}
                       value={form.groupe}
-                      onChange={(e) => set("groupe", e.target.value)}
-                      placeholder="Entreprise ou service public"
+                      onChange={(nom) => setForm((p) => ({ ...p, groupe: nom, grade: "", section: "" }))}
                     />
-                    <datalist id="cw-groupes">
-                      {groupeNames.map((n) => (
-                        <option key={n} value={n} />
-                      ))}
-                    </datalist>
                   </Field>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Grade (facultatif)" htmlFor="cw-grade">
-                      <Input
-                        id="cw-grade"
+                    <Field label="Grade (facultatif)">
+                      <GradePicker
+                        choices={choices}
+                        groupe={form.groupe}
                         value={form.grade}
-                        onChange={(e) => set("grade", e.target.value)}
-                        placeholder="Ex. Lieutenant"
+                        onChange={(g) => set("grade", g)}
                       />
                     </Field>
-                    <Field label="Section(s) (facultatif)" htmlFor="cw-section">
-                      <Input
-                        id="cw-section"
+                    <Field label="Section(s) (facultatif)">
+                      <SectionPicker
+                        choices={choices}
+                        groupe={form.groupe}
                         value={form.section}
-                        onChange={(e) => set("section", e.target.value)}
-                        placeholder="Ex. K-9, PA"
+                        onChange={(x) => set("section", x)}
                       />
                     </Field>
                   </div>

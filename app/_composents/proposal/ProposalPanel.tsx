@@ -9,6 +9,11 @@ import {
   useProposal,
   type FieldKey,
 } from "@/app/_composents/proposal/ProposalProvider";
+import {
+  GradePicker,
+  GroupePicker,
+  SectionPicker,
+} from "@/app/_composents/proposal/GroupeChoices";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -28,8 +33,6 @@ const TEXTAREA =
   "min-h-24 w-full resize-y rounded-[10px] border border-[#23232E] bg-[#1E1E2A] px-3 py-2 text-[14px] text-[#ECECEE] outline-none focus:border-[#2D70E9]";
 
 const HINTS: Partial<Record<FieldKey, string>> = {
-  grade: "Ex. Lieutenant",
-  section: "Ex. K-9, PA (service public)",
   lienReddif: "https://youtube.com/…",
 };
 
@@ -77,6 +80,44 @@ function FieldEditor({ k }: { k: FieldKey }) {
     );
   }
 
+  if (k === "groupe") {
+    return (
+      <GroupePicker
+        id={id}
+        choices={options.choices}
+        value={v}
+        onChange={(nom) => {
+          setValue("groupe", nom);
+          // Le grade et les sections dépendent du groupe choisi.
+          setValue("grade", "");
+          setValue("section", "");
+        }}
+      />
+    );
+  }
+
+  if (k === "grade") {
+    return (
+      <GradePicker
+        choices={options.choices}
+        groupe={values.groupe}
+        value={v}
+        onChange={(g) => setValue("grade", g)}
+      />
+    );
+  }
+
+  if (k === "section") {
+    return (
+      <SectionPicker
+        choices={options.choices}
+        groupe={values.groupe}
+        value={v}
+        onChange={(x) => setValue("section", x)}
+      />
+    );
+  }
+
   if (k === "histoire" || k === "prison" || k === "mort") {
     return (
       <textarea
@@ -89,9 +130,8 @@ function FieldEditor({ k }: { k: FieldKey }) {
     );
   }
 
-  const list =
-    k === "groupe" ? `${id}-list` : k === "joueur" ? `${id}-list` : undefined;
-  const items = k === "groupe" ? options.groupes : k === "joueur" ? options.joueurs : [];
+  const list = k === "joueur" ? `${id}-list` : undefined;
+  const items = k === "joueur" ? options.joueurs : [];
   return (
     <>
       <Input

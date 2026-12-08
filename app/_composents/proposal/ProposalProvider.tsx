@@ -1,7 +1,7 @@
 "use client";
 
 import { useToast } from "@/app/_composents/toast/ToastProvider";
-import { PARCOURS_TYPES } from "@/lib/groupe-types";
+import type { GroupeChoice } from "@/app/_composents/proposal/GroupeChoices";
 import type { Version } from "@/lib/db";
 import { joinDescription, splitDescription } from "@/lib/utils";
 import {
@@ -84,7 +84,7 @@ type Stored = {
   note: string;
 };
 
-type Options = { versions: Version[]; groupes: string[]; joueurs: string[] };
+type Options = { versions: Version[]; choices: GroupeChoice[]; joueurs: string[] };
 
 type Ctx = {
   characterId: string;
@@ -140,7 +140,7 @@ export function ProposalProvider({
   const [sending, setSending] = useState(false);
   const [options, setOptions] = useState<Options>({
     versions: [],
-    groupes: [],
+    choices: [],
     joueurs: [],
   });
   const loaded = useRef(false);
@@ -201,17 +201,13 @@ export function ProposalProvider({
     optionsLoaded.current = true;
     Promise.all([
       fetch("/api/versions").then((r) => r.json()),
-      fetch("/api/groupes").then((r) => r.json()),
+      fetch("/api/groupes/choix").then((r) => r.json()),
       fetch("/api/players").then((r) => r.json()),
     ])
       .then(([v, g, p]) =>
         setOptions({
           versions: v ?? [],
-          groupes: (g ?? [])
-            .filter((x: { type: string }) =>
-              (PARCOURS_TYPES as string[]).includes(x.type),
-            )
-            .map((x: { nom: string }) => x.nom),
+          choices: g ?? [],
           joueurs: (p ?? []).map((x: { pseudo: string }) => x.pseudo),
         }),
       )
