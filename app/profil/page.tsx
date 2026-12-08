@@ -3,6 +3,7 @@
 import { MentionText } from "@/app/_composents/MentionText";
 import { useToast } from "@/app/_composents/toast/ToastProvider";
 import { BadgePill, CustomBadgePill } from "@/app/_composents/user/badges";
+import { DiscordBanner } from "@/app/_composents/user/DiscordBanner";
 import { DiscordLink } from "@/app/_composents/user/DiscordLink";
 import { NotificationsSection } from "@/app/_composents/user/NotificationsSection";
 import {
@@ -376,6 +377,8 @@ function ProfilePageContent() {
                 visibles que par toi.
               </p>
             </div>
+
+            {data && !data.discordLinked && <DiscordBanner />}
 
             {/* Onglets */}
             <div
