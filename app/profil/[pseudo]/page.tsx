@@ -1,4 +1,7 @@
-import { BadgePill } from "@/app/_composents/user/badges";
+import { MentionText } from "@/app/_composents/MentionText";
+import { hasCreationBadge, headerBadges } from "@/lib/badge-thresholds";
+import { FavoritesGrid } from "@/app/_composents/user/FavoritesGrid";
+import { BadgePill, CustomBadgePill } from "@/app/_composents/user/badges";
 import { VersionPill } from "@/app/_composents/user/VersionBadges";
 import {
   ProfileCharacters,
@@ -12,7 +15,7 @@ import { anton } from "@/lib/fonts";
 import { youtubeThumbnail } from "@/lib/media-embed";
 import { bannerBackground } from "@/lib/profile-banner";
 import { getPublicProfile } from "@/lib/public-profile";
-import { cn } from "@/lib/utils";
+import { cn, stripFormatting, stripMentions } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import { ExternalLink, Film, User } from "lucide-react";
 import type { Metadata } from "next";
@@ -36,6 +39,7 @@ const PLATFORM_LABELS: Record<string, string> = {
 const TYPE_STYLE = {
   ARTISTE: { label: "Fan art", color: "#E5A3F0" },
   EDITEUR: { label: "Edit", color: "#8AB4FF" },
+  BESTOF: { label: "Best-of", color: "#FF6B6B" },
 } as const;
 
 // Selon le contexte, Next transmet le segment encodé ou non : on décode prudemment.
@@ -53,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return { title: "Profil introuvable – Flashback Wiki" };
   return {
     title: `${p.pseudo} – Flashback Wiki`,
-    description: p.bio?.slice(0, 160) ?? undefined,
+    description: p.bio ? stripFormatting(stripMentions(p.bio)).slice(0, 160) : undefined,
   };
 }
 
@@ -101,7 +105,7 @@ export default async function PublicProfilePage({ params }: Props) {
               {p.pseudo}
             </h1>
             <div className="flex flex-wrap items-center gap-2">
-              {isCreator && (
+              {isCreator && !hasCreationBadge(p.badges) && (
                 <ProfilePill bg="#2A2113" color="#F6B26B">
                   Créateur
                 </ProfilePill>
@@ -113,6 +117,12 @@ export default async function PublicProfilePage({ params }: Props) {
                   </ProfilePill>
                 </Link>
               )}
+              {headerBadges(p.badges).map((b) => (
+                <BadgePill key={b} badgeKey={b} header />
+              ))}
+              {p.customBadges.map((b) => (
+                <CustomBadgePill key={b.id} badge={b} header />
+              ))}
               {!isOwnProfile && (
                 <ReportButton
                   targetType="PROFILE"
@@ -135,11 +145,11 @@ export default async function PublicProfilePage({ params }: Props) {
             </p>
             <p
               className={cn(
-                "m-0 whitespace-pre-line text-[17px]",
+                "m-0 whitespace-pre-wrap wrap-break-word text-[17px]",
                 p.bio ? "text-[#D5D7DD]" : "text-[#9AA0AA]",
               )}
             >
-              {p.bio || "Pas encore de bio."}
+              {p.bio ? <MentionText text={p.bio} /> : "Pas encore de bio."}
             </p>
             {p.socialLinks.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1">
@@ -174,17 +184,6 @@ export default async function PublicProfilePage({ params }: Props) {
           )}
         </section>
 
-        {p.badges.length > 0 && (
-          <section aria-labelledby="badges-h" className="flex flex-col gap-3">
-            <ProfileSectionTitle id="badges-h">Badges</ProfileSectionTitle>
-            <div className="flex flex-wrap gap-2">
-              {p.badges.map((b) => (
-                <BadgePill key={b} badgeKey={b} />
-              ))}
-            </div>
-          </section>
-        )}
-
         {(p.versionBadges.contributor.length > 0 ||
           p.versionBadges.creator.length > 0) && (
           <section aria-labelledby="versions-h" className="flex flex-col gap-3">
@@ -210,6 +209,13 @@ export default async function PublicProfilePage({ params }: Props) {
 
         {p.player && (
           <ProfileCharacters playerId={p.player.id} characters={p.characters} />
+        )}
+
+        {p.favorites.length > 0 && (
+          <section aria-labelledby="favoris-h" className="flex flex-col gap-4">
+            <ProfileSectionTitle id="favoris-h">Ses favoris</ProfileSectionTitle>
+            <FavoritesGrid items={p.favorites} />
+          </section>
         )}
 
         {isCreator && (
@@ -244,7 +250,7 @@ type Post = NonNullable<
 
 function PostTile({ post }: { post: Post }) {
   const style = TYPE_STYLE[post.type];
-  const thumb = post.type === "EDITEUR" ? youtubeThumbnail(post.linkUrl) : null;
+  const thumb = post.type !== "ARTISTE" ? youtubeThumbnail(post.linkUrl) : null;
   const alt = post.caption ?? style.label;
 
   const media = (

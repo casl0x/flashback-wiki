@@ -15,7 +15,7 @@ export async function GET(_req: Request, { params }: Params) {
   const { id } = await params;
 
   const last = await prisma.suggestion.findFirst({
-    where: { clerkUserId: userId, characterId: id },
+    where: { clerkUserId: userId, characterId: id, kind: "character" },
     orderBy: { createdAt: "desc" },
     select: { status: true, rejectReason: true, moderatorMessage: true },
   });

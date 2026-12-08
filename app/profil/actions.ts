@@ -1,14 +1,17 @@
 "use server";
 
+import { syncDiscordRoles } from "@/lib/bot-sync";
+import { cleanupReplacedImage } from "@/lib/cloudinary-server";
 import { invalidateProfilesCache, invalidateWikiCache } from "@/lib/actions";
 import { prisma } from "@/lib/db";
 import { detectSoundPlatform } from "@/lib/media-embed";
+import { notifyFavoriteUpdated } from "@/lib/favorites";
 import { getKickAvatar } from "@/lib/kick";
 import { notifyBadgesEarned } from "@/lib/notifications";
 import { HEX_COLOR_RE } from "@/lib/profile-banner";
 import { getTwitchAvatar } from "@/lib/twitch";
 import { detectStreamPlatform, extractStreamUsername } from "@/lib/utils";
-import { auth } from "@clerk/nextjs/server";
+import { auth, clerkClient } from "@clerk/nextjs/server";
 import { CreatorType, Prisma, SocialPlatform } from "@prisma/client";
 
 export async function createCreatorPost(data: {
@@ -27,6 +30,9 @@ export async function createCreatorPost(data: {
   }
   if (data.type === "EDITEUR" && !data.linkUrl?.trim()) {
     throw new Error("Un lien est requis pour un edit");
+  }
+  if (data.type === "BESTOF" && !data.linkUrl?.trim()) {
+    throw new Error("Le lien de la chaîne est requis pour un best-of");
   }
 
   const profile = await prisma.userProfile.upsert({
@@ -54,7 +60,7 @@ export async function createCreatorPost(data: {
       status: "approved",
       imageUrl: data.imageUrl,
       linkUrl: data.linkUrl?.trim() || null,
-      platform: data.platform,
+      platform: data.type === "BESTOF" ? "YOUTUBE" : data.platform,
       caption: data.caption?.trim() || null,
       characters: characterIds.length
         ? {
@@ -124,11 +130,20 @@ export async function requestPlayerLink(playerId: string, message?: string) {
     throw new Error("Une demande de lien est déjà en attente.");
   }
 
-  await prisma.playerLinkRequest.create({
-    data: {
+  // Une demande (refusée ou ancienne) peut déjà exister pour ce couple compte/joueur :
+  // la contrainte d'unicité interdit d'en créer une seconde, on la repasse en attente.
+  await prisma.playerLinkRequest.upsert({
+    where: { userProfileId_playerId: { userProfileId: profile.id, playerId } },
+    create: {
       userProfileId: profile.id,
       playerId,
       message: message?.trim() || null,
+    },
+    update: {
+      status: "pending",
+      message: message?.trim() || null,
+      reviewedAt: null,
+      createdAt: new Date(),
     },
   });
 }
@@ -164,10 +179,14 @@ export async function updateLinkedPlayerProfile(data: {
   );
   const chaines = data.chaines.map((c) => c.trim()).filter(Boolean);
 
+  const newImage = data.imageUrl?.trim() || null;
+  const previous = await prisma.player.findUnique({ where: { id: playerId }, select: { imageUrl: true } });
   await prisma.player.update({
     where: { id: playerId },
-    data: { pseudo, chaines, reseaux, imageUrl: data.imageUrl?.trim() || null },
+    data: { pseudo, chaines, reseaux, imageUrl: newImage },
   });
+  await cleanupReplacedImage(previous?.imageUrl, newImage);
+  await notifyFavoriteUpdated("PLAYER", playerId, pseudo);
 
   await invalidateWikiCache();
   await invalidateProfilesCache();
@@ -227,7 +246,7 @@ export async function updateOwnCharacterPresentation(
 
   const character = await prisma.character.findUnique({
     where: { id: characterId },
-    select: { playerId: true },
+    select: { playerId: true, imageUrl: true, nom: true },
   });
   if (!character || character.playerId !== playerId) {
     throw new Error("Ce personnage ne t'appartient pas.");
@@ -268,6 +287,8 @@ export async function updateOwnCharacterPresentation(
     }
   });
 
+  await cleanupReplacedImage(character.imageUrl, data.imageUrl?.trim() || null);
+  await notifyFavoriteUpdated("CHARACTER", characterId, character.nom);
   await invalidateWikiCache();
 }
 
@@ -284,6 +305,7 @@ export async function deleteCreatorPost(id: string) {
   }
 
   await prisma.creatorPost.delete({ where: { id } });
+  await cleanupReplacedImage(post.imageUrl, null);
   await invalidateProfilesCache();
 }
 
@@ -292,6 +314,7 @@ export async function updatePublicProfile(data: {
   bio: string;
   profilePublic: boolean;
   showStats: boolean;
+  showFavorites?: boolean;
 }) {
   const { userId } = await auth();
   if (!userId) throw new Error("Non authentifié");
@@ -300,6 +323,7 @@ export async function updatePublicProfile(data: {
     bio: data.bio.trim().slice(0, 500) || null,
     profilePublic: data.profilePublic,
     showStats: data.showStats,
+    ...(data.showFavorites !== undefined ? { showFavorites: data.showFavorites } : {}),
   };
   await prisma.userProfile.upsert({
     where: { clerkUserId: userId },
@@ -402,4 +426,148 @@ export async function updateBannerColor(color: string | null) {
     update: { bannerColor: color },
   });
   await invalidateProfilesCache();
+}
+
+/**
+ * Appelée au retour de la liaison d'un compte Discord : envoie l'état du membre au bot
+ * (attribution des rôles, ajout au serveur Discord grâce au jeton fraîchement obtenu).
+ */
+export async function syncMyDiscordRoles() {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Non authentifié");
+  await syncDiscordRoles(userId, { joinGuild: true });
+}
+
+/**
+ * Supprime définitivement le compte de l'utilisateur connecté et tout ce qui
+ * lui est lié : profil (et ses cascades : notifications, réseaux, rôles et
+ * publications créateur, points, demandes de lien), propositions, votes,
+ * options de sondage proposées, likes, signalements, images Cloudinary,
+ * après avoir supprimé l'utilisateur Clerk (premier, pour pouvoir réessayer en cas d'échec). La fiche joueur / les personnages du wiki restent.
+ */
+export async function deleteMyAccount() {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Non authentifié");
+
+  const profile = await prisma.userProfile.findUnique({
+    where: { clerkUserId: userId },
+    include: {
+      creatorRoles: { include: { posts: { select: { id: true, imageUrl: true } } } },
+    },
+  });
+  const posts = profile?.creatorRoles.flatMap((r) => r.posts) ?? [];
+  const suggestions = await prisma.suggestion.findMany({
+    where: { clerkUserId: userId },
+    select: { imageUrl: true },
+  });
+  const targetIds = [
+    userId,
+    ...posts.map((p) => p.id),
+    ...(profile ? [profile.id] : []),
+    ...(profile?.pseudo ? [profile.pseudo] : []),
+  ];
+
+  // Clerk d'abord : s'il échoue, rien n'est encore supprimé en base et l'utilisateur peut réessayer.
+  const client = await clerkClient();
+  await client.users.deleteUser(userId);
+
+  await prisma.$transaction([
+    prisma.suggestion.deleteMany({ where: { clerkUserId: userId } }),
+    prisma.pollVote.deleteMany({ where: { userId } }),
+    prisma.pollOption.deleteMany({ where: { proposedBy: userId } }),
+    prisma.creatorPostLike.deleteMany({ where: { clerkUserId: userId } }),
+    prisma.report.deleteMany({
+      where: { OR: [{ reporterClerkUserId: userId }, { targetId: { in: targetIds } }] },
+    }),
+    prisma.userProfile.deleteMany({ where: { clerkUserId: userId } }),
+  ]);
+
+  // Après la base : les images ne sont plus référencées, on les supprime de Cloudinary.
+  for (const img of [...posts.map((p) => p.imageUrl), ...suggestions.map((s) => s.imageUrl)]) {
+    await cleanupReplacedImage(img, null);
+  }
+
+  await invalidateProfilesCache();
+  await invalidateWikiCache();
+}
+
+/** Ajoute ou retire un joueur / personnage des favoris du compte. Renvoie le nouvel état. */
+export async function toggleFavorite(
+  kind: "PLAYER" | "CHARACTER",
+  targetId: string,
+): Promise<boolean> {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Connecte-toi pour ajouter des favoris.");
+  if (kind !== "PLAYER" && kind !== "CHARACTER") throw new Error("Type invalide.");
+
+  const exists =
+    kind === "PLAYER"
+      ? await prisma.player.findUnique({ where: { id: targetId }, select: { id: true } })
+      : await prisma.character.findUnique({ where: { id: targetId }, select: { id: true } });
+  if (!exists) throw new Error("Fiche introuvable.");
+
+  const profile = await prisma.userProfile.upsert({
+    where: { clerkUserId: userId },
+    create: { clerkUserId: userId },
+    update: {},
+    select: { id: true },
+  });
+
+  const key = { userProfileId_kind_targetId: { userProfileId: profile.id, kind, targetId } };
+  const current = await prisma.favorite.findUnique({ where: key, select: { id: true } });
+  if (current) {
+    await prisma.favorite.delete({ where: key });
+  } else {
+    await prisma.favorite.create({ data: { userProfileId: profile.id, kind, targetId } });
+  }
+  await invalidateProfilesCache();
+  return !current;
+}
+
+/**
+ * L'auteur d'une proposition en attente répond à la question d'un admin.
+ * Une réponse à la fois : il faut qu'un admin ait écrit en dernier.
+ */
+export async function replyToSuggestion(suggestionId: string, text: string) {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Non authentifié");
+  const reply = text.trim().slice(0, 1000);
+  if (!reply) throw new Error("Écris ta réponse.");
+
+  const suggestion = await prisma.suggestion.findUnique({
+    where: { id: suggestionId },
+    select: {
+      clerkUserId: true,
+      status: true,
+      messages: { orderBy: { createdAt: "desc" }, take: 1, select: { fromAdmin: true } },
+    },
+  });
+  if (!suggestion || suggestion.clerkUserId !== userId) throw new Error("Proposition introuvable.");
+  if (suggestion.status !== "pending") throw new Error("Cette proposition a déjà été traitée.");
+  if (!suggestion.messages[0]?.fromAdmin) throw new Error("Aucune question en attente de réponse.");
+
+  await prisma.suggestionMessage.create({
+    data: { suggestionId, fromAdmin: false, text: reply },
+  });
+}
+
+/**
+ * Retire une proposition en attente (la sienne). `keepImage` : on la reprend dans un brouillon,
+ * l'image envoyée doit rester sur Cloudinary.
+ */
+export async function withdrawSuggestion(suggestionId: string, keepImage = false) {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Non authentifié");
+  const s = await prisma.suggestion.findUnique({
+    where: { id: suggestionId },
+    select: { clerkUserId: true, status: true, imageUrl: true },
+  });
+  if (!s || s.clerkUserId !== userId) throw new Error("Proposition introuvable.");
+  if (s.status !== "pending") throw new Error("Cette proposition a déjà été traitée.");
+  await prisma.$transaction([
+    prisma.suggestionMessage.deleteMany({ where: { suggestionId } }),
+    prisma.moderationClaim.deleteMany({ where: { tab: "propositions", itemId: suggestionId } }),
+    prisma.suggestion.delete({ where: { id: suggestionId } }),
+  ]);
+  if (!keepImage) await cleanupReplacedImage(s.imageUrl, null);
 }

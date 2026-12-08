@@ -25,11 +25,12 @@ enum Role {
 }
 
 // Nature d'un groupe : détermine la section du site où il apparaît
-// (/groupes, /entreprises, /services-publics) et sa présence dans le parcours d'un perso.
+// (/groupes, /entreprises, /services-publics, /associations) et sa présence dans le parcours d'un perso.
 enum GroupeType {
   GROUPE
   ENTREPRISE
   SERVICE_PUBLIC
+  ASSOCIATION
 }
 
 // Catégorie d'un groupe (type GROUPE) : indépendant, gang, organisation, GM, civil.
@@ -41,9 +42,23 @@ enum GroupeStatut {
   CIVIL
 }
 
+// Juridiction d'une entreprise : Nord, Sud, ou les deux.
+enum GroupeJuridiction {
+  NORD
+  SUD
+  LES_DEUX
+}
+
 enum CreatorType {
   ARTISTE
   EDITEUR
+  BESTOF
+}
+
+// Nature d'un favori : une seule table `Favorite` pour les deux, ce champ les différencie.
+enum FavoriteKind {
+  PLAYER
+  CHARACTER
 }
 
 enum SocialPlatform {
@@ -70,8 +85,12 @@ model UserProfile {
   showStats              Boolean   @default(true)
   // Couleur (hex) de la bannière du profil, null = dégradé par défaut.
   bannerColor            String?
+  // Favoris visibles sur le profil public (privés par défaut).
+  showFavorites          Boolean   @default(false)
   // Acceptation des règles de publication créateur (pas de validation admin, trace en cas de litige).
   creatorRulesAcceptedAt DateTime?
+  // Acceptation des conditions d'utilisation à l'onboarding (trace en cas de litige).
+  termsAcceptedAt        DateTime?
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
 
@@ -79,11 +98,56 @@ model UserProfile {
   notifications Notification[]
   socialLinks   SocialLink[]
   pointEntries  PointEntry[]
+  favorites     Favorite[]
+  customBadges  CustomBadgeAssignment[]
 
   // Fiche joueur liée à ce compte (validée par un admin)
   playerId           String?             @unique @map("player_id")
   player             Player?             @relation(fields: [playerId], references: [id], onDelete: SetNull)
   playerLinkRequests PlayerLinkRequest[]
+}
+
+// Badge personnalisé écrit dans l'admin (texte, emoji, couleur) et attribué à la main.
+model CustomBadge {
+  id          String   @id @default(cuid())
+  label       String
+  description String?
+  icon        String   @default("🏅")
+  color       String   @default("#8AB4FF")
+  createdAt   DateTime @default(now())
+
+  members CustomBadgeAssignment[]
+
+  @@map("custom_badges")
+}
+
+model CustomBadgeAssignment {
+  badgeId       String
+  userProfileId String
+  createdAt     DateTime @default(now())
+
+  badge       CustomBadge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+  userProfile UserProfile @relation(fields: [userProfileId], references: [id], onDelete: Cascade)
+
+  @@id([badgeId, userProfileId])
+  @@index([userProfileId])
+  @@map("custom_badge_assignments")
+}
+
+// Joueur ou personnage mis en favori par un compte. `targetId` vise un Player ou un
+// Character selon `kind` : pas de clé étrangère (cible polymorphe), donc le nettoyage
+// à la suppression d'une fiche se fait dans lib/favorites.ts.
+model Favorite {
+  id            String       @id @default(cuid())
+  kind          FavoriteKind
+  targetId      String
+  createdAt     DateTime     @default(now())
+  userProfileId String
+  userProfile   UserProfile  @relation(fields: [userProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([userProfileId, kind, targetId])
+  @@index([kind, targetId])
+  @@map("favorites")
 }
 
 // Historique des points attribués à la main par un admin (ex. contribution
@@ -242,7 +306,9 @@ model Version {
 
   characters       Character[]       @relation("CharacterVersions")
   characterGroupes CharacterGroupe[]
+  groupeFiches     GroupeVersion[]
   suggestions      Suggestion[]
+  loreEvents       LoreEvent[]
 
   @@map("versions")
 }
@@ -260,7 +326,7 @@ model Player {
   // externe (ex. avatar Twitch récupéré en un clic dans l'admin).
   imageUrl  String?  @map("image_url")
   createdAt DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
   characters   Character[]
   userProfile  UserProfile?
@@ -305,6 +371,7 @@ model Character {
   suggestions  Suggestion[]
   creatorPosts CreatorPostCharacter[]
   pointEntries PointEntry[]
+  loreEvents   LoreEventCharacter[]
 
   @@map("characters")
 }
@@ -338,7 +405,10 @@ model Groupe {
   type GroupeType @default(GROUPE)
 
   // Groupes illégaux (type GROUPE) : statut affiché en pastille ; vide pour les autres types.
-  statut GroupeStatut?
+  statut      GroupeStatut?
+  // Entreprises : juridiction de l'entreprise elle-même (distincte du numéro de ses membres).
+  juridiction GroupeJuridiction?
+
   // Groupe dissous (sans date).
   dissous Boolean @default(false)
 
@@ -350,11 +420,41 @@ model Groupe {
   categorieId String?          @map("categorie_id")
   categorie   GroupeCategorie? @relation(fields: [categorieId], references: [id], onDelete: SetNull)
 
-  members CharacterGroupe[]
-  grades  GroupeGrade[]
+  // Modèle de grades lié : ses modifications (ajout, renommage, suppression, ordre) se répercutent
+  // sur les grades du groupe tant qu'il n'est pas dissous.
+  gradeModeleId String?      @map("grade_modele_id")
+  gradeModele   GradeModele? @relation(fields: [gradeModeleId], references: [id], onDelete: SetNull)
+  // Modèle de sections lié (services publics) : ses changements se répercutent sur les sections du groupe.
+  sectionModeleId String?        @map("section_modele_id")
+  sectionModele   SectionModele? @relation(fields: [sectionModeleId], references: [id], onDelete: SetNull)
+
+  members    CharacterGroupe[]
+  grades     GroupeGrade[]
+  sections   GroupeSection[]
+  loreEvents LoreEventGroupe[]
+  fiches     GroupeVersion[]
 
   @@index([type])
   @@map("groupes")
+}
+
+// Fiche d'un groupe pour une version : description propre à la version, état dissous et raison.
+// Sans fiche (ou description vide), la version reprend la description générale du groupe.
+// `Groupe.dissous` reste l'état courant : celui de la version la plus récente renseignée.
+model GroupeVersion {
+  id                String  @id @default(cuid())
+  description       String?
+  dissous           Boolean @default(false)
+  raisonDissolution String? @map("raison_dissolution")
+
+  groupeId String @map("groupe_id")
+  groupe   Groupe @relation(fields: [groupeId], references: [id], onDelete: Cascade)
+
+  versionId String  @map("version_id")
+  version   Version @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@unique([groupeId, versionId])
+  @@map("groupe_versions")
 }
 
 // Catégories de l'annuaire (ex. Automobile, Restauration), gérées dans l'admin.
@@ -381,10 +481,107 @@ model GroupeGrade {
   groupeId String @map("groupe_id")
   groupe   Groupe @relation(fields: [groupeId], references: [id], onDelete: Cascade)
 
+  // Grade du modèle lié dont celui-ci provient (vide : grade propre au groupe).
+  modeleItemId String?          @map("modele_item_id")
+  modeleItem   GradeModeleItem? @relation(fields: [modeleItemId], references: [id], onDelete: SetNull)
+
   members CharacterGroupe[]
 
   @@unique([groupeId, nom])
+  @@index([modeleItemId])
   @@map("groupe_grades")
+}
+
+// Sections d'un service public (ex. police : DOA, Crime, PA, K-9…). Un membre peut en avoir plusieurs.
+model GroupeSection {
+  id    String  @id @default(cuid())
+  nom   String
+  ordre Int     @default(0)
+  color String?
+
+  groupeId String @map("groupe_id")
+  groupe   Groupe @relation(fields: [groupeId], references: [id], onDelete: Cascade)
+
+  // Section du modèle d'où elle vient (suivi des renommages, ajouts, suppressions du modèle).
+  modeleItemId String?            @map("modele_item_id")
+  modeleItem   SectionModeleItem? @relation(fields: [modeleItemId], references: [id], onDelete: SetNull)
+
+  members CharacterGroupeSection[]
+  grades  GroupeSectionGrade[]
+
+  @@index([modeleItemId])
+  @@unique([groupeId, nom])
+  @@map("groupe_sections")
+}
+
+// Grades propres à une section (ex. K-9 : Chef d'unité, Maître-chien), du plus haut (ordre 0) au plus bas.
+model GroupeSectionGrade {
+  id    String  @id @default(cuid())
+  nom   String
+  ordre Int     @default(0)
+  color String?
+
+  sectionId String        @map("section_id")
+  section   GroupeSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  modeleGradeId String?              @map("modele_grade_id")
+  modeleGrade   SectionModeleGrade?  @relation(fields: [modeleGradeId], references: [id], onDelete: SetNull)
+
+  members CharacterGroupeSection[]
+
+  @@index([modeleGradeId])
+  @@unique([sectionId, nom])
+  @@map("groupe_section_grades")
+}
+
+model CharacterGroupeSection {
+  characterGroupeId String              @map("character_groupe_id")
+  characterGroupe   CharacterGroupe     @relation(fields: [characterGroupeId], references: [id], onDelete: Cascade)
+  sectionId         String              @map("section_id")
+  section           GroupeSection       @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  gradeId           String?             @map("grade_id")
+  grade             GroupeSectionGrade? @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+
+  @@id([characterGroupeId, sectionId])
+  @@index([sectionId])
+  @@map("character_groupe_sections")
+}
+
+model SectionModele {
+  id       String              @id @default(cuid())
+  nom      String              @unique
+  ordre    Int                 @default(0)
+  sections SectionModeleItem[]
+  groupes  Groupe[]
+
+  @@map("section_modeles")
+}
+
+model SectionModeleItem {
+  id       String               @id @default(cuid())
+  nom      String
+  color    String?
+  ordre    Int                  @default(0)
+  modeleId String               @map("modele_id")
+  modele   SectionModele        @relation(fields: [modeleId], references: [id], onDelete: Cascade)
+  grades   SectionModeleGrade[]
+  sections GroupeSection[]
+
+  @@index([modeleId])
+  @@map("section_modele_items")
+}
+
+model SectionModeleGrade {
+  id     String            @id @default(cuid())
+  nom    String
+  color  String?
+  ordre  Int               @default(0)
+  itemId String            @map("item_id")
+  item   SectionModeleItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  sectionGrades GroupeSectionGrade[]
+
+  @@index([itemId])
+  @@map("section_modele_grades")
 }
 
 // Appartenance d'un perso à un groupe, avec son grade et son matricule dans ce groupe
@@ -408,6 +605,8 @@ model CharacterGroupe {
 
   // Un perso peut avoir plusieurs passages dans le même groupe (départ puis retour,
   // changement de grade), même au sein d'une version : `ordre` les distingue.
+  sections CharacterGroupeSection[]
+
   @@index([characterId])
   @@index([groupeId])
   @@map("character_groupes")
@@ -436,6 +635,9 @@ model Suggestion {
   character   Character? @relation(fields: [characterId], references: [id], onDelete: Cascade)
   nom         String?
   groupe      String?
+  // Grade et section(s) proposés dans ce groupe (texte libre ; sections séparées par des virgules).
+  grade       String?
+  section     String?
   description String?
   note        String?
   role        Role?
@@ -446,6 +648,10 @@ model Suggestion {
   lienReddif  String?    @map("lien_reddif")
   // public_id Cloudinary de l'image proposée (supprimée de Cloudinary si refus).
   imageUrl    String?    @map("image_url")
+  // Type de proposition : character (fiche perso, par défaut) | relation | sound | groupe.
+  // Les données propres aux trois autres types sont dans `payload` (voir lib/suggestion-kinds.ts).
+  kind        String     @default("character")
+  payload     Json?
   status      String     @default("pending") // pending | accepted | rejected
   createdAt   DateTime   @default(now())
 
@@ -453,6 +659,22 @@ model Suggestion {
   rejectReason     String?   @map("reject_reason")
   moderatorMessage String?   @map("moderator_message")
   reviewedAt       DateTime? @map("reviewed_at")
+
+  // Échange admin ↔ auteur tant que la proposition est en attente (effacé à la décision).
+  messages SuggestionMessage[]
+}
+
+// Message d'une conversation sur une proposition : question d'un admin (fromAdmin) ou réponse de l'auteur.
+model SuggestionMessage {
+  id           String     @id @default(cuid())
+  fromAdmin    Boolean
+  text         String
+  createdAt    DateTime   @default(now())
+  suggestionId String
+  suggestion   Suggestion @relation(fields: [suggestionId], references: [id], onDelete: Cascade)
+
+  @@index([suggestionId, createdAt])
+  @@map("suggestion_messages")
 }
 
 model ChangelogEntry {
@@ -496,4 +718,104 @@ model PollVote {
   createdAt DateTime   @default(now())
 
   @@unique([userId, optionId])
+}
+
+// Modèles de grades : listes de grades réutilisables, appliquées à un groupe depuis l'éditeur de groupe.
+// Un groupe appliquant un modèle y reste lié : les modifications du modèle se répercutent sur ses grades.
+// `type` (facultatif) sert à ne proposer un modèle que pour les groupes de ce type.
+model GradeModele {
+  id      String            @id @default(cuid())
+  nom     String            @unique
+  type    GroupeType?
+  ordre   Int               @default(0)
+  grades  GradeModeleItem[]
+  groupes Groupe[]
+
+  @@map("grade_modeles")
+}
+
+// Grades d'un modèle, du plus haut (ordre 0) au plus bas.
+model GradeModeleItem {
+  id       String      @id @default(cuid())
+  nom      String
+  color    String?
+  ordre    Int         @default(0)
+  modeleId String      @map("modele_id")
+  modele   GradeModele @relation(fields: [modeleId], references: [id], onDelete: Cascade)
+
+  groupeGrades GroupeGrade[]
+
+  @@index([modeleId])
+  @@map("grade_modele_items")
+}
+
+enum LoreKind {
+  EVENT
+  TEXT
+}
+
+// Lore : événements marquants du serveur, rangés par version (page Explorer > Lore).
+model LoreEvent {
+  id        String   @id @default(cuid())
+  // EVENT : événement de la frise (résumé, clips, liens). TEXT : bloc de texte mis en forme
+  // (lore hors gameplay), affiché dans la version sans point de frise ni clips.
+  kind      LoreKind @default(EVENT)
+  titre     String
+  resume    String   @default("")
+  // Texte des blocs TEXT : Markdown léger (voir LoreText).
+  contenu   String?
+  // Événement majeur : mis en avant sur la page publique.
+  major     Boolean  @default(false)
+  // Position dans sa version (du plus ancien au plus récent).
+  ordre     Int      @default(0)
+  // Clips à revoir, dans l'ordre d'affichage : [{ url, titre }] (titre optionnel).
+  clips     Json     @default("[]")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  // Restrict : on ne supprime pas une version qui a encore du lore.
+  versionId String  @map("version_id")
+  version   Version @relation(fields: [versionId], references: [id], onDelete: Restrict)
+
+  characters LoreEventCharacter[]
+  groupes    LoreEventGroupe[]
+
+  @@index([versionId, ordre])
+  @@map("lore_events")
+}
+
+model LoreEventCharacter {
+  loreEventId String    @map("lore_event_id")
+  loreEvent   LoreEvent @relation(fields: [loreEventId], references: [id], onDelete: Cascade)
+  characterId String    @map("character_id")
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([loreEventId, characterId])
+  @@index([characterId])
+  @@map("lore_event_characters")
+}
+
+model LoreEventGroupe {
+  loreEventId String    @map("lore_event_id")
+  loreEvent   LoreEvent @relation(fields: [loreEventId], references: [id], onDelete: Cascade)
+  groupeId    String    @map("groupe_id")
+  groupe      Groupe    @relation(fields: [groupeId], references: [id], onDelete: Cascade)
+
+  @@id([loreEventId, groupeId])
+  @@index([groupeId])
+  @@map("lore_event_groupes")
+}
+
+// Modération façon « ticket » : qui s'occupe d'un élément en attente (un seul preneur par élément).
+// `tab` + `itemId` désignent l'élément (proposition, création, signalement, lien joueur).
+model ModerationClaim {
+  id          String   @id @default(cuid())
+  tab         String
+  itemId      String   @map("item_id")
+  adminUserId String   @map("admin_user_id")
+  adminName   String   @map("admin_name")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@unique([tab, itemId])
+  @@map("moderation_claims")
 }

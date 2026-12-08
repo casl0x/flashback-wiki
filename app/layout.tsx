@@ -1,4 +1,5 @@
 import { ToastProvider } from "@/app/_composents/toast/ToastProvider";
+import { AnnouncementModal } from "@/app/_composents/user/AnnouncementModal";
 import { NotificationWatcher } from "@/app/_composents/user/NotificationWatcher";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -7,6 +8,7 @@ import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Anton, Archivo } from "next/font/google";
 import { AutoRefresh } from "./_composents/ui/AutoRefresh";
+import Footer from "./_composents/ui/Footer";
 import Header from "./_composents/ui/Header";
 import "./globals.css";
 
@@ -65,7 +67,10 @@ export default async function RootLayout({
 
             {children}
 
+            <Footer />
+
             <NotificationWatcher />
+            <AnnouncementModal />
             <AutoRefresh />
             <Analytics />
           </ToastProvider>

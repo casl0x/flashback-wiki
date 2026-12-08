@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { GROUPE_STATUT_LABEL, groupeHref } from "@/lib/groupe-types";
 import BackLink from "@/app/_composents/ui/BackLink";
+import { FavoriteButton } from "@/app/_composents/user/FavoriteButton";
 import Link from "next/link";
 
 export const ETAT_BADGE: Record<
@@ -59,12 +60,15 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
 
       <div className="absolute inset-x-0 bottom-0 ">
         <div className="mx-auto max-w-295 px-4 pb-7 sm:px-5 sm:pb-9">
-          <BackLink
-            href="/personnages"
-            className="mb-4 inline-block text-[13px] text-[#A3A8B3] hover:text-[#ECECEE]"
-          >
-            ← Retour
-          </BackLink>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <BackLink
+              href="/personnages"
+              className="inline-block text-[13px] text-[#A3A8B3] hover:text-[#ECECEE]"
+            >
+              ← Retour
+            </BackLink>
+            <FavoriteButton kind="CHARACTER" targetId={c.id} />
+          </div>
 
           <div className="mb-3.5 flex flex-wrap gap-2">
             {c.versions.map((v) => (
@@ -120,7 +124,7 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
           {sides.length > 0 && (
             <div className="mt-3 flex flex-col gap-1 text-[16px] text-[#C4C7CF] sm:text-[18px]">
               {sides.map(({ step, label }) => {
-                const detail = [step.grade, step.matricule]
+                const detail = [step.grade ?? (step.sections.length ? step.sections.map((x) => x.nom).join(", ") : null), step.matricule]
                   .filter(Boolean)
                   .join(" · ");
                 return (

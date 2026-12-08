@@ -1,10 +1,17 @@
+import { notifyFavoriteUpdated } from "@/lib/favorites";
+import { cleanupReplacedImage } from "@/lib/cloudinary-server";
 import "server-only";
 
 import { invalidateWikiCache } from "@/lib/actions";
 import { computeBadges } from "@/lib/badge-thresholds";
+import { syncDiscordRoles } from "@/lib/bot-sync";
 import { logChange } from "@/lib/changelog";
+import { slugify } from "@/lib/admin/slug";
 import { parseRediffusions, prisma } from "@/lib/db";
+import { detectSoundPlatform } from "@/lib/media-embed";
+import { parseSectionPicks } from "@/lib/section-picks";
 import { notifyBadgesEarned } from "@/lib/notifications";
+import type { GroupePayload, RelationPayload, SoundPayload } from "@/lib/suggestion-kinds";
 import type { Prisma, Suggestion } from "@prisma/client";
 
 /**
@@ -15,6 +22,11 @@ import type { Prisma, Suggestion } from "@prisma/client";
  * Renvoie l'id du perso touché (ou null).
  */
 export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | null> {
+  if (s.kind === "relation" || s.kind === "sound" || s.kind === "groupe") {
+    const characterId = await applyOtherSuggestion(s);
+    await creditAuthor(s);
+    return characterId;
+  }
   const [groupe, joueur] = await Promise.all([
     s.groupe
       ? prisma.groupe.findFirst({ where: { nom: { equals: s.groupe.trim(), mode: "insensitive" } } })
@@ -50,6 +62,9 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
         { url: s.lienReddif, titre: null },
       ] as Prisma.InputJsonValue;
     }
+    const previousImage = s.imageUrl
+      ? (await prisma.character.findUnique({ where: { id: s.characterId }, select: { imageUrl: true } }))?.imageUrl
+      : null;
     const c = await prisma.character.update({
       where: { id: s.characterId },
       data: {
@@ -59,6 +74,8 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
       },
     });
     characterId = c.id;
+    await notifyFavoriteUpdated("CHARACTER", c.id, c.nom);
+    await cleanupReplacedImage(previousImage, s.imageUrl);
     await logChange("edit_info", c.nom);
   } else if (s.nom) {
     const c = await prisma.character.create({
@@ -76,25 +93,82 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
   }
 
   if (characterId && groupe) {
-    const exists = await prisma.characterGroupe.findFirst({
-      where: { characterId, groupeId: groupe.id, versionId: s.versionId ?? null },
+    // Déjà membre de ce groupe (cette version si elle est précisée, sinon la dernière appartenance) :
+    // on complète cette appartenance (grade, sections) au lieu d'en créer une deuxième.
+    const existing = await prisma.characterGroupe.findFirst({
+      where: {
+        characterId,
+        groupeId: groupe.id,
+        ...(s.versionId ? { versionId: s.versionId } : {}),
+      },
+      orderBy: { ordre: "desc" },
     });
-    if (!exists) {
+    // Grade du groupe repris par nom (insensible à la casse) ; sinon laissé vide pour le modérateur.
+    const grade = s.grade
+      ? await prisma.groupeGrade.findFirst({
+          where: { groupeId: groupe.id, nom: { equals: s.grade.trim(), mode: "insensitive" } },
+        })
+      : null;
+    let membershipId: string;
+    if (existing) {
+      membershipId = existing.id;
+      if (grade) {
+        await prisma.characterGroupe.update({ where: { id: existing.id }, data: { gradeId: grade.id } });
+      }
+    } else {
       const last = await prisma.characterGroupe.aggregate({
         where: { characterId },
         _max: { ordre: true },
       });
-      await prisma.characterGroupe.create({
+      const created = await prisma.characterGroupe.create({
         data: {
           characterId,
           groupeId: groupe.id,
           versionId: s.versionId ?? null,
+          gradeId: grade?.id ?? null,
           ordre: (last._max.ordre ?? -1) + 1,
         },
       });
+      membershipId = created.id;
+    }
+
+    // Sections (services publics) : « Section › Grade, Section » ; les noms inconnus sont ignorés.
+    const wanted = parseSectionPicks(s.section ?? "");
+    if (wanted.length) {
+      try {
+        const found = await prisma.groupeSection.findMany({
+          where: {
+            groupeId: groupe.id,
+            OR: wanted.map((w) => ({ nom: { equals: w.section, mode: "insensitive" as const } })),
+          },
+          select: { id: true, nom: true, grades: { select: { id: true, nom: true } } },
+        });
+        for (const x of found) {
+          const w = wanted.find((y) => y.section.toLowerCase() === x.nom.toLowerCase());
+          const g = w?.grade
+            ? x.grades.find((y) => y.nom.toLowerCase() === w.grade!.toLowerCase())
+            : null;
+          await prisma.characterGroupeSection.upsert({
+            where: { characterGroupeId_sectionId: { characterGroupeId: membershipId, sectionId: x.id } },
+            create: { characterGroupeId: membershipId, sectionId: x.id, gradeId: g?.id ?? null },
+            // Une section déjà là garde son grade, sauf si la proposition en précise un.
+            update: g ? { gradeId: g.id } : {},
+          });
+        }
+      } catch {
+        // Tables des sections absentes : la proposition est appliquée sans.
+      }
     }
   }
 
+  await creditAuthor(s);
+
+  if (characterId) await invalidateWikiCache();
+  return characterId;
+}
+
+/** Points, compteur et badges de l'auteur d'une proposition acceptée. */
+async function creditAuthor(s: Suggestion): Promise<void> {
   if (s.clerkUserId) {
     const before = await prisma.userProfile.findUnique({
       where: { clerkUserId: s.clerkUserId },
@@ -110,9 +184,65 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
     const merged = [...new Set([...existing, ...computed])];
     await prisma.userProfile.update({ where: { clerkUserId: s.clerkUserId }, data: { badges: merged } });
     const earned = computed.filter((b) => !existing.includes(b));
-    if (earned.length) await notifyBadgesEarned(s.clerkUserId, earned);
+    if (earned.length) {
+      await notifyBadgesEarned(s.clerkUserId, earned);
+      await syncDiscordRoles(s.clerkUserId);
+    }
+  }
+}
+
+/** Relation, musique ou groupe : crée l'élément proposé. Renvoie le perso touché, s'il y en a un. */
+async function applyOtherSuggestion(s: Suggestion): Promise<string | null> {
+  if (s.kind === "relation") {
+    const p = s.payload as RelationPayload | null;
+    if (!p) throw new Error("Proposition de relation sans données.");
+    // Une ligne par paire (A < B) ; typeRelation décrit B pour A.
+    const aFirst = p.aId < p.bId;
+    const [a, b] = aFirst ? [p.aId, p.bId] : [p.bId, p.aId];
+    const typeRelation = aFirst ? p.label : p.inverse;
+    const typeRelationInverse = aFirst ? p.inverse : p.label;
+    await prisma.relation.upsert({
+      where: { personnageAId_personnageBId: { personnageAId: a, personnageBId: b } },
+      update: { typeRelation, typeRelationInverse },
+      create: { personnageAId: a, personnageBId: b, typeRelation, typeRelationInverse },
+    });
+    await logChange("add_relation", s.nom ?? `${p.aNom} ↔ ${p.bNom}`);
+    await invalidateWikiCache();
+    return p.aId;
   }
 
-  if (characterId) await invalidateWikiCache();
-  return characterId;
+  if (s.kind === "sound") {
+    const p = s.payload as SoundPayload | null;
+    if (!p || !s.characterId) throw new Error("Proposition de musique sans données.");
+    const last = await prisma.sound.aggregate({
+      where: { characterId: s.characterId },
+      _max: { ordre: true },
+    });
+    await prisma.sound.create({
+      data: {
+        characterId: s.characterId,
+        titre: p.titre,
+        artiste: p.artiste,
+        url: p.url,
+        platform: detectSoundPlatform(p.url),
+        ordre: (last._max.ordre ?? -1) + 1,
+      },
+    });
+    await invalidateWikiCache();
+    return s.characterId;
+  }
+
+  const p = s.payload as GroupePayload | null;
+  if (!p || !s.nom) throw new Error("Proposition de groupe sans données.");
+  const slug = slugify(s.nom);
+  const taken = await prisma.groupe.findFirst({
+    where: { OR: [{ slug }, { nom: { equals: s.nom, mode: "insensitive" } }] },
+    select: { nom: true },
+  });
+  if (taken) throw new Error(`« ${taken.nom} » existe déjà : refuse la proposition ou fusionne à la main.`);
+  await prisma.groupe.create({
+    data: { nom: s.nom, slug, type: p.type, description: p.description, imageUrl: s.imageUrl },
+  });
+  await invalidateWikiCache();
+  return null;
 }

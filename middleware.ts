@@ -7,7 +7,13 @@ import { NextResponse } from "next/server";
 import { canAccess, levelFromRole, sectionFromPath } from "@/lib/admin/permissions";
 
 const isAdminRoute = createRouteMatcher(["/admin(.*)"]);
-const isOnboardingRoute = createRouteMatcher(["/onboarding(.*)"]);
+const isOnboardingRoute = createRouteMatcher([
+  "/onboarding(.*)",
+  // Pages légales : lisibles avant d'avoir terminé l'onboarding.
+  "/mentions-legales",
+  "/confidentialite",
+  "/conditions-utilisation",
+]);
 const isPublicRoute = createRouteMatcher([
   "/sign-in(.*)",
   "/sign-up(.*)",

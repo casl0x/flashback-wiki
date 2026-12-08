@@ -1,8 +1,9 @@
-import { parseRediffusions, prisma, type Rediffusion } from "@/lib/db";
+import { parseRediffusions, prisma, withDbRetry, type Rediffusion } from "@/lib/db";
 import { MATRICULE_TYPES, PARCOURS_TYPES, type GroupeStatut, type GroupeType } from "@/lib/groupe-types";
 import { detectSoundPlatform, type SoundPlatform } from "@/lib/media-embed";
 import { pickSpouse } from "@/lib/family-tree";
-import { relationKind, type RelationKind } from "@/lib/relation-kinds";
+import { loadActeurGroups } from "@/lib/acteurs";
+import { ACTEUR_LABEL, relationKind, type RelationKind } from "@/lib/relation-kinds";
 import { toPlayerChannel, type PlayerChannel } from "@/lib/utils";
 import { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
@@ -30,6 +31,7 @@ export type ParcoursStep = {
   groupe: GroupeTag;
   grade: string | null;
   matricule: string | null;
+  sections: { nom: string; color: string | null; grade: string | null }[]; // services publics
 };
 
 export type LinkedCharacter = {
@@ -63,6 +65,14 @@ export type OtherCharacter = {
   etatVie: EtatVie;
 };
 
+/** Une fiche du même personnage jouée par un autre acteur (la fiche courante est incluse). */
+export type ActeurLink = {
+  id: string;
+  pseudo: string;
+  imageUrl: string | null;
+  current: boolean;
+};
+
 export type CharacterPageData = {
   id: string;
   nom: string;
@@ -78,6 +88,8 @@ export type CharacterPageData = {
   /** Dernier passage côté légal (entreprise / service public) et côté illégal (groupe) : affichés sous le nom. */
   currentLegal: ParcoursStep | null;
   currentIllegal: ParcoursStep | null;
+  /** Vide s'il n'y a qu'un acteur ; sinon toutes les fiches du personnage, la plus ancienne d'abord. */
+  acteurs: ActeurLink[];
   sounds: CharacterSound[];
   relations: LinkedCharacter[];
   /** Lien entre les deux premiers parents (marié, en couple, ex), s'ils sont renseignés. */
@@ -155,6 +167,7 @@ function toStep(m: Membership): ParcoursStep {
     },
     grade: m.grade?.nom ?? null,
     matricule: matriculeText(m),
+    sections: [],
   };
 }
 
@@ -164,7 +177,7 @@ function lastStep(list: Membership[], keep: (m: Membership) => boolean): Parcour
   return last ? toStep(last) : null;
 }
 
-/** Texte à afficher pour le matricule / la juridiction : réservé aux services publics et aux entreprises, précédé du libellé du groupe s'il y en a un. */
+/** Texte à afficher pour le matricule : réservé aux services publics, précédé du libellé du groupe s'il y en a un. */
 function matriculeText(m: Membership): string | null {
   const value = m.matricule?.trim();
   if (!value || !MATRICULE_TYPES.includes(m.groupe.type)) return null;
@@ -267,17 +280,8 @@ function loadParentSiblingIds(relations: LinkedCharacter[]): Promise<string[]> {
 }
 
 async function loadCharacterPage(id: string): Promise<CharacterPageData | null> {
-  // `null` = fiche réellement introuvable (404). Une erreur de base de données
-  // (pool saturé, Neon injoignable…) ne doit PAS devenir un 404 : on retente une
-  // fois puis on laisse l'erreur remonter (page d'erreur, et rien n'est mis en
-  // cache — sinon le faux 404 serait servi pendant 5 min).
-  try {
-    return await loadCharacterPageUnsafe(id);
-  } catch (error) {
-    console.error("Failed to load character page (retry)", error);
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    return await loadCharacterPageUnsafe(id);
-  }
+  // `null` = fiche réellement introuvable (404) ; une erreur de base remonte.
+  return withDbRetry("Failed to load character page", () => loadCharacterPageUnsafe(id));
 }
 
 async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | null> {
@@ -307,10 +311,35 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
 
   // Point de vue de ce perso : dans relationsA il est « A », le libellé décrit B ;
   // dans relationsB il est « B », c'est le libellé inverse qui décrit A.
+  // Les liens « Autre acteur » alimentent le sélecteur d'acteur, pas l'arbre familial.
   const relations = [
-    ...c.relationsA.map((r) => toLinked(r.id, r.typeRelation, r.personnageB)),
-    ...c.relationsB.map((r) => toLinked(r.id, r.typeRelationInverse, r.personnageA)),
+    ...c.relationsA
+      .filter((r) => r.typeRelation !== ACTEUR_LABEL)
+      .map((r) => toLinked(r.id, r.typeRelation, r.personnageB)),
+    ...c.relationsB
+      .filter((r) => r.typeRelationInverse !== ACTEUR_LABEL)
+      .map((r) => toLinked(r.id, r.typeRelationInverse, r.personnageA)),
   ];
+
+  const acteurIds = (await loadActeurGroups()).get(id) ?? [];
+  const acteurRows = acteurIds.length
+    ? await prisma.character.findMany({
+        where: { id: { in: acteurIds } },
+        select: {
+          id: true,
+          imageUrl: true,
+          createdAt: true,
+          player: { select: { pseudo: true } },
+        },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      })
+    : [];
+  const acteurs: ActeurLink[] = acteurRows.map((a) => ({
+    id: a.id,
+    pseudo: a.player?.pseudo.trim() || "Joueur inconnu",
+    imageUrl: a.imageUrl,
+    current: a.id === id,
+  }));
 
   const parentsLink = await loadParentsLink(relations);
   const [spouseChildIds, parentSiblingIds] = await Promise.all([
@@ -337,6 +366,27 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
         a.nom.localeCompare(b.nom, "fr"),
     );
 
+  // Sections des services publics : requête à part, la table n'existe pas avant la migration.
+  const sectionRows = await prisma.characterGroupeSection
+    .findMany({
+      where: { characterGroupeId: { in: c.groupes.map((m) => m.id) } },
+      orderBy: { section: { ordre: "asc" } },
+      select: { characterGroupeId: true, section: { select: { nom: true, color: true } }, grade: { select: { nom: true } } },
+    })
+    .catch(() => []);
+  const sectionsOfStep = (key: string) =>
+    sectionRows
+      .filter((x) => x.characterGroupeId === key)
+      .map((x) => ({ nom: x.section.nom, color: x.section.color, grade: x.grade?.nom ?? null }));
+  const withSections = (step: ParcoursStep | null): ParcoursStep | null =>
+    step ? { ...step, sections: sectionsOfStep(step.key) } : null;
+  const parcours = sortParcours(c.groupes).map((m) => ({
+    ...toStep(m),
+    sections: sectionRows
+      .filter((x) => x.characterGroupeId === m.id)
+      .map((x) => ({ nom: x.section.nom, color: x.section.color, grade: x.grade?.nom ?? null })),
+  }));
+
   return {
     id: c.id,
     nom: c.nom,
@@ -348,9 +398,10 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
     locationX: c.locationX,
     locationY: c.locationY,
     versions: [...c.versions].sort(byVersion).map(toVersionTag),
-    parcours: sortParcours(c.groupes).map(toStep),
-    currentLegal: lastStep(c.groupes, (m) => PARCOURS_TYPES.includes(m.groupe.type)),
-    currentIllegal: lastStep(c.groupes, (m) => !PARCOURS_TYPES.includes(m.groupe.type)),
+    parcours,
+    currentLegal: withSections(lastStep(c.groupes, (m) => PARCOURS_TYPES.includes(m.groupe.type))),
+    currentIllegal: withSections(lastStep(c.groupes, (m) => !PARCOURS_TYPES.includes(m.groupe.type))),
+    acteurs,
     sounds: c.sounds.map((s) => ({
       id: s.id,
       titre: s.titre,

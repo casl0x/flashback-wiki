@@ -15,7 +15,7 @@ export default async function EditCharacterPage({ params, searchParams }: Props)
   const { player, back } = await searchParams;
   const isNew = id === "new";
 
-  const [c, players, versions, groupes, characters] = await Promise.all([
+  const [c, players, versions, groupes, characters, sectionRows, memberSections] = await Promise.all([
     isNew
       ? null
       : prisma.character.findUnique({
@@ -38,6 +38,28 @@ export default async function EditCharacterPage({ params, searchParams }: Props)
       orderBy: { nom: "asc" },
       select: { id: true, nom: true, player: { select: { pseudo: true } } },
     }),
+    prisma.groupeSection
+      .findMany({
+        orderBy: { ordre: "asc" },
+        select: { id: true, nom: true, color: true, groupeId: true, grades: { orderBy: { ordre: "asc" }, select: { id: true, nom: true } } },
+      })
+      // Sans la migration des grades de section : on garde au moins les sections.
+      .catch(() =>
+        prisma.groupeSection
+          .findMany({ orderBy: { ordre: "asc" }, select: { id: true, nom: true, color: true, groupeId: true } })
+          .then((rows) => rows.map((r) => ({ ...r, grades: [] as { id: string; nom: string }[] })))
+          .catch(() => [] as { id: string; nom: string; color: string | null; groupeId: string; grades: { id: string; nom: string }[] }[]),
+      ),
+    isNew
+      ? []
+      : prisma.characterGroupeSection
+          .findMany({ where: { characterGroupe: { characterId: id } }, select: { characterGroupeId: true, sectionId: true, gradeId: true } })
+          .catch(() =>
+            prisma.characterGroupeSection
+              .findMany({ where: { characterGroupe: { characterId: id } }, select: { characterGroupeId: true, sectionId: true } })
+              .then((rows) => rows.map((r) => ({ ...r, gradeId: null as string | null })))
+              .catch(() => [] as { characterGroupeId: string; sectionId: string; gradeId: string | null }[]),
+          ),
   ]);
 
   if (!isNew && !c) notFound();
@@ -62,6 +84,10 @@ export default async function EditCharacterPage({ params, searchParams }: Props)
           versionId: m.versionId,
           gradeId: m.gradeId,
           matricule: m.matricule ?? "",
+          sectionIds: memberSections.filter((x) => x.characterGroupeId === m.id).map((x) => x.sectionId),
+          sectionGrades: Object.fromEntries(
+            memberSections.filter((x) => x.characterGroupeId === m.id && x.gradeId).map((x) => [x.sectionId, x.gradeId!]),
+          ),
         })),
         sounds: c.sounds.map((s) => ({ key: s.id, titre: s.titre, artiste: s.artiste ?? "", url: s.url })),
         // Point de vue de ce perso (voir lib/character-page.ts).
@@ -97,7 +123,7 @@ export default async function EditCharacterPage({ params, searchParams }: Props)
       backHref={backHref}
       players={players}
       versions={[...versions].sort((a, b) => versionRank(a.id) - versionRank(b.id))}
-      groupes={groupes}
+      groupes={groupes.map((g) => ({ ...g, sections: sectionRows.filter((x) => x.groupeId === g.id).map(({ id, nom, color, grades }) => ({ id, nom, color, grades })) }))}
       characters={characters.map((x) => ({ id: x.id, nom: x.nom, pseudo: x.player?.pseudo ?? null }))}
     />
   );

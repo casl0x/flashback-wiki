@@ -18,9 +18,14 @@ export type AdminSection =
   | "players"
   | "groupes"
   | "categories"
+  | "grade-modeles"
+  | "section-modeles"
   | "versions"
+  | "clips" // recherche de clips Twitch, admins complets uniquement
+  | "lore" // admins et éditeurs
   | "creators"
   | "announcements"
+  | "badges" // badges personnalisés, admins complets uniquement
   | "polls"
   | "suggestions"
   | "users";
@@ -37,6 +42,10 @@ export const EDITOR_SECTIONS: readonly AdminSection[] = [
   "characters",
   "players",
   "groupes",
+  "categories",
+  "grade-modeles",
+  "section-modeles",
+  "lore",
   "suggestions",
 ];
 
@@ -59,8 +68,8 @@ export function sectionFromPath(pathname: string): AdminSection | null {
   const seg = m[1];
   if (!seg) return "dashboard";
   const known: AdminSection[] = [
-    "moderation", "characters", "players", "groupes", "categories",
-    "versions", "creators", "announcements", "polls", "suggestions", "users",
+    "moderation", "characters", "players", "groupes", "categories", "grade-modeles", "section-modeles",
+    "versions", "lore", "clips", "creators", "announcements", "badges", "polls", "suggestions", "users",
   ];
   return (known as string[]).includes(seg) ? (seg as AdminSection) : null;
 }

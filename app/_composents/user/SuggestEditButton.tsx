@@ -1,4 +1,6 @@
 "use client";
+import { CreateCharacterWizard } from "@/app/_composents/user/CreateCharacterWizard";
+import { PARCOURS_TYPES } from "@/lib/groupe-types";
 import { useToast } from "@/app/_composents/toast/ToastProvider";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,9 +20,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cloudinaryUrl } from "@/lib/cloudinary";
+import { cloudinaryUrl, CLOUDINARY_FOLDER } from "@/lib/cloudinary";
 import { Character, Version } from "@/lib/db";
-import { joinCauseMort, splitCauseMort } from "@/lib/utils";
+import { splitDescription, updateDescription } from "@/lib/utils";
 import { useUser } from "@clerk/nextjs";
 import { Pencil, Plus } from "lucide-react";
 import { CldUploadWidget } from "next-cloudinary";
@@ -42,6 +44,8 @@ interface SuggestButtonProps {
 const EMPTY_FORM = {
   nom: "",
   groupe: "",
+  grade: "",
+  section: "",
   role: "",
   etatVie: "",
   joueur: "",
@@ -64,7 +68,24 @@ const ETATS_VIE = [
   { label: "En prison", value: "PRISON" },
 ];
 
-export function SuggestButton({
+/**
+ * Création : l'assistant en 3 étapes. Modification : la fiche a son propre mode
+ * proposition (ProposeEditButton), cette modale ne sert plus que de secours.
+ */
+export function SuggestButton(props: SuggestButtonProps) {
+  if (props.mode === "create") {
+    return (
+      <CreateCharacterWizard
+        renderTrigger={props.renderTrigger}
+        triggerLabel={props.triggerLabel}
+        triggerClassName={props.triggerClassName}
+      />
+    );
+  }
+  return <SuggestEditDialog {...props} />;
+}
+
+function SuggestEditDialog({
   mode,
   character,
   renderTrigger,
@@ -90,6 +111,8 @@ export function SuggestButton({
           nom: character.nom,
           // Groupes en ordre chronologique : le dernier est l'actuel.
           groupe: character.groupes?.at(-1)?.nom ?? "",
+          grade: "",
+          section: "",
           role: character.role ?? "",
           etatVie: character.etatVie ?? "",
           joueur: character.player?.pseudo ?? "",
@@ -116,7 +139,9 @@ export function SuggestButton({
         // Seuls les entreprises et services publics figurent dans le parcours d'un perso.
         setGroupeNames(
           (g ?? [])
-            .filter((x: { type: string }) => x.type !== "GROUPE")
+            .filter((x: { type: string }) =>
+              (PARCOURS_TYPES as string[]).includes(x.type),
+            )
             .map((x: { nom: string }) => x.nom),
         );
         setPlayerPseudos((p ?? []).map((x: { pseudo: string }) => x.pseudo));
@@ -145,6 +170,8 @@ export function SuggestButton({
       ...(mode === "edit" ? { characterId: character?.id } : {}),
       nom: form.nom,
       groupe: form.groupe,
+      grade: form.grade,
+      section: form.section,
       description: form.description,
       note: form.note,
       role: form.role || null,
@@ -187,7 +214,7 @@ export function SuggestButton({
 
   const fields: {
     label: string;
-    key: "nom" | "groupe";
+    key: "nom" | "groupe" | "grade" | "section";
     placeholder: string;
     listId?: string;
   }[] = [
@@ -203,6 +230,16 @@ export function SuggestButton({
         ? (character?.groupes?.at(-1)?.nom ?? "—")
         : "Entreprise ou service public",
       listId: "suggest-groupes",
+    },
+    {
+      label: "Grade (facultatif)",
+      key: "grade",
+      placeholder: "Ex. Lieutenant",
+    },
+    {
+      label: "Section(s) (facultatif)",
+      key: "section",
+      placeholder: "Ex. K-9, PA (service public)",
     },
   ];
 
@@ -395,41 +432,59 @@ export function SuggestButton({
                 </label>
                 <textarea
                   className="h-16 resize-none rounded-md px-3 py-2 bg-input border border-border text-[13px]"
-                  value={splitCauseMort(form.description).histoire}
+                  value={splitDescription(form.description).histoire}
                   onChange={(e) =>
                     setForm((p) => ({
                       ...p,
-                      description: joinCauseMort(
-                        e.target.value,
-                        splitCauseMort(p.description).cause,
-                      ),
+                      description: updateDescription(p.description, {
+                        histoire: e.target.value,
+                      }),
                     }))
                   }
                   placeholder={
                     isEdit
-                      ? (splitCauseMort(character?.description).histoire ||
+                      ? (splitDescription(character?.description).histoire ||
                         "—")
                       : "Description du personnage"
                   }
                 />
               </div>
 
-              {(form.etatVie === "MORT" ||
-                splitCauseMort(form.description).cause) && (
+              {(form.etatVie === "PRISON" || splitDescription(form.description).prison) && (
+                <div className="flex flex-col gap-1">
+                  <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                    Motif de l’incarcération
+                  </label>
+                  <textarea
+                    className="h-16 resize-none rounded-md px-3 py-2 bg-input border border-border text-[13px]"
+                    value={splitDescription(form.description).prison}
+                    onChange={(e) =>
+                      setForm((p) => ({
+                        ...p,
+                        description: updateDescription(p.description, {
+                          prison: e.target.value,
+                        }),
+                      }))
+                    }
+                    placeholder="Pourquoi le personnage est-il en prison ?"
+                  />
+                </div>
+              )}
+
+              {(form.etatVie === "MORT" || splitDescription(form.description).mort) && (
                 <div className="flex flex-col gap-1">
                   <label className="text-[10px] uppercase tracking-widest text-text-muted">
                     Cause de la mort
                   </label>
                   <textarea
                     className="h-16 resize-none rounded-md px-3 py-2 bg-input border border-border text-[13px]"
-                    value={splitCauseMort(form.description).cause}
+                    value={splitDescription(form.description).mort}
                     onChange={(e) =>
                       setForm((p) => ({
                         ...p,
-                        description: joinCauseMort(
-                          splitCauseMort(p.description).histoire,
-                          e.target.value,
-                        ),
+                        description: updateDescription(p.description, {
+                          mort: e.target.value,
+                        }),
                       }))
                     }
                     placeholder="Comment le personnage est-il mort ?"
@@ -468,6 +523,7 @@ export function SuggestButton({
                   )}
                   <CldUploadWidget
                     uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET!}
+                    options={{ folder: CLOUDINARY_FOLDER }}
                     onSuccess={(result) => {
                       const info = result?.info;
                       const publicId =

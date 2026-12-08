@@ -1,7 +1,10 @@
 "use client";
 
+import { MentionText } from "@/app/_composents/MentionText";
 import { useToast } from "@/app/_composents/toast/ToastProvider";
-import { BadgePill } from "@/app/_composents/user/badges";
+import { BadgePill, CustomBadgePill } from "@/app/_composents/user/badges";
+import { DiscordBanner } from "@/app/_composents/user/DiscordBanner";
+import { DiscordLink } from "@/app/_composents/user/DiscordLink";
 import { NotificationsSection } from "@/app/_composents/user/NotificationsSection";
 import {
   ProfileCharacters,
@@ -11,14 +14,17 @@ import {
 } from "@/app/_composents/user/ProfileParts";
 import ImageUpload from "@/app/_composents/admin/ImageUpload";
 import { PublishCreatorPostButton } from "@/app/_composents/user/PublishCreatorPostButton";
-import { SuggestButton } from "@/app/_composents/user/SuggestEditButton";
+import ProposalsSection, { type ProfileSuggestion } from "./ProposalsSection";
+import { FavoritesGrid } from "@/app/_composents/user/FavoritesGrid";
 import { invalidateProfilesCache } from "@/lib/actions";
+import { hasCreationBadge, headerBadges } from "@/lib/badge-thresholds";
+import type { FavoriteItem } from "@/lib/favorite-items";
 import { cloudinaryUrl } from "@/lib/cloudinary";
 import { anton } from "@/lib/fonts";
 import { bannerBackground, DEFAULT_BANNER_COLOR } from "@/lib/profile-banner";
 import { RESEAUX_OPTIONS } from "@/lib/reseaux";
 import { cn, detectStreamPlatform, extractStreamUsername, matchesSearch, profileHref } from "@/lib/utils";
-import { SignOutButton, useUser } from "@clerk/nextjs";
+import { SignOutButton, useClerk, useUser } from "@clerk/nextjs";
 import type { SocialPlatform } from "@prisma/client";
 import {
   Camera,
@@ -40,9 +46,11 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
   deleteCreatorPost,
+  deleteMyAccount,
   fetchMyKickAvatar,
   fetchMyTwitchAvatar,
   requestPlayerLink,
+  syncMyDiscordRoles,
   updateBannerColor,
   updateLinkedPlayerProfile,
   updatePublicProfile,
@@ -61,17 +69,10 @@ type CreatorPost = {
   characters: { id: string; nom: string }[];
 };
 type CreatorRole = {
-  type: "ARTISTE" | "EDITEUR";
+  type: "ARTISTE" | "EDITEUR" | "BESTOF";
   posts: CreatorPost[];
 };
-type Suggestion = {
-  id: string;
-  nom: string;
-  createdAt: string;
-  status: string;
-  rejectReason: string | null;
-  moderatorMessage: string | null;
-};
+type Suggestion = ProfileSuggestion;
 type MeData = {
   pseudo: string;
   profilePseudo: string | null;
@@ -80,10 +81,20 @@ type MeData = {
   socialLinks: SocialLink[];
   profilePublic: boolean;
   showStats: boolean;
+  showFavorites: boolean;
+  favorites: FavoriteItem[];
   avatarUrl: string | null;
   provider: string | null;
+  discordLinked: boolean;
   points: number;
   badges: string[];
+  customBadges: {
+    id: string;
+    label: string;
+    description: string | null;
+    icon: string;
+    color: string;
+  }[];
   stats: { pending: number; accepted: number; rejected: number };
   playerId: string | null;
   player: LinkedPlayer | null;
@@ -109,10 +120,16 @@ type LinkedPlayer = {
   imageUrl: string | null;
 };
 
-type TabKey = "public" | "propositions" | "notifications" | "compte";
+type TabKey =
+  | "public"
+  | "favoris"
+  | "propositions"
+  | "notifications"
+  | "compte";
 
 const TABS: { key: TabKey; label: string; locked: boolean }[] = [
   { key: "public", label: "Profil public", locked: false },
+  { key: "favoris", label: "Favoris", locked: false },
   { key: "propositions", label: "Mes propositions", locked: true },
   { key: "notifications", label: "Notifications", locked: true },
   { key: "compte", label: "Compte", locked: true },
@@ -121,6 +138,7 @@ const TABS: { key: TabKey; label: string; locked: boolean }[] = [
 const HASH_TO_TAB: Record<string, TabKey> = {
   propositions: "propositions",
   createur: "public",
+  favoris: "favoris",
   notifications: "notifications",
 };
 
@@ -147,12 +165,6 @@ const PROVIDER_LABELS: Record<string, string> = {
   oauth_github: "GitHub",
 };
 
-const SUGGESTION_STYLE: Record<string, { color: string; label: string }> = {
-  pending: { color: "#F6B26B", label: "En attente" },
-  accepted: { color: "#6EE7A0", label: "Acceptée" },
-  rejected: { color: "#FF8A8E", label: "Refusée" },
-};
-
 export default function ProfilePage() {
   return (
     <Suspense fallback={null}>
@@ -162,7 +174,8 @@ export default function ProfilePage() {
 }
 
 function ProfilePageContent() {
-  const { isLoaded, isSignedIn } = useUser();
+  const { isLoaded, isSignedIn, user } = useUser();
+  const discordReturnHandled = useRef(false);
   const [data, setData] = useState<MeData | null>(null);
   const [fetched, setFetched] = useState(false);
   const [roles, setRoles] = useState<CreatorRole[]>([]);
@@ -180,6 +193,14 @@ function ProfilePageContent() {
     }
     return "public";
   });
+
+  // Navigation vers /profil?tab=… alors qu'on est déjà sur la page (ex. clic sur la cloche).
+  const tabParam = searchParams.get("tab");
+  const [seenTabParam, setSeenTabParam] = useState(tabParam);
+  if (tabParam !== seenTabParam) {
+    setSeenTabParam(tabParam);
+    if (tabParam && TABS.some((t) => t.key === tabParam)) setTab(tabParam as TabKey);
+  }
 
   function goToTab(t: TabKey) {
     setTab(t);
@@ -200,6 +221,35 @@ function ProfilePageContent() {
     if (!isLoaded || !isSignedIn) return;
     loadMe();
   }, [isLoaded, isSignedIn, loadMe]);
+
+  // Retour de la liaison Discord (/profil?discord=linked) : synchronise les rôles du membre.
+  useEffect(() => {
+    if (!isLoaded || !isSignedIn || !user) return;
+    if (searchParams.get("discord") !== "linked" || discordReturnHandled.current) return;
+    discordReturnHandled.current = true;
+    (async () => {
+      await user.reload();
+      const linked = user.externalAccounts.some((a) => a.provider === "discord");
+      if (!linked) {
+        toast({
+          tone: "error",
+          title: "Liaison Discord non aboutie",
+          text: "Ton compte Discord n'a pas pu être relié. Réessaie.",
+        });
+      } else {
+        await syncMyDiscordRoles();
+        toast({
+          tone: "success",
+          title: "Discord relié",
+          text: "Tes rôles sur le serveur seront mis à jour dans quelques instants.",
+        });
+        loadMe();
+      }
+      router.replace(`${pathname}?tab=${tab}`, { scroll: false });
+    })().catch(() => {
+      toast({ tone: "error", title: "Synchronisation Discord impossible" });
+    });
+  }, [isLoaded, isSignedIn, user, searchParams, toast, loadMe, router, pathname, tab]);
 
   const loading = isLoaded && isSignedIn && !fetched;
 
@@ -293,16 +343,11 @@ function ProfilePageContent() {
                   {data?.pseudo}
                 </h1>
                 <div className="flex flex-wrap items-center gap-2">
-                  {isCreator && (
+                  {isCreator && !hasCreationBadge(data?.badges ?? []) && (
                     <ProfilePill bg="#2A2113" color="#F6B26B">
                       Créateur
                     </ProfilePill>
                   )}
-                  <ProfilePill bg="#13213A" color="#8AB4FF">
-                    Contributeur · {data?.stats.accepted ?? 0} ajout
-                    {(data?.stats.accepted ?? 0) > 1 ? "s" : ""} validé
-                    {(data?.stats.accepted ?? 0) > 1 ? "s" : ""}
-                  </ProfilePill>
                   {data?.playerId && data.player && (
                     <Link href={`/joueurs/${data.player.id}`}>
                       <ProfilePill bg="#1F1530" color="#C9A8FF">
@@ -310,6 +355,12 @@ function ProfilePageContent() {
                       </ProfilePill>
                     </Link>
                   )}
+                  {headerBadges(data?.badges ?? []).map((b) => (
+                    <BadgePill key={b} badgeKey={b} header />
+                  ))}
+                  {data?.customBadges.map((b) => (
+                    <CustomBadgePill key={b.id} badge={b} header />
+                  ))}
                 </div>
               </>
             )}
@@ -326,6 +377,8 @@ function ProfilePageContent() {
                 visibles que par toi.
               </p>
             </div>
+
+            {data && !data.discordLinked && <DiscordBanner />}
 
             {/* Onglets */}
             <div
@@ -428,14 +481,6 @@ function ProfilePageContent() {
                     )}
                   </div>
                 </section>
-
-                {data.badges.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {data.badges.map((b) => (
-                      <BadgePill key={b} badgeKey={b} />
-                    ))}
-                  </div>
-                )}
 
                 {data.playerId && data.player && (
                   <PlayerProfileCard
@@ -541,93 +586,44 @@ function ProfilePageContent() {
               </div>
             )}
 
-            {/* Mes propositions */}
-            {tab === "propositions" && (
+            {/* Favoris */}
+            {tab === "favoris" && (
               <section
-                id="propositions"
-                aria-labelledby="props-h"
-                className="flex flex-col gap-4"
+                id="favoris"
+                aria-labelledby="favoris-h"
+                className="flex max-w-190 flex-col gap-4"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2
-                    id="props-h"
-                    className={cn(
-                      anton.className,
-                      "m-0 text-[28px] uppercase tracking-[0.02em]",
-                    )}
-                  >
-                    Mes propositions
-                  </h2>
-                  <SuggestButton
-                    mode="create"
-                    renderTrigger={(onClick) => (
-                      <button
-                        onClick={onClick}
-                        className="flex min-h-11 items-center gap-1.5 rounded-md border border-[#3A3E47] px-3.5 text-[14px] font-bold text-[#ECECEE] hover:border-[#6E7380]"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                        Proposer un personnage
-                      </button>
-                    )}
-                  />
-                </div>
-
-                {data.suggestions.length === 0 ? (
+                <h2
+                  id="favoris-h"
+                  className={cn(
+                    anton.className,
+                    "m-0 text-[28px] uppercase tracking-[0.02em]",
+                  )}
+                >
+                  Mes favoris
+                </h2>
+                <p className="m-0 text-[13px] text-[#9AA0AA]">
+                  {data.showFavorites
+                    ? "Tes favoris sont visibles sur ton profil public."
+                    : "Tes favoris sont privés."}{" "}
+                  Tu peux changer ça dans l&apos;onglet Compte.
+                </p>
+                {data.favorites.length === 0 ? (
                   <p className="rounded-[10px] border border-dashed border-[#3A3E47] px-5 py-8 text-center text-[13px] text-[#9AA0AA]">
-                    Aucune proposition envoyée pour l&apos;instant.
+                    Aucun favori pour l&apos;instant. Utilise le bouton « Ajouter
+                    aux favoris » sur la fiche d&apos;un joueur ou d&apos;un
+                    personnage.
                   </p>
                 ) : (
-                  <ul className="m-0 flex list-none flex-col gap-2 p-0">
-                    {data.suggestions.map((s) => {
-                      const style =
-                        SUGGESTION_STYLE[s.status] ?? SUGGESTION_STYLE.pending;
-                      return (
-                        <li
-                          key={s.id}
-                          className="flex flex-col gap-1.5 rounded-[10px] border border-[#23262D] bg-[#15171B] px-4 py-3"
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[14px] font-semibold text-[#ECECEE]">
-                              {s.nom}
-                            </span>
-                            <div className="flex items-center gap-2">
-                              <span className="text-[13px] text-[#9AA0AA]">
-                                {new Date(s.createdAt).toLocaleDateString(
-                                  "fr-FR",
-                                )}
-                              </span>
-                              <span
-                                className="rounded-full border px-2 py-0.5 text-[11px] font-bold"
-                                style={{
-                                  color: style.color,
-                                  borderColor: `${style.color}60`,
-                                }}
-                              >
-                                {style.label}
-                              </span>
-                            </div>
-                          </div>
-                          {s.status === "rejected" &&
-                            (s.rejectReason || s.moderatorMessage) && (
-                              <div className="flex flex-col gap-0.5 text-[13px] text-[#C4C7CF]">
-                                {s.rejectReason && (
-                                  <span>
-                                    Motif :{" "}
-                                    <span className="text-[#FF8A8E]">
-                                      {s.rejectReason}
-                                    </span>
-                                  </span>
-                                )}
-                                {s.moderatorMessage && (
-                                  <span>{s.moderatorMessage}</span>
-                                )}
-                              </div>
-                            )}
-                        </li>
-                      );
-                    })}
-                  </ul>
+                  <FavoritesGrid items={data.favorites} />
                 )}
+              </section>
+            )}
+
+            {/* Mes propositions */}
+            {tab === "propositions" && (
+              <div className="flex flex-col gap-4">
+                <ProposalsSection suggestions={data.suggestions} onChange={loadMe} />
 
                 {data.pointEntries.length > 0 && (
                   <>
@@ -662,7 +658,7 @@ function ProfilePageContent() {
                     </ul>
                   </>
                 )}
-              </section>
+              </div>
             )}
 
             {/* Profil créateur */}
@@ -804,7 +800,168 @@ function AccountSection({
           Se déconnecter
         </button>
       </SignOutButton>
+
+      <DeleteAccountCard data={data} />
     </section>
+  );
+}
+
+const DELETE_CONFIRM_WORD = "SUPPRIMER";
+
+function DeleteAccountCard({ data }: { data: MeData }) {
+  const { signOut } = useClerk();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  // Ne liste que ce que cette personne a réellement (tout le monde n'a pas tout).
+  const posts = data.creatorRoles.reduce((n, r) => n + r.posts.length, 0);
+  const items = [
+    "ton profil et ton pseudo",
+    ...(data.bio || data.socialLinks.length > 0
+      ? ["ta bio et tes réseaux sociaux"]
+      : []),
+    ...(data.points > 0 || data.pointEntries.length > 0
+      ? [`tes points (${data.points})`]
+      : []),
+    ...(data.suggestions.length > 0
+      ? [
+          `tes ${data.suggestions.length} proposition${data.suggestions.length > 1 ? "s" : ""}`,
+        ]
+      : []),
+    ...(posts > 0
+      ? [
+          `tes ${posts} publication${posts > 1 ? "s" : ""} créateur et leurs images`,
+        ]
+      : []),
+    ...(data.favorites.length > 0
+      ? [
+          `tes ${data.favorites.length} favori${data.favorites.length > 1 ? "s" : ""}`,
+        ]
+      : []),
+    ...(data.pendingLinkRequest ? ["ta demande de lien avec une fiche joueur"] : []),
+    "tes votes, likes, notifications et signalements éventuels",
+    "ton compte de connexion",
+  ];
+
+  function close() {
+    if (deleting) return;
+    setOpen(false);
+    setTyped("");
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !deleting) {
+        setOpen(false);
+        setTyped("");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, deleting]);
+
+  async function handleDelete() {
+    if (typed.trim() !== DELETE_CONFIRM_WORD) return;
+    setDeleting(true);
+    try {
+      await deleteMyAccount();
+      await signOut({ redirectUrl: "/" });
+    } catch (err) {
+      setDeleting(false);
+      toast({
+        tone: "error",
+        title: "Suppression impossible",
+        text: err instanceof Error ? err.message : "Une erreur est survenue.",
+      });
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-2.5 rounded-xl border border-[#4A2327] bg-[#1A1214] p-5">
+      <p className="m-0 text-[14px] font-semibold text-[#FF8A8E]">
+        Supprimer mon compte
+      </p>
+      <p className="m-0 text-[13px] text-[#9AA0AA]">
+        Supprime définitivement ton compte et tout ce qui y est lié. Cette
+        action est irréversible.
+      </p>
+      <button
+        onClick={() => setOpen(true)}
+        className="flex min-h-11 w-fit items-center gap-1.5 rounded-md border border-[#4A2327] px-3.5 text-[14px] font-bold text-[#FF8A8E] hover:border-[#E5484D]"
+      >
+        <Trash2 className="h-3.5 w-3.5" />
+        Supprimer mon compte
+      </button>
+
+      {open && (
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 p-4"
+          onClick={close}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-account-h"
+            onClick={(e) => e.stopPropagation()}
+            className="flex w-full max-w-md flex-col gap-4 rounded-xl border border-[#4A2327] bg-[#15171B] p-5"
+          >
+            <p
+              id="delete-account-h"
+              className="m-0 text-[16px] font-bold text-[#FF8A8E]"
+            >
+              Supprimer définitivement ton compte ?
+            </p>
+            <div className="flex flex-col gap-2 text-[13px] text-[#C4C7CF]">
+              <p className="m-0">Seront supprimés pour toujours :</p>
+              <ul className="m-0 list-disc pl-5 text-[#9AA0AA]">
+                {items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <p className="m-0">
+                {data.player
+                  ? `Ta fiche joueur (${data.player.pseudo}) et les personnages du wiki sont conservés, seul le lien avec ton compte disparaît.`
+                  : "Les personnages et le contenu du wiki sont conservés."}
+              </p>
+            </div>
+            <label className="flex flex-col gap-1.5 text-[13px] text-[#C4C7CF]">
+              Tape <strong className="text-[#ECECEE]">{DELETE_CONFIRM_WORD}</strong>{" "}
+              pour confirmer
+              <input
+                value={typed}
+                onChange={(e) => setTyped(e.target.value)}
+                autoFocus
+                autoComplete="off"
+                disabled={deleting}
+                className="h-11 rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 text-[14px] text-[#ECECEE] outline-none focus:border-[#E5484D]"
+              />
+            </label>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={close}
+                disabled={deleting}
+                className="min-h-11 rounded-md border border-[#3A3E47] px-3.5 text-[14px] font-bold text-[#C4C7CF] hover:border-[#6E7380] disabled:opacity-50"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={deleting || typed.trim() !== DELETE_CONFIRM_WORD}
+                className="flex min-h-11 items-center gap-1.5 rounded-md bg-[#E5484D] px-3.5 text-[14px] font-bold text-white hover:bg-[#F0585D] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {deleting ? "Suppression…" : "Supprimer définitivement"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -888,8 +1045,8 @@ function BioCard({
           </div>
         </>
       ) : data.bio ? (
-        <p className="m-0 whitespace-pre-line text-[17px] text-[#D5D7DD]">
-          {data.bio}
+        <p className="m-0 whitespace-pre-wrap wrap-break-word text-[17px] text-[#D5D7DD]">
+          <MentionText text={data.bio} />
         </p>
       ) : (
         <p className="m-0 text-[17px] text-[#9AA0AA]">
@@ -1494,6 +1651,7 @@ function AvatarSettings({
           Connecté avec{" "}
           {(data.provider && PROVIDER_LABELS[data.provider]) || "e-mail"}
         </span>
+        <DiscordLink linked={data.discordLinked} />
       </div>
       <div className="flex flex-wrap gap-2">
         <button
@@ -1588,12 +1746,18 @@ function VisibilitySettings({
 }) {
   const [profilePublic, setProfilePublic] = useState(data.profilePublic);
   const [showStats, setShowStats] = useState(data.showStats);
+  const [showFavorites, setShowFavorites] = useState(data.showFavorites);
   const [saving, setSaving] = useState(false);
   const toast = useToast();
 
-  async function save(next: { profilePublic: boolean; showStats: boolean }) {
+  async function save(next: {
+    profilePublic: boolean;
+    showStats: boolean;
+    showFavorites: boolean;
+  }) {
     setProfilePublic(next.profilePublic);
     setShowStats(next.showStats);
+    setShowFavorites(next.showFavorites);
     setSaving(true);
     try {
       await updatePublicProfile({ bio: data.bio ?? "", ...next });
@@ -1601,6 +1765,7 @@ function VisibilitySettings({
     } catch (err) {
       setProfilePublic(data.profilePublic);
       setShowStats(data.showStats);
+      setShowFavorites(data.showFavorites);
       toast({
         tone: "error",
         title: "Enregistrement impossible",
@@ -1621,7 +1786,9 @@ function VisibilitySettings({
           type="checkbox"
           checked={profilePublic}
           disabled={saving}
-          onChange={() => save({ profilePublic: !profilePublic, showStats })}
+          onChange={() =>
+            save({ profilePublic: !profilePublic, showStats, showFavorites })
+          }
           className="mt-1 accent-[#2F6FEB]"
         />
         <span className="flex flex-col gap-0.5">
@@ -1644,7 +1811,9 @@ function VisibilitySettings({
           type="checkbox"
           checked={showStats}
           disabled={saving || !profilePublic}
-          onChange={() => save({ profilePublic, showStats: !showStats })}
+          onChange={() =>
+            save({ profilePublic, showStats: !showStats, showFavorites })
+          }
           className="mt-1 accent-[#2F6FEB]"
         />
         <span className="flex flex-col gap-0.5">
@@ -1653,6 +1822,30 @@ function VisibilitySettings({
           </span>
           <span className="text-[13px] text-[#9AA0AA]">
             Ajouts validés, points et nombre de créations.
+          </span>
+        </span>
+      </label>
+      <label
+        className={cn(
+          "flex items-start gap-2.5",
+          profilePublic ? "cursor-pointer" : "opacity-50",
+        )}
+      >
+        <input
+          type="checkbox"
+          checked={showFavorites}
+          disabled={saving || !profilePublic}
+          onChange={() =>
+            save({ profilePublic, showStats, showFavorites: !showFavorites })
+          }
+          className="mt-1 accent-[#2F6FEB]"
+        />
+        <span className="flex flex-col gap-0.5">
+          <span className="text-[14px] text-[#ECECEE]">
+            Afficher mes favoris
+          </span>
+          <span className="text-[13px] text-[#9AA0AA]">
+            Tes joueurs et personnages favoris, sur ton profil public.
           </span>
         </span>
       </label>

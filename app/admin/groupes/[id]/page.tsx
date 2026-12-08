@@ -14,7 +14,7 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
   const { id } = await params;
   const { back } = await searchParams;
   const isNew = id === "new";
-  const [g, others, versions, categories] = await Promise.all([
+  const [g, others, versions, categories, modeles, fiches, sections, sectionModeles, characters] = await Promise.all([
     isNew
       ? null
       : prisma.groupe.findUnique({
@@ -27,6 +27,40 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
     prisma.groupe.findMany({ where: isNew ? {} : { NOT: { id } }, orderBy: { nom: "asc" }, select: { id: true, nom: true } }),
     prisma.version.findMany({ select: { id: true, color: true } }),
     prisma.groupeCategorie.findMany({ orderBy: [{ ordre: "asc" }, { nom: "asc" }], select: { id: true, nom: true, type: true } }),
+    // Tables absentes tant que la migration n'est pas appliquée : on n'affiche simplement pas le menu.
+    prisma.gradeModele
+      .findMany({
+        orderBy: [{ ordre: "asc" }, { nom: "asc" }],
+        select: {
+          id: true,
+          nom: true,
+          type: true,
+          grades: { orderBy: { ordre: "asc" }, select: { nom: true, color: true } },
+        },
+      })
+      .catch(() => []),
+    // Fiches par version : null tant que la migration n'est pas appliquée (ancien mode, un seul état « dissous »).
+    isNew
+      ? prisma.groupeVersion.count().then(() => [] as { versionId: string; description: string | null; dissous: boolean; raisonDissolution: string | null }[]).catch(() => null)
+      : prisma.groupeVersion
+          .findMany({
+            where: { groupeId: id },
+            select: { versionId: true, description: true, dissous: true, raisonDissolution: true },
+          })
+          .catch(() => null),
+    // Sections : null tant que la migration n'est pas appliquée (le panneau n'apparaît pas).
+    isNew
+      ? prisma.groupeSection.count().then(() => [] as { id: string; nom: string; color: string | null; _count: { members: number }; grades: { id: string; nom: string; color: string | null }[] }[]).catch(() => null)
+      : prisma.groupeSection
+          .findMany({ where: { groupeId: id }, orderBy: { ordre: "asc" }, select: { id: true, nom: true, color: true, _count: { select: { members: true } }, grades: { orderBy: { ordre: "asc" }, select: { id: true, nom: true, color: true } } } })
+          .catch(() => null),
+    prisma.sectionModele
+      .findMany({
+        orderBy: [{ ordre: "asc" }, { nom: "asc" }],
+        select: { id: true, nom: true, sections: { orderBy: { ordre: "asc" }, select: { nom: true, color: true, grades: { orderBy: { ordre: "asc" }, select: { nom: true, color: true } } } } },
+      })
+      .catch(() => []),
+    prisma.character.findMany({ orderBy: { nom: "asc" }, select: { id: true, nom: true, player: { select: { pseudo: true } } } }),
   ]);
   if (!isNew && !g) notFound();
 
@@ -56,15 +90,37 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
         imageUrl: g?.imageUrl ?? null,
         type: g?.type ?? "GROUPE",
         statut: g?.statut ?? "",
+        juridiction: g?.juridiction ?? "",
         dissous: g?.dissous ?? false,
+        fiches: fiches
+          ? Object.fromEntries(
+              fiches.map((f) => [
+                f.versionId,
+                {
+                  description: f.description ?? "",
+                  dissous: f.dissous,
+                  raison: f.raisonDissolution ?? "",
+                },
+              ]),
+            )
+          : null,
         matriculeLabel: g ? (g.matriculeLabel ?? "") : "matricule",
         categorieId: g?.categorieId ?? null,
+        gradeModeleId: g?.gradeModeleId ?? null,
+        sectionModeleId: g?.sectionModeleId ?? null,
         grades: (g?.grades ?? []).map((gr) => ({ key: gr.id, id: gr.id, nom: gr.nom, color: gr.color ?? "", members: gr._count.members })),
+        sections: sections ? sections.map((x) => ({ key: x.id, id: x.id, nom: x.nom, color: x.color ?? "", members: x._count.members, grades: x.grades.map((y) => ({ key: y.id, id: y.id, nom: y.nom, color: y.color ?? "" })) })) : null,
       }}
       members={g ? new Set(g.members.map((m) => m.characterId)).size : 0}
       presence={presence}
       others={others}
       categories={categories}
+      modeles={modeles}
+      sectionModeles={sectionModeles}
+      characters={characters}
+      versionOptions={[...versions]
+        .sort((a, b) => versionRank(b.id) - versionRank(a.id))
+        .map((v) => ({ id: v.id, color: v.color }))}
     />
   );
 }

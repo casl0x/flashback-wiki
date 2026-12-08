@@ -1,6 +1,13 @@
 // Classe un libellé de relation libre (typeRelation / typeRelationInverse)
 // dans une catégorie, pour placer le lien dans l'arbre de la fiche perso.
 
+/**
+ * Libellé réservé d'une relation « même personnage, autre acteur » : les deux
+ * fiches existent, chacune avec son joueur, et un sélecteur permet de passer
+ * de l'une à l'autre. Ces relations sont exclues de l'arbre familial.
+ */
+export const ACTEUR_LABEL = "Autre acteur";
+
 export type RelationKind =
   | "parent"
   | "fratrie"
@@ -13,6 +20,7 @@ export type RelationKind =
   | "cousin"
   | "neveu-niece"
   | "petit-enfant"
+  | "belle-famille"
   | "autre";
 
 const normalize = (value: string) =>
@@ -28,12 +36,21 @@ const normalize = (value: string) =>
 const startsWithAny = (text: string, words: string[]) =>
   words.some((w) => text === w || text.startsWith(`${w} `) || text.startsWith(`${w}-`));
 
+const IN_LAW_WORDS = ["gendre", "bru", "beau-frere", "belle-soeur", "beaux-parents"];
+const IN_LAW_MARKER =
+  /belle[- ]famille|par alliance|\(mariage\)|\bmariage\b|\b(de|du) (sa|son|ma|mon) (femme|mari|epouse|epoux|conjoint|conjointe|compagne|compagnon)\b/;
+
 /** L'ordre des tests compte : « grand-mère » avant « mère », « ex-femme » avant « femme »… */
 export function relationKind(label: string | null | undefined): RelationKind {
   if (!label) return "autre";
   const t = normalize(label);
 
   if (/^ex\b|^ex-/.test(t)) return "ex";
+
+  // Belle-famille (famille du conjoint) : à tester AVANT « parent » / « enfant », car
+  // « beau-père » seul désigne le parent par remariage. On le précise dans le libellé :
+  // « Beau-père (belle-famille) », « Beau-père par alliance », « Père de sa femme »…
+  if (IN_LAW_MARKER.test(t) || startsWithAny(t, IN_LAW_WORDS)) return "belle-famille";
 
   if (/^(arriere-)?grand(s|e|es)?[- ](pere|mere|parent)/.test(t)) return "grand-parent";
   if (/^(arriere-)?petit(e|s|es)?[- ](fils|fille|enfant)/.test(t)) return "petit-enfant";

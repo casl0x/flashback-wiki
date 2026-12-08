@@ -16,12 +16,11 @@ import FeedbackButton from "@/app/_composents/feedback/FeedbackButton";
 import NewsButton from "@/app/_composents/feedback/NewsButton";
 import NotificationBell from "./Notificationbell";
 
-const LINKS = [
-  { href: "/personnages", label: "Explorer" },
+const LINKS: { href: string; label: string; also?: string[] }[] = [
+  { href: "/explorer", label: "Explorer", also: ["/personnages"] },
   { href: "/joueurs", label: "Joueurs" },
   { href: "/musiques", label: "Musiques" },
   { href: "/createurs", label: "Créateurs" },
-  { href: "/classement", label: "Classement" },
 ];
 
 function UserMenu() {
@@ -120,14 +119,21 @@ export default function Header() {
   const pathname = usePathname();
   const { isLoaded, isSignedIn } = useUser();
   const [menuOpen, setMenuOpen] = useState(false);
+  const isActive = (l: { href: string; also?: string[] }) =>
+    [l.href, ...(l.also ?? [])].some(
+      (h) => pathname === h || pathname.startsWith(`${h}/`),
+    );
 
-  const linkCls = (href: string) => {
-    const active = pathname === href || pathname.startsWith(`${href}/`);
+  const linkCls = (l: { href: string; also?: string[] }) => {
+    const active = isActive(l);
     return cn(
       "text-sm font-medium transition-colors",
       active ? "text-text-primary" : "text-text-muted hover:text-text-primary",
     );
   };
+
+  // L'admin a son propre menu (avec « Retour au site ») : pas de header du site.
+  if (pathname.startsWith("/admin")) return null;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background shadow-sm">
@@ -165,8 +171,8 @@ export default function Header() {
             <Link
               key={l.href}
               href={l.href}
-              className={linkCls(l.href)}
-              aria-current={pathname.startsWith(l.href) ? "page" : undefined}
+              className={linkCls(l)}
+              aria-current={isActive(l) ? "page" : undefined}
             >
               {l.label}
             </Link>
@@ -205,7 +211,7 @@ export default function Header() {
               key={l.href}
               href={l.href}
               onClick={() => setMenuOpen(false)}
-              className={cn(linkCls(l.href), "flex min-h-11 items-center")}
+              className={cn(linkCls(l), "flex min-h-11 items-center")}
             >
               {l.label}
             </Link>

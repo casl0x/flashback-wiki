@@ -21,6 +21,7 @@ import { Info } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import CharacterAvatar from "./CharacterAvatar";
+import ProposeShortcut from "@/app/_composents/proposal/ProposeShortcut";
 import SectionTitle from "./SectionTitle";
 
 type View = "arbre" | "liste";
@@ -130,15 +131,21 @@ function ExtraPills({
           </div>
         </div>
       )}
-      {others.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <GroupTitle>Autres liens</GroupTitle>
-          <div className="flex flex-wrap gap-2">
-            {others.map((r) => (
-              <Pill key={r.relationId} r={r} />
-            ))}
-          </div>
-        </div>
+      {[
+        { title: "Belle-famille", items: others.filter((r) => r.kind === "belle-famille") },
+        { title: "Autres liens", items: others.filter((r) => r.kind !== "belle-famille") },
+      ].map(
+        (g) =>
+          g.items.length > 0 && (
+            <div key={g.title} className="flex flex-col gap-2">
+              <GroupTitle>{g.title}</GroupTitle>
+              <div className="flex flex-wrap gap-2">
+                {g.items.map((r) => (
+                  <Pill key={r.relationId} r={r} />
+                ))}
+              </div>
+            </div>
+          ),
       )}
     </div>
   );
@@ -386,6 +393,7 @@ function ListView({ relations, className }: { relations: LinkedCharacter[]; clas
     { key: "enfant", label: "Enfants", items: of("enfant") },
     { key: "coeur", label: "Cœur", items: of("marie", "couple", "ex") },
     ...EXTENDED_GROUPS.map((g) => ({ key: g.kind, label: g.label, items: of(g.kind) })),
+    { key: "belle-famille", label: "Belle-famille", items: of("belle-famille") },
     { key: "autre", label: "Autres liens", items: of("autre") },
   ].filter((g) => g.items.length > 0);
 
@@ -500,14 +508,30 @@ export default function CharacterRelations({ c }: { c: CharacterPageData }) {
   const tree = useMemo(() => buildFamilyTree(c), [c]);
   const [view, setView] = useState<View>("arbre");
 
-  if (c.relations.length === 0) return null;
+  const shortcut = (
+    <ProposeShortcut
+      kind="relation"
+      character={{ id: c.id, nom: c.nom }}
+      label="Proposer une relation"
+    />
+  );
+  if (c.relations.length === 0)
+    return (
+      <section aria-labelledby="rel-h" className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <SectionTitle id="rel-h">Relations</SectionTitle>
+          {shortcut}
+        </div>
+        <p className="m-0 text-[13px] text-[#9AA0AA]">Aucune relation pour l&apos;instant.</p>
+      </section>
+    );
 
   // Partenaires absents de l'arbre (ex, autres conjoints) et liens « autre ».
   const placed = new Set(tree?.cards.map((k) => k.key));
   const hearts = c.relations.filter(
     (r) => (r.kind === "ex" || r.kind === "couple" || r.kind === "marie") && !placed.has(r.relationId),
   );
-  const others = c.relations.filter((r) => r.kind === "autre");
+  const others = c.relations.filter((r) => r.kind === "autre" || r.kind === "belle-famille");
   const sentences = c.relations.map((r) => `${r.nom} · ${relationSentence(c.nom, r.label)}`);
 
   return (
@@ -538,6 +562,7 @@ export default function CharacterRelations({ c }: { c: CharacterPageData }) {
             })}
           </div>
         )}
+        {shortcut}
       </div>
 
       <span className="sr-only">{sentences.join(". ")}.</span>

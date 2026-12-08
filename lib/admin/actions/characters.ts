@@ -1,5 +1,7 @@
 "use server";
 
+import { handleFavoriteTargetDeleted, notifyFavoriteUpdated } from "@/lib/favorites";
+import { cleanupReplacedImage } from "@/lib/cloudinary-server";
 import { requireAdmin } from "@/lib/admin/auth";
 import { logChange } from "@/lib/changelog";
 import { prisma, type Rediffusion } from "@/lib/db";
@@ -12,6 +14,8 @@ export type MembershipInput = {
   versionId: string | null;
   gradeId: string | null;
   matricule: string | null;
+  sectionIds?: string[]; // services publics
+  sectionGrades?: Record<string, string | null>; // grade par section (clé = id de section)
 };
 
 export type SoundInput = { titre: string; artiste: string | null; url: string };
@@ -72,6 +76,10 @@ export async function saveCharacter(
       playerId: input.playerId || null,
     };
 
+    const previousImage = id
+      ? (await prisma.character.findUnique({ where: { id }, select: { imageUrl: true } }))?.imageUrl
+      : null;
+
     const savedId = await prisma.$transaction(async (tx) => {
       const c = id
         ? await tx.character.update({
@@ -85,16 +93,40 @@ export async function saveCharacter(
       // Groupes : on remplace tout, l'ordre de la liste fait foi.
       await tx.characterGroupe.deleteMany({ where: { characterId: c.id } });
       if (input.memberships.length) {
-        await tx.characterGroupe.createMany({
-          data: input.memberships.map((m, i) => ({
-            characterId: c.id,
-            groupeId: m.groupeId,
-            versionId: m.versionId || null,
-            gradeId: m.gradeId || null,
-            matricule: clean(m.matricule),
-            ordre: i,
-          })),
+        // Sections : on ne garde que celles qui appartiennent bien au groupe de la ligne.
+        const wantIds = [...new Set(input.memberships.flatMap((m) => m.sectionIds ?? []))];
+        const valid = wantIds.length
+          ? await tx.groupeSection.findMany({ where: { id: { in: wantIds } }, select: { id: true, groupeId: true } })
+          : [];
+        const gradeIds = [...new Set(input.memberships.flatMap((m) => Object.values(m.sectionGrades ?? {})).filter(Boolean))] as string[];
+        const validGrades = gradeIds.length
+          ? await tx.groupeSectionGrade.findMany({ where: { id: { in: gradeIds } }, select: { id: true, sectionId: true } })
+          : [];
+        const gradeOf = (m: MembershipInput, sectionId: string) => {
+          const gid = m.sectionGrades?.[sectionId];
+          return gid && validGrades.some((v) => v.id === gid && v.sectionId === sectionId) ? gid : null;
+        };
+        const sectionsOf = (m: MembershipInput) => {
+          const ids = new Set(valid.filter((v) => v.groupeId === m.groupeId).map((v) => v.id));
+          return [...new Set(m.sectionIds ?? [])].filter((x) => ids.has(x));
+        };
+        const base = (m: MembershipInput, i: number) => ({
+          characterId: c.id,
+          groupeId: m.groupeId,
+          versionId: m.versionId || null,
+          gradeId: m.gradeId || null,
+          matricule: clean(m.matricule),
+          ordre: i,
         });
+        const plain = input.memberships.map((m, i) => ({ m, i })).filter(({ m }) => sectionsOf(m).length === 0);
+        if (plain.length) await tx.characterGroupe.createMany({ data: plain.map(({ m, i }) => base(m, i)) });
+        for (const [i, m] of input.memberships.entries()) {
+          const ids = sectionsOf(m);
+          if (!ids.length) continue;
+          await tx.characterGroupe.create({
+            data: { ...base(m, i), sections: { create: ids.map((sectionId) => ({ sectionId, ...(gradeOf(m, sectionId) ? { gradeId: gradeOf(m, sectionId) } : {}) })) } },
+          });
+        }
       }
 
       // Sons
@@ -137,6 +169,8 @@ export async function saveCharacter(
       return c.id;
     }, { timeout: 20000 });
 
+    await cleanupReplacedImage(previousImage, base.imageUrl);
+    if (id) await notifyFavoriteUpdated("CHARACTER", id, base.nom);
     await logChange(id ? "edit_info" : "add_global", base.nom, input.versionIds.at(-1));
     await refreshAll();
     return { ok: true, data: { id: savedId } };
@@ -148,7 +182,9 @@ export async function saveCharacter(
 export async function deleteCharacter(id: string): Promise<ActionResult> {
   try {
     await requireAdmin("characters");
-    const c = await prisma.character.delete({ where: { id }, select: { nom: true } });
+    const c = await prisma.character.delete({ where: { id }, select: { nom: true, imageUrl: true } });
+    await cleanupReplacedImage(c.imageUrl, null);
+    await handleFavoriteTargetDeleted("CHARACTER", id, c.nom);
     await logChange("edit_info", c.nom, "Personnage supprimé");
     await refreshAll();
     return { ok: true };
@@ -228,5 +264,113 @@ export async function fetchSoundMeta(url: string): Promise<{ titre: string | nul
     return { titre, artiste };
   } catch {
     return { titre: null, artiste: null };
+  }
+}
+
+export type QuickCharacterInput = {
+  nom: string;
+  etatVie: EtatVie;
+  playerId: string | null;
+  description: string | null;
+  imageUrl: string | null;
+};
+
+export type QuickMembership = {
+  id: string;
+  groupe: string;
+  type: string;
+  grade: string | null;
+  version: { id: string; color: string } | null;
+};
+
+export type QuickCharacterDetails = {
+  description: string;
+  memberships: QuickMembership[];
+  mentionChars: { id: string; nom: string; pseudo: string | null }[];
+};
+
+/** Ce dont le panneau d'édition rapide a besoin en plus de la ligne du tableau (chargé à l'ouverture). */
+export async function getQuickCharacterDetails(id: string): Promise<ActionResult<QuickCharacterDetails>> {
+  try {
+    await requireAdmin("characters");
+    const [c, chars] = await Promise.all([
+      prisma.character.findUnique({
+        where: { id },
+        select: {
+          description: true,
+          groupes: {
+            orderBy: { ordre: "asc" },
+            select: {
+              id: true,
+              groupe: { select: { nom: true, type: true } },
+              grade: { select: { nom: true } },
+              version: { select: { id: true, color: true } },
+            },
+          },
+        },
+      }),
+      prisma.character.findMany({
+        orderBy: { nom: "asc" },
+        select: { id: true, nom: true, player: { select: { pseudo: true } } },
+      }),
+    ]);
+    if (!c) return { ok: false, error: "Personnage introuvable." };
+    return {
+      ok: true,
+      data: {
+        description: c.description ?? "",
+        memberships: c.groupes.map((m) => ({
+          id: m.id,
+          groupe: m.groupe.nom,
+          type: m.groupe.type,
+          grade: m.grade?.nom ?? null,
+          version: m.version,
+        })),
+        mentionChars: chars.map((x) => ({ id: x.id, nom: x.nom, pseudo: x.player?.pseudo ?? null })),
+      },
+    };
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+/** Édition rapide depuis la liste de l'admin : nom, état, joueur, description et image, sans toucher au reste de la fiche. */
+export async function quickUpdateCharacter(id: string, input: QuickCharacterInput): Promise<ActionResult> {
+  try {
+    await requireAdmin("characters");
+    const nom = input.nom.trim();
+    if (!nom) return { ok: false, error: "Le nom est requis." };
+    const imageUrl = clean(input.imageUrl);
+    const previous = await prisma.character.findUnique({ where: { id }, select: { imageUrl: true } });
+    await prisma.character.update({
+      where: { id },
+      data: {
+        nom,
+        etatVie: input.etatVie,
+        playerId: input.playerId,
+        description: clean(input.description),
+        imageUrl,
+      },
+    });
+    await cleanupReplacedImage(previous?.imageUrl ?? null, imageUrl);
+    await notifyFavoriteUpdated("CHARACTER", id, nom);
+    await logChange("edit_info", nom);
+    await refreshAll();
+    return { ok: true };
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+/** Change l'état (en vie, mort…) de plusieurs persos d'un coup. */
+export async function bulkSetEtat(ids: string[], etatVie: EtatVie): Promise<ActionResult<{ count: number }>> {
+  try {
+    await requireAdmin("characters");
+    if (!ids.length) return { ok: false, error: "Sélection vide." };
+    const r = await prisma.character.updateMany({ where: { id: { in: ids } }, data: { etatVie } });
+    await refreshAll();
+    return { ok: true, data: { count: r.count } };
+  } catch (e) {
+    return failure(e);
   }
 }

@@ -1,15 +1,14 @@
 "use client";
 
-import { canAccess, sectionFromPath, type AdminLevel } from "@/lib/admin/permissions";
+import { isNavActive, navFor } from "@/lib/admin/nav";
+import type { AdminLevel } from "@/lib/admin/permissions";
 import { anton } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
-import { Menu, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
+import { OPEN_ADMIN_SEARCH } from "./AdminCommandPalette";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-
-type Item = { href: string; label: string; exact?: boolean; badge?: number };
-type Section = { title?: string; items: Item[] };
 
 export default function AdminSidebar({
   pending,
@@ -21,47 +20,9 @@ export default function AdminSidebar({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  const allSections: Section[] = [
-    {
-      items: [
-        { href: "/admin", label: "Tableau de bord", exact: true },
-        { href: "/admin/moderation", label: "Modération", badge: pending },
-      ],
-    },
-    {
-      title: "Données",
-      items: [
-        { href: "/admin/characters", label: "Personnages" },
-        { href: "/admin/players", label: "Joueurs" },
-        { href: "/admin/groupes", label: "Groupes" },
-        { href: "/admin/categories", label: "Catégories" },
-        { href: "/admin/versions", label: "Versions" },
-      ],
-    },
-    {
-      title: "Communauté",
-      items: [
-        { href: "/admin/creators", label: "Créateurs" },
-        { href: "/admin/announcements", label: "Annonces" },
-        { href: "/admin/polls", label: "Sondages" },
-      ],
-    },
-    { title: "Équipe", items: [{ href: "/admin/users", label: "Utilisateurs" }] },
-  ];
-
   // Les éditeurs ne voient que les sections qui leur sont ouvertes.
-  const level = admin?.level ?? null;
-  const sections = allSections
-    .map((s) => ({
-      ...s,
-      items: s.items.filter((i) => {
-        const section = sectionFromPath(i.href);
-        return section ? canAccess(level, section) : false;
-      }),
-    }))
-    .filter((s) => s.items.length > 0);
-
-  const isActive = (i: Item) => (i.exact ? pathname === i.href : pathname.startsWith(i.href));
+  const sections = navFor(admin?.level ?? null);
+  const badgeFor = (href: string) => (href === "/admin/moderation" ? pending : 0);
 
   const nav = (
     <nav aria-label="Administration" className="flex flex-col gap-0.5">
@@ -73,7 +34,8 @@ export default function AdminSidebar({
             </span>
           )}
           {s.items.map((i) => {
-            const on = isActive(i);
+            const on = isNavActive(i, pathname);
+            const badge = badgeFor(i.href);
             return (
               <Link
                 key={i.href}
@@ -86,9 +48,9 @@ export default function AdminSidebar({
                 )}
               >
                 <span>{i.label}</span>
-                {!!i.badge && (
+                {!!badge && (
                   <span className="inline-flex h-5 min-w-[22px] items-center justify-center rounded-full bg-[#E5484D] px-1.5 text-[11px] font-bold text-white">
-                    {i.badge}
+                    {badge}
                   </span>
                 )}
               </Link>
@@ -137,6 +99,18 @@ export default function AdminSidebar({
             <X className="h-4 w-4" />
           </button>
         </div>
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(false);
+            window.dispatchEvent(new Event(OPEN_ADMIN_SEARCH));
+          }}
+          className="flex min-h-10 items-center gap-2 rounded-lg border border-[#2B2E35] bg-[#0B0C0F] px-2.5 text-left text-[13px] text-[#A3A8B3] hover:text-[#ECECEE]"
+        >
+          <Search className="h-3.5 w-3.5" aria-hidden />
+          <span className="flex-1">Rechercher…</span>
+          <kbd className="rounded border border-[#2B2E35] px-1.5 font-sans text-[11px]">⌘K</kbd>
+        </button>
         {nav}
         <div className="mt-auto flex flex-col gap-2.5 px-2">
           <Link href="/" className="text-[13px] text-[#A3A8B3] hover:text-[#ECECEE]">

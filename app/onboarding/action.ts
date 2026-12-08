@@ -5,21 +5,19 @@ import { invalidateProfilesCache } from "@/lib/actions";
 import { prisma } from "@/lib/db";
 import { isPseudoTaken } from "@/lib/public-profile";
 import { auth, clerkClient } from "@clerk/nextjs/server";
-import { CreatorType } from "@prisma/client";
-
-type CreatorRoleInput = {
-  type: CreatorType;
-};
 
 export async function completeOnboarding(data: {
   pseudo: string;
-  roles: CreatorRoleInput[];
+  acceptTerms: boolean;
 }): Promise<{ error?: string }> {
   const { userId } = await auth();
   if (!userId) throw new Error("Non authentifié");
 
   const pseudo = data.pseudo.trim();
   if (!pseudo) return { error: "Le pseudo est obligatoire." };
+  if (!data.acceptTerms) {
+    return { error: "Tu dois accepter les conditions d'utilisation pour continuer." };
+  }
   // Le pseudo sert d'adresse au profil public : il doit être unique.
   if (await isPseudoTaken(pseudo, userId)) {
     return { error: "Ce pseudo est déjà pris, choisis-en un autre." };
@@ -31,16 +29,12 @@ export async function completeOnboarding(data: {
       clerkUserId: userId,
       pseudo,
       onboardingComplete: true,
-      creatorRoles: {
-        create: data.roles.map((r) => ({
-          type: r.type,
-          status: "approved",
-        })),
-      },
+      termsAcceptedAt: new Date(),
     },
     update: {
       pseudo,
       onboardingComplete: true,
+      termsAcceptedAt: new Date(),
     },
   });
 

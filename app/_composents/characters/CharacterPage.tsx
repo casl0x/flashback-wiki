@@ -1,13 +1,17 @@
 import { MentionText } from "@/app/_composents/MentionText";
 import { InlineNotice } from "@/app/_composents/notice/InlineNotice";
-import { SuggestButton } from "@/app/_composents/user/SuggestEditButton";
+import ProposalBar from "@/app/_composents/proposal/ProposalBar";
+import ProposalPanel from "@/app/_composents/proposal/ProposalPanel";
+import {
+  ProposalProvider,
+  type ProposalInitial,
+} from "@/app/_composents/proposal/ProposalProvider";
+import ProposeEditButton from "@/app/_composents/proposal/ProposeEditButton";
 import type { CharacterPageData } from "@/lib/character-page";
-import type { Character } from "@/lib/db";
-import { youtubeThumbnail } from "@/lib/media-embed";
-import { splitCauseMort } from "@/lib/utils";
-import { Skull } from "lucide-react";
-import Image from "next/image";
+import { splitDescription } from "@/lib/utils";
+import { Lock, Skull } from "lucide-react";
 import { Suspense } from "react";
+import ActeurSwitch from "./ActeurSwitch";
 import { OtherCharacters, PlayerPanel } from "./CharacterAside";
 import CharacterContributors from "./CharacterContributors";
 import CharacterHero from "./CharacterHero";
@@ -16,32 +20,35 @@ import CharacterRelations from "./CharacterRelations";
 import CharacterSounds from "./CharacterSounds";
 import { CharacterUserNotices } from "./CharacterUserNotices";
 import OwnCharacterEditor from "./OwnCharacterEditor";
+import { RediffusionRow, RediffusionRowFallback } from "./RediffusionRow";
 import SectionTitle from "./SectionTitle";
 
-/** Forme attendue par le bouton « Proposer une modification » (ancien type Character). */
-function toSuggestCharacter(c: CharacterPageData): Character {
+/** Valeurs de départ du mode proposition : ce que la fiche affiche aujourd'hui. */
+function toProposalInitial(c: CharacterPageData): ProposalInitial {
+  const parts = splitDescription(c.description);
+  const last = c.parcours.at(-1);
   return {
-    id: c.id,
-    nom: c.nom,
-    role: c.role,
-    groupes: c.parcours.map((p) => p.groupe),
-    description: c.description,
-    lienReddifs: c.lienReddifs,
-    imageUrl: c.imageUrl,
-    playerId: c.player?.id ?? null,
-    versionId: c.versions.at(-1)?.id ?? null,
-    createdAt: "",
-    etatVie: c.etatVie,
-    player: c.player
-      ? {
-          id: c.player.id,
-          pseudo: c.player.pseudo,
-          stream: false,
-          chaines: c.player.chaines.map((ch) => ch.url),
-          reseaux: c.player.reseaux,
-          badges: c.player.badges,
-        }
-      : null,
+    description: c.description ?? "",
+    values: {
+      nom: c.nom,
+      // Parcours en ordre chronologique : le dernier est l'actuel.
+      groupe: last?.groupe.nom ?? "",
+      grade: "",
+      section: "",
+      role: c.role ?? "",
+      etatVie: c.etatVie,
+      joueur: c.player?.pseudo ?? "",
+      versionId: c.versions.at(-1)?.id ?? "",
+      lienReddif: "",
+      histoire: parts.histoire,
+      prison: parts.prison,
+      mort: parts.mort,
+    },
+    // Un grade / une section proposés s'ajoutent : on montre l'actuel sous le champ.
+    current: {
+      grade: last?.grade ?? "",
+      section: last?.sections.map((x) => x.nom).join(", ") ?? "",
+    },
   };
 }
 
@@ -53,17 +60,24 @@ export default function CharacterPage({
   c: CharacterPageData;
   isOwner?: boolean;
 }) {
-  const { histoire, cause: rawCause } = splitCauseMort(c.description);
-  const cause = rawCause.trim();
+  const parts = splitDescription(c.description);
+  const histoire = parts.histoire;
+  const prison = parts.prison.trim();
+  const cause = parts.mort.trim();
   const firstName = c.nom.split(/\s+/)[0];
 
   return (
+    <ProposalProvider characterId={c.id} initial={toProposalInitial(c)}>
     <div className="min-h-full bg-[#0E0F12] text-[15px] leading-normal text-[#ECECEE]">
       <CharacterHero c={c} />
 
       <div className="mx-auto flex max-w-295 flex-wrap items-start gap-8 px-4 pb-16 pt-8 sm:px-5">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-7">
+          <ActeurSwitch acteurs={c.acteurs} />
+
           <CharacterUserNotices characterId={c.id} />
+
+          <ProposalPanel />
 
           {isOwner && (
             <OwnCharacterEditor
@@ -86,9 +100,7 @@ export default function CharacterPage({
               tone="info"
               action={{
                 render: (
-                  <SuggestButton
-                    mode="edit"
-                    character={toSuggestCharacter(c)}
+                  <ProposeEditButton
                     triggerLabel="propose-la"
                     triggerClassName="font-semibold underline text-[#8AB4FF]"
                   />
@@ -99,7 +111,7 @@ export default function CharacterPage({
             </InlineNotice>
           )}
 
-          {(histoire.trim() || cause) && (
+          {(histoire.trim() || prison || cause) && (
             <section
               aria-labelledby="histoire-h"
               className="flex flex-col gap-3"
@@ -111,6 +123,17 @@ export default function CharacterPage({
                     text={histoire.replace(/\r\n?/g, "\n").replace(/\\n/g, "\n")}
                   />
                 </p>
+              )}
+              {prison && (
+                <aside className="mt-1 rounded-lg border border-[#2A3A5E] border-l-4 border-l-[#3B5BA5] bg-[#101725] px-4 py-3">
+                  <div className="mb-1 flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-[#8AB4FF]">
+                    <Lock className="h-3.5 w-3.5" aria-hidden />
+                    Motif de l’incarcération
+                  </div>
+                  <p className="m-0 whitespace-pre-wrap wrap-break-word text-[15px] leading-relaxed text-[#D5DDEE]">
+                    <MentionText text={prison} />
+                  </p>
+                </aside>
               )}
               {cause && (
                 <aside className="mt-1 rounded-lg border border-[#5A2A2D] border-l-4 border-l-[#E5484D] bg-[#1E1214] px-4 py-3">
@@ -138,64 +161,34 @@ export default function CharacterPage({
               <SectionTitle id="reddifs-h">Rediffusions</SectionTitle>
               <div className="flex flex-col gap-2">
                 {c.lienReddifs.map((reddif, i) => {
-                  const thumb = youtubeThumbnail(reddif.url);
+                  const props = {
+                    url: reddif.url,
+                    titre: reddif.titre,
+                    index: i,
+                    total: c.lienReddifs.length,
+                    firstName,
+                  };
                   return (
-                    <a
+                    <Suspense
                       key={`${reddif.url}-${i}`}
-                      href={reddif.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-4 rounded-[10px] border border-[#23262D] bg-[#15171B] p-3.5 hover:border-[#3A3E47] sm:gap-4.5"
+                      fallback={<RediffusionRowFallback {...props} />}
                     >
-                      <span className="relative flex h-17 w-30 flex-none items-center justify-center overflow-hidden rounded-md bg-[#22252B] text-[#FF0033] sm:h-24 sm:w-42">
-                        {thumb ? (
-                          <Image
-                            src={thumb}
-                            alt=""
-                            fill
-                            unoptimized
-                            sizes="168px"
-                            className="object-cover"
-                          />
-                        ) : (
-                          <svg
-                            aria-hidden
-                            width="34"
-                            height="24"
-                            viewBox="0 0 34 24"
-                            fill="currentColor"
-                          >
-                            <rect width="34" height="24" rx="6" />
-                            <path d="M14 7l7 5-7 5z" fill="#fff" />
-                          </svg>
-                        )}
-                      </span>
-                      <span className="flex min-w-0 flex-col gap-1">
-                        <span className="text-[16px] font-semibold sm:text-[18px]">
-                          {reddif.titre ||
-                            (c.lienReddifs.length > 1
-                              ? `Partie ${i + 1}`
-                              : `Revoir l’histoire de ${firstName} sur YouTube`)}
-                        </span>
-                        <span className="text-[14px] text-[#A3A8B3]">
-                          Ouvre YouTube ↗
-                        </span>
-                      </span>
-                    </a>
+                      <RediffusionRow {...props} />
+                    </Suspense>
                   );
                 })}
               </div>
             </section>
           )}
 
-          <CharacterSounds sounds={c.sounds} />
+          <CharacterSounds sounds={c.sounds} character={{ id: c.id, nom: c.nom }} />
         </div>
 
         <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-5">
           {c.player && <PlayerPanel player={c.player} />}
           {c.player && <OtherCharacters player={c.player} />}
           <div className="flex justify-center rounded-lg border border-dashed border-[#3A3E47] p-3">
-            <SuggestButton mode="edit" character={toSuggestCharacter(c)} />
+            <ProposeEditButton />
           </div>
         </aside>
 
@@ -206,6 +199,8 @@ export default function CharacterPage({
           </Suspense>
         </div>
       </div>
+      <ProposalBar />
     </div>
+    </ProposalProvider>
   );
 }

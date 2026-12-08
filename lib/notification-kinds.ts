@@ -2,6 +2,8 @@ import {
   Bell,
   CheckCircle2,
   HelpCircle,
+  Heart,
+  HeartOff,
   Link2,
   Mail,
   Megaphone,
@@ -76,6 +78,24 @@ export const NOTIFICATION_KINDS: Record<string, NotificationKind> = {
     href: "/profil",
   },
   badge_earned: {
+    icon: Trophy,
+    tone: "live",
+    label: "Nouveau badge",
+    href: "/profil",
+  },
+  favorite_updated: {
+    icon: Heart,
+    tone: "info",
+    label: "Favori mis à jour",
+    href: "/profil#favoris",
+  },
+  favorite_deleted: {
+    icon: HeartOff,
+    tone: "warning",
+    label: "Favori supprimé",
+    href: "/profil#favoris",
+  },
+  custom_badge_earned: {
     icon: Trophy,
     tone: "live",
     label: "Nouveau badge",

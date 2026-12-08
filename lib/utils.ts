@@ -100,7 +100,8 @@ export function authHeaders(token: string) {
 // Mentions de personnages dans un texte libre (ex. description), au
 // format @[Nom](id) — le nom est stocké dans le texte lui-même pour ne
 // nécessiter aucune résolution supplémentaire à l'affichage.
-export const MENTION_PATTERN = /@\[([^\]]+)\]\(([a-zA-Z0-9_-]+)\)/g;
+// Un groupe se mentionne avec @[Nom](g:slug) ; le lien /groupes/slug redirige vers la bonne rubrique.
+export const MENTION_PATTERN = /@\[([^\]]+)\]\((g:[a-z0-9-]+|[a-zA-Z0-9_-]+)\)/g;
 
 // Remplace chaque mention par son nom en clair, sans lien — pour les
 // aperçus en texte brut (ex. carte personnage) où un lien n'a pas sa place.
@@ -118,25 +119,63 @@ export function stripFormatting(text: string): string {
     .replace(/\*(?!\s)([^*\n]+?)(?<!\s)\*/g, "$1");
 }
 
-// Cause de la mort : stockée à la fin de la description, dans un bloc
-// [mort]…[/mort], pour ne pas nécessiter de colonne dédiée en base.
-const CAUSE_MORT_PATTERN = /(?:\n\n)?\[mort\]([\s\S]*?)\[\/mort\]\s*$/;
+// Blocs optionnels stockés à la fin de la description, sans colonne dédiée :
+//   [prison]motif de l'incarcération[/prison]
+//   [mort]cause de la mort[/mort]
+//   [dissolution]raison de la dissolution d'un groupe[/dissolution]
+// (dans cet ordre quand plusieurs existent).
+export type DescriptionParts = {
+  histoire: string;
+  prison: string;
+  mort: string;
+  dissolution: string;
+};
+
+const BLOCK_PATTERN =
+  /(?:\n\n)?\[(mort|prison|dissolution)\]([\s\S]*?)\[\/\1\]\s*$/;
 
 // Pas de trim ici : ces fonctions servent aussi de valeur contrôlée des
 // champs de l'éditeur, trimer empêcherait de taper un espace en fin de texte.
-export function splitCauseMort(description: string | null | undefined): {
-  histoire: string;
-  cause: string;
-} {
-  const text = description ?? "";
-  const m = CAUSE_MORT_PATTERN.exec(text);
-  if (!m) return { histoire: text, cause: "" };
-  return { histoire: text.slice(0, m.index), cause: m[1] };
+export function splitDescription(
+  description: string | null | undefined,
+): DescriptionParts {
+  let text = description ?? "";
+  const parts: DescriptionParts = {
+    histoire: "",
+    prison: "",
+    mort: "",
+    dissolution: "",
+  };
+  let m: RegExpExecArray | null;
+  while ((m = BLOCK_PATTERN.exec(text)) !== null) {
+    const key = m[1] as "mort" | "prison" | "dissolution";
+    if (!parts[key]) parts[key] = m[2];
+    text = text.slice(0, m.index);
+  }
+  parts.histoire = text;
+  return parts;
 }
 
-export function joinCauseMort(histoire: string, cause: string): string {
-  const c = cause.replace(/\[\/?mort\]/g, "");
-  return c.trim() ? `${histoire}\n\n[mort]${c}[/mort]` : histoire;
+export function joinDescription(parts: DescriptionParts): string {
+  const clean = (v: string) =>
+    v.replace(/\[\/?(?:mort|prison|dissolution)\]/g, "");
+  let out = parts.histoire;
+  const prison = clean(parts.prison);
+  const mort = clean(parts.mort);
+  const dissolution = clean(parts.dissolution);
+  if (prison.trim()) out += `\n\n[prison]${prison}[/prison]`;
+  if (mort.trim()) out += `\n\n[mort]${mort}[/mort]`;
+  if (dissolution.trim())
+    out += `\n\n[dissolution]${dissolution}[/dissolution]`;
+  return out;
+}
+
+/** Remplace une ou plusieurs parties de la description en gardant les autres. */
+export function updateDescription(
+  description: string | null | undefined,
+  patch: Partial<DescriptionParts>,
+): string {
+  return joinDescription({ ...splitDescription(description), ...patch });
 }
 
 // Lien vers le profil public d'un membre (le pseudo peut contenir des espaces).

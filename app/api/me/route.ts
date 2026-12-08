@@ -1,4 +1,8 @@
 import { prisma } from "@/lib/db";
+import { suggestionKindLabel } from "@/lib/suggestion-kinds";
+import { summarizeSuggestion } from "@/lib/suggestion-summary";
+import { loadCustomBadges } from "@/lib/custom-badges";
+import { loadFavoriteItems } from "@/lib/favorite-items";
 import { versionRank } from "@/lib/version-rank";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import type { Prisma } from "@prisma/client";
@@ -55,7 +59,18 @@ export async function GET() {
     prisma.suggestion.findMany({
       where: { clerkUserId: userId },
       orderBy: { createdAt: "desc" },
-      include: { character: { select: { nom: true } } },
+      include: {
+        character: {
+          select: {
+            nom: true,
+            role: true,
+            etatVie: true,
+            description: true,
+            player: { select: { pseudo: true } },
+          },
+        },
+        messages: { orderBy: { createdAt: "asc" } },
+      },
     }),
     prisma.suggestion.groupBy({
       by: ["status"],
@@ -75,6 +90,19 @@ export async function GET() {
     accepted: suggestionStats.find((s) => s.status === "accepted")?._count ?? 0,
     rejected: suggestionStats.find((s) => s.status === "rejected")?._count ?? 0,
   };
+
+  // Propositions déjà prises en charge par un modérateur (pour la frise de suivi).
+  const claimed = new Set(
+    (
+      await prisma.moderationClaim.findMany({
+        where: { tab: "propositions", itemId: { in: suggestions.map((x) => x.id) } },
+        select: { itemId: true },
+      })
+    ).map((c) => c.itemId),
+  );
+
+  const customBadges = profile ? await loadCustomBadges(profile.id) : [];
+  const favorites = profile ? await loadFavoriteItems(profile.id) : [];
 
   const playerCharacters = profile?.playerId
     ? await prisma.character.findMany({
@@ -101,10 +129,16 @@ export async function GET() {
       [],
     profilePublic: profile?.profilePublic ?? true,
     showStats: profile?.showStats ?? true,
+    showFavorites: profile?.showFavorites ?? false,
+    favorites,
     avatarUrl: user.imageUrl,
     provider: user.externalAccounts[0]?.provider ?? null,
+    discordLinked: user.externalAccounts.some(
+      (a) => a.provider === "discord" || a.provider === "oauth_discord",
+    ),
     points: profile?.totalPoints ?? 0,
     badges: profile?.badges ?? [],
+    customBadges,
     stats,
     playerId: profile?.playerId ?? null,
     player: profile?.player
@@ -131,11 +165,42 @@ export async function GET() {
     })),
     suggestions: suggestions.map((s) => ({
       id: s.id,
-      nom: s.character?.nom ?? s.nom ?? "Personnage",
+      nom: (s.kind === "character" ? s.character?.nom : null) ?? s.nom ?? "Personnage",
+      kindLabel: suggestionKindLabel(s).label,
+      kindColor: suggestionKindLabel(s).color,
       createdAt: s.createdAt,
+      reviewedAt: s.reviewedAt,
+      kind: s.kind,
+      characterId: s.characterId,
+      claimed: claimed.has(s.id),
+      lines: summarizeSuggestion(s, s.character),
+      // Données pour reprendre la proposition (fiche ou nouveau perso) dans le formulaire.
+      draft:
+        s.kind === "character"
+          ? {
+              nom: s.nom,
+              groupe: s.groupe,
+              grade: s.grade,
+              section: s.section,
+              description: s.description,
+              role: s.role,
+              etatVie: s.etatVie,
+              joueur: s.joueur,
+              versionId: s.versionId,
+              lienReddif: s.lienReddif,
+              imageUrl: s.imageUrl,
+              note: s.note,
+            }
+          : null,
       status: s.status,
       rejectReason: s.rejectReason,
       moderatorMessage: s.moderatorMessage,
+      messages: s.messages.map((m) => ({
+        id: m.id,
+        fromAdmin: m.fromAdmin,
+        text: m.text,
+        createdAt: m.createdAt,
+      })),
     })),
     pointEntries: pointEntries.map((e) => ({
       id: e.id,

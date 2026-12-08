@@ -1,6 +1,13 @@
 import "server-only";
 
 import { parseRediffusions, prisma } from "@/lib/db";
+import { GROUPE_TYPE_META } from "@/lib/groupe-types";
+import {
+  suggestionKindLabel,
+  type GroupePayload,
+  type RelationPayload,
+  type SoundPayload,
+} from "@/lib/suggestion-kinds";
 import { stripMentions } from "@/lib/utils";
 import { clerkClient } from "@clerk/nextjs/server";
 import type { AdminLevel } from "./permissions";
@@ -71,6 +78,18 @@ export type QueueItem = {
   title: string;
   author: string;
   createdAt: string;
+  /** Proposition : type pour le filtre (modification, nouveau, relation, musique, groupe). */
+  type?: string;
+  /** Proposition : l'auteur a répondu à une question, en attente d'une suite côté admin. */
+  replied?: boolean;
+  /** Admin qui s'en occupe (null = pas encore pris en charge). */
+  claim?: { userId: string; name: string } | null;
+};
+
+const CREATOR_KIND_LABEL: Record<string, string> = {
+  ARTISTE: "ARTISTE",
+  EDITEUR: "ÉDITEUR",
+  BESTOF: "BEST-OF",
 };
 
 const COLORS = {
@@ -81,21 +100,49 @@ const COLORS = {
   report: "#FF8A8E",
 };
 
+/** File d'attente d'un onglet, avec qui s'occupe de chaque élément. */
 export async function loadQueue(tab: ModTab, take = 50): Promise<QueueItem[]> {
+  const items = await loadQueueItems(tab, take);
+  if (!items.length) return items;
+  const claims = await prisma.moderationClaim.findMany({
+    where: { tab, itemId: { in: items.map((i) => i.id) } },
+  });
+  const byItem = new Map(claims.map((c) => [c.itemId, c]));
+  return items.map((i) => {
+    const c = byItem.get(i.id);
+    return { ...i, claim: c ? { userId: c.adminUserId, name: c.adminName } : null };
+  });
+}
+
+async function loadQueueItems(tab: ModTab, take: number): Promise<QueueItem[]> {
   if (tab === "propositions") {
     const rows = await prisma.suggestion.findMany({
       where: { status: "pending" },
       orderBy: { createdAt: "asc" },
       take,
-      include: { character: { select: { nom: true } } },
+      include: {
+        character: { select: { nom: true } },
+        messages: { orderBy: { createdAt: "desc" }, take: 1, select: { fromAdmin: true } },
+      },
     });
     const names = await displayNames(rows.map((r) => r.clerkUserId));
     return rows.map((r) => ({
       id: r.id,
       tab,
-      kind: r.characterId ? "MODIFICATION" : "NOUVEAU PERSO",
-      color: r.characterId ? COLORS.edit : COLORS.add,
-      title: r.character?.nom ?? r.nom ?? "Sans nom",
+      replied: r.messages[0] ? !r.messages[0].fromAdmin : false,
+      type:
+        r.kind === "relation"
+          ? "relation"
+          : r.kind === "sound"
+            ? "musique"
+            : r.kind === "groupe"
+              ? "groupe"
+              : r.characterId
+                ? "modification"
+                : "nouveau",
+      kind: suggestionKindLabel(r).label,
+      color: suggestionKindLabel(r).color,
+      title: (r.kind === "character" ? r.character?.nom : null) ?? r.nom ?? "Sans nom",
       author: (r.clerkUserId && names.get(r.clerkUserId)) || "Utilisateur",
       createdAt: r.createdAt.toISOString(),
     }));
@@ -119,7 +166,7 @@ export async function loadQueue(tab: ModTab, take = 50): Promise<QueueItem[]> {
     return rows.map((r) => ({
       id: r.id,
       tab,
-      kind: `${r.type === "ARTISTE" ? "ARTISTE" : "ÉDITEUR"} · POST`,
+      kind: `${CREATOR_KIND_LABEL[r.type]} · POST`,
       color: COLORS.art,
       title:
         r.characters.map((c) => c.character.nom).join(", ") ||
@@ -194,6 +241,7 @@ export async function loadSuggestionDetail(id: string) {
   const s = await prisma.suggestion.findUnique({
     where: { id },
     include: {
+      messages: { orderBy: { createdAt: "asc" } },
       version: { select: { id: true, label: true } },
       character: {
         include: {
@@ -220,43 +268,86 @@ export async function loadSuggestionDetail(id: string) {
     if ((before ?? "") === after) return;
     rows.push({ field, before: before || "—", after });
   };
-  push("Nom", c?.nom, s.nom);
-  push("Joueur", c?.player?.pseudo, s.joueur);
-  push(
-    "Version",
-    c ? c.versions.map((v) => v.id).join(", ") : null,
-    s.version ? `+ ${s.version.id}` : null,
-  );
-  push(
-    "Groupe",
-    c ? c.groupes.map((g) => g.groupe.nom).join(", ") : null,
-    s.groupe ? `+ ${s.groupe}` : null,
-  );
-  push("Rôle", c?.role ? ROLE[c.role] : null, s.role ? ROLE[s.role] : null);
-  push("État", c ? ETAT[c.etatVie] : null, s.etatVie ? ETAT[s.etatVie] : null);
-  push(
-    "Lien rediffusion",
-    c
-      ? parseRediffusions(c.lienReddifs)
-          .map((r) => (r.titre ? `${r.titre}: ${r.url}` : r.url))
-          .join(", ") || null
-      : null,
-    s.lienReddif ? `+ ${s.lienReddif}` : null,
-  );
-  push(
-    "Description",
-    c?.description ? stripMentions(c.description) : null,
-    s.description ? stripMentions(s.description) : null,
-  );
+  if (s.kind === "relation") {
+    const p = s.payload as RelationPayload | null;
+    if (p) {
+      const [a, b] = p.aId < p.bId ? [p.aId, p.bId] : [p.bId, p.aId];
+      const current = await prisma.relation.findUnique({
+        where: { personnageAId_personnageBId: { personnageAId: a, personnageBId: b } },
+      });
+      const aFirst = p.aId < p.bId;
+      const beforeLabel = current ? (aFirst ? current.typeRelation : current.typeRelationInverse) : null;
+      const beforeInverse = current ? (aFirst ? current.typeRelationInverse : current.typeRelation) : null;
+      push("Personnage A", null, p.aNom);
+      push("Personnage B", null, p.bNom);
+      push(`${p.bNom} pour ${p.aNom}`, beforeLabel, p.label);
+      push(`${p.aNom} pour ${p.bNom}`, beforeInverse, p.inverse);
+    }
+  } else if (s.kind === "sound") {
+    const p = s.payload as SoundPayload | null;
+    if (p) {
+      push("Personnage", null, c?.nom);
+      push("Titre", null, p.titre);
+      push("Artiste", null, p.artiste);
+      push("Lien", null, p.url);
+    }
+  } else if (s.kind === "groupe") {
+    const p = s.payload as GroupePayload | null;
+    push("Nom", null, s.nom);
+    if (p) {
+      push("Type", null, GROUPE_TYPE_META[p.type]?.label ?? p.type);
+      push("Description", null, p.description);
+    }
+  } else {
+    push("Nom", c?.nom, s.nom);
+    push("Joueur", c?.player?.pseudo, s.joueur);
+    push(
+      "Version",
+      c ? c.versions.map((v) => v.id).join(", ") : null,
+      s.version ? `+ ${s.version.id}` : null,
+    );
+    push(
+      "Groupe",
+      c ? c.groupes.map((g) => g.groupe.nom).join(", ") : null,
+      s.groupe ? `+ ${s.groupe}` : null,
+    );
+    push("Grade", null, s.grade);
+    push("Section", null, s.section);
+    push("Rôle", c?.role ? ROLE[c.role] : null, s.role ? ROLE[s.role] : null);
+    push("État", c ? ETAT[c.etatVie] : null, s.etatVie ? ETAT[s.etatVie] : null);
+    push(
+      "Lien rediffusion",
+      c
+        ? parseRediffusions(c.lienReddifs)
+            .map((r) => (r.titre ? `${r.titre}: ${r.url}` : r.url))
+            .join(", ") || null
+        : null,
+      s.lienReddif ? `+ ${s.lienReddif}` : null,
+    );
+    push(
+      "Description",
+      c?.description ? stripMentions(c.description) : null,
+      s.description ? stripMentions(s.description) : null,
+    );
+  }
 
+  const kindInfo = suggestionKindLabel(s);
   return {
     id: s.id,
     isNew: !s.characterId,
+    kindLabel: kindInfo.label,
+    kindColor: kindInfo.color,
     characterId: s.characterId,
-    title: c?.nom ?? s.nom ?? "Sans nom",
+    title: (s.kind === "character" ? c?.nom : null) ?? s.nom ?? "Sans nom",
     author: author ?? "Utilisateur",
     createdAt: s.createdAt.toISOString(),
     note: s.note,
+    messages: s.messages.map((m) => ({
+      id: m.id,
+      fromAdmin: m.fromAdmin,
+      text: m.text,
+      createdAt: m.createdAt.toISOString(),
+    })),
     imageUrl: s.imageUrl,
     currentImageUrl: c?.imageUrl ?? null,
     rows,

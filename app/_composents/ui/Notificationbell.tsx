@@ -1,5 +1,6 @@
 "use client";
 
+import { MentionText } from "@/app/_composents/MentionText";
 import { getNotificationKind, toneStyle } from "@/lib/notification-kinds";
 import { cn } from "@/lib/utils";
 import { Bell } from "lucide-react";
@@ -86,8 +87,7 @@ export default function NotificationBell() {
   function handleItemClick(item: Item) {
     if (!item.read) markRead([item.id]);
     setOpen(false);
-    const kind = getNotificationKind(item.type);
-    if (kind.href) router.push(kind.href);
+    router.push("/profil?tab=notifications");
   }
 
   return (
@@ -156,7 +156,7 @@ export default function NotificationBell() {
                         aria-hidden
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="text-[13px] leading-snug text-[#ECECEE]">{n.message}</p>
+                        <p className="text-[13px] leading-snug text-[#ECECEE]"><MentionText text={n.message} links /></p>
                         <p className="mt-1 text-[11px] text-[#9AA0AA]">{ago(n.createdAt)}</p>
                       </div>
                       {!n.read && (
@@ -172,7 +172,7 @@ export default function NotificationBell() {
             </ul>
           )}
           <Link
-            href="/profil#notifications"
+            href="/profil?tab=notifications"
             onClick={() => setOpen(false)}
             className="block border-t border-[#23262D] px-4 py-2.5 text-center text-[12px] font-semibold text-[#8AB4FF] hover:underline"
           >

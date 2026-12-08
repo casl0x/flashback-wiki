@@ -1,6 +1,9 @@
+import { slugify } from "@/lib/admin/slug";
 import { prisma } from "@/lib/db";
+import { GROUPE_TYPES, type GroupeType } from "@/lib/groupe-types";
+import type { GroupePayload, RelationPayload, SoundPayload } from "@/lib/suggestion-kinds";
 import { auth } from "@clerk/nextjs/server";
-import type { EtatVie, Role } from "@prisma/client";
+import type { EtatVie, Prisma, Role } from "@prisma/client";
 import { NextResponse } from "next/server";
 
 // La validation / le refus des propositions se fait dans l'admin
@@ -15,12 +18,125 @@ const text = (v: unknown, max = 4000) => {
   return t ? t.slice(0, max) : null;
 };
 
+const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
+
+// public_id Cloudinary uniquement (pas d'URL externe).
+const cloudinaryId = (v: unknown) => {
+  const raw = text(v, 300);
+  return raw && /^[\w\-./]+$/.test(raw) ? raw : null;
+};
+
+const httpUrl = (v: unknown) => {
+  const raw = text(v, 500);
+  if (!raw) return null;
+  try {
+    const u = new URL(raw);
+    return u.protocol === "http:" || u.protocol === "https:" ? u.toString() : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Relation, musique ou entreprise/groupe : on valide le type, on range les données dans `payload`. */
+async function createOtherSuggestion(
+  userId: string,
+  kind: "relation" | "sound" | "groupe",
+  body: Record<string, unknown>,
+) {
+  const note = text(body.note, 2000);
+
+  if (kind === "relation") {
+    const aId = text(body.aId, 64);
+    const bId = text(body.bId, 64);
+    const label = text(body.label, 100);
+    const inverse = text(body.inverse, 100);
+    if (!aId || !bId || !label || !inverse)
+      return bad("Choisis deux personnages et la relation dans les deux sens.");
+    if (aId === bId) return bad("Un personnage ne peut pas être en relation avec lui-même.");
+    const found = await prisma.character.findMany({
+      where: { id: { in: [aId, bId] } },
+      select: { id: true, nom: true },
+    });
+    const a = found.find((c) => c.id === aId);
+    const b = found.find((c) => c.id === bId);
+    if (!a || !b) return bad("Personnage introuvable.");
+    const payload: RelationPayload = {
+      aId,
+      bId,
+      aNom: a.nom,
+      bNom: b.nom,
+      label,
+      inverse,
+    };
+    const s = await prisma.suggestion.create({
+      data: {
+        clerkUserId: userId,
+        kind,
+        characterId: a.id,
+        nom: `${a.nom} ↔ ${b.nom}`,
+        note,
+        payload: payload as unknown as Prisma.InputJsonValue,
+      },
+    });
+    return NextResponse.json({ id: s.id });
+  }
+
+  if (kind === "sound") {
+    const characterId = text(body.characterId, 64);
+    const titre = text(body.titre, 200);
+    const url = httpUrl(body.url);
+    if (!characterId || !titre) return bad("Choisis un personnage et donne le titre.");
+    if (!url) return bad("Le lien doit commencer par http:// ou https://.");
+    const c = await prisma.character.findUnique({ where: { id: characterId }, select: { id: true } });
+    if (!c) return bad("Personnage introuvable.");
+    const payload: SoundPayload = { titre, artiste: text(body.artiste, 200), url };
+    const s = await prisma.suggestion.create({
+      data: {
+        clerkUserId: userId,
+        kind,
+        characterId: c.id,
+        nom: titre,
+        note,
+        payload: payload as unknown as Prisma.InputJsonValue,
+      },
+    });
+    return NextResponse.json({ id: s.id });
+  }
+
+  const nom = text(body.nom, 200);
+  const type = GROUPE_TYPES.includes(body.type as GroupeType) ? (body.type as GroupeType) : null;
+  if (!nom || !type) return bad("Donne un nom et choisis un type.");
+  const slug = slugify(nom);
+  if (!slug) return bad("Ce nom n'est pas valide.");
+  const exists = await prisma.groupe.findFirst({
+    where: { OR: [{ slug }, { nom: { equals: nom, mode: "insensitive" } }] },
+    select: { nom: true },
+  });
+  if (exists) return bad(`« ${exists.nom} » existe déjà sur le wiki.`, 409);
+  const payload: GroupePayload = { type, description: text(body.description) };
+  const s = await prisma.suggestion.create({
+    data: {
+      clerkUserId: userId,
+      kind,
+      nom,
+      note,
+      imageUrl: cloudinaryId(body.imageUrl),
+      payload: payload as unknown as Prisma.InputJsonValue,
+    },
+  });
+  return NextResponse.json({ id: s.id });
+}
+
 export async function POST(req: Request) {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
 
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return NextResponse.json({ error: "Requête invalide" }, { status: 400 });
+
+  if (body.kind === "relation" || body.kind === "sound" || body.kind === "groupe") {
+    return createOtherSuggestion(userId, body.kind, body);
+  }
 
   // Seuls les champs d'une proposition sont acceptés (pas de statut, pas d'auteur…).
   const characterId = text(body.characterId, 64);
@@ -34,9 +150,7 @@ export async function POST(req: Request) {
   const role = ROLES.includes(body.role as Role) ? (body.role as Role) : null;
   const etatVie = ETATS.includes(body.etatVie as EtatVie) ? (body.etatVie as EtatVie) : null;
 
-  // public_id Cloudinary uniquement (pas d'URL externe).
-  const rawImage = text(body.imageUrl, 300);
-  const image = rawImage && /^[\w\-./]+$/.test(rawImage) ? rawImage : null;
+  const image = cloudinaryId(body.imageUrl);
 
   const suggestion = await prisma.suggestion.create({
     data: {
@@ -44,6 +158,8 @@ export async function POST(req: Request) {
       characterId: character?.id ?? null,
       nom: text(body.nom, 200),
       groupe: text(body.groupe, 200),
+      grade: text(body.grade, 100),
+      section: text(body.section, 200),
       joueur: text(body.joueur, 200),
       lienReddif: text(body.lienReddif, 500),
       description: text(body.description),

@@ -1,14 +1,21 @@
 "use server";
 
+import { invalidateWikiCacheNow } from "@/lib/actions";
 import { requireAdmin } from "@/lib/admin/auth";
+import { revalidatePath } from "next/cache";
 import { applyAcceptedSuggestion } from "@/lib/admin/suggestions";
 import { deleteCloudinaryImage } from "@/lib/cloudinary-server";
+import { syncDiscordRoles } from "@/lib/bot-sync";
 import { prisma } from "@/lib/db";
 import { notifyUser } from "@/lib/notifications";
 import { clean, failure, refreshAll, type ActionResult } from "./shared";
 
 const label = (nom: string | null | undefined) =>
   nom ? ` pour « ${nom} »` : "";
+
+/** Nom cité dans les notifications : le perso pour une fiche, le titre (« A ↔ B », musique, groupe) sinon. */
+const titleOf = (s: { kind: string; nom: string | null; character: { nom: string } | null }) =>
+  s.kind === "character" ? (s.character?.nom ?? s.nom) : s.nom;
 
 export async function acceptSuggestion(
   id: string,
@@ -25,15 +32,32 @@ export async function acceptSuggestion(
       },
       include: { character: { select: { nom: true } } },
     });
-    const characterId = await applyAcceptedSuggestion(s);
+    let characterId: string | null;
+    try {
+      characterId = await applyAcceptedSuggestion(s);
+    } catch (e) {
+      // Rien n'a été appliqué : la proposition reste à traiter.
+      await prisma.suggestion.update({
+        where: { id },
+        data: { status: "pending", reviewedAt: null, moderatorMessage: null },
+      });
+      throw e;
+    }
+    // Décision prise : la conversation n'a plus lieu d'être.
+    await prisma.suggestionMessage.deleteMany({ where: { suggestionId: id } });
     if (s.clerkUserId) {
       await notifyUser(
         s.clerkUserId,
         "suggestion_accepted",
-        `Ta proposition${label(s.character?.nom ?? s.nom)} a été acceptée !${clean(message) ? ` ${clean(message)}` : ""}`,
+        `Ta proposition${label(titleOf(s))} a été acceptée !${clean(message) ? ` ${clean(message)}` : ""}`,
       );
     }
     await refreshAll();
+    // La proposition vient d'être appliquée : les fiches concernées doivent l'afficher tout de suite
+    // (la relation touche deux fiches, la musique une).
+    await invalidateWikiCacheNow();
+    const touched = [characterId, (s.payload as { aId?: string; bId?: string } | null)?.aId, (s.payload as { bId?: string } | null)?.bId];
+    for (const id of new Set(touched.filter((x): x is string => !!x))) revalidatePath(`/personnages/${id}`);
     return { ok: true, data: { characterId } };
   } catch (e) {
     return failure(e);
@@ -57,6 +81,7 @@ export async function rejectSuggestion(
       },
       include: { character: { select: { nom: true } } },
     });
+    await prisma.suggestionMessage.deleteMany({ where: { suggestionId: id } });
     // Proposition refusée : l'image envoyée n'a plus d'utilité.
     if (s.imageUrl) {
       await deleteCloudinaryImage(s.imageUrl);
@@ -66,7 +91,7 @@ export async function rejectSuggestion(
       await notifyUser(
         s.clerkUserId,
         "suggestion_rejected",
-        `Ta proposition${label(s.character?.nom ?? s.nom)} a été refusée${clean(reason) ? ` (${clean(reason)})` : ""}.${clean(message) ? ` ${clean(message)}` : ""}`,
+        `Ta proposition${label(titleOf(s))} a été refusée${clean(reason) ? ` (${clean(reason)})` : ""}.${clean(message) ? ` ${clean(message)}` : ""}`,
       );
     }
     await refreshAll();
@@ -93,12 +118,17 @@ export async function askSuggestionDetails(
       where: { id },
       include: { character: { select: { nom: true } } },
     });
+    if (s.status !== "pending")
+      return { ok: false, error: "Cette proposition a déjà été traitée." };
     if (!s.clerkUserId)
       return { ok: false, error: "Cette proposition n’a pas d’auteur connu." };
+    await prisma.suggestionMessage.create({
+      data: { suggestionId: id, fromAdmin: true, text },
+    });
     await notifyUser(
       s.clerkUserId,
       "suggestion_question",
-      `Question sur ta proposition${label(s.character?.nom ?? s.nom)} : ${text}`,
+      `Question sur ta proposition${label(titleOf(s))} : ${text} (réponds depuis Mes propositions)`,
     );
     return { ok: true };
   } catch (e) {
@@ -183,6 +213,15 @@ export async function reviewLinkRequest(
       include: { userProfile: true, player: { select: { pseudo: true } } },
     });
 
+    // Comptes qui perdent le lien (fiche déjà liée à un autre compte) : à resynchroniser.
+    const previousHolders =
+      decision === "accepted"
+        ? await prisma.userProfile.findMany({
+            where: { playerId: req.playerId, NOT: { id: req.userProfileId } },
+            select: { clerkUserId: true },
+          })
+        : [];
+
     if (decision === "accepted") {
       await prisma.$transaction([
         // Une fiche joueur ne peut être liée qu'à un seul compte.
@@ -208,6 +247,11 @@ export async function reviewLinkRequest(
         where: { id },
         data: { status: "rejected", reviewedAt: new Date() },
       });
+    }
+
+    if (decision === "accepted") {
+      for (const holder of previousHolders) await syncDiscordRoles(holder.clerkUserId);
+      await syncDiscordRoles(req.userProfile.clerkUserId);
     }
 
     await notifyUser(

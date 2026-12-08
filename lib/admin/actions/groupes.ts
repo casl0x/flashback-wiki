@@ -1,13 +1,32 @@
 "use server";
 
+import { cleanupReplacedImage } from "@/lib/cloudinary-server";
 import { requireAdmin } from "@/lib/admin/auth";
 import { logChange } from "@/lib/changelog";
 import { prisma } from "@/lib/db";
 import { slugify } from "@/lib/admin/slug";
-import { GROUPE_STATUTS, type GroupeStatut, type GroupeType } from "@/lib/groupe-types";
+import { versionRank } from "@/lib/version-rank";
+import {
+  CATEGORIE_TYPES,
+  GROUPE_JURIDICTIONS,
+  GROUPE_STATUTS,
+  type GroupeJuridiction,
+  type GroupeStatut,
+  type GroupeType,
+} from "@/lib/groupe-types";
+import { matchGradesToModele } from "@/lib/admin/grade-modele-sync";
 import { clean, failure, refreshAll, type ActionResult } from "./shared";
 
 export type GradeInput = { id: string | null; nom: string; color: string | null };
+export type SectionInput = GradeInput & { grades: GradeInput[] };
+
+/** Fiche d'un groupe pour une version (description propre, dissous, raison). */
+export type GroupeFicheInput = {
+  versionId: string;
+  description: string | null;
+  dissous: boolean;
+  raison: string | null;
+};
 
 export type GroupeInput = {
   nom: string;
@@ -17,10 +36,15 @@ export type GroupeInput = {
   imageUrl: string | null;
   type: GroupeType;
   statut: GroupeStatut | null; // type GROUPE uniquement
-  dissous: boolean;
+  juridiction: GroupeJuridiction | null; // type ENTREPRISE uniquement
+  dissous: boolean; // ignoré quand `fiches` est fourni : l'état vient alors des fiches
+  fiches: GroupeFicheInput[] | null; // null : tables des fiches absentes (ancien mode, un seul état)
   matriculeLabel: string | null; // services publics ; vide = valeur seule
   categorieId: string | null; // ignoré pour le type GROUPE
   grades: GradeInput[]; // du plus haut au plus bas
+  gradeModeleId: string | null; // modèle de grades lié : ses changements se répercutent sur les grades
+  sectionModeleId: string | null; // modèle de sections lié (services publics) : ses changements se répercutent
+  sections: SectionInput[] | null; // services publics ; null : tables absentes ou autre type (on n'y touche pas)
 };
 
 
@@ -34,27 +58,100 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
     if (gradeNames.some((n) => !n)) return { ok: false, error: "Chaque grade doit avoir un nom." };
     if (new Set(gradeNames).size !== gradeNames.length) return { ok: false, error: "Deux grades portent le même nom." };
 
+    const sections = input.type === "SERVICE_PUBLIC" ? input.sections : null;
+    if (sections) {
+      const sn = sections.map((g) => g.nom.trim().toLowerCase());
+      if (sn.some((n) => !n)) return { ok: false, error: "Chaque section doit avoir un nom." };
+      if (new Set(sn).size !== sn.length) return { ok: false, error: "Deux sections portent le même nom." };
+      for (const sc of sections) {
+        const gn = sc.grades.map((x) => x.nom.trim().toLowerCase());
+        if (gn.some((n) => !n)) return { ok: false, error: `Chaque grade de la section « ${sc.nom} » doit avoir un nom.` };
+        if (new Set(gn).size !== gn.length) return { ok: false, error: `Deux grades de la section « ${sc.nom} » portent le même nom.` };
+      }
+    }
+
+    const modeleItems = input.gradeModeleId
+      ? await prisma.gradeModeleItem.findMany({ where: { modeleId: input.gradeModeleId }, select: { id: true, nom: true } })
+      : [];
+    if (input.gradeModeleId && !(await prisma.gradeModele.findUnique({ where: { id: input.gradeModeleId }, select: { id: true } }))) {
+      return { ok: false, error: "Modèle de grades introuvable." };
+    }
+
+    // Modèle de sections lié : uniquement pour un service public dont les sections sont gérées ici.
+    const sectionModeleId = sections && input.type === "SERVICE_PUBLIC" ? input.sectionModeleId : null;
+    const sectionModeleItems = sectionModeleId
+      ? await prisma.sectionModeleItem.findMany({
+          where: { modeleId: sectionModeleId },
+          select: { id: true, nom: true, grades: { select: { id: true, nom: true } } },
+        })
+      : [];
+    if (sectionModeleId && !(await prisma.sectionModele.findUnique({ where: { id: sectionModeleId }, select: { id: true } }))) {
+      return { ok: false, error: "Modèle de sections introuvable." };
+    }
+
     if (input.statut && !GROUPE_STATUTS.includes(input.statut)) return { ok: false, error: "Statut inconnu." };
-    if (input.categorieId && input.type !== "GROUPE") {
+    if (input.juridiction && !GROUPE_JURIDICTIONS.includes(input.juridiction)) return { ok: false, error: "Juridiction inconnue." };
+    if (input.categorieId && CATEGORIE_TYPES.includes(input.type)) {
       const cat = await prisma.groupeCategorie.findUnique({ where: { id: input.categorieId } });
       if (!cat || cat.type !== input.type) return { ok: false, error: "Catégorie incompatible avec le type." };
     }
 
+    // Fiches par version : les vides disparaissent ; l'état courant est celui de la version la plus récente.
+    let fiches: GroupeFicheInput[] | null = null;
+    if (input.fiches) {
+      const seen = new Set<string>();
+      fiches = input.fiches
+        .map((f) => ({
+          versionId: f.versionId,
+          description: clean(f.description),
+          dissous: f.dissous,
+          raison: f.dissous ? clean(f.raison) : null,
+        }))
+        .filter((f) => (f.description || f.dissous) && !seen.has(f.versionId) && !!seen.add(f.versionId));
+      if (fiches.length) {
+        const known = await prisma.version.findMany({
+          where: { id: { in: fiches.map((f) => f.versionId) } },
+          select: { id: true },
+        });
+        if (known.length !== fiches.length) return { ok: false, error: "Version inconnue dans les fiches." };
+      }
+    }
+    const latestFiche = fiches?.slice().sort((a, b) => versionRank(b.versionId) - versionRank(a.versionId) || b.versionId.localeCompare(a.versionId))[0];
+    const dissous = fiches ? !!latestFiche?.dissous : input.dissous;
+
     const data = {
       type: input.type,
       statut: input.type === "GROUPE" ? input.statut : null,
-      dissous: input.dissous,
+      juridiction: input.type === "ENTREPRISE" ? input.juridiction : null,
+      dissous,
       matriculeLabel: clean(input.matriculeLabel),
-      categorieId: input.type === "GROUPE" ? null : input.categorieId,
+      categorieId: CATEGORIE_TYPES.includes(input.type) ? input.categorieId : null,
       nom,
       slug,
       color: clean(input.color),
       description: clean(input.description),
       imageUrl: clean(input.imageUrl),
+      gradeModeleId: input.gradeModeleId,
+      ...(sections ? { sectionModeleId } : {}),
     };
+
+    const previousImage = id
+      ? (await prisma.groupe.findUnique({ where: { id }, select: { imageUrl: true } }))?.imageUrl
+      : null;
 
     const saved = await prisma.$transaction(async (tx) => {
       const g = id ? await tx.groupe.update({ where: { id }, data }) : await tx.groupe.create({ data });
+
+      // Lien de chaque grade avec le modèle : lien existant gardé, sinon rapprochement par nom.
+      const currentLinks = new Map(
+        (id ? await tx.groupeGrade.findMany({ where: { groupeId: id }, select: { id: true, modeleItemId: true } }) : []).map(
+          (x) => [x.id, x.modeleItemId],
+        ),
+      );
+      const links = matchGradesToModele(
+        input.grades.map((gr) => ({ nom: gr.nom, currentItemId: gr.id ? (currentLinks.get(gr.id) ?? null) : null })),
+        modeleItems,
+      );
 
       const keep = input.grades.filter((x) => x.id).map((x) => x.id!);
       await tx.groupeGrade.deleteMany({ where: { groupeId: g.id, id: { notIn: keep } } });
@@ -63,13 +160,70 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
         await tx.groupeGrade.update({ where: { id: gr.id! }, data: { nom: `__tmp_${gr.id}` } });
       }
       for (const [i, gr] of input.grades.entries()) {
-        const gradeData = { nom: gr.nom.trim(), color: clean(gr.color), ordre: i };
+        const gradeData = { nom: gr.nom.trim(), color: clean(gr.color), ordre: i, modeleItemId: links[i] };
         if (gr.id) await tx.groupeGrade.update({ where: { id: gr.id }, data: gradeData });
         else await tx.groupeGrade.create({ data: { ...gradeData, groupeId: g.id } });
+      }
+
+      if (sections) {
+        // Liens avec le modèle : lien existant gardé, sinon rapprochement par nom (sections, puis grades de chaque section).
+        const currentSections = id
+          ? await tx.groupeSection.findMany({
+              where: { groupeId: id },
+              select: { id: true, modeleItemId: true, grades: { select: { id: true, modeleGradeId: true } } },
+            })
+          : [];
+        const currentItem = new Map(currentSections.map((x) => [x.id, x.modeleItemId]));
+        const currentGrade = new Map(currentSections.flatMap((x) => x.grades.map((y) => [y.id, y.modeleGradeId] as const)));
+        const itemLinks = matchGradesToModele(
+          sections.map((sc) => ({ nom: sc.nom, currentItemId: sc.id ? (currentItem.get(sc.id) ?? null) : null })),
+          sectionModeleItems,
+        );
+
+        const keepS = sections.filter((x) => x.id).map((x) => x.id!);
+        await tx.groupeSection.deleteMany({ where: { groupeId: g.id, id: { notIn: keepS } } });
+        for (const sc of sections.filter((x) => x.id)) {
+          await tx.groupeSection.update({ where: { id: sc.id! }, data: { nom: `__tmp_${sc.id}` } });
+        }
+        for (const [i, sc] of sections.entries()) {
+          const sd = { nom: sc.nom.trim(), color: clean(sc.color), ordre: i, modeleItemId: itemLinks[i] };
+          const row = sc.id
+            ? await tx.groupeSection.update({ where: { id: sc.id }, data: sd })
+            : await tx.groupeSection.create({ data: { ...sd, groupeId: g.id } });
+          // Grades de la section : même logique que les grades du service.
+          const modeleGrades = sectionModeleItems.find((x) => x.id === itemLinks[i])?.grades ?? [];
+          const gradeLinks = matchGradesToModele(
+            sc.grades.map((gr) => ({ nom: gr.nom, currentItemId: gr.id ? (currentGrade.get(gr.id) ?? null) : null })),
+            modeleGrades,
+          );
+          const keepG = sc.grades.filter((x) => x.id).map((x) => x.id!);
+          await tx.groupeSectionGrade.deleteMany({ where: { sectionId: row.id, id: { notIn: keepG } } });
+          for (const gr of sc.grades.filter((x) => x.id)) {
+            await tx.groupeSectionGrade.update({ where: { id: gr.id! }, data: { nom: `__tmp_${gr.id}` } });
+          }
+          for (const [k, gr] of sc.grades.entries()) {
+            const gd = { nom: gr.nom.trim(), color: clean(gr.color), ordre: k, modeleGradeId: gradeLinks[k] };
+            if (gr.id) await tx.groupeSectionGrade.update({ where: { id: gr.id }, data: gd });
+            else await tx.groupeSectionGrade.create({ data: { ...gd, sectionId: row.id } });
+          }
+        }
+      }
+
+      if (fiches) {
+        await tx.groupeVersion.deleteMany({ where: { groupeId: g.id, versionId: { notIn: fiches.map((f) => f.versionId) } } });
+        for (const f of fiches) {
+          const row = { description: f.description, dissous: f.dissous, raisonDissolution: f.raison };
+          await tx.groupeVersion.upsert({
+            where: { groupeId_versionId: { groupeId: g.id, versionId: f.versionId } },
+            create: { groupeId: g.id, versionId: f.versionId, ...row },
+            update: row,
+          });
+        }
       }
       return g;
     }, { timeout: 20000 });
 
+    await cleanupReplacedImage(previousImage, data.imageUrl);
     await logChange(id ? "edit_groupe" : "add_groupe", saved.nom);
     await refreshAll();
     return { ok: true, data: { id: saved.id, slug: saved.slug } };
@@ -81,7 +235,9 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
 export async function deleteGroupe(id: string): Promise<ActionResult> {
   try {
     await requireAdmin("groupes");
-    await prisma.groupe.delete({ where: { id } });
+    const g = await prisma.groupe.delete({ where: { id }, select: { imageUrl: true, nom: true } });
+    await cleanupReplacedImage(g.imageUrl, null);
+    await logChange("delete_groupe", g.nom);
     await refreshAll();
     return { ok: true };
   } catch (e) {
@@ -154,7 +310,7 @@ export type CategorieInput = { id: string | null; nom: string };
 export async function saveCategories(type: GroupeType, list: CategorieInput[]): Promise<ActionResult> {
   try {
     await requireAdmin("categories");
-    if (type === "GROUPE") return { ok: false, error: "Ce type n'a pas de catégories." };
+    if (!CATEGORIE_TYPES.includes(type)) return { ok: false, error: "Ce type n'a pas de catégories." };
     const names = list.map((c) => c.nom.trim().toLowerCase());
     if (names.some((n) => !n)) return { ok: false, error: "Chaque catégorie doit avoir un nom." };
     if (new Set(names).size !== names.length) return { ok: false, error: "Deux catégories portent le même nom." };

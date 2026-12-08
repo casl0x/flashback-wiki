@@ -87,7 +87,7 @@ export default function NewsButton() {
         <div
           role="dialog"
           aria-label="Nouveautés du site"
-          className="absolute right-0 top-12 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-border bg-card p-3 shadow-2xl"
+          className="fixed inset-x-4 top-16 z-50 rounded-xl border border-border bg-card p-3 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-88"
         >
           <p className="m-0 pb-2 text-sm font-bold text-text-primary">Nouveautés</p>
           {entries === null ? (
@@ -95,7 +95,7 @@ export default function NewsButton() {
           ) : entries.length === 0 ? (
             <p className="m-0 text-xs text-text-muted">Aucune nouveauté pour le moment.</p>
           ) : (
-            <ol className="m-0 flex max-h-96 list-none flex-col gap-3 overflow-y-auto p-0">
+            <ol className="m-0 flex max-h-[60vh] list-none sm:max-h-96 flex-col gap-3 overflow-y-auto p-0">
               {entries.map((e) => (
                 <li key={e.id} className="flex flex-col gap-0.5 border-b border-border pb-3 last:border-b-0 last:pb-0">
                   <span className="text-[11px] text-text-muted">{fmt(e.createdAt)}</span>
