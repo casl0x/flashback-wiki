@@ -1,4 +1,3 @@
-import { createTicketPost } from "@/lib/discord-bot";
 import { FEEDBACK_CATEGORIES } from "@/lib/feedback-categories";
 import { NextResponse } from "next/server";
 
@@ -37,8 +36,8 @@ const text = (v: unknown, max: number) => {
 };
 
 const CONFIG = {
-  bug: { env: "DISCORD_WEBHOOK_BUG", color: 0xc8343a, title: "🐛 Nouveau bug", thread: "🐛 Bug", forumEnv: "DISCORD_FORUM_BUG", username: "🐛 Bug Report" },
-  suggestion: { env: "DISCORD_WEBHOOK_SUGGESTION", color: 0x2ea043, title: "💡 Nouvelle suggestion", thread: "💡 Suggestion", forumEnv: "DISCORD_FORUM_SUGGESTION", username: "💡 Suggestion" },
+  bug: { env: "DISCORD_WEBHOOK_BUG", color: 0xc8343a, title: "🐛 Nouveau bug", thread: "🐛 Bug", username: "🐛 Bug Report" },
+  suggestion: { env: "DISCORD_WEBHOOK_SUGGESTION", color: 0x2ea043, title: "💡 Nouvelle suggestion", thread: "💡 Suggestion", username: "💡 Suggestion" },
 } as const;
 
 export async function POST(req: Request) {
@@ -65,10 +64,7 @@ export async function POST(req: Request) {
 
   const cfg = CONFIG[type];
   const url = process.env[cfg.env];
-  const botToken = process.env.DISCORD_BOT_TOKEN;
-  const forumId = process.env[cfg.forumEnv];
-  const useBot = !!botToken && !!forumId;
-  if (!url && !useBot) {
+  if (!url) {
     return NextResponse.json({ error: "Envoi indisponible pour le moment" }, { status: 503 });
   }
 
@@ -87,29 +83,19 @@ export async function POST(req: Request) {
     ...(etapes ? [{ name: "Étapes pour reproduire", value: etapes }] : []),
   ];
 
-  const embed = {
-    title: cfg.title,
-    description: message,
-    color: cfg.color,
-    fields,
-    timestamp: new Date().toISOString(),
-  };
-  const threadName = `${cfg.thread} · ${categorie} · ${message.replace(/\s+/g, " ")}`.slice(0, 100);
-
-  // 1) Bot « tickets » (boutons Prendre / Résolu), si configuré.
-  if (useBot && (await createTicketPost(botToken, forumId, threadName, embed))) {
-    return NextResponse.json({ ok: true });
-  }
-  if (!url) {
-    return NextResponse.json({ error: "Échec de l'envoi" }, { status: 502 });
-  }
-
-  // 2) Sinon webhook.
   const payload = {
     username: cfg.username,
     // Aucune mention (@everyone, @role, @user) ne doit être déclenchée.
     allowed_mentions: { parse: [] },
-    embeds: [embed],
+    embeds: [
+      {
+        title: cfg.title,
+        description: message,
+        color: cfg.color,
+        fields,
+        timestamp: new Date().toISOString(),
+      },
+    ],
   };
   const send = (extra: Record<string, unknown>) =>
     fetch(url, {
@@ -119,6 +105,7 @@ export async function POST(req: Request) {
     }).catch(() => null);
 
   // Salon « forum » : chaque report ouvre un post (ticket) avec son fil de discussion.
+  const threadName = `${cfg.thread} · ${categorie} · ${message.replace(/\s+/g, " ")}`.slice(0, 100);
   let res = await send({ thread_name: threadName });
   // Salon texte classique : Discord refuse thread_name (400), on renvoie sans.
   if (res && res.status === 400) res = await send({});
