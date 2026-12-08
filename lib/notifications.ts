@@ -1,5 +1,6 @@
 import { BADGES_CONFIG } from "@/app/_composents/user/badges";
 import { prisma } from "@/lib/db";
+import { announceNewContributor } from "@/lib/discord-announce";
 
 export async function notifyUser(
   clerkUserId: string,
@@ -30,4 +31,6 @@ export async function notifyBadgesEarned(
       `Nouveau badge débloqué : ${cfg.icon} ${cfg.label} !`,
     );
   }
+  // Badge contributeur tout juste débloqué : annonce dans #nouveaux-contributeurs.
+  await announceNewContributor(clerkUserId, badgeKeys);
 }
