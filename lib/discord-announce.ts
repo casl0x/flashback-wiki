@@ -29,7 +29,7 @@ export async function announceNewContributor(
   try {
     const profile = await prisma.userProfile.findUnique({
       where: { clerkUserId },
-      select: { pseudo: true, totalPoints: true, acceptedCount: true },
+      select: { pseudo: true },
     });
 
     // Avatar et compte Discord relié (pour une mention cliquable, sans ping).
@@ -50,14 +50,6 @@ export async function announceNewContributor(
     const badge = BADGES_CONFIG.find((b) => b.key === ANNOUNCED_BADGE);
     const color = badge ? parseInt(badge.color.slice(1), 16) : 0x7f77dd;
 
-    const fields = [
-      ...(discordId ? [{ name: "Discord", value: `<@${discordId}>`, inline: true }] : []),
-      ...(profile ? [{ name: "Points", value: String(profile.totalPoints), inline: true }] : []),
-      ...(profile
-        ? [{ name: "Propositions acceptées", value: String(profile.acceptedCount), inline: true }]
-        : []),
-    ];
-
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -68,14 +60,10 @@ export async function announceNewContributor(
         embeds: [
           {
             title: `🎉 ${pseudo} est un nouveau contributeur !`,
-            description: badge
-              ? `Badge débloqué : ${badge.icon} **${badge.label}** (${badge.description})`
-              : undefined,
             url: profileUrl,
+            ...(discordId ? { description: `<@${discordId}>` } : {}),
             color,
             ...(avatarUrl ? { thumbnail: { url: avatarUrl } } : {}),
-            fields,
-            timestamp: new Date().toISOString(),
           },
         ],
       }),
