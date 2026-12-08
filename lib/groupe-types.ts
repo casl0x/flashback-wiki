@@ -27,7 +27,7 @@ export const GROUPE_TYPE_META: Record<
 export const PARCOURS_TYPES: GroupeType[] = ["ENTREPRISE", "SERVICE_PUBLIC"];
 
 /** Types de groupe qui se rangent dans des catégories libres, gérées dans l'admin. */
-export const CATEGORIE_TYPES: GroupeType[] = ["ENTREPRISE", "SERVICE_PUBLIC"];
+export const CATEGORIE_TYPES: GroupeType[] = ["ENTREPRISE", "SERVICE_PUBLIC", "ASSOCIATION"];
 
 export const groupeHref = (g: { slug: string; type: GroupeType }) =>
   `${GROUPE_TYPE_META[g.type].base}/${g.slug}`;

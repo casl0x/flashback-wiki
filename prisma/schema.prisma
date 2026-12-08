@@ -416,7 +416,7 @@ model Groupe {
   // Vide = on n'affiche que la valeur.
   matriculeLabel String? @default("matricule") @map("matricule_label")
 
-  // Catégorie dans l'annuaire (entreprises / services publics) ; une seule par groupe.
+  // Catégorie dans l'annuaire (entreprises / services publics / associations) ; une seule par groupe.
   categorieId String?          @map("categorie_id")
   categorie   GroupeCategorie? @relation(fields: [categorieId], references: [id], onDelete: SetNull)
 
@@ -458,7 +458,7 @@ model GroupeVersion {
 }
 
 // Catégories de l'annuaire (ex. Automobile, Restauration), gérées dans l'admin.
-// `type` indique à quel annuaire elle appartient (ENTREPRISE ou SERVICE_PUBLIC).
+// `type` indique à quel annuaire elle appartient (ENTREPRISE, SERVICE_PUBLIC ou ASSOCIATION).
 model GroupeCategorie {
   id    String     @id @default(cuid())
   nom   String

@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Personnages et groupes – Flashback
 
 export default async function CharactersPage() {
   const { characters, groupes, versions } = await getWikiData();
-  // Catégories des entreprises / services publics (sous-filtres de la vue Groupes).
+  // Catégories des entreprises / services publics / associations (sous-filtres de la vue Groupes).
   const categories = await prisma.groupeCategorie
     .findMany({
       orderBy: [{ ordre: "asc" }, { nom: "asc" }],
