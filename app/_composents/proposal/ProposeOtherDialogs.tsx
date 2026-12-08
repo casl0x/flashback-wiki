@@ -235,9 +235,12 @@ const RELATION_LABELS = [
   "Sœur",
   "Fils",
   "Fille",
-  "Cousin(e)",
+  "Cousin",
+  "Cousine",
 ];
-const SYMMETRIC = ["Couple", "Ex", "Frère", "Sœur", "Cousin(e)"];
+// Liens identiques dans les deux sens. Frère / Sœur / Cousin(e) : le genre de l'autre personne
+// n'est pas connu, on laisse choisir.
+const SYMMETRIC = ["Couple", "Ex"];
 // Si B est le mari de A, alors A est la femme de B (et inversement).
 const COUPLE_INVERSE: Record<string, string> = { Mari: "Femme", Femme: "Mari" };
 
