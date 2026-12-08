@@ -29,7 +29,7 @@ export async function announceNewContributor(
   try {
     const profile = await prisma.userProfile.findUnique({
       where: { clerkUserId },
-      select: { pseudo: true },
+      select: { pseudo: true, profilePublic: true },
     });
 
     // Avatar et compte Discord relié (pour une mention cliquable, sans ping).
@@ -46,7 +46,11 @@ export async function announceNewContributor(
     }
 
     const pseudo = profile?.pseudo ?? "Un membre";
-    const profileUrl = profile?.pseudo ? `${SITE_URL}${profileHref(profile.pseudo)}` : undefined;
+    // Profil privé : pas de lien vers la page du profil.
+    const profileUrl =
+      profile?.pseudo && profile.profilePublic
+        ? `${SITE_URL}${profileHref(profile.pseudo)}`
+        : undefined;
     const badge = BADGES_CONFIG.find((b) => b.key === ANNOUNCED_BADGE);
     const color = badge ? parseInt(badge.color.slice(1), 16) : 0x7f77dd;
 
