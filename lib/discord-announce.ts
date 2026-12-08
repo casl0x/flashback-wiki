@@ -35,17 +35,18 @@ export async function announceNewContributor(
     // Profil privé : pas d'annonce.
     if (!profile || !profile.profilePublic) return;
 
-    // Avatar et compte Discord relié (pour une mention cliquable, sans ping).
+    // Avatar et pseudo Discord relié (en texte : lisible même hors du serveur).
     let avatarUrl: string | undefined;
-    let discordId: string | undefined;
+    let discordName: string | undefined;
     try {
       const user = await (await clerkClient()).users.getUser(clerkUserId);
       avatarUrl = user.imageUrl || undefined;
-      discordId = user.externalAccounts.find(
-        (a) => a.provider === "discord" || a.provider === "oauth_discord",
-      )?.providerUserId;
+      discordName =
+        user.externalAccounts
+          .find((a) => a.provider === "discord" || a.provider === "oauth_discord")
+          ?.username?.replace(/`/g, "") || undefined;
     } catch {
-      // Clerk indisponible : on annonce quand même, sans avatar ni mention.
+      // Clerk indisponible : on annonce quand même, sans avatar ni pseudo Discord.
     }
 
     const pseudo = profile.pseudo ?? "Un membre";
@@ -64,7 +65,7 @@ export async function announceNewContributor(
           {
             title: `🎉 ${pseudo} est un nouveau contributeur !`,
             url: profileUrl,
-            ...(discordId ? { description: `<@${discordId}>` } : {}),
+            ...(discordName ? { description: `Discord : \`${discordName}\`` } : {}),
             color,
             ...(avatarUrl ? { thumbnail: { url: avatarUrl } } : {}),
           },
