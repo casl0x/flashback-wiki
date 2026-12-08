@@ -17,6 +17,7 @@ const ANNOUNCED_BADGE = process.env.DISCORD_NEW_CONTRIBUTOR_BADGE || "contributo
 /**
  * Annonce sur Discord les membres qui viennent de débloquer le badge contributeur.
  * Webhook : DISCORD_WEBHOOK_NEW_CONTRIBUTOR. Sans cette variable, ne fait rien.
+ * Rien n'est annoncé pour un profil privé.
  * Ne lève jamais d'erreur : une panne de Discord ne doit pas bloquer le site.
  */
 export async function announceNewContributor(
@@ -29,8 +30,10 @@ export async function announceNewContributor(
   try {
     const profile = await prisma.userProfile.findUnique({
       where: { clerkUserId },
-      select: { pseudo: true, totalPoints: true, acceptedCount: true },
+      select: { pseudo: true, profilePublic: true },
     });
+    // Profil privé : pas d'annonce.
+    if (!profile || !profile.profilePublic) return;
 
     // Avatar et compte Discord relié (pour une mention cliquable, sans ping).
     let avatarUrl: string | undefined;
@@ -45,18 +48,10 @@ export async function announceNewContributor(
       // Clerk indisponible : on annonce quand même, sans avatar ni mention.
     }
 
-    const pseudo = profile?.pseudo ?? "Un membre";
-    const profileUrl = profile?.pseudo ? `${SITE_URL}${profileHref(profile.pseudo)}` : undefined;
+    const pseudo = profile.pseudo ?? "Un membre";
+    const profileUrl = profile.pseudo ? `${SITE_URL}${profileHref(profile.pseudo)}` : undefined;
     const badge = BADGES_CONFIG.find((b) => b.key === ANNOUNCED_BADGE);
     const color = badge ? parseInt(badge.color.slice(1), 16) : 0x7f77dd;
-
-    const fields = [
-      ...(discordId ? [{ name: "Discord", value: `<@${discordId}>`, inline: true }] : []),
-      ...(profile ? [{ name: "Points", value: String(profile.totalPoints), inline: true }] : []),
-      ...(profile
-        ? [{ name: "Propositions acceptées", value: String(profile.acceptedCount), inline: true }]
-        : []),
-    ];
 
     const res = await fetch(url, {
       method: "POST",
@@ -68,14 +63,10 @@ export async function announceNewContributor(
         embeds: [
           {
             title: `🎉 ${pseudo} est un nouveau contributeur !`,
-            description: badge
-              ? `Badge débloqué : ${badge.icon} **${badge.label}** (${badge.description})`
-              : undefined,
             url: profileUrl,
+            ...(discordId ? { description: `<@${discordId}>` } : {}),
             color,
             ...(avatarUrl ? { thumbnail: { url: avatarUrl } } : {}),
-            fields,
-            timestamp: new Date().toISOString(),
           },
         ],
       }),
