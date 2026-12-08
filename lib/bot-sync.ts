@@ -20,13 +20,15 @@ export const LINKED_PLAYER_BADGE = "joueur-lie";
  * Ne lève jamais d'erreur : une panne du bot ne doit pas bloquer le site.
  * Sans BOT_API_URL / BOT_SITE_KEY, ne fait rien (utile en local).
  */
+export type DiscordSyncResult = "sent" | "no-discord" | "disabled" | "error";
+
 export async function syncDiscordRoles(
   clerkUserId: string,
   options: { joinGuild?: boolean } = {},
-): Promise<void> {
+): Promise<DiscordSyncResult> {
   const botUrl = process.env.BOT_API_URL;
   const siteKey = process.env.BOT_SITE_KEY;
-  if (!botUrl || !siteKey) return;
+  if (!botUrl || !siteKey) return "disabled";
 
   try {
     const client = await clerkClient();
@@ -36,7 +38,7 @@ export async function syncDiscordRoles(
       (a) => a.provider === "discord" || a.provider === "oauth_discord",
     );
     // Pas de compte Discord relié : rien à synchroniser.
-    if (!discord?.providerUserId) return;
+    if (!discord?.providerUserId) return "no-discord";
 
     const adminOrgId = process.env.NEXT_PUBLIC_CLERK_ADMIN_ORG_ID;
     let role: string | null = null;
@@ -87,8 +89,11 @@ export async function syncDiscordRoles(
 
     if (!res.ok) {
       console.error("[bot-sync] échec", res.status, await res.text());
+      return "error";
     }
+    return "sent";
   } catch (err) {
     console.error("[bot-sync] erreur", err);
+    return "error";
   }
 }
