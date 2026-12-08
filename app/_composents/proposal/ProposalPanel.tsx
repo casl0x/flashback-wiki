@@ -13,6 +13,7 @@ import {
   GradePicker,
   GroupePicker,
   MissingHint,
+  SearchPicker,
   SectionPicker,
 } from "@/app/_composents/proposal/GroupeChoices";
 import { Input } from "@/components/ui/input";
@@ -130,26 +131,29 @@ function FieldEditor({ k }: { k: FieldKey }) {
     );
   }
 
-  const list = k === "joueur" ? `${id}-list` : undefined;
-  const items = k === "joueur" ? options.joueurs : [];
+  if (k === "joueur") {
+    return (
+      <div className="flex flex-col gap-2">
+        <SearchPicker
+          id={id}
+          items={options.joueurs}
+          value={v}
+          onChange={(x) => setValue("joueur", x)}
+          placeholder="Rechercher un joueur…"
+        />
+        <MissingHint />
+      </div>
+    );
+  }
+
   return (
-    <>
-      <Input
-        id={id}
-        aria-label={FIELD_LABEL[k]}
-        value={v}
-        onChange={(e) => setValue(k, e.target.value)}
-        placeholder={HINTS[k]}
-        list={list}
-      />
-      {list && (
-        <datalist id={list}>
-          {items.map((x) => (
-            <option key={x} value={x} />
-          ))}
-        </datalist>
-      )}
-    </>
+    <Input
+      id={id}
+      aria-label={FIELD_LABEL[k]}
+      value={v}
+      onChange={(e) => setValue(k, e.target.value)}
+      placeholder={HINTS[k]}
+    />
   );
 }
 

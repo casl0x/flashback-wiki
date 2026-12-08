@@ -48,6 +48,41 @@ export function useGroupeChoices(active: boolean): GroupeChoice[] {
 const find = (choices: GroupeChoice[], nom: string) =>
   choices.find((c) => c.nom.toLowerCase() === nom.trim().toLowerCase()) ?? null;
 
+/** Liste avec recherche : on ne peut choisir que ce qui existe déjà. */
+export function SearchPicker({
+  id,
+  items,
+  value,
+  onChange,
+  placeholder,
+}: {
+  id?: string;
+  items: string[];
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+}) {
+  return (
+    <Combobox
+      items={items}
+      value={value || null}
+      onValueChange={(v) => onChange((v as string | null) ?? "")}
+    >
+      <ComboboxInput id={id} className="w-full" placeholder={placeholder} showClear />
+      <ComboboxContent>
+        <ComboboxEmpty>Introuvable : précise-le dans ton message pour la modération.</ComboboxEmpty>
+        <ComboboxList>
+          {(n: string) => (
+            <ComboboxItem key={n} value={n}>
+              {n}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+
 export function GroupePicker({
   id,
   choices,
@@ -61,23 +96,13 @@ export function GroupePicker({
   onChange: (nom: string) => void;
 }) {
   return (
-    <Combobox
+    <SearchPicker
+      id={id}
       items={choices.map((c) => c.nom)}
-      value={value || null}
-      onValueChange={(v) => onChange((v as string | null) ?? "")}
-    >
-      <ComboboxInput id={id} className="w-full" placeholder="Rechercher une entreprise ou un service public…" showClear />
-      <ComboboxContent>
-        <ComboboxEmpty>Introuvable : précise-le dans ton message pour la modération.</ComboboxEmpty>
-        <ComboboxList>
-          {(n: string) => (
-            <ComboboxItem key={n} value={n}>
-              {n}
-            </ComboboxItem>
-          )}
-        </ComboboxList>
-      </ComboboxContent>
-    </Combobox>
+      value={value}
+      onChange={onChange}
+      placeholder="Rechercher une entreprise ou un service public…"
+    />
   );
 }
 

@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { GradePicker, GroupePicker, MissingHint, SectionPicker, useGroupeChoices } from "@/app/_composents/proposal/GroupeChoices";
+import { GradePicker, GroupePicker, MissingHint, SearchPicker, SectionPicker, useGroupeChoices } from "@/app/_composents/proposal/GroupeChoices";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -342,18 +342,13 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Joueur" htmlFor="cw-joueur">
-                      <Input
+                      <SearchPicker
                         id="cw-joueur"
-                        list="cw-joueurs"
+                        items={playerPseudos}
                         value={form.joueur}
-                        onChange={(e) => set("joueur", e.target.value)}
-                        placeholder="Pseudo du joueur"
+                        onChange={(x) => set("joueur", x)}
+                        placeholder="Rechercher un joueur…"
                       />
-                      <datalist id="cw-joueurs">
-                        {playerPseudos.map((p) => (
-                          <option key={p} value={p} />
-                        ))}
-                      </datalist>
                     </Field>
                     <Field label="Version">
                       <Select value={form.versionId} onValueChange={(v) => set("versionId", v ?? "")}>

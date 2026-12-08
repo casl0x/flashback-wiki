@@ -240,9 +240,8 @@ const RELATION_LABELS = [
 const SYMMETRIC = ["Couple", "Ex", "Frère", "Sœur", "Cousin(e)"];
 // Si B est le mari de A, alors A est la femme de B (et inversement).
 const COUPLE_INVERSE: Record<string, string> = { Mari: "Femme", Femme: "Mari" };
-const OTHER = "__autre";
 
-/** Liste déroulante des liens, avec « Autre… » pour saisir un lien libre. */
+/** Liste déroulante des liens : pas de saisie libre, ce qui manque se dit dans la note. */
 function RelationSelect({
   id,
   value,
@@ -252,48 +251,23 @@ function RelationSelect({
   value: string;
   onChange: (v: string) => void;
 }) {
-  const [custom, setCustom] = useState(false);
-  const isCustom = custom || (value !== "" && !RELATION_LABELS.includes(value));
   return (
-    <div className="flex flex-col gap-2">
-      <Select
-        value={isCustom ? OTHER : value || null}
-        items={[
-          ...RELATION_LABELS.map((l) => ({ value: l, label: l })),
-          { value: OTHER, label: "Autre…" },
-        ]}
-        onValueChange={(v) => {
-          if (v === OTHER) {
-            setCustom(true);
-            onChange("");
-          } else {
-            setCustom(false);
-            onChange(v ?? "");
-          }
-        }}
-      >
-        <SelectTrigger id={id} className="w-full">
-          <SelectValue placeholder="Choisir un lien…" />
-        </SelectTrigger>
-        <SelectContent alignItemWithTrigger={false}>
-          {RELATION_LABELS.map((l) => (
-            <SelectItem key={l} value={l}>
-              {l}
-            </SelectItem>
-          ))}
-          <SelectItem value={OTHER}>Autre…</SelectItem>
-        </SelectContent>
-      </Select>
-      {isCustom && (
-        <Input
-          aria-label="Lien personnalisé"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="Ex. Beau-père, Associé…"
-          autoFocus
-        />
-      )}
-    </div>
+    <Select
+      value={value || null}
+      items={RELATION_LABELS.map((l) => ({ value: l, label: l }))}
+      onValueChange={(v) => onChange((v as string | null) ?? "")}
+    >
+      <SelectTrigger id={id} className="w-full">
+        <SelectValue placeholder="Choisir un lien…" />
+      </SelectTrigger>
+      <SelectContent alignItemWithTrigger={false}>
+        {RELATION_LABELS.map((l) => (
+          <SelectItem key={l} value={l}>
+            {l}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -340,7 +314,7 @@ export function RelationDialog({
           <Field label={`${b.nom} est pour ${a.nom}…`} htmlFor="rel-label">
             <RelationSelect id="rel-label" value={label} onChange={pickLabel} />
           </Field>
-          <Field label={`${a.nom} est pour ${b.nom}…`} htmlFor="rel-inv" hint="Les deux sens sont obligatoires. Ex. si B est le père de A, A est le fils de B.">
+          <Field label={`${a.nom} est pour ${b.nom}…`} htmlFor="rel-inv" hint="Les deux sens sont obligatoires. Ex. si B est le père de A, A est le fils de B. Le lien n’est pas dans la liste ? Dis-le dans la note pour la modération.">
             <RelationSelect id="rel-inv" value={inverse} onChange={setInverse} />
           </Field>
         </>
