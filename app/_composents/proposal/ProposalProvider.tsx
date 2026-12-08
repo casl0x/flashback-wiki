@@ -252,6 +252,10 @@ export function ProposalProvider({
       if (k === "histoire" || k === "prison" || k === "mort") continue;
       body[k] = values[k];
     }
+    // Grade et sections s'appliquent à un groupe : on l'envoie même s'il n'a pas changé.
+    if ((changed.includes("grade") || changed.includes("section")) && values.groupe.trim()) {
+      body.groupe = values.groupe;
+    }
     if (changed.some((k) => k === "histoire" || k === "prison" || k === "mort")) {
       body.description = joinDescription({
         ...splitDescription(initial.description),

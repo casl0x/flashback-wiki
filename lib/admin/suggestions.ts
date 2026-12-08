@@ -93,21 +93,34 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
   }
 
   if (characterId && groupe) {
-    const exists = await prisma.characterGroupe.findFirst({
-      where: { characterId, groupeId: groupe.id, versionId: s.versionId ?? null },
+    // Déjà membre de ce groupe (cette version si elle est précisée, sinon la dernière appartenance) :
+    // on complète cette appartenance (grade, sections) au lieu d'en créer une deuxième.
+    const existing = await prisma.characterGroupe.findFirst({
+      where: {
+        characterId,
+        groupeId: groupe.id,
+        ...(s.versionId ? { versionId: s.versionId } : {}),
+      },
+      orderBy: { ordre: "desc" },
     });
-    if (!exists) {
+    // Grade du groupe repris par nom (insensible à la casse) ; sinon laissé vide pour le modérateur.
+    const grade = s.grade
+      ? await prisma.groupeGrade.findFirst({
+          where: { groupeId: groupe.id, nom: { equals: s.grade.trim(), mode: "insensitive" } },
+        })
+      : null;
+    let membershipId: string;
+    if (existing) {
+      membershipId = existing.id;
+      if (grade) {
+        await prisma.characterGroupe.update({ where: { id: existing.id }, data: { gradeId: grade.id } });
+      }
+    } else {
       const last = await prisma.characterGroupe.aggregate({
         where: { characterId },
         _max: { ordre: true },
       });
-      // Grade du groupe repris par nom (insensible à la casse) ; sinon laissé vide pour le modérateur.
-      const grade = s.grade
-        ? await prisma.groupeGrade.findFirst({
-            where: { groupeId: groupe.id, nom: { equals: s.grade.trim(), mode: "insensitive" } },
-          })
-        : null;
-      const membership = await prisma.characterGroupe.create({
+      const created = await prisma.characterGroupe.create({
         data: {
           characterId,
           groupeId: groupe.id,
@@ -116,32 +129,34 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
           ordre: (last._max.ordre ?? -1) + 1,
         },
       });
-      // Sections (services publics) : « Section › Grade, Section » ; les noms inconnus sont ignorés.
-      const wanted = parseSectionPicks(s.section ?? "");
-      if (wanted.length) {
-        try {
-          const found = await prisma.groupeSection.findMany({
-            where: {
-              groupeId: groupe.id,
-              OR: wanted.map((w) => ({ nom: { equals: w.section, mode: "insensitive" as const } })),
-            },
-            select: { id: true, nom: true, grades: { select: { id: true, nom: true } } },
+      membershipId = created.id;
+    }
+
+    // Sections (services publics) : « Section › Grade, Section » ; les noms inconnus sont ignorés.
+    const wanted = parseSectionPicks(s.section ?? "");
+    if (wanted.length) {
+      try {
+        const found = await prisma.groupeSection.findMany({
+          where: {
+            groupeId: groupe.id,
+            OR: wanted.map((w) => ({ nom: { equals: w.section, mode: "insensitive" as const } })),
+          },
+          select: { id: true, nom: true, grades: { select: { id: true, nom: true } } },
+        });
+        for (const x of found) {
+          const w = wanted.find((y) => y.section.toLowerCase() === x.nom.toLowerCase());
+          const g = w?.grade
+            ? x.grades.find((y) => y.nom.toLowerCase() === w.grade!.toLowerCase())
+            : null;
+          await prisma.characterGroupeSection.upsert({
+            where: { characterGroupeId_sectionId: { characterGroupeId: membershipId, sectionId: x.id } },
+            create: { characterGroupeId: membershipId, sectionId: x.id, gradeId: g?.id ?? null },
+            // Une section déjà là garde son grade, sauf si la proposition en précise un.
+            update: g ? { gradeId: g.id } : {},
           });
-          if (found.length) {
-            await prisma.characterGroupeSection.createMany({
-              data: found.map((x) => {
-                const w = wanted.find((y) => y.section.toLowerCase() === x.nom.toLowerCase());
-                const g = w?.grade
-                  ? x.grades.find((y) => y.nom.toLowerCase() === w.grade!.toLowerCase())
-                  : null;
-                return { characterGroupeId: membership.id, sectionId: x.id, gradeId: g?.id ?? null };
-              }),
-              skipDuplicates: true,
-            });
-          }
-        } catch {
-          // Tables des sections absentes : la proposition est appliquée sans.
         }
+      } catch {
+        // Tables des sections absentes : la proposition est appliquée sans.
       }
     }
   }
