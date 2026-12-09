@@ -23,6 +23,29 @@ const LINKS: { href: string; label: string; also?: string[] }[] = [
   { href: "/createurs", label: "Créateurs" },
 ];
 
+/** Pseudo du profil wiki, relu quand il change depuis la page profil. */
+function useProfilePseudo(userId: string | undefined) {
+  const [pseudo, setPseudo] = useState<string | null>(null);
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    const load = () =>
+      fetch("/api/me/pseudo")
+        .then((r) => (r.ok ? r.json() : { pseudo: null }))
+        .then((d: { pseudo: string | null }) => {
+          if (!cancelled) setPseudo(d.pseudo);
+        })
+        .catch(() => {});
+    load();
+    window.addEventListener("pseudo-updated", load);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("pseudo-updated", load);
+    };
+  }, [userId]);
+  return userId ? pseudo : null;
+}
+
 function UserMenu() {
   const { user } = useUser();
   const { signOut } = useClerk();
@@ -32,7 +55,9 @@ function UserMenu() {
   const isAdmin = userMemberships?.data?.some(
     (m) => m.organization.id === process.env.NEXT_PUBLIC_CLERK_ADMIN_ORG_ID,
   );
-  const name = user?.username ?? user?.firstName ?? "Mon compte";
+  const profilePseudo = useProfilePseudo(user?.id);
+  // Pseudo du profil wiki en priorité, nom Clerk en repli.
+  const name = profilePseudo ?? user?.username ?? user?.firstName ?? "Mon compte";
 
   useEffect(() => {
     if (!open) return;

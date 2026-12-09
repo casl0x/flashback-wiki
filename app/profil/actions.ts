@@ -9,6 +9,8 @@ import { notifyFavoriteUpdated } from "@/lib/favorites";
 import { getKickAvatar } from "@/lib/kick";
 import { notifyBadgesEarned } from "@/lib/notifications";
 import { HEX_COLOR_RE } from "@/lib/profile-banner";
+import { normalizePseudo } from "@/lib/pseudo-rules";
+import { isPseudoTaken } from "@/lib/public-profile";
 import { getTwitchAvatar } from "@/lib/twitch";
 import { detectStreamPlatform, extractStreamUsername } from "@/lib/utils";
 import { auth, clerkClient } from "@clerk/nextjs/server";
@@ -307,6 +309,40 @@ export async function deleteCreatorPost(id: string) {
   await prisma.creatorPost.delete({ where: { id } });
   await cleanupReplacedImage(post.imageUrl, null);
   await invalidateProfilesCache();
+}
+
+/**
+ * Change le pseudo du profil wiki : c'est lui qui est affiché partout sur le site
+ * (et dans les annonces Discord), et qui sert d'adresse au profil public.
+ */
+export async function updatePseudo(raw: string): Promise<{ pseudo?: string; error?: string }> {
+  const { userId } = await auth();
+  if (!userId) return { error: "Non authentifié" };
+
+  const checked = normalizePseudo(raw);
+  if (checked.error !== undefined) return { error: checked.error };
+  const pseudo = checked.pseudo;
+  if (await isPseudoTaken(pseudo, userId)) {
+    return { error: "Ce pseudo est déjà pris, choisis-en un autre." };
+  }
+
+  try {
+    await prisma.userProfile.upsert({
+      where: { clerkUserId: userId },
+      create: { clerkUserId: userId, pseudo },
+      update: { pseudo },
+    });
+  } catch (e) {
+    // Course avec un autre compte qui vient de prendre le même pseudo.
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      return { error: "Ce pseudo est déjà pris, choisis-en un autre." };
+    }
+    throw e;
+  }
+
+  await invalidateProfilesCache();
+  await invalidateWikiCache();
+  return { pseudo };
 }
 
 /** Bio et réglages de visibilité du profil public. */

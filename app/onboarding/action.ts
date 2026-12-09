@@ -4,6 +4,7 @@
 import { invalidateProfilesCache } from "@/lib/actions";
 import { prisma } from "@/lib/db";
 import { isPseudoTaken } from "@/lib/public-profile";
+import { normalizePseudo } from "@/lib/pseudo-rules";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 
 export async function completeOnboarding(data: {
@@ -13,8 +14,10 @@ export async function completeOnboarding(data: {
   const { userId } = await auth();
   if (!userId) throw new Error("Non authentifié");
 
-  const pseudo = data.pseudo.trim();
-  if (!pseudo) return { error: "Le pseudo est obligatoire." };
+  if (!data.pseudo.trim()) return { error: "Le pseudo est obligatoire." };
+  const checked = normalizePseudo(data.pseudo);
+  if (checked.error !== undefined) return { error: checked.error };
+  const pseudo = checked.pseudo;
   if (!data.acceptTerms) {
     return { error: "Tu dois accepter les conditions d'utilisation pour continuer." };
   }

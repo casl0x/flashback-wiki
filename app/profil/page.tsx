@@ -22,6 +22,7 @@ import type { FavoriteItem } from "@/lib/favorite-items";
 import { cloudinaryUrl } from "@/lib/cloudinary";
 import { anton } from "@/lib/fonts";
 import { bannerBackground, DEFAULT_BANNER_COLOR } from "@/lib/profile-banner";
+import { PSEUDO_MAX, PSEUDO_MIN } from "@/lib/pseudo-rules";
 import { RESEAUX_OPTIONS } from "@/lib/reseaux";
 import { cn, detectStreamPlatform, extractStreamUsername, matchesSearch, profileHref } from "@/lib/utils";
 import { SignOutButton, useClerk, useUser } from "@clerk/nextjs";
@@ -53,6 +54,7 @@ import {
   syncMyDiscordRoles,
   updateBannerColor,
   updateLinkedPlayerProfile,
+  updatePseudo,
   updatePublicProfile,
   updateSocialLinks,
 } from "./actions";
@@ -1685,6 +1687,8 @@ function AvatarSettings({
         }}
       />
 
+      <PseudoSettings data={data} onSaved={onSaved} />
+
       <div className="flex w-full flex-wrap items-center gap-3 border-t border-[#23262D] pt-4">
         <span
           aria-hidden
@@ -1733,6 +1737,134 @@ function AvatarSettings({
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Pseudo du profil wiki : affiché partout sur le site à la place du nom Clerk. */
+function PseudoSettings({
+  data,
+  onSaved,
+}: {
+  data: MeData;
+  onSaved: () => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(data.pseudo);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
+
+  function cancel() {
+    setEditing(false);
+    setValue(data.pseudo);
+    setError(null);
+  }
+
+  async function save() {
+    if (value.trim() === data.profilePseudo) return cancel();
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await updatePseudo(value);
+      if (res.error) {
+        setError(res.error);
+        return;
+      }
+      setEditing(false);
+      onSaved();
+      // Le menu du header relit le pseudo.
+      window.dispatchEvent(new Event("pseudo-updated"));
+      toast({ tone: "success", title: "Pseudo mis à jour" });
+    } catch {
+      setError("Enregistrement impossible, réessaie.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="flex w-full flex-wrap items-center gap-3 border-t border-[#23262D] pt-4">
+      <span
+        aria-hidden
+        className="flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-[#22252B]"
+      >
+        <User className="h-4 w-4 text-[#9AA0AA]" />
+      </span>
+      {editing ? (
+        <form
+          className="flex min-w-0 flex-1 flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            save();
+          }}
+        >
+          <label htmlFor="pseudo-input" className="text-[14px] font-semibold text-[#ECECEE]">
+            Pseudo
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <input
+              id="pseudo-input"
+              type="text"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              onKeyDown={(e) => e.key === "Escape" && cancel()}
+              minLength={PSEUDO_MIN}
+              maxLength={PSEUDO_MAX}
+              autoFocus
+              disabled={saving}
+              aria-invalid={!!error}
+              aria-describedby={error ? "pseudo-error" : undefined}
+              className="min-h-11 min-w-0 flex-1 rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 text-[14px] text-[#ECECEE] outline-none focus:border-[#2F6FEB]"
+            />
+            <button
+              type="submit"
+              disabled={saving || !value.trim()}
+              className="flex min-h-11 items-center gap-1.5 rounded-md bg-[#2F6FEB] px-3.5 text-[14px] font-bold text-white hover:bg-[#2F6FEB]/90 disabled:opacity-50"
+            >
+              <Check className="h-3.5 w-3.5" />
+              {saving ? "…" : "Enregistrer"}
+            </button>
+            <button
+              type="button"
+              onClick={cancel}
+              disabled={saving}
+              className="flex min-h-11 items-center rounded-md px-3 text-[14px] font-bold text-[#9AA0AA] hover:text-[#ECECEE] disabled:opacity-50"
+            >
+              Annuler
+            </button>
+          </div>
+          {error ? (
+            <p id="pseudo-error" className="m-0 text-[13px] text-[#FF8A8E]">
+              {error}
+            </p>
+          ) : (
+            <p className="m-0 text-[13px] text-[#9AA0AA]">
+              L&apos;adresse de ton profil public change avec ton pseudo.
+            </p>
+          )}
+        </form>
+      ) : (
+        <>
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="text-[14px] font-semibold text-[#ECECEE]">Pseudo</span>
+            <span className="truncate text-[13px] text-[#9AA0AA]">
+              {data.profilePseudo ?? "Pas encore choisi"}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setValue(data.profilePseudo ?? data.pseudo);
+              setEditing(true);
+            }}
+            className="flex min-h-11 items-center gap-1.5 rounded-md border border-[#3A3E47] px-3.5 text-[14px] font-bold text-[#ECECEE] hover:border-[#6E7380]"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            Modifier
+          </button>
+        </>
+      )}
     </div>
   );
 }

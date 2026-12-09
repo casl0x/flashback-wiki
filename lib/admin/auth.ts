@@ -1,6 +1,7 @@
 import "server-only";
 
 import { auth, clerkClient, currentUser } from "@clerk/nextjs/server";
+import { clerkName, profilePseudoOf } from "@/lib/display-name";
 import { canAccess, levelFromRole, type AdminLevel, type AdminSection } from "./permissions";
 
 /**
@@ -51,6 +52,10 @@ export async function requireAdmin(section?: AdminSection): Promise<string> {
 export async function currentAdminSummary() {
   const user = await currentUser();
   if (!user) return null;
-  const name = user.username ?? user.firstName ?? user.emailAddresses[0]?.emailAddress ?? "Admin";
+  const name =
+    (await profilePseudoOf(user.id)) ??
+    clerkName(user) ??
+    user.emailAddresses[0]?.emailAddress ??
+    "Admin";
   return { name, imageUrl: user.imageUrl, level: await getAdminLevel(user.id) };
 }
