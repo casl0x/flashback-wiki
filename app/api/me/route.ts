@@ -119,7 +119,8 @@ export async function GET() {
     : [];
 
   return NextResponse.json({
-    pseudo: user.username ?? user.firstName ?? "Anonyme",
+    // Pseudo affiché : celui du profil wiki, sinon le nom Clerk.
+    pseudo: profile?.pseudo ?? user.username ?? user.firstName ?? "Anonyme",
     // Pseudo du wiki, qui sert d'adresse au profil public.
     profilePseudo: profile?.pseudo ?? null,
     bio: profile?.bio ?? null,

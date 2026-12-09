@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "@clerk/nextjs";
 import { useState } from "react";
+import { PSEUDO_MAX } from "@/lib/pseudo-rules";
 import { completeOnboarding } from "./action";
 
 export default function OnboardingPage() {
@@ -89,6 +90,7 @@ export default function OnboardingPage() {
                 value={pseudo}
                 onChange={(e) => setPseudo(e.target.value)}
                 placeholder="Ton pseudo"
+                maxLength={PSEUDO_MAX}
                 className="w-full rounded-md border border-border bg-elevated px-3 py-2 text-[13px] text-text-primary placeholder-text-muted outline-none focus:border-accent transition-colors"
               />
             </div>

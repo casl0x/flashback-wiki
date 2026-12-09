@@ -45,13 +45,28 @@ async function loadAdmins() {
       organizationId: orgId,
       limit: 100,
     });
+    // Pseudo du profil wiki en priorité, nom Clerk en repli.
+    const pseudos = new Map(
+      (
+        await prisma.userProfile.findMany({
+          where: {
+            clerkUserId: {
+              in: data.map((m) => m.publicUserData?.userId).filter((x): x is string => !!x),
+            },
+          },
+          select: { clerkUserId: true, pseudo: true },
+        })
+      ).map((p) => [p.clerkUserId, p.pseudo]),
+    );
     return data.map((m) => ({
       id: m.id,
       name: m.publicUserData?.identifier ?? "Admin",
       username:
+        (m.publicUserData?.userId && pseudos.get(m.publicUserData.userId)) ||
         [m.publicUserData?.firstName, m.publicUserData?.lastName]
           .filter(Boolean)
-          .join(" ") || null,
+          .join(" ") ||
+        null,
       imageUrl: m.publicUserData?.imageUrl ?? null,
       since: new Date(m.createdAt).toISOString(),
     }));
