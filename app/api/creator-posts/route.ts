@@ -1,6 +1,5 @@
 import { visibleCharacter } from "@/lib/hidden-characters";
 import { prisma } from "@/lib/db";
-import { getTiktokPreview } from "@/lib/tiktok-oembed";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { CreatorType } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
@@ -55,12 +54,8 @@ export async function GET(req: NextRequest) {
   );
   const userMap = Object.fromEntries(users.map((u) => [u.id, u]));
 
-  const previews = await Promise.all(
-    posts.map((p) => (p.type === "ARTISTE" ? null : getTiktokPreview(p.linkUrl))),
-  );
-
   return NextResponse.json(
-    posts.map((p, i) => {
+    posts.map((p) => {
       const clerkUser = userMap[p.creatorRole.userProfile.clerkUserId];
       return {
         id: p.id,
@@ -69,8 +64,6 @@ export async function GET(req: NextRequest) {
         linkUrl: p.linkUrl,
         platform: p.platform,
         caption: p.caption,
-        thumbnailUrl: previews[i]?.thumbnailUrl ?? null,
-        vertical: previews[i]?.vertical ?? null,
         createdAt: p.createdAt,
         likeCount: p._count.likes,
         likedByMe: likedPostIds.has(p.id),
