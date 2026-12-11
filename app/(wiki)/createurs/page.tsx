@@ -6,7 +6,7 @@ import { ReportButton } from "@/app/_composents/user/ReportButton";
 import { deleteCreatorPost, toggleCreatorPostLike } from "@/app/profil/actions";
 import { cloudinaryUrl } from "@/lib/cloudinary";
 import { anton } from "@/lib/fonts";
-import { videoEmbed, youtubeThumbnail } from "@/lib/media-embed";
+import { tiktokVideoId, videoEmbed, youtubeThumbnail } from "@/lib/media-embed";
 import { cn, matchesSearch, profileHref } from "@/lib/utils";
 import { useUser } from "@clerk/nextjs";
 import { Film, Heart, Play, Trash2, User, X } from "lucide-react";
@@ -22,10 +22,6 @@ type CreatorPost = {
   linkUrl: string | null;
   platform: string | null;
   caption: string | null;
-  /** Miniature TikTok (oEmbed), absente pour les autres plateformes. */
-  thumbnailUrl: string | null;
-  /** Orientation de la vidéo TikTok, si connue. */
-  vertical: boolean | null;
   createdAt: string;
   likeCount: number;
   likedByMe: boolean;
@@ -140,14 +136,8 @@ export default function CreateursPage() {
     });
   }
 
-  const baseEmbed =
+  const viewerEmbed =
     viewer && viewer.type !== "ARTISTE" ? videoEmbed(viewer.linkUrl) : null;
-  // L'oEmbed donne l'orientation réelle : une vidéo paysage publiée sur
-  // TikTok s'affiche alors en 16:9 au lieu de flotter dans un cadre 9:16.
-  const viewerEmbed = baseEmbed && {
-    ...baseEmbed,
-    vertical: viewer?.vertical ?? baseEmbed.vertical,
-  };
 
   function openViewer(post: CreatorPost, trigger: HTMLElement) {
     triggerRef.current = trigger;
@@ -391,6 +381,7 @@ function PostCard({
 }) {
   const style = TYPE_STYLE[post.type];
   const thumb = post.type !== "ARTISTE" ? postThumbnail(post) : null;
+  const tiktok = post.type !== "ARTISTE" && !!tiktokVideoId(post.linkUrl);
   const alt = post.caption ?? `Création de ${post.creator.pseudo}`;
 
   return (
@@ -437,7 +428,7 @@ function PostCard({
           <span
             className={cn(
               "relative block w-full bg-[#22252B]",
-              post.vertical ? "aspect-[3/4]" : "aspect-video",
+              tiktok ? "aspect-[3/4]" : "aspect-video",
             )}
           >
             {thumb ? (
@@ -449,16 +440,20 @@ function PostCard({
                 sizes="400px"
                 className="object-cover"
               />
+            ) : tiktok ? (
+              <TiktokCover url={post.linkUrl} />
             ) : (
               <span className="flex h-full w-full items-center justify-center">
                 <Film className="h-6 w-6 text-[#8AB4FF]" />
               </span>
             )}
-            <span className="absolute inset-0 flex items-center justify-center">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/85 text-[#0E0F12]">
-                <Play className="ml-0.5 h-4 w-4 fill-current" />
+            {!(tiktok && !thumb) && (
+              <span className="absolute inset-0 flex items-center justify-center">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/85 text-[#0E0F12]">
+                  <Play className="ml-0.5 h-4 w-4 fill-current" />
+                </span>
               </span>
-            </span>
+            )}
           </span>
         )}
       </button>
@@ -517,9 +512,43 @@ function PostCard({
   );
 }
 
-/** Miniature d'une vidéo : TikTok (oEmbed) ou YouTube. */
+/** Miniature d'une vidéo (YouTube uniquement : TikTok n'en fournit pas). */
 function postThumbnail(post: CreatorPost): string | null {
-  return post.thumbnailUrl ?? youtubeThumbnail(post.linkUrl);
+  return youtubeThumbnail(post.linkUrl);
+}
+
+/**
+ * Couverture d'un edit TikTok : TikTok ne fournit plus de miniature
+ * (son oEmbed ne renvoie qu'un lecteur), on affiche donc une carte
+ * aux couleurs de la plateforme avec le compte de l'auteur.
+ */
+function TiktokCover({ url }: { url: string | null }) {
+  const handle = url?.match(/tiktok\.com\/(@[\w.-]+)/)?.[1];
+  return (
+    <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-hidden bg-[#0B0B0F]">
+      <span
+        aria-hidden
+        className="absolute -left-1/4 -top-1/4 h-3/4 w-3/4 rounded-full bg-[#25F4EE]/25 blur-3xl"
+      />
+      <span
+        aria-hidden
+        className="absolute -bottom-1/4 -right-1/4 h-3/4 w-3/4 rounded-full bg-[#FE2C55]/25 blur-3xl"
+      />
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        className="relative h-12 w-12 text-white [filter:drop-shadow(-2px_-2px_0_#25F4EE)_drop-shadow(2px_2px_0_#FE2C55)]"
+        fill="currentColor"
+      >
+        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z" />
+      </svg>
+      {handle && (
+        <span className="relative max-w-[85%] truncate text-[13px] font-semibold text-white/80">
+          {handle}
+        </span>
+      )}
+    </span>
+  );
 }
 
 function LikeButton({
