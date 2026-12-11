@@ -1,7 +1,8 @@
 "use client";
 
 import { MentionText } from "@/app/_composents/MentionText";
-import { getNotificationKind, toneStyle } from "@/lib/notification-kinds";
+import { openChat } from "@/app/_composents/chat/open-chat";
+import { CHAT_NOTIFICATION_TYPES, getNotificationKind, toneStyle } from "@/lib/notification-kinds";
 import { cn } from "@/lib/utils";
 import { Bell } from "lucide-react";
 import Link from "next/link";
@@ -87,7 +88,8 @@ export default function NotificationBell() {
   function handleItemClick(item: Item) {
     if (!item.read) markRead([item.id]);
     setOpen(false);
-    router.push("/profil?tab=notifications");
+    if (CHAT_NOTIFICATION_TYPES.has(item.type)) openChat();
+    else router.push("/profil?tab=notifications");
   }
 
   return (

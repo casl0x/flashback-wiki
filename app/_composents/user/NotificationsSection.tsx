@@ -2,7 +2,8 @@
 
 import { MentionText } from "@/app/_composents/MentionText";
 import { anton } from "@/lib/fonts";
-import { getNotificationKind, toneStyle } from "@/lib/notification-kinds";
+import { openChat } from "@/app/_composents/chat/open-chat";
+import { CHAT_NOTIFICATION_TYPES, getNotificationKind, toneStyle } from "@/lib/notification-kinds";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -186,7 +187,10 @@ export function NotificationsSection() {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => !n.read && markOneRead(n.id)}
+                    onClick={() => {
+                      if (!n.read) markOneRead(n.id);
+                      if (CHAT_NOTIFICATION_TYPES.has(n.type)) openChat();
+                    }}
                     className="block w-full text-left"
                   >
                     {content}

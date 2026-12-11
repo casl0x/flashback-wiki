@@ -132,8 +132,8 @@ export default function AnnouncementsManager() {
           ? "Annonce modifiée."
           : target === "user"
             ? sent === 1
-              ? `Message envoyé à ${selectedUsers[0]?.username}.`
-              : `Message envoyé à ${sent} utilisateurs.`
+              ? `Message envoyé à ${selectedUsers[0]?.username}, il peut y répondre (onglet Conversations).`
+              : `Message envoyé à ${sent} utilisateurs, chacun peut y répondre (onglet Conversations).`
             : "Annonce publiée pour tout le monde.",
       );
       setEditingId(null);
