@@ -111,7 +111,7 @@ export function videoEmbed(url: string | null | undefined): VideoEmbed | null {
   if (!url) return null;
   const tiktok = tiktokVideoId(url);
   if (tiktok)
-    return { src: `https://www.tiktok.com/player/v1/${tiktok}?autoplay=1&rel=0&description=1`, vertical: true };
+    return { src: `https://www.tiktok.com/player/v1/${tiktok}?autoplay=1&rel=0&music_info=0&description=0`, vertical: true };
   const yt = youtubeVideoId(url);
   if (yt)
     return { src: `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1`, vertical: safeUrl(url)?.pathname.startsWith("/shorts/") ?? false };
