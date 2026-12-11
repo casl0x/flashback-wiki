@@ -33,7 +33,10 @@ const fetchTiktokPreview = unstable_cache(
       thumbnail_width?: number;
       thumbnail_height?: number;
     };
-    if (!data.thumbnail_url) throw new Error("oEmbed TikTok : pas de miniature");
+    if (!data.thumbnail_url)
+      throw new Error(
+        `oEmbed TikTok : pas de miniature (${JSON.stringify(data).slice(0, 300)})`,
+      );
     const w = data.thumbnail_width ?? 0;
     const h = data.thumbnail_height ?? 0;
     return { thumbnailUrl: data.thumbnail_url, vertical: !(w && h) || h >= w };
