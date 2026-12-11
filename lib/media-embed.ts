@@ -84,6 +84,40 @@ export function youtubeThumbnail(url: string | null | undefined): string | null 
   return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
 }
 
+// ─── Vidéos des créations (edits, best-of) ──────────────────────────────────
+
+const isTiktokHost = (host: string) => host === "tiktok.com" || host.endsWith(".tiktok.com");
+
+/** Lien court TikTok (vm.tiktok.com/…, vt.tiktok.com/…, tiktok.com/t/…) : sans ID de vidéo, à résoudre. */
+export function isTiktokShortUrl(url: string | null | undefined): boolean {
+  const u = url ? safeUrl(url) : null;
+  if (!u) return false;
+  const host = u.hostname.toLowerCase();
+  return host === "vm.tiktok.com" || host === "vt.tiktok.com" || (isTiktokHost(host) && u.pathname.startsWith("/t/"));
+}
+
+/** ID d'une vidéo TikTok depuis un lien complet (tiktok.com/@pseudo/video/123…). */
+export function tiktokVideoId(url: string | null | undefined): string | null {
+  const u = url ? safeUrl(url) : null;
+  if (!u || !isTiktokHost(u.hostname.toLowerCase())) return null;
+  const m = u.pathname.match(/\/(?:video|photo|embed(?:\/v2)?|player\/v1)\/(\d{8,})/);
+  return m?.[1] ?? null;
+}
+
+export type VideoEmbed = { src: string; vertical: boolean };
+
+/** Iframe de lecture d'une création vidéo, ou null si le lien n'est pas intégrable. */
+export function videoEmbed(url: string | null | undefined): VideoEmbed | null {
+  if (!url) return null;
+  const tiktok = tiktokVideoId(url);
+  if (tiktok)
+    return { src: `https://www.tiktok.com/player/v1/${tiktok}?autoplay=1&rel=0&description=1`, vertical: true };
+  const yt = youtubeVideoId(url);
+  if (yt)
+    return { src: `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1`, vertical: safeUrl(url)?.pathname.startsWith("/shorts/") ?? false };
+  return null;
+}
+
 // ─── Source d'une rediffusion (YouTube, Twitch, Kick…) ───────────────────────
 
 export type VideoSource = { label: string; color: string };

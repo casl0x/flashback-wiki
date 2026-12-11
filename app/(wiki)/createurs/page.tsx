@@ -6,7 +6,7 @@ import { ReportButton } from "@/app/_composents/user/ReportButton";
 import { deleteCreatorPost, toggleCreatorPostLike } from "@/app/profil/actions";
 import { cloudinaryUrl } from "@/lib/cloudinary";
 import { anton } from "@/lib/fonts";
-import { youtubeThumbnail } from "@/lib/media-embed";
+import { videoEmbed, youtubeThumbnail } from "@/lib/media-embed";
 import { cn, matchesSearch, profileHref } from "@/lib/utils";
 import { useUser } from "@clerk/nextjs";
 import { Film, Heart, Play, Trash2, User, X } from "lucide-react";
@@ -135,6 +135,9 @@ export default function CreateursPage() {
       setViewer((prev) => (prev ? apply(prev) : prev));
     });
   }
+
+  const viewerEmbed =
+    viewer && viewer.type !== "ARTISTE" ? videoEmbed(viewer.linkUrl) : null;
 
   function openViewer(post: CreatorPost, trigger: HTMLElement) {
     triggerRef.current = trigger;
@@ -270,6 +273,20 @@ export default function CreateursPage() {
                 src={cloudinaryUrl(viewer.imageUrl, "w_1200")}
                 alt={viewer.caption ?? `Création de ${viewer.creator.pseudo}`}
                 className="max-h-[75vh] w-auto rounded-lg object-contain"
+              />
+            ) : viewerEmbed ? (
+              <iframe
+                key={viewerEmbed.src}
+                src={viewerEmbed.src}
+                title={viewer.caption ?? `Création de ${viewer.creator.pseudo}`}
+                allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                allowFullScreen
+                className={cn(
+                  "rounded-lg border-0 bg-black",
+                  viewerEmbed.vertical
+                    ? "mx-auto aspect-[9/16] h-[75vh] max-h-[75vh] w-auto max-w-full"
+                    : "aspect-video w-[min(42rem,calc(100vw-2rem))]",
+                )}
               />
             ) : (
               <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg bg-[#15171B]">
