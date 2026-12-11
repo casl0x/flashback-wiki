@@ -1,5 +1,23 @@
 import { prisma } from "@/lib/db";
 import { ACTEUR_LABEL } from "@/lib/relation-kinds";
+import { unstable_cache } from "next/cache";
+
+// Liens « Autre acteur » de tout le wiki : lus à chaque fiche perso, donc mis en
+// cache (une requête de moins par page à recalculer, invalidé avec « wiki-data »).
+const loadActeurLinks = unstable_cache(
+  () =>
+    prisma.relation.findMany({
+      where: {
+        OR: [
+          { typeRelation: ACTEUR_LABEL },
+          { typeRelationInverse: ACTEUR_LABEL },
+        ],
+      },
+      select: { personnageAId: true, personnageBId: true },
+    }),
+  ["acteur-links"],
+  { revalidate: 300, tags: ["wiki-data"] },
+);
 
 /**
  * Regroupe les fiches reliées par une relation « Autre acteur » (transitif :
@@ -7,15 +25,7 @@ import { ACTEUR_LABEL } from "@/lib/relation-kinds";
  * 2+ fiches, la liste des ids du groupe. Les fiches seules n'y figurent pas.
  */
 export async function loadActeurGroups(): Promise<Map<string, string[]>> {
-  const links = await prisma.relation.findMany({
-    where: {
-      OR: [
-        { typeRelation: ACTEUR_LABEL },
-        { typeRelationInverse: ACTEUR_LABEL },
-      ],
-    },
-    select: { personnageAId: true, personnageBId: true },
-  });
+  const links = await loadActeurLinks();
 
   const parent = new Map<string, string>();
   const find = (x: string): string => {

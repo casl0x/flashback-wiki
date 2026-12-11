@@ -5,6 +5,7 @@ import { toTracks, type MusicTrack } from "@/lib/music";
 import { toPlayerChannel, type PlayerChannel } from "@/lib/utils";
 import { versionRank } from "@/lib/version-rank";
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 
 export type { EtatVie, VersionTag };
 
@@ -196,9 +197,12 @@ async function loadPlayerPageUnsafe(id: string): Promise<PlayerPageData | null> 
   };
 }
 
-export const getPlayerPage = unstable_cache(loadPlayerPage, ["player-page"], {
-  revalidate: 300,
-  tags: ["wiki-data"],
-});
+// `cache` (React) : partagé entre generateMetadata et la page (une seule lecture par requête).
+export const getPlayerPage = cache(
+  unstable_cache(loadPlayerPage, ["player-page"], {
+    revalidate: 300,
+    tags: ["wiki-data"],
+  }),
+);
 
 export { cloudinaryUrl, initials } from "@/lib/cloudinary";
