@@ -22,6 +22,10 @@ type CreatorPost = {
   linkUrl: string | null;
   platform: string | null;
   caption: string | null;
+  /** Miniature TikTok (oEmbed), absente pour les autres plateformes. */
+  thumbnailUrl: string | null;
+  /** Orientation de la vidéo TikTok, si connue. */
+  vertical: boolean | null;
   createdAt: string;
   likeCount: number;
   likedByMe: boolean;
@@ -136,8 +140,14 @@ export default function CreateursPage() {
     });
   }
 
-  const viewerEmbed =
+  const baseEmbed =
     viewer && viewer.type !== "ARTISTE" ? videoEmbed(viewer.linkUrl) : null;
+  // L'oEmbed donne l'orientation réelle : une vidéo paysage publiée sur
+  // TikTok s'affiche alors en 16:9 au lieu de flotter dans un cadre 9:16.
+  const viewerEmbed = baseEmbed && {
+    ...baseEmbed,
+    vertical: viewer?.vertical ?? baseEmbed.vertical,
+  };
 
   function openViewer(post: CreatorPost, trigger: HTMLElement) {
     triggerRef.current = trigger;
@@ -290,9 +300,9 @@ export default function CreateursPage() {
               />
             ) : (
               <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg bg-[#15171B]">
-                {youtubeThumbnail(viewer.linkUrl) ? (
+                {postThumbnail(viewer) ? (
                   <Image
-                    src={youtubeThumbnail(viewer.linkUrl)!}
+                    src={postThumbnail(viewer)!}
                     alt=""
                     fill
                     unoptimized
@@ -380,7 +390,7 @@ function PostCard({
   onToggleLike: (postId: string) => void;
 }) {
   const style = TYPE_STYLE[post.type];
-  const thumb = post.type !== "ARTISTE" ? youtubeThumbnail(post.linkUrl) : null;
+  const thumb = post.type !== "ARTISTE" ? postThumbnail(post) : null;
   const alt = post.caption ?? `Création de ${post.creator.pseudo}`;
 
   return (
@@ -424,7 +434,12 @@ function PostCard({
             className="w-full object-cover transition-transform group-hover:scale-[1.02]"
           />
         ) : (
-          <span className="relative block aspect-video w-full bg-[#22252B]">
+          <span
+            className={cn(
+              "relative block w-full bg-[#22252B]",
+              post.vertical ? "aspect-[3/4]" : "aspect-video",
+            )}
+          >
             {thumb ? (
               <Image
                 src={thumb}
@@ -500,6 +515,11 @@ function PostCard({
       </div>
     </div>
   );
+}
+
+/** Miniature d'une vidéo : TikTok (oEmbed) ou YouTube. */
+function postThumbnail(post: CreatorPost): string | null {
+  return post.thumbnailUrl ?? youtubeThumbnail(post.linkUrl);
 }
 
 function LikeButton({
