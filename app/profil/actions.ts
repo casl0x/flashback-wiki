@@ -4,7 +4,7 @@ import { syncDiscordRoles } from "@/lib/bot-sync";
 import { cleanupReplacedImage } from "@/lib/cloudinary-server";
 import { invalidateProfilesCache, invalidateWikiCache } from "@/lib/actions";
 import { prisma } from "@/lib/db";
-import { detectSoundPlatform } from "@/lib/media-embed";
+import { detectSoundPlatform, isTiktokShortUrl } from "@/lib/media-embed";
 import { notifyFavoriteUpdated } from "@/lib/favorites";
 import { getKickAvatar } from "@/lib/kick";
 import { notifyBadgesEarned } from "@/lib/notifications";
@@ -15,6 +15,28 @@ import { getTwitchAvatar } from "@/lib/twitch";
 import { detectStreamPlatform, extractStreamUsername } from "@/lib/utils";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { CreatorType, Prisma, SocialPlatform } from "@prisma/client";
+
+/**
+ * Les liens courts TikTok (vm.tiktok.com/…) ne contiennent pas l'ID de la
+ * vidéo, indispensable pour l'intégrer : on suit la redirection pour
+ * enregistrer le lien complet. En cas d'échec, le lien d'origine est gardé.
+ */
+async function resolveTiktokShortUrl(url: string): Promise<string> {
+  if (!isTiktokShortUrl(url)) return url;
+  try {
+    const res = await fetch(url, {
+      redirect: "follow",
+      signal: AbortSignal.timeout(5000),
+    });
+    await res.body?.cancel();
+    const final = new URL(res.url);
+    return /\/video\/\d+/.test(final.pathname)
+      ? `${final.origin}${final.pathname}`
+      : url;
+  } catch {
+    return url;
+  }
+}
 
 export async function createCreatorPost(data: {
   type: CreatorType;
@@ -54,6 +76,8 @@ export async function createCreatorPost(data: {
   });
 
   const characterIds = [...new Set(data.characterIds ?? [])];
+  const rawLinkUrl = data.linkUrl?.trim();
+  const linkUrl = rawLinkUrl ? await resolveTiktokShortUrl(rawLinkUrl) : null;
 
   await prisma.creatorPost.create({
     data: {
@@ -61,7 +85,7 @@ export async function createCreatorPost(data: {
       type: data.type,
       status: "approved",
       imageUrl: data.imageUrl,
-      linkUrl: data.linkUrl?.trim() || null,
+      linkUrl,
       platform: data.type === "BESTOF" ? "YOUTUBE" : data.platform,
       caption: data.caption?.trim() || null,
       characters: characterIds.length
