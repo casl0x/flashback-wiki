@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import {
   GROUPE_JURIDICTIONS,
+  CATEGORIE_TYPES,
   GROUPE_JURIDICTION_LABEL,
   GROUPE_STATUTS,
   GROUPE_STATUT_LABEL,
@@ -125,7 +126,7 @@ export default function GroupeFilterBar({
   // Les sous-filtres dépendent du type choisi : statut pour les groupes, catégories pour les autres.
   const categoriesOfType = categories.filter((c) => c.type === typeFilter);
   const showCategories =
-    typeFilter === "ENTREPRISE" || typeFilter === "SERVICE_PUBLIC";
+    typeFilter !== "all" && CATEGORIE_TYPES.includes(typeFilter);
   const activeVersion = versions.find((v) => v.id === versionFilter);
   const catLabel =
     catFilter === NO_CATEGORIE

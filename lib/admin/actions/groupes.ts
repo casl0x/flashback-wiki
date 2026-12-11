@@ -302,7 +302,7 @@ export async function mergeGroupe(sourceId: string, targetId: string): Promise<A
   }
 }
 
-// ─── Catégories de l'annuaire (entreprises / services publics) ───────────────
+// ─── Catégories de l'annuaire (entreprises / services publics / associations) ───────────────
 
 export type CategorieInput = { id: string | null; nom: string };
 

@@ -14,6 +14,9 @@ export default function DiscordResyncButton() {
     setMsg(null);
     let cursor: string | null = null;
     let total = 0;
+    let sent = 0;
+    let errors = 0;
+    const noDiscord: string[] = [];
     try {
       for (;;) {
         const r = await resyncDiscordBatch(cursor);
@@ -22,6 +25,9 @@ export default function DiscordResyncButton() {
           return;
         }
         total += r.data.processed;
+        sent += r.data.sent;
+        errors += r.data.errors;
+        noDiscord.push(...r.data.noDiscord);
         setMsg({ tone: "ok", text: `${total} membre(s) envoyé(s) au bot…` });
         if (r.data.done || !r.data.next) break;
         cursor = r.data.next;
@@ -34,7 +40,12 @@ export default function DiscordResyncButton() {
       }
       setMsg({
         tone: "ok",
-        text: `Terminé : ${total} membre(s) et ${org.data.processed} membre(s) de l'organisation envoyé(s). Le détail est dans le journal de /admin/bot.`,
+        text:
+          `Terminé : ${total} membre(s) examiné(s), ${sent} envoyé(s) au bot, ` +
+          `${noDiscord.length} sans Discord relié, ${errors} erreur(s) ; ` +
+          `${org.data.processed} membre(s) de l'organisation envoyé(s). ` +
+          `Le détail par serveur est dans le journal de /admin/bot.` +
+          (noDiscord.length ? ` Sans Discord relié : ${noDiscord.join(", ")}.` : ""),
       });
     } finally {
       setRunning(false);

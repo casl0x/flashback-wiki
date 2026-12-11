@@ -18,14 +18,14 @@ export default async function AdminCategories() {
     _count: { _all: true },
   });
   const effectif = new Map(parStatut.map((s) => [s.statut, s._count._all]));
-  const rows = (type: "ENTREPRISE" | "SERVICE_PUBLIC") =>
+  const rows = (type: "ENTREPRISE" | "SERVICE_PUBLIC" | "ASSOCIATION") =>
     categories
       .filter((c) => c.type === type)
       .map((c) => ({ key: c.id, id: c.id, nom: c.nom, groupes: c._count.groupes }));
 
   return (
     <>
-      <StructureTabs active="/admin/categories" meta="Classement des entreprises, des services publics et des groupes." />
+      <StructureTabs active="/admin/categories" meta="Classement des entreprises, des services publics, des associations et des groupes." />
       <div className="flex flex-wrap items-start gap-5">
         <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-3">
           <Panel
@@ -65,6 +65,11 @@ export default async function AdminCategories() {
           type="SERVICE_PUBLIC"
           title="Services publics"
           initial={rows("SERVICE_PUBLIC")}
+        />
+        <CategoriesManager
+          type="ASSOCIATION"
+          title="Associations"
+          initial={rows("ASSOCIATION")}
         />
       </div>
     </>

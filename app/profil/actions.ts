@@ -4,15 +4,39 @@ import { syncDiscordRoles } from "@/lib/bot-sync";
 import { cleanupReplacedImage } from "@/lib/cloudinary-server";
 import { invalidateProfilesCache, invalidateWikiCache } from "@/lib/actions";
 import { prisma } from "@/lib/db";
-import { detectSoundPlatform } from "@/lib/media-embed";
+import { detectSoundPlatform, isTiktokShortUrl } from "@/lib/media-embed";
 import { notifyFavoriteUpdated } from "@/lib/favorites";
 import { getKickAvatar } from "@/lib/kick";
 import { notifyBadgesEarned } from "@/lib/notifications";
 import { HEX_COLOR_RE } from "@/lib/profile-banner";
+import { normalizePseudo } from "@/lib/pseudo-rules";
+import { isPseudoTaken } from "@/lib/public-profile";
 import { getTwitchAvatar } from "@/lib/twitch";
 import { detectStreamPlatform, extractStreamUsername } from "@/lib/utils";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { CreatorType, Prisma, SocialPlatform } from "@prisma/client";
+
+/**
+ * Les liens courts TikTok (vm.tiktok.com/…) ne contiennent pas l'ID de la
+ * vidéo, indispensable pour l'intégrer : on suit la redirection pour
+ * enregistrer le lien complet. En cas d'échec, le lien d'origine est gardé.
+ */
+async function resolveTiktokShortUrl(url: string): Promise<string> {
+  if (!isTiktokShortUrl(url)) return url;
+  try {
+    const res = await fetch(url, {
+      redirect: "follow",
+      signal: AbortSignal.timeout(5000),
+    });
+    await res.body?.cancel();
+    const final = new URL(res.url);
+    return /\/video\/\d+/.test(final.pathname)
+      ? `${final.origin}${final.pathname}`
+      : url;
+  } catch {
+    return url;
+  }
+}
 
 export async function createCreatorPost(data: {
   type: CreatorType;
@@ -52,6 +76,8 @@ export async function createCreatorPost(data: {
   });
 
   const characterIds = [...new Set(data.characterIds ?? [])];
+  const rawLinkUrl = data.linkUrl?.trim();
+  const linkUrl = rawLinkUrl ? await resolveTiktokShortUrl(rawLinkUrl) : null;
 
   await prisma.creatorPost.create({
     data: {
@@ -59,7 +85,7 @@ export async function createCreatorPost(data: {
       type: data.type,
       status: "approved",
       imageUrl: data.imageUrl,
-      linkUrl: data.linkUrl?.trim() || null,
+      linkUrl,
       platform: data.type === "BESTOF" ? "YOUTUBE" : data.platform,
       caption: data.caption?.trim() || null,
       characters: characterIds.length
@@ -307,6 +333,40 @@ export async function deleteCreatorPost(id: string) {
   await prisma.creatorPost.delete({ where: { id } });
   await cleanupReplacedImage(post.imageUrl, null);
   await invalidateProfilesCache();
+}
+
+/**
+ * Change le pseudo du profil wiki : c'est lui qui est affiché partout sur le site
+ * (et dans les annonces Discord), et qui sert d'adresse au profil public.
+ */
+export async function updatePseudo(raw: string): Promise<{ pseudo?: string; error?: string }> {
+  const { userId } = await auth();
+  if (!userId) return { error: "Non authentifié" };
+
+  const checked = normalizePseudo(raw);
+  if (checked.error !== undefined) return { error: checked.error };
+  const pseudo = checked.pseudo;
+  if (await isPseudoTaken(pseudo, userId)) {
+    return { error: "Ce pseudo est déjà pris, choisis-en un autre." };
+  }
+
+  try {
+    await prisma.userProfile.upsert({
+      where: { clerkUserId: userId },
+      create: { clerkUserId: userId, pseudo },
+      update: { pseudo },
+    });
+  } catch (e) {
+    // Course avec un autre compte qui vient de prendre le même pseudo.
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      return { error: "Ce pseudo est déjà pris, choisis-en un autre." };
+    }
+    throw e;
+  }
+
+  await invalidateProfilesCache();
+  await invalidateWikiCache();
+  return { pseudo };
 }
 
 /** Bio et réglages de visibilité du profil public. */

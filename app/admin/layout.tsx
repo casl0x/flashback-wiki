@@ -4,6 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import AdminCommandPalette from "../_composents/admin/AdminCommandPalette";
+import AdminLiveRefresh from "../_composents/admin/AdminLiveRefresh";
 import AdminSidebar from "../_composents/admin/AdminSidebar";
 import AdminTopbar from "../_composents/admin/AdminTopbar";
 
@@ -32,6 +33,7 @@ export default async function AdminLayout({
         </main>
       </div>
       <AdminCommandPalette level={admin?.level ?? null} />
+      <AdminLiveRefresh />
     </div>
   );
 }

@@ -100,6 +100,7 @@ model UserProfile {
   pointEntries  PointEntry[]
   favorites     Favorite[]
   customBadges  CustomBadgeAssignment[]
+  conversation  Conversation?
 
   // Fiche joueur liée à ce compte (validée par un admin)
   playerId           String?             @unique @map("player_id")
@@ -197,6 +198,39 @@ model Notification {
   userProfile   UserProfile @relation(fields: [userProfileId], references: [id], onDelete: Cascade)
 
   @@map("notifications")
+}
+
+// Conversation privée équipe ↔ membre, ouverte par un message privé de l'admin
+// (Annonces > Un utilisateur). Une seule par membre : un nouveau message de l'admin
+// s'ajoute au fil ouvert. Fermer la conversation la supprime, messages compris.
+model Conversation {
+  id            String      @id @default(cuid())
+  userProfileId String      @unique
+  userProfile   UserProfile @relation(fields: [userProfileId], references: [id], onDelete: Cascade)
+  // Dernière lecture côté membre / côté équipe, pour les compteurs de non-lus.
+  userReadAt    DateTime?
+  adminReadAt   DateTime?
+  lastMessageAt DateTime    @default(now())
+  createdAt     DateTime    @default(now())
+
+  messages ConversationMessage[]
+
+  @@index([lastMessageAt])
+  @@map("conversations")
+}
+
+model ConversationMessage {
+  id             String       @id @default(cuid())
+  fromAdmin      Boolean
+  // Admin qui a écrit le message (null pour le membre).
+  authorClerkId  String?
+  text           String
+  createdAt      DateTime     @default(now())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("conversation_messages")
 }
 
 model Announcement {
@@ -416,7 +450,7 @@ model Groupe {
   // Vide = on n'affiche que la valeur.
   matriculeLabel String? @default("matricule") @map("matricule_label")
 
-  // Catégorie dans l'annuaire (entreprises / services publics) ; une seule par groupe.
+  // Catégorie dans l'annuaire (entreprises / services publics / associations) ; une seule par groupe.
   categorieId String?          @map("categorie_id")
   categorie   GroupeCategorie? @relation(fields: [categorieId], references: [id], onDelete: SetNull)
 
@@ -458,7 +492,7 @@ model GroupeVersion {
 }
 
 // Catégories de l'annuaire (ex. Automobile, Restauration), gérées dans l'admin.
-// `type` indique à quel annuaire elle appartient (ENTREPRISE ou SERVICE_PUBLIC).
+// `type` indique à quel annuaire elle appartient (ENTREPRISE, SERVICE_PUBLIC ou ASSOCIATION).
 model GroupeCategorie {
   id    String     @id @default(cuid())
   nom   String

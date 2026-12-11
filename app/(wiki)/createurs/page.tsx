@@ -6,7 +6,7 @@ import { ReportButton } from "@/app/_composents/user/ReportButton";
 import { deleteCreatorPost, toggleCreatorPostLike } from "@/app/profil/actions";
 import { cloudinaryUrl } from "@/lib/cloudinary";
 import { anton } from "@/lib/fonts";
-import { youtubeThumbnail } from "@/lib/media-embed";
+import { tiktokVideoId, videoEmbed, youtubeThumbnail } from "@/lib/media-embed";
 import { cn, matchesSearch, profileHref } from "@/lib/utils";
 import { useUser } from "@clerk/nextjs";
 import { Film, Heart, Play, Trash2, User, X } from "lucide-react";
@@ -49,10 +49,14 @@ const TYPE_STYLE = {
   BESTOF: { label: "Best-of", color: "#FF6B6B" },
 } as const;
 
+// Les best-of ne sont plus proposés sur cette page : seuls les fan arts
+// et les edits y sont affichés et publiés.
+const SHOWN_TYPES = ["ARTISTE", "EDITEUR"] as const;
+
 const TABS = [
+  { key: "TOUS" as const, label: "Tous" },
   { key: "ARTISTE" as const, label: "Fan arts" },
   { key: "EDITEUR" as const, label: "Edits" },
-  { key: "BESTOF" as const, label: "Best-of" },
 ];
 
 type Tab = (typeof TABS)[number]["key"];
@@ -65,7 +69,7 @@ export default function CreateursPage() {
   const pathname = usePathname();
   const [data, setData] = useState<CreatorPost[]>([]);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<Tab>("ARTISTE");
+  const [tab, setTab] = useState<Tab>("TOUS");
   const [viewer, setViewer] = useState<CreatorPost | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -98,8 +102,12 @@ export default function CreateursPage() {
     load();
   }, [load]);
 
-  const filtered = data.filter((p) => {
-    const matchTab = p.type === tab;
+  const shown = data.filter((p) =>
+    (SHOWN_TYPES as readonly string[]).includes(p.type),
+  );
+
+  const filtered = shown.filter((p) => {
+    const matchTab = tab === "TOUS" || p.type === tab;
     const matchSearch =
       matchesSearch(p.creator.pseudo, query) ||
       matchesSearch(p.caption, query) ||
@@ -136,6 +144,9 @@ export default function CreateursPage() {
     });
   }
 
+  const viewerEmbed =
+    viewer && viewer.type !== "ARTISTE" ? videoEmbed(viewer.linkUrl) : null;
+
   function openViewer(post: CreatorPost, trigger: HTMLElement) {
     triggerRef.current = trigger;
     setViewer(post);
@@ -161,6 +172,7 @@ export default function CreateursPage() {
           </div>
           <div className="flex flex-none items-center gap-4">
             <PublishCreatorPostButton
+              allowedTypes={[...SHOWN_TYPES]}
               onPublished={load}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-[#2F6FEB] px-4 text-[14px] font-bold text-white hover:bg-[#2F6FEB]/90 transition-colors"
             />
@@ -175,7 +187,10 @@ export default function CreateursPage() {
           className="flex flex-wrap gap-2"
         >
           {TABS.map((t) => {
-            const count = data.filter((p) => p.type === t.key).length;
+            const count =
+              t.key === "TOUS"
+                ? shown.length
+                : shown.filter((p) => p.type === t.key).length;
             const on = tab === t.key;
             return (
               <button
@@ -190,11 +205,13 @@ export default function CreateursPage() {
                     : "border-[#3A3E47] text-[#C4C7CF] hover:border-[#6E7380]",
                 )}
               >
-                <span
-                  aria-hidden
-                  className="h-2 w-2 flex-none rounded-full"
-                  style={{ background: TYPE_STYLE[t.key].color }}
-                />
+                {t.key !== "TOUS" && (
+                  <span
+                    aria-hidden
+                    className="h-2 w-2 flex-none rounded-full"
+                    style={{ background: TYPE_STYLE[t.key].color }}
+                  />
+                )}
                 {t.label}
                 <span
                   className={cn(
@@ -271,11 +288,25 @@ export default function CreateursPage() {
                 alt={viewer.caption ?? `Création de ${viewer.creator.pseudo}`}
                 className="max-h-[75vh] w-auto rounded-lg object-contain"
               />
+            ) : viewerEmbed ? (
+              <iframe
+                key={viewerEmbed.src}
+                src={viewerEmbed.src}
+                title={viewer.caption ?? `Création de ${viewer.creator.pseudo}`}
+                allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                allowFullScreen
+                className={cn(
+                  "rounded-lg border-0 bg-black",
+                  viewerEmbed.vertical
+                    ? "mx-auto aspect-[9/16] h-[75vh] max-h-[75vh] w-auto max-w-full"
+                    : "aspect-video w-[min(42rem,calc(100vw-2rem))]",
+                )}
+              />
             ) : (
               <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg bg-[#15171B]">
-                {youtubeThumbnail(viewer.linkUrl) ? (
+                {postThumbnail(viewer) ? (
                   <Image
-                    src={youtubeThumbnail(viewer.linkUrl)!}
+                    src={postThumbnail(viewer)!}
                     alt=""
                     fill
                     unoptimized
@@ -363,7 +394,8 @@ function PostCard({
   onToggleLike: (postId: string) => void;
 }) {
   const style = TYPE_STYLE[post.type];
-  const thumb = post.type !== "ARTISTE" ? youtubeThumbnail(post.linkUrl) : null;
+  const thumb = post.type !== "ARTISTE" ? postThumbnail(post) : null;
+  const tiktok = post.type !== "ARTISTE" && !!tiktokVideoId(post.linkUrl);
   const alt = post.caption ?? `Création de ${post.creator.pseudo}`;
 
   return (
@@ -417,16 +449,20 @@ function PostCard({
                 sizes="400px"
                 className="object-cover"
               />
+            ) : tiktok ? (
+              <TiktokCover url={post.linkUrl} />
             ) : (
               <span className="flex h-full w-full items-center justify-center">
                 <Film className="h-6 w-6 text-[#8AB4FF]" />
               </span>
             )}
-            <span className="absolute inset-0 flex items-center justify-center">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/85 text-[#0E0F12]">
-                <Play className="ml-0.5 h-4 w-4 fill-current" />
+            {!(tiktok && !thumb) && (
+              <span className="absolute inset-0 flex items-center justify-center">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/85 text-[#0E0F12]">
+                  <Play className="ml-0.5 h-4 w-4 fill-current" />
+                </span>
               </span>
-            </span>
+            )}
           </span>
         )}
       </button>
@@ -482,6 +518,45 @@ function PostCard({
         </div>
       </div>
     </div>
+  );
+}
+
+/** Miniature d'une vidéo (YouTube uniquement : TikTok n'en fournit pas). */
+function postThumbnail(post: CreatorPost): string | null {
+  return youtubeThumbnail(post.linkUrl);
+}
+
+/**
+ * Couverture d'un edit TikTok : TikTok ne fournit plus de miniature
+ * (son oEmbed ne renvoie qu'un lecteur), on affiche donc une carte
+ * aux couleurs de la plateforme avec le compte de l'auteur.
+ */
+function TiktokCover({ url }: { url: string | null }) {
+  const handle = url?.match(/tiktok\.com\/(@[\w.-]+)/)?.[1];
+  return (
+    <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 overflow-hidden bg-[#0B0B0F]">
+      <span
+        aria-hidden
+        className="absolute -left-1/4 -top-1/4 h-3/4 w-3/4 rounded-full bg-[#25F4EE]/25 blur-3xl"
+      />
+      <span
+        aria-hidden
+        className="absolute -bottom-1/4 -right-1/4 h-3/4 w-3/4 rounded-full bg-[#FE2C55]/25 blur-3xl"
+      />
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        className="relative h-8 w-8 text-white [filter:drop-shadow(-2px_-2px_0_#25F4EE)_drop-shadow(2px_2px_0_#FE2C55)]"
+        fill="currentColor"
+      >
+        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z" />
+      </svg>
+      {handle && (
+        <span className="relative max-w-[85%] truncate text-[12px] font-semibold text-white/80">
+          {handle}
+        </span>
+      )}
+    </span>
   );
 }
 

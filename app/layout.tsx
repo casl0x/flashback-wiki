@@ -1,4 +1,5 @@
 import { ToastProvider } from "@/app/_composents/toast/ToastProvider";
+import { ChatWidget } from "@/app/_composents/chat/ChatWidget";
 import { AnnouncementModal } from "@/app/_composents/user/AnnouncementModal";
 import { NotificationWatcher } from "@/app/_composents/user/NotificationWatcher";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -71,6 +72,7 @@ export default async function RootLayout({
 
             <NotificationWatcher />
             <AnnouncementModal />
+            <ChatWidget />
             <AutoRefresh />
             <Analytics />
           </ToastProvider>

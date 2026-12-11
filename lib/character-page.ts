@@ -7,6 +7,7 @@ import { ACTEUR_LABEL, relationKind, type RelationKind } from "@/lib/relation-ki
 import { toPlayerChannel, type PlayerChannel } from "@/lib/utils";
 import { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 
 // ─── Données de la fiche personnage (refonte) ────────────────────────────────
 // Tout est mis à plat ici pour que les composants n'aient qu'à afficher.
@@ -428,9 +429,13 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
   };
 }
 
-export const getCharacterPage = unstable_cache(loadCharacterPage, ["character-page"], {
-  revalidate: 300,
-  tags: ["wiki-data"],
-});
+// `cache` (React) : generateMetadata et la page appellent tous deux getCharacterPage ;
+// sans lui, une fiche absente du cache est chargée deux fois en parallèle.
+export const getCharacterPage = cache(
+  unstable_cache(loadCharacterPage, ["character-page"], {
+    revalidate: 300,
+    tags: ["wiki-data"],
+  }),
+);
 
 export { cloudinaryUrl, initials } from "@/lib/cloudinary";

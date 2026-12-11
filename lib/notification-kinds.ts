@@ -101,10 +101,11 @@ export const NOTIFICATION_KINDS: Record<string, NotificationKind> = {
     label: "Nouveau badge",
     href: "/profil",
   },
+  // Message privé de l'équipe : ouvre le chat (ChatWidget) au lieu d'un lien.
   admin_message: {
     icon: Mail,
     tone: "info",
-    label: "Message",
+    label: "Message privé",
     href: null,
   },
   announcement: {
@@ -121,6 +122,9 @@ const DEFAULT_KIND: NotificationKind = {
   label: "Notification",
   href: null,
 };
+
+/** Types de notification qui ouvrent le chat avec l'équipe quand on clique dessus. */
+export const CHAT_NOTIFICATION_TYPES = new Set(["admin_message"]);
 
 export function getNotificationKind(type: string): NotificationKind {
   return NOTIFICATION_KINDS[type] ?? DEFAULT_KIND;

@@ -3,6 +3,7 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { MOD_TABS } from "@/lib/admin/moderation";
 import { prisma } from "@/lib/db";
+import { clerkName, profilePseudoOf } from "@/lib/display-name";
 import { currentUser } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { failure, type ActionResult } from "./shared";
@@ -15,7 +16,7 @@ export async function claimModerationItem(tab: string, itemId: string): Promise<
     const userId = await requireAdmin("moderation");
     if (!validTab(tab)) return { ok: false, error: "Onglet inconnu." };
     const user = await currentUser();
-    const name = user?.username ?? user?.firstName ?? "Admin";
+    const name = (await profilePseudoOf(userId)) ?? (user && clerkName(user)) ?? "Admin";
     await prisma.moderationClaim.upsert({
       where: { tab_itemId: { tab, itemId } },
       create: { tab, itemId, adminUserId: userId, adminName: name },
