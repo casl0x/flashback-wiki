@@ -19,7 +19,7 @@ import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment } from "react";
+import { Fragment, cache } from "react";
 import MembersView from "./MembersView";
 import { notFound, permanentRedirect } from "next/navigation";
 
@@ -34,7 +34,8 @@ const onePerCharacter = <T extends { characterId: string }>(list: T[]): T[] => {
   return list.filter((m) => !seen.has(m.characterId) && !!seen.add(m.characterId));
 };
 
-export const loadGroupe = unstable_cache(
+// `cache` (React) : partagé entre generateMetadata et la page (une seule lecture par requête).
+export const loadGroupe = cache(unstable_cache(
   async (slug: string) =>
     prisma.groupe.findUnique({
       where: { slug },
@@ -68,7 +69,7 @@ export const loadGroupe = unstable_cache(
     }),
   ["groupe-page-v2"],
   { revalidate: 300, tags: ["wiki-data"] },
-);
+));
 
 // Fiches par version (description, dissous, raison). Séparées de `loadGroupe` : tant que la migration
 // n'est pas appliquée la table n'existe pas, et la page du groupe doit continuer à s'afficher.

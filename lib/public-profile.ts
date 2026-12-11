@@ -13,6 +13,7 @@ import { versionRank } from "@/lib/version-rank";
 import { createClerkClient } from "@clerk/nextjs/server";
 import { CreatorType, SocialPlatform } from "@prisma/client";
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 
 // ─── Profils publics (/profil/[pseudo]) ──────────────────────────────────────
 // Tout utilisateur ayant un pseudo a un profil public, sauf s'il l'a masqué.
@@ -174,13 +175,12 @@ async function loadPublicProfile(
   };
 }
 
-export const getPublicProfile = unstable_cache(
-  loadPublicProfile,
-  ["public-profile"],
-  {
+// `cache` (React) : partagé entre generateMetadata et la page (une seule lecture par requête).
+export const getPublicProfile = cache(
+  unstable_cache(loadPublicProfile, ["public-profile"], {
     revalidate: 300,
     tags: ["profiles"],
-  },
+  }),
 );
 
 // ─── Contributeurs d'une fiche personnage ────────────────────────────────────

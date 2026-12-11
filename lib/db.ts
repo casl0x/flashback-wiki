@@ -2,7 +2,29 @@ import { PrismaClient } from "@prisma/client";
 
 const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
 
-export const prisma = globalForPrisma.prisma ?? new PrismaClient();
+/**
+ * Pool de connexions par instance. Par défaut Prisma ouvre `num_cpus * 2 + 1`
+ * connexions (5 sur Vercel) et abandonne après 10 s d'attente (P2024). Avec
+ * Fluid Compute, une instance sert beaucoup de requêtes en parallèle : quand le
+ * cache est vidé (revalidateTag("wiki-data")), toutes les pages se recalculent
+ * en même temps et se battent pour ces 5 connexions. Le pooler Neon (PgBouncer)
+ * accepte bien plus de clients : on élargit le pool, sauf si l'URL fixe déjà
+ * ces paramètres.
+ */
+function datasourceUrl(): string | undefined {
+  const raw = process.env.DATABASE_URL;
+  if (!raw) return undefined;
+  try {
+    const url = new URL(raw);
+    if (!url.searchParams.has("connection_limit")) url.searchParams.set("connection_limit", "10");
+    if (!url.searchParams.has("pool_timeout")) url.searchParams.set("pool_timeout", "20");
+    return url.toString();
+  } catch {
+    return raw;
+  }
+}
+
+export const prisma = globalForPrisma.prisma ?? new PrismaClient({ datasourceUrl: datasourceUrl() });
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 
@@ -18,11 +40,27 @@ export async function withDbRetry<T>(label: string, fn: () => Promise<T>): Promi
     try {
       return await fn();
     } catch (error) {
-      console.error(`${label} (retry dans ${delay} ms)`, error);
+      // Un retry n'est pas (encore) une erreur : simple avertissement d'une ligne,
+      // pour ne pas remplir les logs d'erreurs Vercel de pages qui finissent par s'afficher.
+      console.warn(`${label} : ${errorCode(error)}, retry dans ${delay} ms`);
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
-  return await fn();
+  try {
+    return await fn();
+  } catch (error) {
+    console.error(`${label} : échec après ${delays.length} retries`, error);
+    throw error;
+  }
+}
+
+function errorCode(error: unknown): string {
+  if (error && typeof error === "object") {
+    const e = error as { code?: unknown; name?: unknown };
+    if (typeof e.code === "string") return e.code;
+    if (typeof e.name === "string") return e.name;
+  }
+  return "erreur inconnue";
 }
 
 // ─── Player ──────────────────────────────────────────────────────────────────
