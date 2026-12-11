@@ -105,7 +105,7 @@ export const NOTIFICATION_KINDS: Record<string, NotificationKind> = {
   admin_message: {
     icon: Mail,
     tone: "info",
-    label: "Message de l'équipe",
+    label: "Message privé",
     href: null,
   },
   announcement: {
