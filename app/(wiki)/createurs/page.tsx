@@ -439,12 +439,7 @@ function PostCard({
             className="w-full object-cover transition-transform group-hover:scale-[1.02]"
           />
         ) : (
-          <span
-            className={cn(
-              "relative block w-full bg-[#22252B]",
-              tiktok ? "aspect-[3/4]" : "aspect-video",
-            )}
-          >
+          <span className="relative block aspect-video w-full bg-[#22252B]">
             {thumb ? (
               <Image
                 src={thumb}
@@ -539,7 +534,7 @@ function postThumbnail(post: CreatorPost): string | null {
 function TiktokCover({ url }: { url: string | null }) {
   const handle = url?.match(/tiktok\.com\/(@[\w.-]+)/)?.[1];
   return (
-    <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-hidden bg-[#0B0B0F]">
+    <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 overflow-hidden bg-[#0B0B0F]">
       <span
         aria-hidden
         className="absolute -left-1/4 -top-1/4 h-3/4 w-3/4 rounded-full bg-[#25F4EE]/25 blur-3xl"
@@ -551,13 +546,13 @@ function TiktokCover({ url }: { url: string | null }) {
       <svg
         aria-hidden
         viewBox="0 0 24 24"
-        className="relative h-12 w-12 text-white [filter:drop-shadow(-2px_-2px_0_#25F4EE)_drop-shadow(2px_2px_0_#FE2C55)]"
+        className="relative h-8 w-8 text-white [filter:drop-shadow(-2px_-2px_0_#25F4EE)_drop-shadow(2px_2px_0_#FE2C55)]"
         fill="currentColor"
       >
         <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z" />
       </svg>
       {handle && (
-        <span className="relative max-w-[85%] truncate text-[13px] font-semibold text-white/80">
+        <span className="relative max-w-[85%] truncate text-[12px] font-semibold text-white/80">
           {handle}
         </span>
       )}
