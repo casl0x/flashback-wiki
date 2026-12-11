@@ -49,10 +49,14 @@ const TYPE_STYLE = {
   BESTOF: { label: "Best-of", color: "#FF6B6B" },
 } as const;
 
+// Les best-of ne sont plus proposés sur cette page : seuls les fan arts
+// et les edits y sont affichés et publiés.
+const SHOWN_TYPES = ["ARTISTE", "EDITEUR"] as const;
+
 const TABS = [
+  { key: "TOUS" as const, label: "Tous" },
   { key: "ARTISTE" as const, label: "Fan arts" },
   { key: "EDITEUR" as const, label: "Edits" },
-  { key: "BESTOF" as const, label: "Best-of" },
 ];
 
 type Tab = (typeof TABS)[number]["key"];
@@ -65,7 +69,7 @@ export default function CreateursPage() {
   const pathname = usePathname();
   const [data, setData] = useState<CreatorPost[]>([]);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<Tab>("ARTISTE");
+  const [tab, setTab] = useState<Tab>("TOUS");
   const [viewer, setViewer] = useState<CreatorPost | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -98,8 +102,12 @@ export default function CreateursPage() {
     load();
   }, [load]);
 
-  const filtered = data.filter((p) => {
-    const matchTab = p.type === tab;
+  const shown = data.filter((p) =>
+    (SHOWN_TYPES as readonly string[]).includes(p.type),
+  );
+
+  const filtered = shown.filter((p) => {
+    const matchTab = tab === "TOUS" || p.type === tab;
     const matchSearch =
       matchesSearch(p.creator.pseudo, query) ||
       matchesSearch(p.caption, query) ||
@@ -164,6 +172,7 @@ export default function CreateursPage() {
           </div>
           <div className="flex flex-none items-center gap-4">
             <PublishCreatorPostButton
+              allowedTypes={[...SHOWN_TYPES]}
               onPublished={load}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-[#2F6FEB] px-4 text-[14px] font-bold text-white hover:bg-[#2F6FEB]/90 transition-colors"
             />
@@ -178,7 +187,10 @@ export default function CreateursPage() {
           className="flex flex-wrap gap-2"
         >
           {TABS.map((t) => {
-            const count = data.filter((p) => p.type === t.key).length;
+            const count =
+              t.key === "TOUS"
+                ? shown.length
+                : shown.filter((p) => p.type === t.key).length;
             const on = tab === t.key;
             return (
               <button
@@ -193,11 +205,13 @@ export default function CreateursPage() {
                     : "border-[#3A3E47] text-[#C4C7CF] hover:border-[#6E7380]",
                 )}
               >
-                <span
-                  aria-hidden
-                  className="h-2 w-2 flex-none rounded-full"
-                  style={{ background: TYPE_STYLE[t.key].color }}
-                />
+                {t.key !== "TOUS" && (
+                  <span
+                    aria-hidden
+                    className="h-2 w-2 flex-none rounded-full"
+                    style={{ background: TYPE_STYLE[t.key].color }}
+                  />
+                )}
                 {t.label}
                 <span
                   className={cn(
