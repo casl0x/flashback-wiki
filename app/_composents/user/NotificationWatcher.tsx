@@ -1,7 +1,8 @@
 "use client";
 
 import { useToast } from "@/app/_composents/toast/ToastProvider";
-import { getNotificationKind } from "@/lib/notification-kinds";
+import { openChat } from "@/app/_composents/chat/open-chat";
+import { CHAT_NOTIFICATION_TYPES, getNotificationKind } from "@/lib/notification-kinds";
 import { useUser } from "@clerk/nextjs";
 import { useEffect } from "react";
 
@@ -59,9 +60,11 @@ export function NotificationWatcher() {
               tone: kind.tone,
               title: kind.label,
               text: item.message,
-              action: kind.href
-                ? { label: "Voir", href: kind.href }
-                : undefined,
+              action: CHAT_NOTIFICATION_TYPES.has(item.type)
+                ? { label: "Répondre", onClick: openChat }
+                : kind.href
+                  ? { label: "Voir", href: kind.href }
+                  : undefined,
             });
             shown.add(item.id);
           }
