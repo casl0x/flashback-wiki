@@ -235,6 +235,10 @@ const RELATION_LABELS = [
   "Sœur",
   "Fils",
   "Fille",
+  "Oncle",
+  "Tante",
+  "Neveu",
+  "Nièce",
   "Cousin",
   "Cousine",
 ];
