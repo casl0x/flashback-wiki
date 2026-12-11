@@ -11,7 +11,7 @@ async function ownConversation() {
     where: { userProfile: { clerkUserId: userId } },
     select: { id: true },
   });
-  if (!c) throw new Error("Cette conversation a été fermée par l'équipe.");
+  if (!c) throw new Error("Cette conversation a été fermée.");
   return c.id;
 }
 

@@ -83,12 +83,12 @@ export function ChatWidget() {
       {open && (
         <div
           role="dialog"
-          aria-label="Messages de l'équipe"
+          aria-label="Messages"
           className="flex h-[min(480px,calc(100dvh-110px))] w-[min(360px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
         >
           <div className="flex items-center gap-2 border-b border-border px-4 py-3">
             <MessageCircle className="h-4 w-4 text-accent-light" aria-hidden />
-            <span className="text-sm font-semibold text-text-primary">Équipe Flashback</span>
+            <span className="text-sm font-semibold text-text-primary">Messages</span>
             <button
               type="button"
               onClick={() => setOpen(false)}
@@ -103,7 +103,7 @@ export function ChatWidget() {
               className="flex-1"
               messages={conv.messages}
               side="user"
-              otherLabel="Équipe"
+              otherLabel="Admin"
               onSend={async (text) => {
                 await replyToTeam(text);
                 await load();
@@ -111,7 +111,7 @@ export function ChatWidget() {
             />
           ) : (
             <p className="m-auto px-6 text-center text-sm text-text-muted">
-              L&apos;équipe a fermé cette conversation.
+              Cette conversation a été fermée.
             </p>
           )}
         </div>
@@ -129,8 +129,8 @@ export function ChatWidget() {
           }}
           aria-label={
             conv.unread > 0
-              ? `Messages de l'équipe, ${conv.unread} non lu${conv.unread > 1 ? "s" : ""}`
-              : "Messages de l'équipe"
+              ? `Messages, ${conv.unread} non lu${conv.unread > 1 ? "s" : ""}`
+              : "Messages"
           }
           aria-expanded={open}
           className="relative flex h-12 w-12 items-center justify-center rounded-full bg-accent text-white shadow-lg transition-transform hover:scale-105"
