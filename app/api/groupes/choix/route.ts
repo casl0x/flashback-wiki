@@ -9,6 +9,7 @@ export async function GET() {
     orderBy: { nom: "asc" },
     select: {
       nom: true,
+      type: true,
       grades: { orderBy: { ordre: "asc" }, select: { nom: true } },
       sections: {
         orderBy: { ordre: "asc" },
@@ -19,6 +20,7 @@ export async function GET() {
   return NextResponse.json(
     groupes.map((g) => ({
       nom: g.nom,
+      type: g.type,
       grades: g.grades.map((x) => x.nom),
       sections: g.sections.map((x) => ({ nom: x.nom, grades: x.grades.map((y) => y.nom) })),
     })),

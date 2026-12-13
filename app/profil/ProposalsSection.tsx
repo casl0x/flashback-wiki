@@ -45,6 +45,8 @@ export type ProfileSuggestion = {
     lienReddif: string | null;
     imageUrl: string | null;
     note: string | null;
+    groupeAutre: string | null;
+    gradeAutre: string | null;
   } | null;
   status: string;
   rejectReason: string | null;
@@ -99,6 +101,8 @@ function saveAsDraft(s: ProfileSuggestion) {
         groupe: d.groupe,
         grade: d.grade,
         section: d.section,
+        groupeAutre: d.groupeAutre,
+        gradeAutre: d.gradeAutre,
         role: d.role,
         etatVie: d.etatVie,
         joueur: d.joueur,
@@ -122,6 +126,8 @@ function saveAsDraft(s: ProfileSuggestion) {
             groupe: d.groupe ?? "",
             grade: d.grade ?? "",
             section: d.section ?? "",
+            groupeAutre: d.groupeAutre ?? "",
+            gradeAutre: d.gradeAutre ?? "",
             role: d.role ?? "",
             etatVie: d.etatVie ?? "",
             joueur: d.joueur ?? "",

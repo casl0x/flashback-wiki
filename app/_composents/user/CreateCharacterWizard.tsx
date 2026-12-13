@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { GradePicker, GroupePicker, MissingHint, SearchPicker, SectionPicker, useGroupeChoices } from "@/app/_composents/proposal/GroupeChoices";
+import { GradePicker, GroupePicker, MissingHint, SearchPicker, SectionPicker, choicesOf, useGroupeChoices } from "@/app/_composents/proposal/GroupeChoices";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -45,6 +45,8 @@ const EMPTY = {
   nom: "",
   groupe: "",
   grade: "",
+  groupeAutre: "",
+  gradeAutre: "",
   section: "",
   role: "",
   etatVie: "",
@@ -112,6 +114,8 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
   const [loading, setLoading] = useState(false);
   const [versions, setVersions] = useState<Version[]>([]);
   const choices = useGroupeChoices(true);
+  const metiers = choicesOf(choices, "metier");
+  const groupes = choicesOf(choices, "groupe");
   const [playerPseudos, setPlayerPseudos] = useState<string[]>([]);
 
   const set = (k: keyof Form, v: string) => setForm((p) => ({ ...p, [k]: v }));
@@ -153,6 +157,8 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
           nom: form.nom,
           groupe: form.groupe,
           grade: form.grade,
+          groupeAutre: form.groupeAutre,
+          gradeAutre: form.gradeAutre,
           section: form.section,
           description: form.description,
           note: form.note,
@@ -192,9 +198,11 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
 
   const recap: [string, string][] = [
     ["Nom", form.nom],
-    ["Entreprise / service public", form.groupe],
-    ["Grade", form.grade],
+    ["Métier", form.groupe],
+    ["Grade du métier", form.grade],
     ["Section(s)", form.section],
+    ["Groupe", form.groupeAutre],
+    ["Grade du groupe", form.gradeAutre],
     ["Rôle", labelOf(ROLES, form.role)],
     ["État de vie", labelOf(ETATS_VIE, form.etatVie)],
     ["Joueur", form.joueur],
@@ -279,18 +287,19 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                       placeholder="Nom du personnage"
                     />
                   </Field>
-                  <Field label="Groupe, entreprise ou service public" htmlFor="cw-groupe">
+                  <Field label="Métier : entreprise ou service public" htmlFor="cw-groupe">
                     <GroupePicker
                       id="cw-groupe"
-                      choices={choices}
+                      choices={metiers}
                       value={form.groupe}
+                      placeholder="Rechercher une entreprise ou un service public…"
                       onChange={(nom) => setForm((p) => ({ ...p, groupe: nom, grade: "", section: "" }))}
                     />
                   </Field>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Grade (facultatif)">
+                    <Field label="Grade du métier (facultatif)">
                       <GradePicker
-                        choices={choices}
+                        choices={metiers}
                         groupe={form.groupe}
                         value={form.grade}
                         onChange={(g) => set("grade", g)}
@@ -298,13 +307,32 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                     </Field>
                     <Field label="Section(s) (facultatif)">
                       <SectionPicker
-                        choices={choices}
+                        choices={metiers}
                         groupe={form.groupe}
                         value={form.section}
                         onChange={(x) => set("section", x)}
                       />
                     </Field>
                   </div>
+                  <Field label="Groupe : gang, orga, association… (facultatif)" htmlFor="cw-groupe-autre">
+                    <GroupePicker
+                      id="cw-groupe-autre"
+                      choices={groupes}
+                      value={form.groupeAutre}
+                      placeholder="Rechercher un groupe…"
+                      onChange={(nom) => setForm((p) => ({ ...p, groupeAutre: nom, gradeAutre: "" }))}
+                    />
+                  </Field>
+                  {form.groupeAutre && (
+                    <Field label="Grade du groupe (facultatif)">
+                      <GradePicker
+                        choices={groupes}
+                        groupe={form.groupeAutre}
+                        value={form.gradeAutre}
+                        onChange={(g) => set("gradeAutre", g)}
+                      />
+                    </Field>
+                  )}
                   <MissingHint />
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Rôle">
@@ -530,9 +558,11 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                   </div>
                 </div>
                 {[
-                  ["Groupe", form.groupe],
-                  ["Grade", form.grade],
+                  ["Métier", form.groupe],
+                  ["Grade du métier", form.grade],
                   ["Section", form.section],
+                  ["Groupe", form.groupeAutre],
+                  ["Grade du groupe", form.gradeAutre],
                   ["État", labelOf(ETATS_VIE, form.etatVie)],
                   ["Version", form.versionId],
                 ]

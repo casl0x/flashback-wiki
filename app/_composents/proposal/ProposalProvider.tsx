@@ -21,6 +21,8 @@ export type FieldKey =
   | "groupe"
   | "grade"
   | "section"
+  | "groupeAutre"
+  | "gradeAutre"
   | "role"
   | "etatVie"
   | "joueur"
@@ -34,9 +36,11 @@ export type ProposalValues = Record<FieldKey, string>;
 
 export const FIELD_LABEL: Record<FieldKey, string> = {
   nom: "Nom",
-  groupe: "Groupe, entreprise ou service public",
-  grade: "Grade",
-  section: "Section(s)",
+  groupe: "Métier (entreprise ou service public)",
+  grade: "Grade du métier",
+  section: "Section(s) du métier",
+  groupeAutre: "Groupe (gang, orga, association…)",
+  gradeAutre: "Grade du groupe",
   role: "Rôle",
   etatVie: "État de vie",
   joueur: "Joueur",
@@ -69,7 +73,7 @@ export function displayValue(key: FieldKey, value: string): string {
 }
 
 /** Champs « ajoutés » (vides au départ) : une valeur saisie s'ajoute à la fiche. */
-export const ADDITIVE: FieldKey[] = ["grade", "section", "lienReddif"];
+export const ADDITIVE: FieldKey[] = ["grade", "section", "gradeAutre", "lienReddif"];
 
 export type ProposalInitial = {
   values: ProposalValues;
@@ -255,6 +259,9 @@ export function ProposalProvider({
     // Grade et sections s'appliquent à un groupe : on l'envoie même s'il n'a pas changé.
     if ((changed.includes("grade") || changed.includes("section")) && values.groupe.trim()) {
       body.groupe = values.groupe;
+    }
+    if (changed.includes("gradeAutre") && values.groupeAutre.trim()) {
+      body.groupeAutre = values.groupeAutre;
     }
     if (changed.some((k) => k === "histoire" || k === "prison" || k === "mort")) {
       body.description = joinDescription({

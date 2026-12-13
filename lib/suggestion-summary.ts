@@ -1,4 +1,4 @@
-import type { GroupePayload, RelationPayload, SoundPayload } from "@/lib/suggestion-kinds";
+import type { CharacterPayload, GroupePayload, RelationPayload, SoundPayload } from "@/lib/suggestion-kinds";
 import { GROUPE_TYPE_META } from "@/lib/groupe-types";
 
 export type SummaryLine = { label: string; before: string | null; after: string };
@@ -67,9 +67,12 @@ export function summarizeSuggestion(s: Sug, c: Char): SummaryLine[] {
     add("Nom", c?.nom, s.nom);
     add("Joueur", c?.player?.pseudo, s.joueur);
     add("Version", null, s.versionId);
-    add("Groupe", null, s.groupe);
-    add("Grade", null, s.grade);
+    const autre = s.payload as CharacterPayload | null;
+    add("Métier", null, s.groupe);
+    add("Grade du métier", null, s.grade);
     add("Section", null, s.section);
+    add("Groupe", null, autre?.groupeAutre);
+    add("Grade du groupe", null, autre?.gradeAutre);
     add("Rôle", c?.role ? ROLE[c.role] : null, s.role ? ROLE[s.role] : null);
     add("État", c ? ETAT[c.etatVie] : null, s.etatVie ? ETAT[s.etatVie] : null);
     add("Rediffusion", null, s.lienReddif);

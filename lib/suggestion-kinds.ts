@@ -17,6 +17,9 @@ export type RelationPayload = {
   inverse: string | null;
 };
 
+/** Proposition de fiche : le métier est dans les colonnes `groupe` / `grade` / `section`, le groupe (gang, orga…) ici. */
+export type CharacterPayload = { groupeAutre?: string | null; gradeAutre?: string | null };
+
 /** Musique : le perso visé est `Suggestion.characterId`. */
 export type SoundPayload = { titre: string; artiste: string | null; url: string };
 

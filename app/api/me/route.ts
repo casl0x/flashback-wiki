@@ -191,6 +191,8 @@ export async function GET() {
               lienReddif: s.lienReddif,
               imageUrl: s.imageUrl,
               note: s.note,
+              groupeAutre: (s.payload as { groupeAutre?: string } | null)?.groupeAutre ?? null,
+              gradeAutre: (s.payload as { gradeAutre?: string } | null)?.gradeAutre ?? null,
             }
           : null,
       status: s.status,

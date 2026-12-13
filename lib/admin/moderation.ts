@@ -4,6 +4,7 @@ import { parseRediffusions, prisma } from "@/lib/db";
 import { GROUPE_TYPE_META } from "@/lib/groupe-types";
 import {
   suggestionKindLabel,
+  type CharacterPayload,
   type GroupePayload,
   type RelationPayload,
   type SoundPayload,
@@ -306,13 +307,16 @@ export async function loadSuggestionDetail(id: string) {
       c ? c.versions.map((v) => v.id).join(", ") : null,
       s.version ? `+ ${s.version.id}` : null,
     );
+    const autre = s.payload as CharacterPayload | null;
     push(
-      "Groupe",
+      "Métier",
       c ? c.groupes.map((g) => g.groupe.nom).join(", ") : null,
       s.groupe ? `+ ${s.groupe}` : null,
     );
-    push("Grade", null, s.grade);
+    push("Grade du métier", null, s.grade);
     push("Section", null, s.section);
+    push("Groupe", null, autre?.groupeAutre ? `+ ${autre.groupeAutre}` : null);
+    push("Grade du groupe", null, autre?.gradeAutre);
     push("Rôle", c?.role ? ROLE[c.role] : null, s.role ? ROLE[s.role] : null);
     push("État", c ? ETAT[c.etatVie] : null, s.etatVie ? ETAT[s.etatVie] : null);
     push(

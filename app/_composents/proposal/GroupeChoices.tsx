@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { PARCOURS_TYPES } from "@/lib/groupe-types";
 import { formatSectionPicks, parseSectionPicks } from "@/lib/section-picks";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
@@ -22,6 +23,7 @@ import { useEffect, useState } from "react";
 /** Une entreprise ou un service public avec ce qu'il y a déjà en base (grades, sections). */
 export type GroupeChoice = {
   nom: string;
+  type: string;
   grades: string[];
   sections: { nom: string; grades: string[] }[];
 };
@@ -43,6 +45,13 @@ export function useGroupeChoices(active: boolean): GroupeChoice[] {
     };
   }, [active]);
   return choices;
+}
+
+/** Métiers = entreprises et services publics ; groupes = gangs, orgas, GM, associations… */
+export function choicesOf(choices: GroupeChoice[], kind: "metier" | "groupe"): GroupeChoice[] {
+  return choices.filter(
+    (c) => (PARCOURS_TYPES as string[]).includes(c.type) === (kind === "metier"),
+  );
 }
 
 const find = (choices: GroupeChoice[], nom: string) =>
@@ -88,10 +97,12 @@ export function GroupePicker({
   choices,
   value,
   onChange,
+  placeholder = "Rechercher…",
 }: {
   id?: string;
   choices: GroupeChoice[];
   value: string;
+  placeholder?: string;
   /** Changer de groupe remet grade et sections à zéro (ils dépendent du groupe). */
   onChange: (nom: string) => void;
 }) {
@@ -101,7 +112,7 @@ export function GroupePicker({
       items={choices.map((c) => c.nom)}
       value={value}
       onChange={onChange}
-      placeholder="Rechercher un groupe, une entreprise…"
+      placeholder={placeholder}
     />
   );
 }
@@ -118,7 +129,7 @@ export function GradePicker({
   onChange: (grade: string) => void;
 }) {
   const choice = find(choices, groupe);
-  if (!choice) return <Hint>Choisis d’abord le groupe.</Hint>;
+  if (!choice) return <Hint>Choisis d’abord le métier ou le groupe ci-dessus.</Hint>;
   if (choice.grades.length === 0)
     return <Hint>Ce groupe n’a pas de grades enregistrés.</Hint>;
   return (
@@ -154,7 +165,7 @@ export function SectionPicker({
   onChange: (sections: string) => void;
 }) {
   const choice = find(choices, groupe);
-  if (!choice) return <Hint>Choisis d’abord le groupe.</Hint>;
+  if (!choice) return <Hint>Choisis d’abord le métier ou le groupe ci-dessus.</Hint>;
   if (choice.sections.length === 0)
     return <Hint>Ce groupe n’a pas de sections enregistrées.</Hint>;
   const picks = parseSectionPicks(value);

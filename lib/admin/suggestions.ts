@@ -11,7 +11,7 @@ import { parseRediffusions, prisma } from "@/lib/db";
 import { detectSoundPlatform } from "@/lib/media-embed";
 import { parseSectionPicks } from "@/lib/section-picks";
 import { notifyBadgesEarned } from "@/lib/notifications";
-import type { GroupePayload, RelationPayload, SoundPayload } from "@/lib/suggestion-kinds";
+import type { CharacterPayload, GroupePayload, RelationPayload, SoundPayload } from "@/lib/suggestion-kinds";
 import type { Prisma, Suggestion } from "@prisma/client";
 
 /**
@@ -92,72 +92,15 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
     await logChange("add_global", c.nom, s.versionId ?? undefined);
   }
 
-  if (characterId && groupe) {
-    // Déjà membre de ce groupe (cette version si elle est précisée, sinon la dernière appartenance) :
-    // on complète cette appartenance (grade, sections) au lieu d'en créer une deuxième.
-    const existing = await prisma.characterGroupe.findFirst({
-      where: {
-        characterId,
-        groupeId: groupe.id,
-        ...(s.versionId ? { versionId: s.versionId } : {}),
-      },
-      orderBy: { ordre: "desc" },
-    });
-    // Grade du groupe repris par nom (insensible à la casse) ; sinon laissé vide pour le modérateur.
-    const grade = s.grade
-      ? await prisma.groupeGrade.findFirst({
-          where: { groupeId: groupe.id, nom: { equals: s.grade.trim(), mode: "insensitive" } },
-        })
-      : null;
-    let membershipId: string;
-    if (existing) {
-      membershipId = existing.id;
-      if (grade) {
-        await prisma.characterGroupe.update({ where: { id: existing.id }, data: { gradeId: grade.id } });
-      }
-    } else {
-      const last = await prisma.characterGroupe.aggregate({
-        where: { characterId },
-        _max: { ordre: true },
+  if (characterId) {
+    const autre = s.payload as CharacterPayload | null;
+    if (groupe) await applyMembership(characterId, groupe, s.grade, s.section, s.versionId ?? null);
+    // Second rattachement : un gang, une orga… (le métier est dans les colonnes de la proposition).
+    if (autre?.groupeAutre) {
+      const g2 = await prisma.groupe.findFirst({
+        where: { nom: { equals: autre.groupeAutre.trim(), mode: "insensitive" } },
       });
-      const created = await prisma.characterGroupe.create({
-        data: {
-          characterId,
-          groupeId: groupe.id,
-          versionId: s.versionId ?? null,
-          gradeId: grade?.id ?? null,
-          ordre: (last._max.ordre ?? -1) + 1,
-        },
-      });
-      membershipId = created.id;
-    }
-
-    // Sections (services publics) : « Section › Grade, Section » ; les noms inconnus sont ignorés.
-    const wanted = parseSectionPicks(s.section ?? "");
-    if (wanted.length) {
-      try {
-        const found = await prisma.groupeSection.findMany({
-          where: {
-            groupeId: groupe.id,
-            OR: wanted.map((w) => ({ nom: { equals: w.section, mode: "insensitive" as const } })),
-          },
-          select: { id: true, nom: true, grades: { select: { id: true, nom: true } } },
-        });
-        for (const x of found) {
-          const w = wanted.find((y) => y.section.toLowerCase() === x.nom.toLowerCase());
-          const g = w?.grade
-            ? x.grades.find((y) => y.nom.toLowerCase() === w.grade!.toLowerCase())
-            : null;
-          await prisma.characterGroupeSection.upsert({
-            where: { characterGroupeId_sectionId: { characterGroupeId: membershipId, sectionId: x.id } },
-            create: { characterGroupeId: membershipId, sectionId: x.id, gradeId: g?.id ?? null },
-            // Une section déjà là garde son grade, sauf si la proposition en précise un.
-            update: g ? { gradeId: g.id } : {},
-          });
-        }
-      } catch {
-        // Tables des sections absentes : la proposition est appliquée sans.
-      }
+      if (g2) await applyMembership(characterId, g2, autre.gradeAutre ?? null, null, s.versionId ?? null);
     }
   }
 
@@ -165,6 +108,78 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
 
   if (characterId) await invalidateWikiCache();
   return characterId;
+}
+
+/**
+ * Rattache le perso à un groupe (métier ou groupe illégal) : si l'appartenance existe déjà
+ * (cette version si elle est précisée, sinon la dernière), on la complète au lieu d'en créer une deuxième.
+ */
+async function applyMembership(
+  characterId: string,
+  groupe: { id: string },
+  gradeNom: string | null,
+  sectionText: string | null,
+  versionId: string | null,
+): Promise<void> {
+  const existing = await prisma.characterGroupe.findFirst({
+    where: { characterId, groupeId: groupe.id, ...(versionId ? { versionId } : {}) },
+    orderBy: { ordre: "desc" },
+  });
+  // Grade du groupe repris par nom (insensible à la casse) ; sinon laissé vide pour le modérateur.
+  const grade = gradeNom
+    ? await prisma.groupeGrade.findFirst({
+        where: { groupeId: groupe.id, nom: { equals: gradeNom.trim(), mode: "insensitive" } },
+      })
+    : null;
+  let membershipId: string;
+  if (existing) {
+    membershipId = existing.id;
+    if (grade) {
+      await prisma.characterGroupe.update({ where: { id: existing.id }, data: { gradeId: grade.id } });
+    }
+  } else {
+    const last = await prisma.characterGroupe.aggregate({
+      where: { characterId },
+      _max: { ordre: true },
+    });
+    const created = await prisma.characterGroupe.create({
+      data: {
+        characterId,
+        groupeId: groupe.id,
+        versionId,
+        gradeId: grade?.id ?? null,
+        ordre: (last._max.ordre ?? -1) + 1,
+      },
+    });
+    membershipId = created.id;
+  }
+
+  // Sections (services publics) : « Section › Grade, Section » ; les noms inconnus sont ignorés.
+  const wanted = parseSectionPicks(sectionText ?? "");
+  if (!wanted.length) return;
+  try {
+    const found = await prisma.groupeSection.findMany({
+      where: {
+        groupeId: groupe.id,
+        OR: wanted.map((w) => ({ nom: { equals: w.section, mode: "insensitive" as const } })),
+      },
+      select: { id: true, nom: true, grades: { select: { id: true, nom: true } } },
+    });
+    for (const x of found) {
+      const w = wanted.find((y) => y.section.toLowerCase() === x.nom.toLowerCase());
+      const g = w?.grade
+        ? x.grades.find((y) => y.nom.toLowerCase() === w.grade!.toLowerCase())
+        : null;
+      await prisma.characterGroupeSection.upsert({
+        where: { characterGroupeId_sectionId: { characterGroupeId: membershipId, sectionId: x.id } },
+        create: { characterGroupeId: membershipId, sectionId: x.id, gradeId: g?.id ?? null },
+        // Une section déjà là garde son grade, sauf si la proposition en précise un.
+        update: g ? { gradeId: g.id } : {},
+      });
+    }
+  } catch {
+    // Tables des sections absentes : la proposition est appliquée sans.
+  }
 }
 
 /** Points, compteur et badges de l'auteur d'une proposition acceptée. */

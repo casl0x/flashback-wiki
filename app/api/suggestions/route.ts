@@ -151,6 +151,9 @@ export async function POST(req: Request) {
   const etatVie = ETATS.includes(body.etatVie as EtatVie) ? (body.etatVie as EtatVie) : null;
 
   const image = cloudinaryId(body.imageUrl);
+  // Second rattachement (gang, orga…) : le métier garde les colonnes groupe / grade / section.
+  const groupeAutre = text(body.groupeAutre, 200);
+  const gradeAutre = text(body.gradeAutre, 100);
 
   const suggestion = await prisma.suggestion.create({
     data: {
@@ -168,6 +171,9 @@ export async function POST(req: Request) {
       etatVie,
       versionId: version?.id ?? null,
       imageUrl: image,
+      ...(groupeAutre || gradeAutre
+        ? { payload: { groupeAutre, gradeAutre } as Prisma.InputJsonValue }
+        : {}),
     },
   });
   return NextResponse.json({ id: suggestion.id });

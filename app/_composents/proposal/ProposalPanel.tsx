@@ -13,6 +13,7 @@ import {
   GradePicker,
   GroupePicker,
   MissingHint,
+  choicesOf,
   SearchPicker,
   SectionPicker,
 } from "@/app/_composents/proposal/GroupeChoices";
@@ -82,34 +83,48 @@ function FieldEditor({ k }: { k: FieldKey }) {
     );
   }
 
-  if (k === "groupe" || k === "grade" || k === "section") {
+  if (
+    k === "groupe" ||
+    k === "grade" ||
+    k === "section" ||
+    k === "groupeAutre" ||
+    k === "gradeAutre"
+  ) {
+    const metier = k === "groupe" || k === "grade" || k === "section";
+    const choices = choicesOf(options.choices, metier ? "metier" : "groupe");
+    const groupeValue = metier ? values.groupe : values.groupeAutre;
     return (
       <div className="flex flex-col gap-2">
-        {k === "groupe" && (
+        {(k === "groupe" || k === "groupeAutre") && (
           <GroupePicker
             id={id}
-            choices={options.choices}
+            choices={choices}
             value={v}
+            placeholder={metier ? "Rechercher une entreprise ou un service public…" : "Rechercher un groupe…"}
             onChange={(nom) => {
-              setValue("groupe", nom);
+              setValue(k, nom);
               // Le grade et les sections dépendent du groupe choisi.
-              setValue("grade", "");
-              setValue("section", "");
+              if (metier) {
+                setValue("grade", "");
+                setValue("section", "");
+              } else {
+                setValue("gradeAutre", "");
+              }
             }}
           />
         )}
-        {k === "grade" && (
+        {(k === "grade" || k === "gradeAutre") && (
           <GradePicker
-            choices={options.choices}
-            groupe={values.groupe}
+            choices={choices}
+            groupe={groupeValue}
             value={v}
-            onChange={(g) => setValue("grade", g)}
+            onChange={(g) => setValue(k, g)}
           />
         )}
         {k === "section" && (
           <SectionPicker
-            choices={options.choices}
-            groupe={values.groupe}
+            choices={choices}
+            groupe={groupeValue}
             value={v}
             onChange={(x) => setValue("section", x)}
           />
@@ -351,6 +366,8 @@ export default function ProposalPanel() {
         <FieldCard k="groupe" />
         <FieldCard k="grade" />
         <FieldCard k="section" />
+        <FieldCard k="groupeAutre" />
+        <FieldCard k="gradeAutre" />
         <FieldCard k="role" />
         <FieldCard k="etatVie" />
         <FieldCard k="joueur" />

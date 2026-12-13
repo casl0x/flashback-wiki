@@ -26,15 +26,18 @@ import SectionTitle from "./SectionTitle";
 /** Valeurs de départ du mode proposition : ce que la fiche affiche aujourd'hui. */
 function toProposalInitial(c: CharacterPageData): ProposalInitial {
   const parts = splitDescription(c.description);
-  const last = c.parcours.at(-1);
+  // Métier et groupe (gang, orga…) se proposent séparément : on part du dernier passage de chacun.
+  const job = c.currentLegal;
+  const groupe = c.currentIllegal;
   return {
     description: c.description ?? "",
     values: {
       nom: c.nom,
-      // Parcours en ordre chronologique : le dernier est l'actuel.
-      groupe: last?.groupe.nom ?? "",
+      groupe: job?.groupe.nom ?? "",
       grade: "",
       section: "",
+      groupeAutre: groupe?.groupe.nom ?? "",
+      gradeAutre: "",
       role: c.role ?? "",
       etatVie: c.etatVie,
       joueur: c.player?.pseudo ?? "",
@@ -46,8 +49,9 @@ function toProposalInitial(c: CharacterPageData): ProposalInitial {
     },
     // Un grade / une section proposés s'ajoutent : on montre l'actuel sous le champ.
     current: {
-      grade: last?.grade ?? "",
-      section: last?.sections.map((x) => x.nom).join(", ") ?? "",
+      grade: job?.grade ?? "",
+      section: job?.sections.map((x) => x.nom).join(", ") ?? "",
+      gradeAutre: groupe?.grade ?? "",
     },
   };
 }
