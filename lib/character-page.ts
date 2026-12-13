@@ -432,7 +432,9 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
 // `cache` (React) : generateMetadata et la page appellent tous deux getCharacterPage ;
 // sans lui, une fiche absente du cache est chargée deux fois en parallèle.
 export const getCharacterPage = cache(
-  unstable_cache(loadCharacterPage, ["character-page"], {
+  // Clé versionnée : la forme des données a changé (parcours complet), les anciennes entrées du
+  // cache ne doivent plus être servies.
+  unstable_cache(loadCharacterPage, ["character-page", "v2"], {
     revalidate: 300,
     tags: ["wiki-data"],
   }),
