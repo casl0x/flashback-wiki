@@ -1,17 +1,10 @@
 import { prisma } from "@/lib/db";
-import { countUnread, toChatMessage } from "@/lib/conversations/server";
+import { countUnread, suggestionThreadTitle, toChatMessage } from "@/lib/conversations/server";
 import type { UserChatThread } from "@/lib/conversations/shared";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
-
-const KIND_LABEL: Record<string, string> = {
-  character: "Fiche",
-  relation: "Relation",
-  sound: "Musique",
-  groupe: "Organisation",
-};
 
 /**
  * Fils de discussion du compte connecté, lus par ChatWidget :
@@ -58,11 +51,10 @@ export async function GET() {
     .catch(() => []);
 
   for (const s of suggestions) {
-    const name = s.kind === "character" ? (s.character?.nom ?? s.nom) : s.nom;
     threads.push({
       key: `s:${s.id}`,
       kind: "suggestion",
-      title: `${KIND_LABEL[s.kind] ?? "Proposition"}${name ? ` · ${name}` : ""}`,
+      title: suggestionThreadTitle(s),
       messages: s.messages.map(toChatMessage),
       unread: 0,
     });

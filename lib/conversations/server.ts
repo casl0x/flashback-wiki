@@ -65,3 +65,16 @@ export function summarize(c: {
     unread: countUnread(c.messages, c.adminReadAt, false),
   };
 }
+
+const SUGGESTION_KIND_LABEL: Record<string, string> = {
+  character: "Fiche",
+  relation: "Relation",
+  sound: "Musique",
+  groupe: "Organisation",
+};
+
+/** Titre d'un fil de proposition dans le chat : « Fiche · Nom du perso ». */
+export function suggestionThreadTitle(s: { kind: string; nom: string | null; character: { nom: string } | null }) {
+  const name = s.kind === "character" ? (s.character?.nom ?? s.nom) : s.nom;
+  return `${SUGGESTION_KIND_LABEL[s.kind] ?? "Proposition"}${name ? ` · ${name}` : ""}`;
+}
