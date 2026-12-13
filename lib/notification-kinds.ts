@@ -124,7 +124,7 @@ const DEFAULT_KIND: NotificationKind = {
 };
 
 /** Types de notification qui ouvrent le chat avec l'équipe quand on clique dessus. */
-export const CHAT_NOTIFICATION_TYPES = new Set(["admin_message"]);
+export const CHAT_NOTIFICATION_TYPES = new Set(["admin_message", "suggestion_question"]);
 
 export function getNotificationKind(type: string): NotificationKind {
   return NOTIFICATION_KINDS[type] ?? DEFAULT_KIND;

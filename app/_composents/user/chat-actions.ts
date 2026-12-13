@@ -30,6 +30,28 @@ export async function replyToTeam(text: string) {
   });
 }
 
+/**
+ * Réponse de l'auteur dans le chat d'une proposition en attente, une fois que la
+ * modération lui a écrit (plusieurs réponses possibles, comme un chat).
+ */
+export async function replyToSuggestionChat(suggestionId: string, text: string) {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Non authentifié");
+  const clean = cleanChatText(text);
+  const s = await prisma.suggestion.findUnique({
+    where: { id: suggestionId },
+    select: {
+      clerkUserId: true,
+      status: true,
+      messages: { where: { fromAdmin: true }, take: 1, select: { id: true } },
+    },
+  });
+  if (!s || s.clerkUserId !== userId) throw new Error("Proposition introuvable.");
+  if (s.status !== "pending") throw new Error("Cette proposition a déjà été traitée.");
+  if (s.messages.length === 0) throw new Error("Aucune question de la modération.");
+  await prisma.suggestionMessage.create({ data: { suggestionId, fromAdmin: false, text: clean } });
+}
+
 /** Le membre a lu les messages de l'équipe. */
 export async function markConversationRead() {
   const { userId } = await auth();

@@ -128,7 +128,7 @@ export async function askSuggestionDetails(
     await notifyUser(
       s.clerkUserId,
       "suggestion_question",
-      `Question sur ta proposition${label(titleOf(s))} : ${text} (réponds depuis Mes propositions)`,
+      `Question sur ta proposition${label(titleOf(s))} : ${text} (réponds dans le chat en bas à droite)`,
     );
     return { ok: true };
   } catch (e) {
