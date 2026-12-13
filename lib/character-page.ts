@@ -148,9 +148,9 @@ function sortMemberships(list: Membership[]): Membership[] {
   );
 }
 
-/** Parcours d'un perso : seuls les entreprises et services publics y figurent (pas les gangs, etc.). */
+/** Parcours d'un perso : tous ses passages (métiers comme gangs, orgas, GM…), dans l'ordre chronologique. */
 function sortParcours(list: Membership[]): Membership[] {
-  return sortMemberships(list).filter((m) => PARCOURS_TYPES.includes(m.groupe.type));
+  return sortMemberships(list);
 }
 
 function toStep(m: Membership): ParcoursStep {

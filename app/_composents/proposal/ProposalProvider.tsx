@@ -34,7 +34,7 @@ export type ProposalValues = Record<FieldKey, string>;
 
 export const FIELD_LABEL: Record<FieldKey, string> = {
   nom: "Nom",
-  groupe: "Entreprise / service public",
+  groupe: "Groupe, entreprise ou service public",
   grade: "Grade",
   section: "Section(s)",
   role: "Rôle",

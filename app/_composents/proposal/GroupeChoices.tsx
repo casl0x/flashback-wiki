@@ -101,7 +101,7 @@ export function GroupePicker({
       items={choices.map((c) => c.nom)}
       value={value}
       onChange={onChange}
-      placeholder="Rechercher une entreprise ou un service public…"
+      placeholder="Rechercher un groupe, une entreprise…"
     />
   );
 }
@@ -118,7 +118,7 @@ export function GradePicker({
   onChange: (grade: string) => void;
 }) {
   const choice = find(choices, groupe);
-  if (!choice) return <Hint>Choisis d’abord l’entreprise ou le service public.</Hint>;
+  if (!choice) return <Hint>Choisis d’abord le groupe.</Hint>;
   if (choice.grades.length === 0)
     return <Hint>Ce groupe n’a pas de grades enregistrés.</Hint>;
   return (
@@ -154,7 +154,7 @@ export function SectionPicker({
   onChange: (sections: string) => void;
 }) {
   const choice = find(choices, groupe);
-  if (!choice) return <Hint>Choisis d’abord l’entreprise ou le service public.</Hint>;
+  if (!choice) return <Hint>Choisis d’abord le groupe.</Hint>;
   if (choice.sections.length === 0)
     return <Hint>Ce groupe n’a pas de sections enregistrées.</Hint>;
   const picks = parseSectionPicks(value);

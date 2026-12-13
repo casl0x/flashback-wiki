@@ -1,5 +1,10 @@
 import type { EtatVie, ParcoursStep } from "@/lib/character-page";
-import { groupeHref } from "@/lib/groupe-types";
+import {
+  GROUPE_STATUT_LABEL,
+  GROUPE_TYPE_META,
+  PARCOURS_TYPES,
+  groupeHref,
+} from "@/lib/groupe-types";
 import Link from "next/link";
 import { textOn } from "./CharacterHero";
 import SectionTitle from "./SectionTitle";
@@ -58,6 +63,12 @@ export default function CharacterParcours({ steps, etatVie }: Props) {
                   >
                     {s.groupe.nom}
                   </Link>
+                  {!PARCOURS_TYPES.includes(s.groupe.type) && (
+                    <span className="rounded-full border border-[#2C3038] px-2 py-px text-[11px] font-semibold text-[#9AA0AA]">
+                      {(s.groupe.statut && GROUPE_STATUT_LABEL[s.groupe.statut]) ||
+                        GROUPE_TYPE_META[s.groupe.type].label}
+                    </span>
+                  )}
                   {s.groupe.dissous && (
                     <span className="text-[12px] text-[#9AA0AA]">
                       (dissous)

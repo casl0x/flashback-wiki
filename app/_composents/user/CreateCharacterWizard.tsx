@@ -279,7 +279,7 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                       placeholder="Nom du personnage"
                     />
                   </Field>
-                  <Field label="Entreprise / service public" htmlFor="cw-groupe">
+                  <Field label="Groupe, entreprise ou service public" htmlFor="cw-groupe">
                     <GroupePicker
                       id="cw-groupe"
                       choices={choices}
