@@ -11,15 +11,42 @@ import SectionTitle from "./SectionTitle";
 
 type Props = { steps: ParcoursStep[]; etatVie: EtatVie };
 
-/** Groupes du perso, version par version ; la dernière étape est l'actuelle. */
+/** Parcours du perso, version par version : métiers (entreprises, services publics) et groupes (gangs, orgas…). */
 export default function CharacterParcours({ steps, etatVie }: Props) {
   if (steps.length === 0) return null;
-  const lastLabel =
-    etatVie === "EN_VIE" ? "actuel" : "dernier";
+  const jobs = steps.filter((s) => PARCOURS_TYPES.includes(s.groupe.type));
+  const groupes = steps.filter((s) => !PARCOURS_TYPES.includes(s.groupe.type));
+  // Deux listes avec un sous-titre seulement quand les deux existent ; sinon une seule, comme avant.
+  const both = jobs.length > 0 && groupes.length > 0;
 
   return (
     <section aria-labelledby="parcours-h" className="flex flex-col gap-3.5">
       <SectionTitle id="parcours-h">Parcours</SectionTitle>
+      {both ? (
+        <>
+          <div className="flex flex-col gap-2">
+            <h3 className="m-0 text-[12px] font-bold uppercase tracking-[0.08em] text-[#9AA0AA]">
+              Métiers
+            </h3>
+            <StepList steps={jobs} etatVie={etatVie} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <h3 className="m-0 text-[12px] font-bold uppercase tracking-[0.08em] text-[#9AA0AA]">
+              Groupes
+            </h3>
+            <StepList steps={groupes} etatVie={etatVie} />
+          </div>
+        </>
+      ) : (
+        <StepList steps={steps} etatVie={etatVie} />
+      )}
+    </section>
+  );
+}
+
+function StepList({ steps, etatVie }: Props) {
+  const lastLabel = etatVie === "EN_VIE" ? "actuel" : "dernier";
+  return (
       <ol className="m-0 list-none rounded-[10px] border border-[#23262D] bg-[#15171B] px-4 py-4 sm:px-5">
         {steps.map((s, i) => {
           const last = i === steps.length - 1;
@@ -104,6 +131,5 @@ export default function CharacterParcours({ steps, etatVie }: Props) {
           );
         })}
       </ol>
-    </section>
   );
 }
