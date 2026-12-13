@@ -61,7 +61,7 @@ export function NotificationWatcher() {
               title: kind.label,
               text: item.message,
               action: CHAT_NOTIFICATION_TYPES.has(item.type)
-                ? { label: "Répondre", onClick: openChat }
+                ? { label: "Répondre", onClick: () => openChat() }
                 : kind.href
                   ? { label: "Voir", href: kind.href }
                   : undefined,

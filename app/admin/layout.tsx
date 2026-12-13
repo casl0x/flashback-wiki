@@ -3,6 +3,7 @@ import { countPending } from "@/lib/admin/moderation";
 import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import AdminChatWidget from "../_composents/admin/AdminChatWidget";
 import AdminCommandPalette from "../_composents/admin/AdminCommandPalette";
 import AdminLiveRefresh from "../_composents/admin/AdminLiveRefresh";
 import AdminSidebar from "../_composents/admin/AdminSidebar";
@@ -34,6 +35,7 @@ export default async function AdminLayout({
       </div>
       <AdminCommandPalette level={admin?.level ?? null} />
       <AdminLiveRefresh />
+      <AdminChatWidget />
     </div>
   );
 }
