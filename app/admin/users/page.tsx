@@ -17,6 +17,7 @@ import DiscordResyncButton from "./DiscordResyncButton";
 import BadgeButton from "./BadgeButton";
 import PointsButton from "./PointsButton";
 import RecomputeBadgesButton from "./RecomputeBadgesButton";
+import StatsTab from "./StatsTab";
 
 export const dynamic = "force-dynamic";
 const PER_PAGE = 30;
@@ -79,7 +80,7 @@ export default async function AdminUsers({ searchParams }: Props) {
   const sp = await searchParams;
   // Les mises à jour du site ont rejoint la page Annonces.
   if (sp.tab === "maj") redirect("/admin/announcements?tab=nouveautes");
-  const tab = sp.tab === "admins" ? sp.tab : "membres";
+  const tab = sp.tab === "admins" || sp.tab === "stats" ? sp.tab : "membres";
   const page = Math.max(1, Number(sp.page) || 1);
   const [memberCount, adminsForCount] = await Promise.all([
     prisma.userProfile.count(),
@@ -300,6 +301,8 @@ export default async function AdminUsers({ searchParams }: Props) {
         </nav>
       </>
     );
+  } else if (tab === "stats") {
+    body = <StatsTab />;
   } else if (tab === "admins") {
     const admins = adminsForCount;
     body = (
@@ -371,6 +374,11 @@ export default async function AdminUsers({ searchParams }: Props) {
             href: "/admin/users?tab=admins",
             label: "Admins",
             active: tab === "admins",
+          },
+          {
+            href: "/admin/users?tab=stats",
+            label: "Stats",
+            active: tab === "stats",
           },
         ]}
       />
