@@ -1,4 +1,4 @@
-import { LEGAL_EDITOR, LEGAL_LINKS } from "@/lib/legal";
+import { EDITOR_LINKTREE, LEGAL_EDITOR, LEGAL_LINKS } from "@/lib/legal";
 import { SITE_NAME } from "@/lib/site";
 import Link from "next/link";
 
@@ -8,7 +8,15 @@ export default function Footer() {
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between lg:px-5">
         <p>
           {SITE_NAME} · wiki communautaire non officiel, sans lien avec l&apos;équipe
-          de Flashback WL · par {LEGAL_EDITOR}
+          de Flashback WL · par{" "}
+          <a
+            href={EDITOR_LINKTREE}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-text-secondary underline underline-offset-2 transition-colors hover:text-text-primary"
+          >
+            {LEGAL_EDITOR}
+          </a>
         </p>
         <nav aria-label="Informations légales">
           <ul className="flex flex-wrap gap-x-4 gap-y-1">
