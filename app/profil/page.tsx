@@ -19,7 +19,7 @@ import { FavoritesGrid } from "@/app/_composents/user/FavoritesGrid";
 import { invalidateProfilesCache } from "@/lib/actions";
 import { hasCreationBadge, headerBadges } from "@/lib/badge-thresholds";
 import type { FavoriteItem } from "@/lib/favorite-items";
-import { cloudinaryUrl } from "@/lib/cloudinary";
+import { cloudinaryUrl, initials } from "@/lib/cloudinary";
 import { anton } from "@/lib/fonts";
 import { bannerBackground, DEFAULT_BANNER_COLOR } from "@/lib/profile-banner";
 import { PSEUDO_MAX, PSEUDO_MIN } from "@/lib/pseudo-rules";
@@ -1346,7 +1346,7 @@ function PlayerProfileCard({
                 className="absolute inset-0 h-full w-full object-cover"
               />
             ) : (
-              player.pseudo.slice(0, 2).toUpperCase()
+              initials(player.pseudo)
             )}
           </span>
           <div className="flex min-w-0 flex-col">
