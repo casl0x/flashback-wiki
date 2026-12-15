@@ -3,6 +3,9 @@
 /** Éditeur du site (pseudonyme). */
 export const LEGAL_EDITOR = "Caslox";
 
+/** Lien Linktree de l'éditeur (pied de page). */
+export const EDITOR_LINKTREE = "https://linktr.ee/caslox";
+
 /** Contact pour les demandes RGPD, les retraits de contenu et les signalements. */
 export const LEGAL_EMAIL = "caslox.contact@gmail.com";
 
