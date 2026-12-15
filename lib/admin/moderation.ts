@@ -53,6 +53,15 @@ export async function assertNotClaimedByOther(tab: ModTab, itemId: string, userI
   if (c && c.adminUserId !== userId) throw new Error(`${c.adminName} s’occupe déjà de cet élément.`);
 }
 
+/** Prend l'élément au nom de cet admin s'il n'est encore pris par personne. */
+export async function claimIfFree(tab: ModTab, itemId: string, userId: string) {
+  const name = (await displayNames([userId])).get(userId) ?? "Admin";
+  await prisma.moderationClaim.createMany({
+    data: [{ tab, itemId, adminUserId: userId, adminName: name }],
+    skipDuplicates: true,
+  });
+}
+
 /** Nom affichable d'un compte : pseudo du profil, sinon nom Clerk. */
 export async function displayNames(
   clerkIds: (string | null | undefined)[],

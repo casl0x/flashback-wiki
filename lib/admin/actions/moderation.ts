@@ -3,7 +3,7 @@
 import { invalidateWikiCacheNow } from "@/lib/actions";
 import { requireAdmin } from "@/lib/admin/auth";
 import { revalidatePath } from "next/cache";
-import { assertNotClaimedByOther } from "@/lib/admin/moderation";
+import { assertNotClaimedByOther, claimIfFree } from "@/lib/admin/moderation";
 import { applyAcceptedSuggestion } from "@/lib/admin/suggestions";
 import { deleteCloudinaryImage } from "@/lib/cloudinary-server";
 import { syncDiscordRoles } from "@/lib/bot-sync";
@@ -129,6 +129,8 @@ export async function askSuggestionDetails(
     await prisma.suggestionMessage.create({
       data: { suggestionId: id, fromAdmin: true, text },
     });
+    // Poser une question revient à prendre la proposition : la discussion suit celui qui l'a prise.
+    await claimIfFree("propositions", id, userId);
     await notifyUser(
       s.clerkUserId,
       "suggestion_question",
