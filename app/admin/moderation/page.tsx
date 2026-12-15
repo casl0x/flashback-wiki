@@ -31,11 +31,13 @@ type Props = {
   searchParams: Promise<{ tab?: string; id?: string; file?: string; filtre?: string; type?: string }>;
 };
 
+// « Pas encore pris » est la vue par défaut : c'est ce qui reste à faire.
 const FILTRES = [
-  { key: "tous", label: "Tous" },
   { key: "libres", label: "Pas encore pris" },
   { key: "miens", label: "Pris par moi" },
+  { key: "tous", label: "Tous" },
 ] as const;
+const DEFAULT_FILTRE = "libres";
 
 const TYPES = [
   { key: "tous", label: "Tous les types" },
@@ -62,7 +64,14 @@ export default async function ModerationPage({ searchParams }: Props) {
         )
       : loadQueue(tab),
   ]);
-  const filtre = FILTRES.some((f) => f.key === sp.filtre) ? sp.filtre! : "tous";
+  // Un lien direct vers un élément déjà pris (tableau de bord, bulle de discussion…) l'affiche
+  // quand même : on passe alors sur « Tous » plutôt que de montrer un autre élément.
+  const linkedTaken = !!sp.id && allItems.some((i) => i.id === sp.id && i.claim);
+  const filtre = FILTRES.some((f) => f.key === sp.filtre)
+    ? sp.filtre!
+    : linkedTaken
+      ? "tous"
+      : DEFAULT_FILTRE;
   // Le filtre par type n'existe que pour les propositions.
   const type =
     tab === "propositions" && TYPES.some((t) => t.key === sp.type) ? sp.type! : "tous";
@@ -72,9 +81,9 @@ export default async function ModerationPage({ searchParams }: Props) {
   const items = byClaim.filter((i) => type === "tous" || i.type === type);
   const typeCount = (k: string) =>
     k === "tous" ? byClaim.length : byClaim.filter((i) => i.type === k).length;
-  const fq = `${filtre === "tous" ? "" : `&filtre=${filtre}`}${type === "tous" ? "" : `&type=${type}`}`;
+  const fq = `${filtre === DEFAULT_FILTRE ? "" : `&filtre=${filtre}`}${type === "tous" ? "" : `&type=${type}`}`;
   const typeQ = type === "tous" ? "" : `&type=${type}`;
-  const filtreQ = filtre === "tous" ? "" : `&filtre=${filtre}`;
+  const filtreQ = filtre === DEFAULT_FILTRE ? "" : `&filtre=${filtre}`;
 
   // En vue « Tout », un même id peut exister dans deux files : on cible aussi par file.
   const sameItem = (i: (typeof items)[number]) =>
@@ -135,7 +144,7 @@ export default async function ModerationPage({ searchParams }: Props) {
           {FILTRES.map((f) => (
             <Link
               key={f.key}
-              href={`/admin/moderation?tab=${tab}${f.key === "tous" ? "" : `&filtre=${f.key}`}${typeQ}`}
+              href={`/admin/moderation?tab=${tab}${f.key === DEFAULT_FILTRE ? "" : `&filtre=${f.key}`}${typeQ}`}
               aria-current={f.key === filtre ? "true" : undefined}
               className={cn(
                 "rounded-full border px-3 py-1 text-[13px] font-semibold",
@@ -166,7 +175,9 @@ export default async function ModerationPage({ searchParams }: Props) {
         <Empty>
           {allItems.length === 0
             ? "Rien en attente dans cet onglet."
-            : "Aucun élément ne correspond à ce filtre."}
+            : filtre === "libres"
+              ? "Tout est déjà pris en charge."
+              : "Aucun élément ne correspond à ce filtre."}
         </Empty>
       ) : (
         <div className="flex flex-wrap items-start gap-5">
@@ -232,7 +243,13 @@ export default async function ModerationPage({ searchParams }: Props) {
                 meId={userId}
               />
             )}
-            {detail ?? <Empty>Élément introuvable.</Empty>}
+            {/* Pris par un autre admin : tout est consultable mais aucun bouton n'agit. */}
+            <fieldset
+              disabled={!!items[idx]?.claim && items[idx]?.claim?.userId !== userId}
+              className="contents"
+            >
+              {detail ?? <Empty>Élément introuvable.</Empty>}
+            </fieldset>
           </div>
         </div>
       )}

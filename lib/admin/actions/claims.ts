@@ -10,18 +10,19 @@ import { failure, type ActionResult } from "./shared";
 
 const validTab = (tab: string) => MOD_TABS.some((t) => t.key === tab);
 
-/** « Je m'en occupe » : prend l'élément (ou le reprend à quelqu'un d'autre). */
+/** « Je m'en occupe » : prend l'élément s'il est libre (un élément pris par un autre reste à lui). */
 export async function claimModerationItem(tab: string, itemId: string): Promise<ActionResult> {
   try {
     const userId = await requireAdmin("moderation");
     if (!validTab(tab)) return { ok: false, error: "Onglet inconnu." };
+    const existing = await prisma.moderationClaim.findUnique({ where: { tab_itemId: { tab, itemId } } });
+    if (existing) {
+      if (existing.adminUserId === userId) return { ok: true };
+      return { ok: false, error: `${existing.adminName} s’occupe déjà de cet élément.` };
+    }
     const user = await currentUser();
     const name = (await profilePseudoOf(userId)) ?? (user && clerkName(user)) ?? "Admin";
-    await prisma.moderationClaim.upsert({
-      where: { tab_itemId: { tab, itemId } },
-      create: { tab, itemId, adminUserId: userId, adminName: name },
-      update: { adminUserId: userId, adminName: name, createdAt: new Date() },
-    });
+    await prisma.moderationClaim.create({ data: { tab, itemId, adminUserId: userId, adminName: name } });
     revalidatePath("/admin/moderation");
     revalidatePath("/admin");
     return { ok: true };
@@ -30,12 +31,12 @@ export async function claimModerationItem(tab: string, itemId: string): Promise<
   }
 }
 
-/** Remet l'élément « pas encore pris ». */
+/** Remet l'élément « pas encore pris » : seul l'admin qui l'a pris peut le libérer. */
 export async function releaseModerationItem(tab: string, itemId: string): Promise<ActionResult> {
   try {
-    await requireAdmin("moderation");
+    const userId = await requireAdmin("moderation");
     if (!validTab(tab)) return { ok: false, error: "Onglet inconnu." };
-    await prisma.moderationClaim.deleteMany({ where: { tab, itemId } });
+    await prisma.moderationClaim.deleteMany({ where: { tab, itemId, adminUserId: userId } });
     revalidatePath("/admin/moderation");
     revalidatePath("/admin");
     return { ok: true };
