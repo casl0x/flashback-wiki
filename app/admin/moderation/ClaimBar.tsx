@@ -67,12 +67,9 @@ export function ClaimBar({
         </Button>
       )}
       {claim && !mine && (
-        <Button
-          disabled={pending}
-          onClick={() => run(() => claimModerationItem(tab, itemId))}
-        >
-          Reprendre
-        </Button>
+        <span className="text-[12px] text-[#9AA0AA]">
+          Lecture seule : seul {claim.name} peut traiter cet élément.
+        </span>
       )}
       {error && <Notice tone="error">{error}</Notice>}
     </div>

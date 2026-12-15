@@ -3,6 +3,7 @@
 import { invalidateWikiCacheNow } from "@/lib/actions";
 import { requireAdmin } from "@/lib/admin/auth";
 import { revalidatePath } from "next/cache";
+import { assertNotClaimedByOther } from "@/lib/admin/moderation";
 import { applyAcceptedSuggestion } from "@/lib/admin/suggestions";
 import { deleteCloudinaryImage } from "@/lib/cloudinary-server";
 import { syncDiscordRoles } from "@/lib/bot-sync";
@@ -22,7 +23,8 @@ export async function acceptSuggestion(
   message?: string,
 ): Promise<ActionResult<{ characterId: string | null }>> {
   try {
-    await requireAdmin("moderation");
+    const userId = await requireAdmin("moderation");
+    await assertNotClaimedByOther("propositions", id, userId);
     const s = await prisma.suggestion.update({
       where: { id, status: "pending" },
       data: {
@@ -70,7 +72,8 @@ export async function rejectSuggestion(
   message: string,
 ): Promise<ActionResult> {
   try {
-    await requireAdmin("moderation");
+    const userId = await requireAdmin("moderation");
+    await assertNotClaimedByOther("propositions", id, userId);
     const s = await prisma.suggestion.update({
       where: { id, status: "pending" },
       data: {
@@ -107,7 +110,8 @@ export async function askSuggestionDetails(
   message: string,
 ): Promise<ActionResult> {
   try {
-    await requireAdmin("moderation");
+    const userId = await requireAdmin("moderation");
+    await assertNotClaimedByOther("propositions", id, userId);
     const text = clean(message);
     if (!text)
       return {
@@ -142,7 +146,8 @@ export async function reviewCreation(
   message?: string,
 ): Promise<ActionResult> {
   try {
-    await requireAdmin("moderation_other");
+    const userId = await requireAdmin("moderation_other");
+    await assertNotClaimedByOther("creations", id, userId);
     const post = await prisma.creatorPost.findUniqueOrThrow({
       where: { id },
       include: {
@@ -177,7 +182,8 @@ export async function reviewReport(
   decision: "remove" | "ignore",
 ): Promise<ActionResult> {
   try {
-    await requireAdmin("moderation_other");
+    const userId = await requireAdmin("moderation_other");
+    await assertNotClaimedByOther("signalements", id, userId);
     const report = await prisma.report.findUniqueOrThrow({ where: { id } });
     if (decision === "remove") {
       if (report.targetType === "POST") {
@@ -207,7 +213,8 @@ export async function reviewLinkRequest(
   message?: string,
 ): Promise<ActionResult> {
   try {
-    await requireAdmin("moderation_other");
+    const userId = await requireAdmin("moderation_other");
+    await assertNotClaimedByOther("liens", id, userId);
     const req = await prisma.playerLinkRequest.findUniqueOrThrow({
       where: { id },
       include: { userProfile: true, player: { select: { pseudo: true } } },

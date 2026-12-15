@@ -27,17 +27,30 @@ export function allowedModTabs(level: AdminLevel | null | undefined): ModTab[] {
   return level === "admin" ? MOD_TABS.map((t) => t.key) : ["propositions"];
 }
 
-/** Compte les éléments en attente ; `level` limite le total aux onglets accessibles. */
+/**
+ * Compte les éléments en attente que personne n'a encore pris : ce sont eux qui font le badge
+ * de la boîte de réception. `level` limite le total aux onglets accessibles.
+ */
 export async function countPending(level: AdminLevel | null | undefined = "admin") {
+  const claims = await prisma.moderationClaim.findMany({ select: { tab: true, itemId: true } });
+  const taken = (tab: ModTab) => ({
+    notIn: claims.filter((c) => c.tab === tab).map((c) => c.itemId),
+  });
   const [propositions, creations, signalements, liens] = await Promise.all([
-    prisma.suggestion.count({ where: { status: "pending" } }),
-    prisma.creatorPost.count({ where: { status: "pending" } }),
-    prisma.report.count({ where: { status: "pending" } }),
-    prisma.playerLinkRequest.count({ where: { status: "pending" } }),
+    prisma.suggestion.count({ where: { status: "pending", id: taken("propositions") } }),
+    prisma.creatorPost.count({ where: { status: "pending", id: taken("creations") } }),
+    prisma.report.count({ where: { status: "pending", id: taken("signalements") } }),
+    prisma.playerLinkRequest.count({ where: { status: "pending", id: taken("liens") } }),
   ]);
   const counts = { propositions, creations, signalements, liens };
   const total = allowedModTabs(level).reduce((n, t) => n + counts[t], 0);
   return { ...counts, total };
+}
+
+/** Un élément pris par un autre admin est verrouillé : seul celui qui l'a pris peut le traiter. */
+export async function assertNotClaimedByOther(tab: ModTab, itemId: string, userId: string) {
+  const c = await prisma.moderationClaim.findUnique({ where: { tab_itemId: { tab, itemId } } });
+  if (c && c.adminUserId !== userId) throw new Error(`${c.adminName} s’occupe déjà de cet élément.`);
 }
 
 /** Nom affichable d'un compte : pseudo du profil, sinon nom Clerk. */
