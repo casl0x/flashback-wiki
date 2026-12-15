@@ -11,8 +11,8 @@ export const dynamic = "force-dynamic";
 /**
  * Fils de la bulle admin, selon les droits :
  * - conversations privées avec les membres (section Annonces : admins complets) ;
- * - propositions en attente où la modération a écrit à l'auteur (section
- *   Propositions : admins et éditeurs).
+ * - propositions en attente que cet admin a prises et où la modération a écrit
+ *   à l'auteur (section Propositions : admins et éditeurs).
  */
 export async function GET() {
   const { userId } = await auth();
@@ -46,8 +46,13 @@ export async function GET() {
   }
 
   if (canAccess(level, "moderation")) {
+    // Seules les propositions que cet admin a prises : la discussion appartient à celui qui s'en occupe.
+    const mine = await prisma.moderationClaim.findMany({
+      where: { tab: "propositions", adminUserId: userId! },
+      select: { itemId: true },
+    });
     const rows = await prisma.suggestion.findMany({
-      where: { status: "pending", messages: { some: {} } },
+      where: { id: { in: mine.map((c) => c.itemId) }, status: "pending", messages: { some: {} } },
       orderBy: { createdAt: "desc" },
       select: {
         id: true,
