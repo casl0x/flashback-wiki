@@ -50,11 +50,8 @@ export default function ChangelogDialog({ total: initialTotal }: { total: number
           <div className="flex items-center gap-3 border-b border-border px-4 py-4 pr-14">
             <History className="h-5 w-5 flex-none text-muted-foreground" aria-hidden />
             <DialogTitle className="m-0 whitespace-nowrap font-sans text-xl uppercase sm:text-2xl">
-              Historique complet
+              Dernières mises à jour
             </DialogTitle>
-            <span className="ml-auto whitespace-nowrap text-xs font-bold uppercase tracking-widest text-muted-foreground">
-              {total.toLocaleString("fr-FR")} entrées
-            </span>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {items.length > 0 && <ChangelogList items={items} stickyDays />}
