@@ -15,11 +15,13 @@ export type ChangelogItem = {
 
 export type ChangelogPage = { items: ChangelogItem[]; total: number };
 
-// Les mises à jour du site ont leur propre bouton « Nouveautés ».
-const WHERE = { type: { not: "site" } };
+// Les mises à jour du site ont leur propre bouton « Nouveautés » ;
+// celles des joueurs restent dans l'admin.
+const WHERE = {
+  type: { notIn: ["site", "add_player", "edit_player", "delete_player"] },
+};
 
 const PERSO_TYPES = ["add_global", "edit_info", "add_relation", "edit_relation", "add_lieu", "edit_lieu"];
-const PLAYER_TYPES = ["add_player", "edit_player"];
 const GROUPE_TYPES = ["add_groupe", "edit_groupe"];
 
 /** Historique paginé, du plus récent au plus ancien. */
@@ -39,15 +41,11 @@ export async function getChangelogPage(skip = 0, take = 50): Promise<ChangelogPa
     ...new Set(rows.filter((r) => types.includes(r.type)).map((r) => r.label)),
   ];
   const persoNames = names(PERSO_TYPES);
-  const playerNames = names(PLAYER_TYPES);
   const groupeNames = names(GROUPE_TYPES);
 
-  const [characters, players, groupes] = await Promise.all([
+  const [characters, groupes] = await Promise.all([
     persoNames.length
       ? prisma.character.findMany({ where: { nom: { in: persoNames } }, select: { id: true, nom: true } })
-      : [],
-    playerNames.length
-      ? prisma.player.findMany({ where: { pseudo: { in: playerNames } }, select: { id: true, pseudo: true } })
       : [],
     groupeNames.length
       ? prisma.groupe.findMany({ where: { nom: { in: groupeNames } }, select: { slug: true, nom: true, type: true } })
@@ -61,7 +59,6 @@ export async function getChangelogPage(skip = 0, take = 50): Promise<ChangelogPa
     return m;
   };
   const charHref = unique(characters, (c) => c.nom, (c) => `/personnages/${c.id}`);
-  const playerHref = unique(players, (p) => p.pseudo, (p) => `/joueurs/${p.id}`);
   const groupHref = unique(groupes, (g) => g.nom, (g) => groupeHref(g));
   const versionLabel = new Map(versions.map((v) => [v.id, v.label]));
 
@@ -69,7 +66,6 @@ export async function getChangelogPage(skip = 0, take = 50): Promise<ChangelogPa
     let href: string | null = null;
     if (r.detail !== "Personnage supprimé") {
       if (PERSO_TYPES.includes(r.type)) href = charHref.get(r.label) ?? null;
-      else if (PLAYER_TYPES.includes(r.type)) href = playerHref.get(r.label) ?? null;
       else if (GROUPE_TYPES.includes(r.type)) href = groupHref.get(r.label) ?? null;
     }
     const detail = r.detail ? (versionLabel.get(r.detail) ?? r.detail) : null;

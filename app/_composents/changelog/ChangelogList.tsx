@@ -3,7 +3,6 @@ import type { ChangelogItem } from "@/lib/changelog-feed";
 import { cn } from "@/lib/utils";
 import {
   BookOpen,
-  Gamepad2,
   Layers,
   Link2,
   MapPin,
@@ -24,9 +23,6 @@ const KIND: Record<string, { text: string; icon: LucideIcon }> = {
   add_lieu: { text: "Lieu ajouté", icon: MapPin },
   edit_lieu: { text: "Lieu modifié", icon: MapPin },
   version: { text: "Nouvelle version", icon: Layers },
-  add_player: { text: "Nouveau joueur", icon: Gamepad2 },
-  edit_player: { text: "Joueur modifié", icon: Gamepad2 },
-  delete_player: { text: "Joueur retiré", icon: Trash2 },
   add_groupe: { text: "Nouveau groupe", icon: Users },
   edit_groupe: { text: "Groupe modifié", icon: Users },
   delete_groupe: { text: "Groupe retiré", icon: Trash2 },
