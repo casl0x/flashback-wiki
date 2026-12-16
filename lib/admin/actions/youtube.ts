@@ -7,6 +7,7 @@ import { youtubeVideoId } from "@/lib/media-embed";
 import {
   YoutubeError,
   addToPlaylist,
+  findOrCreatePlaylist,
   playlistVideoIds,
   youtubeAccessToken,
   youtubeConfig,
@@ -33,6 +34,8 @@ export type YoutubeSyncBatch = {
   /** Quota YouTube du jour épuisé : relancer demain. */
   quotaExceeded: boolean;
   done: boolean;
+  /** Lien de la playlist synchronisée. */
+  playlistUrl: string;
 };
 
 /**
@@ -52,8 +55,8 @@ export async function syncYoutubePlaylistBatch(
       return {
         ok: false,
         error:
-          "YouTube n'est pas configuré : il manque YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, " +
-          "YOUTUBE_REFRESH_TOKEN ou YOUTUBE_PLAYLIST_ID dans les variables Vercel.",
+          "YouTube n'est pas configuré : il manque YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET " +
+          "ou YOUTUBE_REFRESH_TOKEN dans les variables Vercel.",
       };
     }
 
@@ -74,7 +77,21 @@ export async function syncYoutubePlaylistBatch(
     }
 
     const token = await youtubeAccessToken(cfg);
-    const present = await playlistVideoIds(token, cfg.playlistId);
+    const playlistId = cfg.playlistId ?? (await findOrCreatePlaylist(token, cfg.playlistTitle));
+    let present: Set<string>;
+    try {
+      present = await playlistVideoIds(token, playlistId);
+    } catch (e) {
+      if (cfg.playlistId && e instanceof YoutubeError && (e.status === 400 || e.status === 404)) {
+        return {
+          ok: false,
+          error:
+            `YouTube ne reconnaît pas YOUTUBE_PLAYLIST_ID (« ${e.message} »). Supprime cette variable sur Vercel : ` +
+            `la playlist sera alors retrouvée par son titre, ou créée.`,
+        };
+      }
+      throw e;
+    }
     const skip = new Set(skipVideoIds);
     const missing = [...byVideo.entries()].filter(([id]) => !present.has(id) && !skip.has(id));
 
@@ -84,7 +101,7 @@ export async function syncYoutubePlaylistBatch(
     let processed = 0;
     for (const [videoId, sound] of missing.slice(0, BATCH_SIZE)) {
       try {
-        await addToPlaylist(token, cfg.playlistId, videoId);
+        await addToPlaylist(token, playlistId, videoId);
         added.push(sound);
       } catch (e) {
         if (!(e instanceof YoutubeError)) throw e;
@@ -111,6 +128,7 @@ export async function syncYoutubePlaylistBatch(
         remaining,
         quotaExceeded,
         done: quotaExceeded || remaining <= 0,
+        playlistUrl: `https://www.youtube.com/playlist?list=${playlistId}`,
       },
     };
   } catch (err) {

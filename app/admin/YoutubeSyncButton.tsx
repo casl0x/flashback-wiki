@@ -12,6 +12,7 @@ export default function YoutubeSyncButton() {
   const [msg, setMsg] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [notYoutube, setNotYoutube] = useState<Sound[]>([]);
   const [failed, setFailed] = useState<YoutubeSyncBatch["failed"]>([]);
+  const [playlistUrl, setPlaylistUrl] = useState<string | null>(null);
 
   async function run() {
     setRunning(true);
@@ -31,6 +32,7 @@ export default function YoutubeSyncButton() {
         added += d.added.length;
         failedAll.push(...d.failed);
         setNotYoutube(d.notYoutube);
+        setPlaylistUrl(d.playlistUrl);
         setFailed([...failedAll]);
         if (d.quotaExceeded) {
           setMsg({
@@ -66,6 +68,16 @@ export default function YoutubeSyncButton() {
           {running ? "Synchronisation…" : "Synchroniser la playlist YouTube"}
         </Button>
         {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
+        {playlistUrl && (
+          <a
+            href={playlistUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="text-[13px] font-semibold text-[#8AB4FF] hover:text-[#B9D2FF]"
+          >
+            Ouvrir la playlist ↗
+          </a>
+        )}
       </div>
       {failed.length > 0 && (
         <SoundList
