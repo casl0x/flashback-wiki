@@ -15,17 +15,26 @@ export type ChangelogItem = {
 
 export type ChangelogPage = { items: ChangelogItem[]; total: number };
 
-// Les mises à jour du site ont leur propre bouton « Nouveautés » ;
-// celles des joueurs restent dans l'admin.
-const WHERE = {
-  type: { notIn: ["site", "add_player", "edit_player", "delete_player"] },
-};
+/** « site » : annonces de l'équipe ; « wiki » : modifs des fiches ; « all » : les deux. */
+export type ChangelogKind = "all" | "site" | "wiki";
+
+// Les modifs des joueurs restent dans l'admin.
+const HIDDEN = ["add_player", "edit_player", "delete_player"];
+const whereFor = (kind: ChangelogKind) =>
+  kind === "site"
+    ? { type: "site" }
+    : { type: { notIn: kind === "wiki" ? [...HIDDEN, "site"] : HIDDEN } };
 
 const PERSO_TYPES = ["add_global", "edit_info", "add_relation", "edit_relation", "add_lieu", "edit_lieu"];
 const GROUPE_TYPES = ["add_groupe", "edit_groupe"];
 
 /** Historique paginé, du plus récent au plus ancien. */
-export async function getChangelogPage(skip = 0, take = 50): Promise<ChangelogPage> {
+export async function getChangelogPage(
+  skip = 0,
+  take = 50,
+  kind: ChangelogKind = "wiki",
+): Promise<ChangelogPage> {
+  const WHERE = whereFor(kind);
   const [rows, total, versions] = await Promise.all([
     prisma.changelogEntry.findMany({
       where: WHERE,

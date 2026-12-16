@@ -1,5 +1,5 @@
-import ChangelogDialog from "@/app/_composents/changelog/ChangelogDialog";
 import ChangelogList from "@/app/_composents/changelog/ChangelogList";
+import HistoryLink from "./HistoryLink";
 import { getChangelogPage, type ChangelogPage } from "@/lib/changelog-feed";
 
 /** Dernières mises à jour du wiki sur l'accueil, avec l'historique complet en fenêtre. */
@@ -16,7 +16,7 @@ export default async function RecentUpdates() {
     <section className="flex flex-col gap-2 p-4 lg:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-3xl uppercase font-sans">Dernières mises à jour</h2>
-        <ChangelogDialog total={page.total} />
+        <HistoryLink />
       </div>
       <div className="rounded-lg border border-border bg-card p-4 sm:p-5">
         <ChangelogList items={page.items} />
