@@ -4,8 +4,9 @@ import "server-only";
  * Accès à l'API YouTube Data v3 pour la playlist des musiques du wiki.
  *
  * Variables d'environnement :
- *  - YOUTUBE_CLIENT_ID / YOUTUBE_CLIENT_SECRET : client OAuth Google (type « Application de bureau »)
- *  - YOUTUBE_REFRESH_TOKEN : obtenu une fois avec `node scripts/youtube-auth.mjs`
+ *  - YOUTUBE_CLIENT_ID / YOUTUBE_CLIENT_SECRET : client OAuth Google de type « Application Web »,
+ *    avec comme URI de redirection autorisée `<site>/api/admin/youtube/callback`
+ *  - YOUTUBE_REFRESH_TOKEN : obtenu une fois via « Connecter le compte YouTube » dans l'admin
  *  - YOUTUBE_PLAYLIST_ID : identifiant de la playlist (le `list=` de son URL)
  *
  * Quota gratuit : 10 000 unités/jour. Lire la playlist coûte 1 unité par page de 50,
@@ -13,6 +14,11 @@ import "server-only";
  */
 
 const API = "https://www.googleapis.com/youtube/v3";
+
+export const YOUTUBE_STATE_COOKIE = "yt_oauth_state";
+
+/** Adresse de retour OAuth, à déclarer telle quelle dans le client Google. */
+export const youtubeRedirectUri = (origin: string) => `${origin}/api/admin/youtube/callback`;
 
 export class YoutubeError extends Error {
   constructor(
@@ -55,7 +61,7 @@ export async function youtubeAccessToken(cfg: Config): Promise<string> {
   if (!res.ok || !json.access_token) {
     throw new YoutubeError(
       json.error === "invalid_grant"
-        ? "Connexion Google expirée ou révoquée : relance scripts/youtube-auth.mjs et mets à jour YOUTUBE_REFRESH_TOKEN."
+        ? "Connexion Google expirée ou révoquée : reconnecte le compte YouTube depuis l'admin et mets à jour YOUTUBE_REFRESH_TOKEN."
         : `Connexion Google impossible (${json.error ?? res.status}).`,
       json.error ?? null,
       res.status,

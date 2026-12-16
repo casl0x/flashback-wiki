@@ -257,6 +257,12 @@ export default async function AdminDashboard() {
             de la playlist. Environ 200 ajouts possibles par jour (quota YouTube).
           </p>
           <YoutubeSyncButton />
+          <a
+            href="/api/admin/youtube/connect"
+            className="self-start text-[13px] font-semibold text-[#8AB4FF] hover:text-[#B9D2FF]"
+          >
+            Connecter le compte YouTube (une seule fois) →
+          </a>
         </section>
       )}
     </>
