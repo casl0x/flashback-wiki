@@ -15,6 +15,7 @@ import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { PageHeader } from "../_composents/admin/ui";
 import { fetchTopPersonnages } from "../_composents/homepage/TopPages";
+import YoutubeSyncButton from "./YoutubeSyncButton";
 
 export const dynamic = "force-dynamic";
 
@@ -242,6 +243,22 @@ export default async function AdminDashboard() {
           )}
         </section>
       </div>
+
+      {level === "admin" && (
+        <section aria-labelledby="yt-h" className="flex flex-col gap-3">
+          <h2
+            id="yt-h"
+            className="m-0 text-[13px] font-bold uppercase tracking-[0.12em] text-[#C4C7CF]"
+          >
+            Playlist YouTube
+          </h2>
+          <p className="m-0 text-[13px] text-[#9AA0AA]">
+            Ajoute à la playlist les musiques du wiki qui n&apos;y sont pas encore. Rien n&apos;est retiré
+            de la playlist. Environ 200 ajouts possibles par jour (quota YouTube).
+          </p>
+          <YoutubeSyncButton />
+        </section>
+      )}
     </>
   );
 }
