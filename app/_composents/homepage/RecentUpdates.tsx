@@ -18,7 +18,7 @@ export default async function RecentUpdates() {
         <h2 className="text-3xl uppercase font-sans">Dernières mises à jour</h2>
         <ChangelogDialog total={page.total} />
       </div>
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <div className="rounded-lg border border-border bg-card p-4 sm:p-5">
         <ChangelogList items={page.items} />
       </div>
     </section>

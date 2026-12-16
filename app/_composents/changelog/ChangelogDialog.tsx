@@ -54,7 +54,11 @@ export default function ChangelogDialog({ total: initialTotal }: { total: number
             </DialogTitle>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
-            {items.length > 0 && <ChangelogList items={items} stickyDays />}
+            {items.length > 0 && (
+              <div className="p-4 sm:p-5">
+                <ChangelogList items={items} stickyDays />
+              </div>
+            )}
             {items.length === 0 && !loading && !error && (
               <p className="m-0 p-6 text-center text-sm text-muted-foreground">
                 Aucune mise à jour pour le moment.
