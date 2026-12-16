@@ -29,7 +29,7 @@ On y trouve :
 | `/versions/:id` | Personnages filtrés par version |
 | `/musiques` | Playlists musicales |
 | `/createurs` | Créateurs de la communauté |
-| `/changelog` | Historique des mises à jour du wiki |
+| `/` (accueil) | Dernières mises à jour du wiki + « Historique complet » |
 
 ---
 
