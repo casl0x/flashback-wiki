@@ -1,3 +1,4 @@
+import RecentUpdates from "@/app/_composents/homepage/RecentUpdates";
 import TopContributors from "@/app/_composents/homepage/TopContributors";
 import TopPages from "@/app/_composents/homepage/TopPages";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,7 @@ export default async function HomePage() {
         />
       </section>
       <TopContributors />
+      <RecentUpdates />
       <section className="space-y-4 p-4 lg:p-5">
         <ExploreVersion />
       </section>
