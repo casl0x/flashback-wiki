@@ -358,3 +358,48 @@ export const getLeaderboard = unstable_cache(
   ["leaderboard"],
   { revalidate: 300, tags: ["wiki-data", "profiles"] },
 );
+
+// ─── Admins du site (pied de page du classement) ─────────────────────────────
+
+export type SiteAdmin = { pseudo: string; avatarUrl: string | null };
+
+/**
+ * Admins (membres de l'organisation Clerk admin) ayant un profil public avec
+ * pseudo. Un admin au profil masqué ou sans pseudo n'est pas listé.
+ */
+async function loadSiteAdmins(): Promise<SiteAdmin[]> {
+  const ids = [...(await adminClerkIds())];
+  if (!ids.length) return [];
+
+  const profiles = await prisma.userProfile.findMany({
+    where: {
+      clerkUserId: { in: ids },
+      profilePublic: true,
+      pseudo: { not: null },
+    },
+    select: { clerkUserId: true, pseudo: true },
+    orderBy: { pseudo: "asc" },
+  });
+  if (!profiles.length) return [];
+
+  const avatars = new Map<string, string>();
+  try {
+    const { data } = await clerk.users.getUserList({
+      userId: profiles.map((p) => p.clerkUserId).slice(0, 100),
+      limit: 100,
+    });
+    for (const u of data) avatars.set(u.id, u.imageUrl);
+  } catch {
+    // Clerk indisponible : admins sans avatar.
+  }
+
+  return profiles.map((p) => ({
+    pseudo: p.pseudo!,
+    avatarUrl: avatars.get(p.clerkUserId) ?? null,
+  }));
+}
+
+export const getSiteAdmins = unstable_cache(loadSiteAdmins, ["site-admins"], {
+  revalidate: 300,
+  tags: ["profiles"],
+});
