@@ -51,15 +51,18 @@ export default async function MusiquesPage() {
             <PlaylistCard
               platform="youtube"
               title="Musiques des personnages du serveur"
-              openHref="https://www.youtube.com/playlist?list=PLsGGz_zU8Au-32jM7d3a7fW8NEri9CtP8"
+              openHref="https://www.youtube.com/playlist?list=PLDqUbGZOxflY"
             >
+              <p className="m-0 text-[13px] text-[#9AA0AA]">
+                Régulièrement synchronisée avec les musiques présentes sur le wiki.
+              </p>
               <div
                 className="relative w-full overflow-hidden rounded-[10px]"
                 style={{ paddingTop: "56.25%" }}
               >
                 <iframe
                   className="absolute inset-0 h-full w-full"
-                  src="https://www.youtube.com/embed/videoseries?si=xsTmP1YLwGkJA0Tq&list=PLsGGz_zU8Au-32jM7d3a7fW8NEri9CtP8"
+                  src="https://www.youtube.com/embed/videoseries?list=PLDqUbGZOxflY"
                   title="Playlist YouTube Flashback WL"
                   loading="lazy"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
