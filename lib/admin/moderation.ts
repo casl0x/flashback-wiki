@@ -9,7 +9,7 @@ import {
   type RelationPayload,
   type SoundPayload,
 } from "@/lib/suggestion-kinds";
-import { stripMentions } from "@/lib/utils";
+import { splitDescription, stripMentions } from "@/lib/utils";
 import { clerkClient } from "@clerk/nextjs/server";
 import type { AdminLevel } from "./permissions";
 
@@ -282,6 +282,8 @@ export async function loadSuggestionDetail(id: string) {
     : null;
 
   const rows: DiffRow[] = [];
+  // Logo actuel d'un groupe dont on propose la modification (comparaison avec le logo proposé).
+  let groupeImage: string | null = null;
   const push = (
     field: string,
     before: string | null | undefined,
@@ -316,10 +318,41 @@ export async function loadSuggestionDetail(id: string) {
     }
   } else if (s.kind === "groupe") {
     const p = s.payload as GroupePayload | null;
+    if (p?.groupeId) {
+      // Modification d'un groupe existant : avant → après pour chaque champ proposé.
+      const g = await prisma.groupe.findUnique({
+        where: { id: p.groupeId },
+        select: { nom: true, description: true, imageUrl: true, grades: { select: { id: true, note: true } } },
+      });
+      push("Groupe", null, g?.nom ?? `${s.nom ?? "?"} (supprimé depuis)`);
+      if (p.description) {
+        const before = p.versionId
+          ? (
+              await prisma.groupeVersion
+                .findUnique({
+                  where: { groupeId_versionId: { groupeId: p.groupeId, versionId: p.versionId } },
+                  select: { description: true },
+                })
+                .catch(() => null)
+            )?.description
+          : splitDescription(g?.description).histoire;
+        push(
+          p.versionId ? `Description (${p.versionId})` : "Description",
+          before ? stripMentions(before) : null,
+          stripMentions(p.description),
+        );
+      }
+      groupeImage = g?.imageUrl ?? null;
+      for (const gn of p.gradeNotes ?? []) {
+        const before = g?.grades.find((x) => x.id === gn.gradeId)?.note ?? null;
+        rows.push({ field: `Explication « ${gn.nom} »`, before: before || "—", after: gn.note || "(retirée)" });
+      }
+    } else {
     push("Nom", null, s.nom);
     if (p) {
       push("Type", null, GROUPE_TYPE_META[p.type]?.label ?? p.type);
       push("Description", null, p.description);
+    }
     }
   } else {
     push("Nom", c?.nom, s.nom);
@@ -339,6 +372,8 @@ export async function loadSuggestionDetail(id: string) {
     push("Section", null, s.section);
     push("Groupe", null, autre?.groupeAutre ? `+ ${autre.groupeAutre}` : null);
     push("Grade du groupe", null, autre?.gradeAutre);
+    push("Précision dans le métier", null, autre?.noteMetier);
+    push("Précision dans le groupe", null, autre?.noteAutre);
     push("Rôle", c?.role ? ROLE[c.role] : null, s.role ? ROLE[s.role] : null);
     push("État", c ? ETAT[c.etatVie] : null, s.etatVie ? ETAT[s.etatVie] : null);
     push(
@@ -375,7 +410,7 @@ export async function loadSuggestionDetail(id: string) {
       createdAt: m.createdAt.toISOString(),
     })),
     imageUrl: s.imageUrl,
-    currentImageUrl: c?.imageUrl ?? null,
+    currentImageUrl: c?.imageUrl ?? groupeImage,
     rows,
   };
 }

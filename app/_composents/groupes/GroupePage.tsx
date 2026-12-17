@@ -21,6 +21,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment, cache } from "react";
 import MembersView from "./MembersView";
+import ProposeGroupeEditButton from "@/app/_composents/proposal/ProposeGroupeEditButton";
 import { notFound, permanentRedirect } from "next/navigation";
 
 
@@ -558,12 +559,21 @@ export default async function GroupePage({
       </section>
 
       <main className="mx-auto flex max-w-295 flex-col gap-8 px-4 pb-16 pt-6 sm:px-5 sm:pt-7">
-        <Link
-          href="/personnages?vue=groupes"
-          className="-mb-4 self-start text-[13px] text-[#A3A8B3] hover:text-[#ECECEE]"
-        >
-          ← Retour aux groupes
-        </Link>
+        <div className="-mb-4 flex flex-wrap items-center justify-between gap-3">
+          <Link href="/personnages?vue=groupes" className="text-[13px] text-[#A3A8B3] hover:text-[#ECECEE]">
+            ← Retour aux groupes
+          </Link>
+          <ProposeGroupeEditButton
+            groupe={{
+              id: g.id,
+              nom: g.nom,
+              imageUrl: g.imageUrl,
+              description: histoire,
+              versionId: current?.id ?? null,
+              grades: g.grades.map((gr) => ({ id: gr.id, nom: gr.nom, note: gr.note })),
+            }}
+          />
+        </div>
 
         {histoire.trim() && (
           <p className="m-0 max-w-3xl whitespace-pre-wrap wrap-break-word text-[16px] leading-relaxed text-[#D5D7DD]">

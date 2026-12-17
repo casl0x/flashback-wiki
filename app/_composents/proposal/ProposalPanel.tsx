@@ -37,6 +37,8 @@ const TEXTAREA =
 
 const HINTS: Partial<Record<FieldKey, string>> = {
   lienReddif: "https://youtube.com/…",
+  noteMetier: "Ex. par intérim, responsable des urgences…",
+  noteAutre: "Ex. bras droit, en période d’essai…",
 };
 
 function FieldEditor({ k }: { k: FieldKey }) {
@@ -168,6 +170,7 @@ function FieldEditor({ k }: { k: FieldKey }) {
       value={v}
       onChange={(e) => setValue(k, e.target.value)}
       placeholder={HINTS[k]}
+      maxLength={k === "noteMetier" || k === "noteAutre" ? 80 : undefined}
     />
   );
 }
@@ -368,6 +371,8 @@ export default function ProposalPanel() {
         <FieldCard k="section" />
         <FieldCard k="groupeAutre" />
         <FieldCard k="gradeAutre" />
+        <FieldCard k="noteMetier" />
+        <FieldCard k="noteAutre" />
         <FieldCard k="role" />
         <FieldCard k="etatVie" />
         <FieldCard k="joueur" />

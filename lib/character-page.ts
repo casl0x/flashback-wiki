@@ -32,6 +32,8 @@ export type ParcoursStep = {
   groupe: GroupeTag;
   grade: string | null;
   matricule: string | null;
+  /** Précision libre sur le rôle dans ce groupe (ex. « Par intérim »). */
+  note: string | null;
   sections: { nom: string; color: string | null; grade: string | null }[]; // services publics
 };
 
@@ -168,6 +170,7 @@ function toStep(m: Membership): ParcoursStep {
     },
     grade: m.grade?.nom ?? null,
     matricule: matriculeText(m),
+    note: m.note?.trim() || null,
     sections: [],
   };
 }

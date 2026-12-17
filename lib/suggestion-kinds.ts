@@ -18,13 +18,34 @@ export type RelationPayload = {
 };
 
 /** Proposition de fiche : le métier est dans les colonnes `groupe` / `grade` / `section`, le groupe (gang, orga…) ici. */
-export type CharacterPayload = { groupeAutre?: string | null; gradeAutre?: string | null };
+export type CharacterPayload = {
+  groupeAutre?: string | null;
+  gradeAutre?: string | null;
+  /** Précision affichée sous le nom dans la hiérarchie du métier / du groupe (ex. « Par intérim »). */
+  noteMetier?: string | null;
+  noteAutre?: string | null;
+};
 
 /** Musique : le perso visé est `Suggestion.characterId`. */
 export type SoundPayload = { titre: string; artiste: string | null; url: string };
 
-/** Entreprise ou groupe : le nom est `Suggestion.nom`, le logo `Suggestion.imageUrl`. */
-export type GroupePayload = { type: GroupeType; description: string | null };
+/**
+ * Entreprise ou groupe : le nom est `Suggestion.nom`, le logo `Suggestion.imageUrl`.
+ * Avec `groupeId`, c'est une modification d'un groupe existant : seuls les champs renseignés changent.
+ */
+export type GroupePayload = {
+  type: GroupeType;
+  description: string | null;
+  groupeId?: string;
+  /** Modification : version dont la fiche porte la description proposée (sinon la description générale). */
+  versionId?: string | null;
+  /** Modification : explications de grades proposées (vide = retirer l'explication). */
+  gradeNotes?: { gradeId: string; nom: string; note: string | null }[];
+};
+
+/** Vrai pour une proposition de modification d'un groupe existant. */
+export const isGroupeEdit = (s: { kind: string; payload: unknown }) =>
+  s.kind === "groupe" && !!(s.payload as GroupePayload | null)?.groupeId;
 
 /** Libellé court (majuscules) et couleur affichés sur les cartes de modération et « Mes propositions ». */
 export function suggestionKindLabel(s: {
@@ -37,7 +58,8 @@ export function suggestionKindLabel(s: {
   if (s.kind === "groupe") {
     const type = (s.payload as GroupePayload | null)?.type;
     const meta = type ? GROUPE_TYPE_META[type] : null;
-    return { label: (meta?.label ?? "Groupe").toUpperCase(), color: "#6EE7A0" };
+    const label = (meta?.label ?? "Groupe").toUpperCase();
+    return isGroupeEdit(s) ? { label: `MODIF. ${label}`, color: "#F6B26B" } : { label, color: "#6EE7A0" };
   }
   return s.characterId
     ? { label: "MODIFICATION", color: "#F6B26B" }

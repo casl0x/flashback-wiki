@@ -418,6 +418,60 @@ export function SoundDialog({
 
 // ─── Entreprise ou groupe ────────────────────────────────────────────────────
 
+/** Choix d'un logo (Cloudinary) avec aperçu. */
+function LogoPicker({
+  imageUrl,
+  onChange,
+  currentUrl = null,
+}: {
+  imageUrl: string | null;
+  onChange: (v: string | null) => void;
+  /** Logo actuel, montré tant qu'aucun nouveau n'est choisi. */
+  currentUrl?: string | null;
+}) {
+  const setImageUrl = onChange;
+  const shown = imageUrl ?? currentUrl;
+  return (
+    <div className="flex items-center gap-3">
+      {shown ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={cloudinaryUrl(shown, "w_112,h_112,c_fill")}
+          alt="Aperçu du logo"
+          className="h-14 w-14 rounded-md border border-[#25262A] object-cover"
+        />
+      ) : (
+        <div className="h-14 w-14 rounded-md border border-dashed border-[#3A3E47] bg-[#18181C]" />
+      )}
+      <CldUploadWidget
+        uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET!}
+        options={{ folder: CLOUDINARY_FOLDER }}
+        onSuccess={(result) => {
+          const info = result?.info;
+          const id =
+            typeof info === "object" && info && "public_id" in info ? String(info.public_id) : "";
+          if (id) setImageUrl(id);
+        }}
+      >
+        {({ open }) => (
+          <button
+            type="button"
+            onClick={() => open()}
+            className="rounded-md border border-[#3A3E47] px-3 py-1.5 text-[13px] font-bold text-[#ECECEE] hover:border-[#6E7380]"
+          >
+            {imageUrl ? "Changer" : "Choisir une image"}
+          </button>
+        )}
+      </CldUploadWidget>
+      {imageUrl && (
+        <button type="button" onClick={() => setImageUrl(null)} className="text-[13px] text-[#9FA5AE] underline">
+          Retirer
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function GroupeDialog({ onClose }: { onClose: () => void }) {
   const { send, sending } = useSend(onClose);
   const [nom, setNom] = useState("");
@@ -467,43 +521,7 @@ export function GroupeDialog({ onClose }: { onClose: () => void }) {
         />
       </Field>
       <Field label="Logo (facultatif)" hint="Les grades, sections et catégories sont configurés par la modération après acceptation.">
-        <div className="flex items-center gap-3">
-          {imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={cloudinaryUrl(imageUrl, "w_112,h_112,c_fill")}
-              alt="Aperçu du logo"
-              className="h-14 w-14 rounded-md border border-[#25262A] object-cover"
-            />
-          ) : (
-            <div className="h-14 w-14 rounded-md border border-dashed border-[#3A3E47] bg-[#18181C]" />
-          )}
-          <CldUploadWidget
-            uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET!}
-            options={{ folder: CLOUDINARY_FOLDER }}
-            onSuccess={(result) => {
-              const info = result?.info;
-              const id =
-                typeof info === "object" && info && "public_id" in info ? String(info.public_id) : "";
-              if (id) setImageUrl(id);
-            }}
-          >
-            {({ open }) => (
-              <button
-                type="button"
-                onClick={() => open()}
-                className="rounded-md border border-[#3A3E47] px-3 py-1.5 text-[13px] font-bold text-[#ECECEE] hover:border-[#6E7380]"
-              >
-                {imageUrl ? "Changer" : "Choisir une image"}
-              </button>
-            )}
-          </CldUploadWidget>
-          {imageUrl && (
-            <button type="button" onClick={() => setImageUrl(null)} className="text-[13px] text-[#9FA5AE] underline">
-              Retirer
-            </button>
-          )}
-        </div>
+        <LogoPicker imageUrl={imageUrl} onChange={setImageUrl} />
       </Field>
       <Field label="Note (facultatif)" htmlFor="grp-note">
         <textarea
@@ -512,6 +530,99 @@ export function GroupeDialog({ onClose }: { onClose: () => void }) {
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Précisions pour les modérateurs…"
+        />
+      </Field>
+    </Shell>
+  );
+}
+
+// ─── Modification d'une entreprise ou d'un groupe ────────────────────────────
+
+export type GroupeEditTarget = {
+  id: string;
+  nom: string;
+  imageUrl: string | null;
+  /** Description affichée (celle de la fiche de la version si elle en a une). */
+  description: string;
+  /** Version affichée sur la page, pour savoir quelle description modifier. */
+  versionId: string | null;
+  grades: { id: string; nom: string; note: string | null }[];
+};
+
+export function GroupeEditDialog({ groupe, onClose }: { groupe: GroupeEditTarget; onClose: () => void }) {
+  const { send, sending } = useSend(onClose);
+  const [description, setDescription] = useState(groupe.description);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [notes, setNotes] = useState<Record<string, string>>(
+    Object.fromEntries(groupe.grades.map((g) => [g.id, g.note ?? ""])),
+  );
+  const [note, setNote] = useState("");
+
+  const changedNotes = groupe.grades.filter((g) => (notes[g.id] ?? "").trim() !== (g.note ?? "").trim());
+  const changed = description.trim() !== groupe.description.trim() || !!imageUrl || changedNotes.length > 0;
+
+  return (
+    <Shell
+      title={`Proposer une modification : ${groupe.nom}`}
+      onClose={onClose}
+      sending={sending}
+      canSubmit={changed}
+      onSubmit={() =>
+        send({
+          kind: "groupe",
+          groupeId: groupe.id,
+          versionId: groupe.versionId,
+          description,
+          imageUrl,
+          gradeNotes: changedNotes.map((g) => ({ gradeId: g.id, note: notes[g.id] ?? "" })),
+          note,
+        })
+      }
+    >
+      <Field label="Description" htmlFor="grp-edit-desc">
+        <textarea
+          id="grp-edit-desc"
+          className={cn(TEXTAREA, "min-h-28")}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Ce que fait le groupe, son histoire…"
+        />
+      </Field>
+      {groupe.grades.length > 0 && (
+        <Field
+          label="Explication des grades (facultatif)"
+          hint="Affichée sous le nom du grade dans la hiérarchie, pour aider à comprendre qui fait quoi."
+        >
+          <div className="flex flex-col gap-2">
+            {groupe.grades.map((g) => (
+              <div key={g.id} className="flex flex-col gap-1">
+                <span className="text-[13px] font-semibold text-[#ECECEE]">{g.nom}</span>
+                <Input
+                  aria-label={`Explication de ${g.nom}`}
+                  maxLength={120}
+                  value={notes[g.id] ?? ""}
+                  onChange={(e) => setNotes((p) => ({ ...p, [g.id]: e.target.value }))}
+                  placeholder="Ex. étudiant en médecine, en stage…"
+                />
+              </div>
+            ))}
+          </div>
+        </Field>
+      )}
+      <Field label="Nouveau logo (facultatif)">
+        <LogoPicker imageUrl={imageUrl} onChange={setImageUrl} currentUrl={groupe.imageUrl} />
+      </Field>
+      <Field
+        label="Note (facultatif)"
+        htmlFor="grp-edit-note"
+        hint="Pour un grade, une section ou un membre mal placé, explique-le ici : la modération corrigera."
+      >
+        <textarea
+          id="grp-edit-note"
+          className={TEXTAREA}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Précisions pour les modérateurs, sources…"
         />
       </Field>
     </Shell>

@@ -7,6 +7,7 @@ import { computeBadges } from "@/lib/badge-thresholds";
 import { syncDiscordRoles } from "@/lib/bot-sync";
 import { logChange } from "@/lib/changelog";
 import { slugify } from "@/lib/admin/slug";
+import { updateDescription } from "@/lib/utils";
 import { parseRediffusions, prisma } from "@/lib/db";
 import { detectSoundPlatform } from "@/lib/media-embed";
 import { parseSectionPicks } from "@/lib/section-picks";
@@ -94,13 +95,22 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
 
   if (characterId) {
     const autre = s.payload as CharacterPayload | null;
-    if (groupe) await applyMembership(characterId, groupe, s.grade, s.section, s.versionId ?? null);
+    if (groupe)
+      await applyMembership(characterId, groupe, s.grade, s.section, s.versionId ?? null, autre?.noteMetier ?? null);
     // Second rattachement : un gang, une orga… (le métier est dans les colonnes de la proposition).
     if (autre?.groupeAutre) {
       const g2 = await prisma.groupe.findFirst({
         where: { nom: { equals: autre.groupeAutre.trim(), mode: "insensitive" } },
       });
-      if (g2) await applyMembership(characterId, g2, autre.gradeAutre ?? null, null, s.versionId ?? null);
+      if (g2)
+        await applyMembership(
+          characterId,
+          g2,
+          autre.gradeAutre ?? null,
+          null,
+          s.versionId ?? null,
+          autre.noteAutre ?? null,
+        );
     }
   }
 
@@ -120,6 +130,7 @@ async function applyMembership(
   gradeNom: string | null,
   sectionText: string | null,
   versionId: string | null,
+  note: string | null = null,
 ): Promise<void> {
   const existing = await prisma.characterGroupe.findFirst({
     where: { characterId, groupeId: groupe.id, ...(versionId ? { versionId } : {}) },
@@ -134,8 +145,11 @@ async function applyMembership(
   let membershipId: string;
   if (existing) {
     membershipId = existing.id;
-    if (grade) {
-      await prisma.characterGroupe.update({ where: { id: existing.id }, data: { gradeId: grade.id } });
+    if (grade || note) {
+      await prisma.characterGroupe.update({
+        where: { id: existing.id },
+        data: { ...(grade ? { gradeId: grade.id } : {}), ...(note ? { note } : {}) },
+      });
     }
   } else {
     const last = await prisma.characterGroupe.aggregate({
@@ -148,6 +162,7 @@ async function applyMembership(
         groupeId: groupe.id,
         versionId,
         gradeId: grade?.id ?? null,
+        note,
         ordre: (last._max.ordre ?? -1) + 1,
       },
     });
@@ -248,6 +263,10 @@ async function applyOtherSuggestion(s: Suggestion): Promise<string | null> {
   }
 
   const p = s.payload as GroupePayload | null;
+  if (p?.groupeId) {
+    await applyGroupeEdit(s, p);
+    return null;
+  }
   if (!p || !s.nom) throw new Error("Proposition de groupe sans données.");
   const slug = slugify(s.nom);
   const taken = await prisma.groupe.findFirst({
@@ -260,4 +279,40 @@ async function applyOtherSuggestion(s: Suggestion): Promise<string | null> {
   });
   await invalidateWikiCache();
   return null;
+}
+
+/** Modification d'un groupe existant : description, logo et explications de grades proposés. */
+async function applyGroupeEdit(s: Suggestion, p: GroupePayload): Promise<void> {
+  const g = await prisma.groupe.findUnique({
+    where: { id: p.groupeId! },
+    select: { id: true, nom: true, description: true, imageUrl: true },
+  });
+  if (!g) throw new Error("Le groupe visé n'existe plus.");
+
+  await prisma.$transaction(async (tx) => {
+    if (p.description) {
+      if (p.versionId) {
+        // La version affichée avait sa propre description : c'est elle qui change.
+        await tx.groupeVersion.upsert({
+          where: { groupeId_versionId: { groupeId: g.id, versionId: p.versionId } },
+          update: { description: p.description },
+          create: { groupeId: g.id, versionId: p.versionId, description: p.description },
+        });
+      } else {
+        await tx.groupe.update({
+          where: { id: g.id },
+          data: { description: updateDescription(g.description, { histoire: p.description }) },
+        });
+      }
+    }
+    if (s.imageUrl) await tx.groupe.update({ where: { id: g.id }, data: { imageUrl: s.imageUrl } });
+    // Grades supprimés ou déplacés depuis : la mise à jour ne touche que ceux encore dans ce groupe.
+    for (const gn of p.gradeNotes ?? []) {
+      await tx.groupeGrade.updateMany({ where: { id: gn.gradeId, groupeId: g.id }, data: { note: gn.note } });
+    }
+  });
+
+  await cleanupReplacedImage(s.imageUrl ? g.imageUrl : null, s.imageUrl);
+  await logChange("edit_groupe", g.nom);
+  await invalidateWikiCache();
 }
