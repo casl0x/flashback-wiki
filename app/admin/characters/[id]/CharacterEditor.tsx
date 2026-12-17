@@ -66,6 +66,8 @@ export type EditorCharacter = {
     versionId: string | null;
     gradeId: string | null;
     matricule: string;
+    /** Précision affichée sous le nom dans la hiérarchie du groupe (ex. « Par intérim »). */
+    note: string;
     sectionIds: string[];
     /** Grade choisi dans chaque section (clé = id de section). */
     sectionGrades: Record<string, string>;
@@ -301,6 +303,7 @@ export default function CharacterEditor({
         versionId: m.versionId,
         gradeId: m.gradeId,
         matricule: m.matricule,
+        note: m.note,
         sectionIds: m.sectionIds,
         sectionGrades: m.sectionGrades,
       })),
@@ -585,6 +588,17 @@ export default function CharacterEditor({
                       : ajoute-en dans l’éditeur du service (panneau Sections).
                     </span>
                   )}
+                {/* Étage 4 : précision libre, affichée sous le nom dans la hiérarchie du groupe. */}
+                {g && (
+                  <TextInput
+                    aria-label="Note dans la hiérarchie"
+                    placeholder="Note (facultatif) : par intérim, responsable des urgences…"
+                    maxLength={80}
+                    value={m.note}
+                    onChange={(e) => update({ note: e.target.value })}
+                    className="w-full"
+                  />
+                )}
               </div>
             );
           })}
@@ -600,6 +614,7 @@ export default function CharacterEditor({
                   versionId: f.versionIds.at(-1) ?? null,
                   gradeId: null,
                   matricule: "",
+                  note: "",
                   sectionIds: [],
                   sectionGrades: {},
                 },

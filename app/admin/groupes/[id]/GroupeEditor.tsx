@@ -48,6 +48,8 @@ type Grade = {
   id: string | null;
   nom: string;
   color: string;
+  /** Courte explication affichée sous le nom du grade dans la hiérarchie. */
+  note: string;
   members: number;
 };
 type Section = { key: string; id: string | null; nom: string; color: string; members: number; grades: SectionGradeRow[] };
@@ -206,6 +208,7 @@ export default function GroupeEditor({
             id: null,
             nom: g.nom,
             color: g.color ?? GRADE_PALETTE[(f.grades.length + i) % GRADE_PALETTE.length],
+            note: "",
             members: 0,
           })),
         ],
@@ -314,6 +317,7 @@ export default function GroupeEditor({
           id: g.id,
           nom: g.nom,
           color: g.color || null,
+          note: g.note || null,
         })),
         gradeModeleId: f.gradeModeleId,
         sectionModeleId: f.sectionModeleId,
@@ -756,6 +760,20 @@ export default function GroupeEditor({
                   >
                     <X className="h-4 w-4" />
                   </button>
+                  <TextInput
+                    aria-label={`Explication de ${g.nom || "ce grade"}`}
+                    placeholder="Explication (facultatif) : ex. étudiant en médecine, en stage…"
+                    maxLength={120}
+                    value={g.note}
+                    onChange={(e) =>
+                      setGrades(
+                        f.grades.map((x) =>
+                          x.key === g.key ? { ...x, note: e.target.value } : x,
+                        ),
+                      )
+                    }
+                    className="w-full basis-full"
+                  />
                 </div>
               ))}
               <Button
@@ -768,6 +786,7 @@ export default function GroupeEditor({
                       id: null,
                       nom: "",
                       color: GRADE_PALETTE[f.grades.length % GRADE_PALETTE.length],
+                      note: "",
                       members: 0,
                     },
                   ])

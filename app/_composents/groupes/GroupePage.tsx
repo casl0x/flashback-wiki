@@ -67,7 +67,7 @@ export const loadGroupe = cache(unstable_cache(
         },
       },
     }),
-  ["groupe-page-v2"],
+  ["groupe-page-v3"],
   { revalidate: 300, tags: ["wiki-data"] },
 ));
 
@@ -233,7 +233,16 @@ export default async function GroupePage({
           (matriculeOf(b.matricule) ? Number(b.matricule) || 9999 : 9999) ||
         a.character.nom.localeCompare(b.character.nom, "fr"),
     );
-  type Rank = { key: string; label: string; color: string; people: typeof g.members; section?: string; plain?: boolean };
+  type Rank = {
+    key: string;
+    label: string;
+    color: string;
+    people: typeof g.members;
+    section?: string;
+    plain?: boolean;
+    /** Courte explication du grade, affichée sous son nom. */
+    note?: string | null;
+  };
 
   // Hiérarchie de la période : une rangée par grade (ordre défini dans l'admin), puis « Sans grade ».
   const ranks: Rank[] = current
@@ -242,6 +251,7 @@ export default async function GroupePage({
           key: gr.id,
           label: gr.nom,
           color: gr.color || FALLBACK_COLOR,
+          note: gr.note?.trim() || null,
           people: onePerCharacter(
             periodMembers.filter((m) => m.gradeId === gr.id),
           ),
@@ -341,9 +351,25 @@ export default async function GroupePage({
                       >
                         {r.label}
                       </span>
-                      <span className="text-[12px] text-[#9AA0AA]">
-                        {r.people.length} membre{r.people.length > 1 ? "s" : ""}
-                      </span>
+                      {r.note && (
+                        <span className="text-[12px] leading-snug text-[#C4C7CF]">{r.note}</span>
+                      )}
+                      {/* Le compteur suit l'interrupteur « Anciens » : sans eux, on ne compte que les membres affichés. */}
+                      {(() => {
+                        const total = r.people.length;
+                        const active = r.people.filter((m) => !isFormer(m)).length;
+                        const label = (n: number) => `${n} membre${n > 1 ? "s" : ""}`;
+                        return active === total ? (
+                          <span className="text-[12px] text-[#9AA0AA]">{label(total)}</span>
+                        ) : (
+                          <>
+                            <span className={cn("text-[12px] text-[#9AA0AA]", HIDE_FORMER)}>{label(total)}</span>
+                            <span className="hidden text-[12px] text-[#9AA0AA] group-data-[anciens=off]/m:inline">
+                              {label(active)}
+                            </span>
+                          </>
+                        );
+                      })()}
                     </div>
                   )}
                   <div className="grid min-w-0 flex-[999_1_400px] grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5">
@@ -418,6 +444,11 @@ export default async function GroupePage({
                             {matricule && !shortMatricule && (
                               <span className="text-[12px] text-[#C4C7CF]">
                                 {matricule}
+                              </span>
+                            )}
+                            {m.note?.trim() && (
+                              <span className="text-[12px] italic leading-snug text-[#C4C7CF]">
+                                {m.note.trim()}
                               </span>
                             )}
                             {m.character.player && (
