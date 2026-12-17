@@ -2,7 +2,12 @@ import { BADGES_CONFIG } from "@/app/_composents/user/badges";
 import { VersionPill } from "@/app/_composents/user/VersionBadges";
 import { BADGE_THRESHOLDS } from "@/lib/badge-thresholds";
 import { anton } from "@/lib/fonts";
-import { getLeaderboard, type LeaderboardEntry } from "@/lib/public-profile";
+import {
+  getLeaderboard,
+  getSiteAdmins,
+  type LeaderboardEntry,
+  type SiteAdmin,
+} from "@/lib/public-profile";
 import { cn, profileHref } from "@/lib/utils";
 import { ChevronDown, User } from "lucide-react";
 import type { Metadata } from "next";
@@ -33,7 +38,13 @@ const PODIUM = {
   3: { ring: "from-[#D08A4E] to-[#7A4A22]", box: "border-[#4A3320] bg-[#1A1410] text-[#D08A4E]", h: "pt-8" },
 } as const;
 
-function Avatar({ e, size }: { e: LeaderboardEntry; size: number }) {
+function Avatar({
+  e,
+  size,
+}: {
+  e: Pick<LeaderboardEntry, "avatarUrl">;
+  size: number;
+}) {
   return (
     <span
       className="flex flex-none items-center justify-center overflow-hidden rounded-full bg-[#22252B]"
@@ -163,7 +174,7 @@ const RULES = [
   ],
   [
     "Qui est classé",
-    "Les membres qui ont au moins 1 point, un profil public et leurs stats visibles.",
+    "Les membres qui ont au moins 1 point, un profil public et leurs stats visibles. Les admins du site ne sont pas classés.",
   ],
   [
     "Durée",
@@ -216,8 +227,40 @@ function HowItWorks() {
   );
 }
 
+/** Pied de page : les admins, qui ne participent pas au classement. */
+function AdminsFooter({ admins }: { admins: SiteAdmin[] }) {
+  return (
+    <footer className="flex flex-col gap-3 border-t border-[#23262D] pt-6">
+      <h2 className="m-0 text-[13px] font-semibold uppercase tracking-wide text-[#A3A8B3]">
+        Les admins du site
+      </h2>
+      <p className="m-0 text-[14px] text-[#9AA0AA]">
+        Ils gèrent le wiki et ne sont pas classés, pour que le classement reste
+        équitable.
+      </p>
+      <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+        {admins.map((a) => (
+          <li key={a.pseudo}>
+            <Link
+              href={profileHref(a.pseudo)}
+              className="flex items-center gap-2 rounded-full border border-[#23262D] bg-[#15171B] py-1 pl-1 pr-3 text-[14px] font-semibold hover:border-[#3A3E47]"
+            >
+              <Avatar e={{ avatarUrl: a.avatarUrl }} size={28} />
+              {a.pseudo}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </footer>
+  );
+}
+
 export default async function ClassementPage() {
-  const entries = await getLeaderboard();
+  const [entries, admins] = await Promise.all([
+    getLeaderboard(),
+    // Clerk indisponible : on omet simplement le pied de page.
+    getSiteAdmins().catch(() => [] as SiteAdmin[]),
+  ]);
   const podium = entries.slice(0, 3);
   const rest = entries.slice(3);
 
@@ -262,6 +305,8 @@ export default async function ClassementPage() {
             )}
           </>
         )}
+
+        {admins.length > 0 && <AdminsFooter admins={admins} />}
       </main>
     </div>
   );
