@@ -59,7 +59,12 @@ export function summarizeSuggestion(s: Sug, c: Char): SummaryLine[] {
     }
   } else if (s.kind === "groupe") {
     const p = s.payload as GroupePayload | null;
-    if (p) {
+    if (p?.groupeId) {
+      if (p.description) lines.push({ label: "Description", before: null, after: "modifiée" });
+      for (const gn of p.gradeNotes ?? [])
+        lines.push({ label: `Explication « ${gn.nom} »`, before: null, after: gn.note || "retirée" });
+      if (s.imageUrl) lines.push({ label: "Logo", before: null, after: "nouveau logo" });
+    } else if (p) {
       add("Type", null, GROUPE_TYPE_META[p.type]?.label ?? p.type);
       add("Description", null, p.description);
     }
@@ -73,6 +78,8 @@ export function summarizeSuggestion(s: Sug, c: Char): SummaryLine[] {
     add("Section", null, s.section);
     add("Groupe", null, autre?.groupeAutre);
     add("Grade du groupe", null, autre?.gradeAutre);
+    add("Précision dans le métier", null, autre?.noteMetier);
+    add("Précision dans le groupe", null, autre?.noteAutre);
     add("Rôle", c?.role ? ROLE[c.role] : null, s.role ? ROLE[s.role] : null);
     add("État", c ? ETAT[c.etatVie] : null, s.etatVie ? ETAT[s.etatVie] : null);
     add("Rediffusion", null, s.lienReddif);

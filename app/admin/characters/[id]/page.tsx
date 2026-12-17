@@ -84,6 +84,7 @@ export default async function EditCharacterPage({ params, searchParams }: Props)
           versionId: m.versionId,
           gradeId: m.gradeId,
           matricule: m.matricule ?? "",
+          note: m.note ?? "",
           sectionIds: memberSections.filter((x) => x.characterGroupeId === m.id).map((x) => x.sectionId),
           sectionGrades: Object.fromEntries(
             memberSections.filter((x) => x.characterGroupeId === m.id && x.gradeId).map((x) => [x.sectionId, x.gradeId!]),

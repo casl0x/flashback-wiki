@@ -1,7 +1,8 @@
 import { slugify } from "@/lib/admin/slug";
+import { splitDescription } from "@/lib/utils";
 import { prisma } from "@/lib/db";
 import { GROUPE_TYPES, type GroupeType } from "@/lib/groupe-types";
-import type { GroupePayload, RelationPayload, SoundPayload } from "@/lib/suggestion-kinds";
+import type { CharacterPayload, GroupePayload, RelationPayload, SoundPayload } from "@/lib/suggestion-kinds";
 import { auth } from "@clerk/nextjs/server";
 import type { EtatVie, Prisma, Role } from "@prisma/client";
 import { NextResponse } from "next/server";
@@ -103,6 +104,8 @@ async function createOtherSuggestion(
     return NextResponse.json({ id: s.id });
   }
 
+  if (body.groupeId) return createGroupeEdit(userId, body, note);
+
   const nom = text(body.nom, 200);
   const type = GROUPE_TYPES.includes(body.type as GroupeType) ? (body.type as GroupeType) : null;
   if (!nom || !type) return bad("Donne un nom et choisis un type.");
@@ -121,6 +124,75 @@ async function createOtherSuggestion(
       nom,
       note,
       imageUrl: cloudinaryId(body.imageUrl),
+      payload: payload as unknown as Prisma.InputJsonValue,
+    },
+  });
+  return NextResponse.json({ id: s.id });
+}
+
+/**
+ * Modification d'un groupe existant : description (générale ou de la fiche d'une version), logo,
+ * explications des grades. On ne garde que ce qui change vraiment.
+ */
+async function createGroupeEdit(userId: string, body: Record<string, unknown>, note: string | null) {
+  const groupeId = text(body.groupeId, 64);
+  const g = groupeId
+    ? await prisma.groupe.findUnique({
+        where: { id: groupeId },
+        select: {
+          id: true,
+          nom: true,
+          type: true,
+          description: true,
+          grades: { select: { id: true, nom: true, note: true } },
+        },
+      })
+    : null;
+  if (!g) return bad("Groupe introuvable.");
+
+  // Description : celle de la fiche de la version si elle en a une, sinon la générale.
+  const versionId = text(body.versionId, 32);
+  const fiche = versionId
+    ? await prisma.groupeVersion
+        .findUnique({ where: { groupeId_versionId: { groupeId: g.id, versionId } }, select: { description: true } })
+        .catch(() => null)
+    : null;
+  const onFiche = !!fiche?.description?.trim();
+  const currentText = onFiche ? fiche!.description! : splitDescription(g.description).histoire;
+  const proposed = typeof body.description === "string" ? body.description.trim().slice(0, 4000) : null;
+  const description = proposed && proposed !== currentText.trim() ? proposed : null;
+
+  const gradeNotes: NonNullable<GroupePayload["gradeNotes"]> = [];
+  if (Array.isArray(body.gradeNotes)) {
+    for (const raw of body.gradeNotes.slice(0, 100)) {
+      if (!raw || typeof raw !== "object") continue;
+      const r = raw as Record<string, unknown>;
+      const grade = g.grades.find((x) => x.id === r.gradeId);
+      if (!grade || gradeNotes.some((x) => x.gradeId === grade.id)) continue;
+      const next = text(r.note, 120);
+      if ((grade.note?.trim() || null) === next) continue;
+      gradeNotes.push({ gradeId: grade.id, nom: grade.nom, note: next });
+    }
+  }
+
+  const imageUrl = cloudinaryId(body.imageUrl);
+  if (!description && !imageUrl && gradeNotes.length === 0)
+    return bad("Aucun changement à proposer.");
+
+  const payload: GroupePayload = {
+    type: g.type,
+    description,
+    groupeId: g.id,
+    versionId: onFiche ? versionId : null,
+    ...(gradeNotes.length ? { gradeNotes } : {}),
+  };
+  const s = await prisma.suggestion.create({
+    data: {
+      clerkUserId: userId,
+      kind: "groupe",
+      nom: g.nom,
+      note,
+      imageUrl,
       payload: payload as unknown as Prisma.InputJsonValue,
     },
   });
@@ -154,6 +226,15 @@ export async function POST(req: Request) {
   // Second rattachement (gang, orga…) : le métier garde les colonnes groupe / grade / section.
   const groupeAutre = text(body.groupeAutre, 200);
   const gradeAutre = text(body.gradeAutre, 100);
+  // Précision affichée sous le nom dans la hiérarchie (métier / groupe).
+  const noteMetier = text(body.noteMetier, 80);
+  const noteAutre = text(body.noteAutre, 80);
+  const extra: CharacterPayload = {
+    ...(groupeAutre ? { groupeAutre } : {}),
+    ...(gradeAutre ? { gradeAutre } : {}),
+    ...(noteMetier ? { noteMetier } : {}),
+    ...(noteAutre ? { noteAutre } : {}),
+  };
 
   const suggestion = await prisma.suggestion.create({
     data: {
@@ -171,9 +252,7 @@ export async function POST(req: Request) {
       etatVie,
       versionId: version?.id ?? null,
       imageUrl: image,
-      ...(groupeAutre || gradeAutre
-        ? { payload: { groupeAutre, gradeAutre } as Prisma.InputJsonValue }
-        : {}),
+      ...(Object.keys(extra).length ? { payload: extra as Prisma.InputJsonValue } : {}),
     },
   });
   return NextResponse.json({ id: suggestion.id });

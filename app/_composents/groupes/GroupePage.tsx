@@ -21,6 +21,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment, cache } from "react";
 import MembersView from "./MembersView";
+import ProposeGroupeEditButton from "@/app/_composents/proposal/ProposeGroupeEditButton";
 import { notFound, permanentRedirect } from "next/navigation";
 
 
@@ -67,7 +68,7 @@ export const loadGroupe = cache(unstable_cache(
         },
       },
     }),
-  ["groupe-page-v2"],
+  ["groupe-page-v3"],
   { revalidate: 300, tags: ["wiki-data"] },
 ));
 
@@ -233,7 +234,16 @@ export default async function GroupePage({
           (matriculeOf(b.matricule) ? Number(b.matricule) || 9999 : 9999) ||
         a.character.nom.localeCompare(b.character.nom, "fr"),
     );
-  type Rank = { key: string; label: string; color: string; people: typeof g.members; section?: string; plain?: boolean };
+  type Rank = {
+    key: string;
+    label: string;
+    color: string;
+    people: typeof g.members;
+    section?: string;
+    plain?: boolean;
+    /** Courte explication du grade, affichée sous son nom. */
+    note?: string | null;
+  };
 
   // Hiérarchie de la période : une rangée par grade (ordre défini dans l'admin), puis « Sans grade ».
   const ranks: Rank[] = current
@@ -242,6 +252,7 @@ export default async function GroupePage({
           key: gr.id,
           label: gr.nom,
           color: gr.color || FALLBACK_COLOR,
+          note: gr.note?.trim() || null,
           people: onePerCharacter(
             periodMembers.filter((m) => m.gradeId === gr.id),
           ),
@@ -341,9 +352,25 @@ export default async function GroupePage({
                       >
                         {r.label}
                       </span>
-                      <span className="text-[12px] text-[#9AA0AA]">
-                        {r.people.length} membre{r.people.length > 1 ? "s" : ""}
-                      </span>
+                      {r.note && (
+                        <span className="text-[12px] leading-snug text-[#C4C7CF]">{r.note}</span>
+                      )}
+                      {/* Le compteur suit l'interrupteur « Anciens » : sans eux, on ne compte que les membres affichés. */}
+                      {(() => {
+                        const total = r.people.length;
+                        const active = r.people.filter((m) => !isFormer(m)).length;
+                        const label = (n: number) => `${n} membre${n > 1 ? "s" : ""}`;
+                        return active === total ? (
+                          <span className="text-[12px] text-[#9AA0AA]">{label(total)}</span>
+                        ) : (
+                          <>
+                            <span className={cn("text-[12px] text-[#9AA0AA]", HIDE_FORMER)}>{label(total)}</span>
+                            <span className="hidden text-[12px] text-[#9AA0AA] group-data-[anciens=off]/m:inline">
+                              {label(active)}
+                            </span>
+                          </>
+                        );
+                      })()}
                     </div>
                   )}
                   <div className="grid min-w-0 flex-[999_1_400px] grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5">
@@ -418,6 +445,11 @@ export default async function GroupePage({
                             {matricule && !shortMatricule && (
                               <span className="text-[12px] text-[#C4C7CF]">
                                 {matricule}
+                              </span>
+                            )}
+                            {m.note?.trim() && (
+                              <span className="text-[12px] italic leading-snug text-[#C4C7CF]">
+                                {m.note.trim()}
                               </span>
                             )}
                             {m.character.player && (
@@ -527,12 +559,21 @@ export default async function GroupePage({
       </section>
 
       <main className="mx-auto flex max-w-295 flex-col gap-8 px-4 pb-16 pt-6 sm:px-5 sm:pt-7">
-        <Link
-          href="/personnages?vue=groupes"
-          className="-mb-4 self-start text-[13px] text-[#A3A8B3] hover:text-[#ECECEE]"
-        >
-          ← Retour aux groupes
-        </Link>
+        <div className="-mb-4 flex flex-wrap items-center justify-between gap-3">
+          <Link href="/personnages?vue=groupes" className="text-[13px] text-[#A3A8B3] hover:text-[#ECECEE]">
+            ← Retour aux groupes
+          </Link>
+          <ProposeGroupeEditButton
+            groupe={{
+              id: g.id,
+              nom: g.nom,
+              imageUrl: g.imageUrl,
+              description: histoire,
+              versionId: current?.id ?? null,
+              grades: g.grades.map((gr) => ({ id: gr.id, nom: gr.nom, note: gr.note })),
+            }}
+          />
+        </div>
 
         {histoire.trim() && (
           <p className="m-0 max-w-3xl whitespace-pre-wrap wrap-break-word text-[16px] leading-relaxed text-[#D5D7DD]">

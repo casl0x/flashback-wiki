@@ -23,6 +23,8 @@ export type FieldKey =
   | "section"
   | "groupeAutre"
   | "gradeAutre"
+  | "noteMetier"
+  | "noteAutre"
   | "role"
   | "etatVie"
   | "joueur"
@@ -41,6 +43,8 @@ export const FIELD_LABEL: Record<FieldKey, string> = {
   section: "Section(s) du métier",
   groupeAutre: "Groupe (gang, orga, association…)",
   gradeAutre: "Grade du groupe",
+  noteMetier: "Précision dans le métier",
+  noteAutre: "Précision dans le groupe",
   role: "Rôle",
   etatVie: "État de vie",
   joueur: "Joueur",
@@ -260,7 +264,10 @@ export function ProposalProvider({
     if ((changed.includes("grade") || changed.includes("section")) && values.groupe.trim()) {
       body.groupe = values.groupe;
     }
-    if (changed.includes("gradeAutre") && values.groupeAutre.trim()) {
+    if (changed.includes("noteMetier") && values.groupe.trim()) {
+      body.groupe = values.groupe;
+    }
+    if ((changed.includes("gradeAutre") || changed.includes("noteAutre")) && values.groupeAutre.trim()) {
       body.groupeAutre = values.groupeAutre;
     }
     if (changed.some((k) => k === "histoire" || k === "prison" || k === "mort")) {

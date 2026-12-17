@@ -14,9 +14,13 @@ export type MembershipInput = {
   versionId: string | null;
   gradeId: string | null;
   matricule: string | null;
+  note?: string | null; // précision affichée sous le nom dans la hiérarchie du groupe
   sectionIds?: string[]; // services publics
   sectionGrades?: Record<string, string | null>; // grade par section (clé = id de section)
 };
+
+/** Longueur max d'une note de membre (une courte précision, pas une description). */
+const NOTE_MAX = 80;
 
 export type SoundInput = { titre: string; artiste: string | null; url: string };
 
@@ -116,6 +120,7 @@ export async function saveCharacter(
           versionId: m.versionId || null,
           gradeId: m.gradeId || null,
           matricule: clean(m.matricule),
+          note: clean(m.note ?? null)?.slice(0, NOTE_MAX) ?? null,
           ordre: i,
         });
         const plain = input.memberships.map((m, i) => ({ m, i })).filter(({ m }) => sectionsOf(m).length === 0);

@@ -48,6 +48,8 @@ const EMPTY = {
   groupeAutre: "",
   gradeAutre: "",
   section: "",
+  noteMetier: "",
+  noteAutre: "",
   role: "",
   etatVie: "",
   joueur: "",
@@ -160,6 +162,8 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
           groupeAutre: form.groupeAutre,
           gradeAutre: form.gradeAutre,
           section: form.section,
+          noteMetier: form.groupe ? form.noteMetier : "",
+          noteAutre: form.groupeAutre ? form.noteAutre : "",
           description: form.description,
           note: form.note,
           role: form.role || null,
@@ -201,8 +205,10 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
     ["Métier", form.groupe],
     ["Grade du métier", form.grade],
     ["Section(s)", form.section],
+    ["Précision dans le métier", form.groupe ? form.noteMetier : ""],
     ["Groupe", form.groupeAutre],
     ["Grade du groupe", form.gradeAutre],
+    ["Précision dans le groupe", form.groupeAutre ? form.noteAutre : ""],
     ["Rôle", labelOf(ROLES, form.role)],
     ["État de vie", labelOf(ETATS_VIE, form.etatVie)],
     ["Joueur", form.joueur],
@@ -314,6 +320,17 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                       />
                     </Field>
                   </div>
+                  {form.groupe && (
+                    <Field label="Précision dans le métier (facultatif)" htmlFor="cw-note-metier">
+                      <Input
+                        id="cw-note-metier"
+                        maxLength={80}
+                        value={form.noteMetier}
+                        onChange={(e) => set("noteMetier", e.target.value)}
+                        placeholder="Ex. par intérim, responsable des urgences…"
+                      />
+                    </Field>
+                  )}
                   <Field label="Groupe : gang, orga, association… (facultatif)" htmlFor="cw-groupe-autre">
                     <GroupePicker
                       id="cw-groupe-autre"
@@ -330,6 +347,17 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                         groupe={form.groupeAutre}
                         value={form.gradeAutre}
                         onChange={(g) => set("gradeAutre", g)}
+                      />
+                    </Field>
+                  )}
+                  {form.groupeAutre && (
+                    <Field label="Précision dans le groupe (facultatif)" htmlFor="cw-note-autre">
+                      <Input
+                        id="cw-note-autre"
+                        maxLength={80}
+                        value={form.noteAutre}
+                        onChange={(e) => set("noteAutre", e.target.value)}
+                        placeholder="Ex. bras droit, en période d’essai…"
                       />
                     </Field>
                   )}

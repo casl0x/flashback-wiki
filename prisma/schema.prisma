@@ -511,6 +511,8 @@ model GroupeGrade {
   nom   String
   ordre Int     @default(0)
   color String? // couleur hex de la rangée sur la page groupe ; libre, adapté à tout type de groupe
+  // Courte explication du grade affichée sous son nom dans la hiérarchie (ex. « Étudiant en médecine »).
+  note  String?
 
   groupeId String @map("groupe_id")
   groupe   Groupe @relation(fields: [groupeId], references: [id], onDelete: Cascade)
@@ -623,6 +625,9 @@ model CharacterGroupe {
   id        String  @id @default(uuid())
   ordre     Int     @default(0) // ordre chronologique pour ce perso
   matricule String?
+  // Précision libre sur le rôle du perso dans ce groupe (ex. « Par intérim », « Responsable des urgences »),
+  // affichée sous son nom dans la hiérarchie.
+  note      String?
 
   characterId String    @map("character_id")
   character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)

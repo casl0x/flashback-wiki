@@ -53,6 +53,7 @@ function StepList({ steps, etatVie }: Props) {
           const detail = [
             s.grade,
             s.matricule,
+            s.note,
           ]
             .filter(Boolean)
             .join(" · ");
