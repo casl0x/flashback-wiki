@@ -2,7 +2,7 @@ import { BADGES_CONFIG } from "@/app/_composents/user/badges";
 import { FramedAvatar } from "@/app/_composents/user/FramedAvatar";
 import { VersionPill } from "@/app/_composents/user/VersionBadges";
 import { BADGE_THRESHOLDS } from "@/lib/badge-thresholds";
-import { cardLook, featuredOf, frameOf, titleOf } from "@/lib/cosmetics";
+import { cardLook, featuredOf, frameOf, titleColor, titleOf } from "@/lib/cosmetics";
 import { anton } from "@/lib/fonts";
 import {
   getLeaderboard,
@@ -250,6 +250,47 @@ function HowItWorks() {
   );
 }
 
+/** Carte d'admin : mêmes cosmétiques que le classement, sans rang ni points. */
+function AdminCard({ a }: { a: SiteAdmin }) {
+  const featured = featuredOf(a.featuredBadges, a.badges);
+  const badges = featured.length
+    ? featured.flatMap((k) => BADGES_CONFIG.filter((b) => b.key === k))
+    : BADGES_CONFIG.filter((b) => a.badges.includes(b.key));
+  const look = cardLook(a.cardStyle, a.badges, a.bannerColor);
+  const frame = frameOf(a.avatarFrame, a.badges);
+  const title = titleOf(a.profileTitle, a.badges);
+  return (
+    <li>
+      <Link
+        href={profileHref(a.pseudo)}
+        className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-[#23262D] bg-[#15171B] px-3 py-3 hover:border-[#3A3E47]"
+        style={look ? { borderColor: look.border, background: look.background } : undefined}
+      >
+        {look?.shine && <span aria-hidden className="card-shine pointer-events-none absolute inset-0" />}
+        <FramedAvatar frame={frame} ring={3}>
+          <Avatar e={a} size={frame ? 36 : 44} />
+        </FramedAvatar>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="flex flex-wrap items-center gap-x-2 text-[16px] font-semibold text-[#ECECEE]">
+            <span className="truncate">{a.pseudo}</span>
+            {badges.map((b) => (
+              <span key={b.key} title={`${b.label} – ${b.description}`} className="text-[14px]">
+                {b.icon}
+              </span>
+            ))}
+          </span>
+          <span
+            className="text-[11px] font-bold uppercase tracking-widest"
+            style={{ color: title ? titleColor(a.badges) : (look?.accent ?? "#8AB4FF") }}
+          >
+            {title ?? "Admin"}
+          </span>
+        </div>
+      </Link>
+    </li>
+  );
+}
+
 /** Pied de page : les admins, qui ne participent pas au classement. */
 function AdminsFooter({ admins }: { admins: SiteAdmin[] }) {
   return (
@@ -261,17 +302,9 @@ function AdminsFooter({ admins }: { admins: SiteAdmin[] }) {
         Ils gèrent le wiki et ne sont pas classés, pour que le classement reste
         équitable.
       </p>
-      <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+      <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2">
         {admins.map((a) => (
-          <li key={a.pseudo}>
-            <Link
-              href={profileHref(a.pseudo)}
-              className="flex items-center gap-2 rounded-full border border-[#23262D] bg-[#15171B] py-1 pl-1 pr-3 text-[14px] font-semibold hover:border-[#3A3E47]"
-            >
-              <Avatar e={{ avatarUrl: a.avatarUrl }} size={28} />
-              {a.pseudo}
-            </Link>
-          </li>
+          <AdminCard key={a.pseudo} a={a} />
         ))}
       </ul>
     </footer>
