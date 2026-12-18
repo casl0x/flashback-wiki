@@ -128,6 +128,7 @@ export async function GET() {
     avatarFrame: profile?.avatarFrame ?? null,
     profileTitle: profile?.profileTitle ?? null,
     featuredBadges: profile?.featuredBadges ?? [],
+    cardStyle: profile?.cardStyle ?? null,
     socialLinks:
       profile?.socialLinks.map((l) => ({ platform: l.platform, url: l.url })) ??
       [],

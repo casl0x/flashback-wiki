@@ -5,6 +5,9 @@ import { BADGES_CONFIG } from "@/app/_composents/user/badges";
 import { FramedAvatar } from "@/app/_composents/user/FramedAvatar";
 import {
   AVATAR_FRAMES,
+  CARD_STYLES,
+  cardLook,
+  cardStyleUnlocked,
   featuredOf,
   MAX_FEATURED_BADGES,
   PROFILE_TITLES,
@@ -18,7 +21,10 @@ import { useState } from "react";
 import { updateCosmetics } from "./actions";
 
 type Props = {
+  pseudo: string;
   avatarUrl: string | null;
+  bannerColor: string | null;
+  cardStyle: string | null;
   badges: string[];
   avatarFrame: string | null;
   profileTitle: string | null;
@@ -52,6 +58,7 @@ export function CosmeticsSettings(props: Props) {
   const [frame, setFrame] = useState(props.avatarFrame);
   const [title, setTitle] = useState(props.profileTitle);
   const [featured, setFeatured] = useState(() => featuredOf(props.featuredBadges, badges));
+  const [card, setCard] = useState(props.cardStyle);
   const [saving, setSaving] = useState(false);
   const toast = useToast();
 
@@ -85,6 +92,12 @@ export function CosmeticsSettings(props: Props) {
     const prev = title;
     setTitle(next);
     save({ profileTitle: next }, () => setTitle(prev));
+  }
+
+  function pickCard(next: string | null) {
+    const prev = card;
+    setCard(next);
+    save({ cardStyle: next }, () => setCard(prev));
   }
 
   function toggleBadge(key: string) {
@@ -161,6 +174,59 @@ export function CosmeticsSettings(props: Props) {
                   {f.label}
                 </span>
                 <span className="text-[11px] font-medium text-[#9AA0AA]">{f.unlockHint}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2.5">
+        <p className={subTitle}>Fond de carte du classement</p>
+        <p className="m-0 text-[13px] text-[#9AA0AA]">
+          Sans choix, la carte se colore toute seule aux paliers Expert et Légende.
+        </p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {[null, ...CARD_STYLES].map((c) => {
+            const unlocked = !c || cardStyleUnlocked(c, badges);
+            const active = (c?.key ?? null) === card;
+            // Aperçu tel qu'il serait une fois débloqué ; « Par défaut » montre la teinte automatique.
+            const look = cardLook(
+              c?.key ?? null,
+              c?.requires ? [...badges, c.requires] : badges,
+              props.bannerColor,
+            );
+            return (
+              <button
+                key={c?.key ?? "aucun"}
+                type="button"
+                onClick={() => pickCard(c?.key ?? null)}
+                disabled={saving || !unlocked}
+                aria-pressed={active}
+                title={unlocked || !c ? undefined : `À débloquer : ${c.unlockHint}`}
+                className={cn(
+                  "group relative flex min-h-14 items-center gap-3 overflow-hidden rounded-xl border bg-[#15171B] px-3 text-left disabled:cursor-not-allowed",
+                  active ? "ring-2 ring-[#ECECEE] ring-offset-2 ring-offset-[#15171B]" : "",
+                  !unlocked && "opacity-45",
+                )}
+                style={{
+                  borderColor: look?.border ?? "#23262D",
+                  background: look?.background,
+                }}
+              >
+                {look?.shine && <span aria-hidden className="card-shine pointer-events-none absolute inset-0" />}
+                <Preview url={props.avatarUrl} frame={null} />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-[14px] font-semibold text-[#ECECEE]">{props.pseudo}</span>
+                  <span
+                    className="flex items-center gap-1 text-[12px] font-semibold"
+                    style={{ color: look?.accent ?? "#9AA0AA" }}
+                  >
+                    {!unlocked && <Lock className="h-3 w-3" aria-label="Verrouillé" />}
+                    {c?.label ?? "Par défaut"}
+                    {c && !unlocked && <span className="font-medium text-[#9AA0AA]">· {c.unlockHint}</span>}
+                  </span>
+                </span>
+                {active && <Check className="h-4 w-4 flex-none text-[#ECECEE]" />}
               </button>
             );
           })}

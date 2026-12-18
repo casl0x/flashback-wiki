@@ -155,3 +155,13 @@
   .snow { display: none; }
   .garland-light { animation: none; }
 }
+
+/* Fond de carte « Or avec reflet » (classement) : un reflet traverse la carte au survol. */
+.card-shine {
+  background: linear-gradient(105deg, transparent 35%, rgba(246, 196, 83, 0.16) 45%, transparent 55%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .group:hover .card-shine { transition: background-position 0.9s ease; background-position: 0 0; }
+}
