@@ -26,6 +26,10 @@ export type PublicProfileData = {
   bio: string | null;
   bannerColor: string | null;
   badges: string[];
+  /** Cosmétiques choisis (à revérifier avec frameOf / titleOf / featuredOf). */
+  avatarFrame: string | null;
+  profileTitle: string | null;
+  featuredBadges: string[];
   customBadges: CustomBadgeView[];
   versionBadges: VersionBadges;
   /** null si l'utilisateur a choisi de masquer ses stats. */
@@ -137,6 +141,9 @@ async function loadPublicProfile(
     bio: profile.bio,
     bannerColor: profile.bannerColor,
     badges: profile.badges,
+    avatarFrame: profile.avatarFrame,
+    profileTitle: profile.profileTitle,
+    featuredBadges: profile.featuredBadges,
     customBadges,
     versionBadges,
     stats: profile.showStats
@@ -268,6 +275,9 @@ export type LeaderboardEntry = {
   points: number;
   accepted: number;
   badges: string[];
+  avatarFrame: string | null;
+  profileTitle: string | null;
+  featuredBadges: string[];
   /** Versions où le membre a contribué (sans les créations), de la plus ancienne à la plus récente. */
   versions: VersionBadge[];
 };
@@ -323,6 +333,9 @@ async function loadLeaderboard(): Promise<LeaderboardEntry[]> {
         totalPoints: true,
         acceptedCount: true,
         badges: true,
+        avatarFrame: true,
+        profileTitle: true,
+        featuredBadges: true,
       },
     }),
   ]);
@@ -349,6 +362,9 @@ async function loadLeaderboard(): Promise<LeaderboardEntry[]> {
     points: p.totalPoints,
     accepted: p.acceptedCount,
     badges: p.badges,
+    avatarFrame: p.avatarFrame,
+    profileTitle: p.profileTitle,
+    featuredBadges: p.featuredBadges,
     versions: versionBadges.get(p.clerkUserId)?.contributor ?? [],
   }));
 }

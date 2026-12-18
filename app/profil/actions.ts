@@ -2,6 +2,7 @@
 
 import { syncDiscordRoles } from "@/lib/bot-sync";
 import { cleanupReplacedImage } from "@/lib/cloudinary-server";
+import { AVATAR_FRAMES, MAX_FEATURED_BADGES, PROFILE_TITLES } from "@/lib/cosmetics";
 import { invalidateProfilesCache, invalidateWikiCache } from "@/lib/actions";
 import { prisma } from "@/lib/db";
 import { detectSoundPlatform, isTiktokShortUrl } from "@/lib/media-embed";
@@ -484,6 +485,62 @@ export async function updateBannerColor(color: string | null) {
     where: { clerkUserId: userId },
     create: { clerkUserId: userId, bannerColor: color },
     update: { bannerColor: color },
+  });
+  await invalidateProfilesCache();
+}
+
+/**
+ * Cosmétiques du profil : cadre photo, titre, badges en vitrine. Seuls les champs fournis
+ * changent ; null retire le cadre ou le titre. Chaque choix doit être débloqué par un badge du membre.
+ */
+export async function updateCosmetics(input: {
+  avatarFrame?: string | null;
+  profileTitle?: string | null;
+  featuredBadges?: string[];
+}) {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Non authentifié");
+  const profile = await prisma.userProfile.findUnique({
+    where: { clerkUserId: userId },
+    select: { badges: true },
+  });
+  const owned = profile?.badges ?? [];
+  const data: Prisma.UserProfileUpdateInput = {};
+
+  if (input.avatarFrame !== undefined) {
+    const f = AVATAR_FRAMES.find((x) => x.key === input.avatarFrame);
+    if (input.avatarFrame !== null && (!f || !owned.includes(f.requires))) {
+      throw new Error("Ce cadre n'est pas encore débloqué.");
+    }
+    data.avatarFrame = input.avatarFrame;
+  }
+  if (input.profileTitle !== undefined) {
+    const t = PROFILE_TITLES.find((x) => x.key === input.profileTitle);
+    if (input.profileTitle !== null && (!t || !owned.includes(t.requires))) {
+      throw new Error("Ce titre n'est pas encore débloqué.");
+    }
+    data.profileTitle = input.profileTitle;
+  }
+  if (input.featuredBadges !== undefined) {
+    const list = [...new Set(input.featuredBadges)];
+    if (list.length > MAX_FEATURED_BADGES) {
+      throw new Error(`${MAX_FEATURED_BADGES} badges maximum en vitrine.`);
+    }
+    if (list.some((b) => !owned.includes(b))) {
+      throw new Error("Tu ne peux mettre en vitrine que tes propres badges.");
+    }
+    data.featuredBadges = list;
+  }
+
+  await prisma.userProfile.upsert({
+    where: { clerkUserId: userId },
+    create: {
+      clerkUserId: userId,
+      avatarFrame: data.avatarFrame as string | null | undefined,
+      profileTitle: data.profileTitle as string | null | undefined,
+      featuredBadges: data.featuredBadges as string[] | undefined,
+    },
+    update: data,
   });
   await invalidateProfilesCache();
 }

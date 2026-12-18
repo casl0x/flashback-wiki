@@ -71,6 +71,15 @@ export const BADGES_CONFIG = [
     bg: "rgba(249,115,22,0.12)",
     border: "rgba(249,115,22,0.3)",
   },
+  {
+    key: "noel-2026",
+    label: "Noël 2026",
+    description: "Contribution validée en décembre 2026",
+    icon: "🎄",
+    color: "#F87171",
+    bg: "rgba(220,38,38,0.14)",
+    border: "rgba(220,38,38,0.35)",
+  },
 ] as const;
 
 export type BadgeKey = (typeof BADGES_CONFIG)[number]["key"];

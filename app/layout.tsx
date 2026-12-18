@@ -11,6 +11,7 @@ import { Anton, Archivo } from "next/font/google";
 import { AutoRefresh } from "./_composents/ui/AutoRefresh";
 import Footer from "./_composents/ui/Footer";
 import Header from "./_composents/ui/Header";
+import { SeasonalDecor } from "./_composents/ui/SeasonalDecor";
 import "./globals.css";
 
 const archivo = Archivo({ subsets: ["latin"], variable: "--font-serif" });
@@ -65,6 +66,7 @@ export default async function RootLayout({
         <body>
           <ToastProvider>
             <Header />
+            <SeasonalDecor />
 
             {children}
 

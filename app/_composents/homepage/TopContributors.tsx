@@ -1,3 +1,5 @@
+import { FramedAvatar } from "@/app/_composents/user/FramedAvatar";
+import { frameOf } from "@/lib/cosmetics";
 import { getLeaderboard, type LeaderboardEntry } from "@/lib/public-profile";
 import { cn, profileHref } from "@/lib/utils";
 import { User } from "lucide-react";
@@ -7,6 +9,7 @@ import Link from "next/link";
 const RANK_COLOR = ["#F6C453", "#C9CCD3", "#D08A4E"] as const;
 
 function Card({ e }: { e: LeaderboardEntry }) {
+  const frame = frameOf(e.avatarFrame, e.badges);
   return (
     <Link
       href={profileHref(e.pseudo)}
@@ -18,20 +21,27 @@ function Card({ e }: { e: LeaderboardEntry }) {
       >
         {e.rank}
       </span>
-      <span className="flex h-12 w-12 flex-none items-center justify-center overflow-hidden rounded-full bg-muted">
-        {e.avatarUrl ? (
-          <Image
-            src={e.avatarUrl}
-            width={48}
-            height={48}
-            alt=""
-            unoptimized
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <User className="h-5 w-5 text-muted-foreground" />
-        )}
-      </span>
+      <FramedAvatar frame={frame} ring={3} gap="hsl(var(--card))">
+        <span
+          className={cn(
+            "flex flex-none items-center justify-center overflow-hidden rounded-full bg-muted",
+            frame ? "h-9.5 w-9.5" : "h-12 w-12",
+          )}
+        >
+          {e.avatarUrl ? (
+            <Image
+              src={e.avatarUrl}
+              width={48}
+              height={48}
+              alt=""
+              unoptimized
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <User className="h-5 w-5 text-muted-foreground" />
+          )}
+        </span>
+      </FramedAvatar>
       <span className="flex min-w-0 flex-col">
         <span className="truncate font-bold">{e.pseudo}</span>
         <span className="text-sm text-muted-foreground">{e.points} points</span>
