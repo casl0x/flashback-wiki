@@ -269,6 +269,53 @@ async function linkedChildIds(parentIds: string[], kidIds: string[]): Promise<st
   return kidIds.filter((id) => linked.has(id));
 }
 
+/**
+ * Les fiches d'un même personnage (reliées par « Autre acteur ») liées à cette fiche par la même
+ * sorte de lien ne font qu'une entrée : la plus ancienne fiche, avec les pseudos de tous ses
+ * acteurs. Sans ça, un fils joué par deux acteurs apparaît deux fois dans l'arbre et la liste.
+ * Les ids des autres fiches du groupe présents dans `ids` (enfants du couple…) sont reportés
+ * sur la fiche gardée.
+ */
+function mergeActeurDuplicates(
+  relations: LinkedCharacter[],
+  createdAt: Map<string, Date>,
+  groups: Map<string, string[]>,
+  idLists: string[][],
+): { relations: LinkedCharacter[]; idLists: string[][] } {
+  const groupKey = (r: LinkedCharacter) => {
+    const ids = groups.get(r.id);
+    return ids ? `${[...ids].sort().join(",")}|${r.kind}` : null;
+  };
+  const time = (id: string) => createdAt.get(id)?.getTime() ?? 0;
+
+  const buckets = new Map<string, LinkedCharacter[]>();
+  for (const r of relations) {
+    const key = groupKey(r);
+    if (key) buckets.set(key, [...(buckets.get(key) ?? []), r]);
+  }
+
+  const replacedBy = new Map<string, string>();
+  const dropped = new Set<LinkedCharacter>();
+  const merged = new Map<LinkedCharacter, LinkedCharacter>();
+  for (const list of buckets.values()) {
+    if (list.length < 2) continue;
+    const sorted = [...list].sort((a, b) => time(a.id) - time(b.id) || a.id.localeCompare(b.id));
+    const [kept, ...rest] = sorted;
+    const joueurs = [...new Set(sorted.map((r) => r.joueur?.trim()).filter((j): j is string => !!j))];
+    merged.set(kept, { ...kept, joueur: joueurs.length ? joueurs.join(" / ") : null });
+    for (const r of rest) {
+      dropped.add(r);
+      replacedBy.set(r.id, kept.id);
+    }
+  }
+  if (dropped.size === 0) return { relations, idLists };
+
+  return {
+    relations: relations.filter((r) => !dropped.has(r)).map((r) => merged.get(r) ?? r),
+    idLists: idLists.map((ids) => [...new Set(ids.map((id) => replacedBy.get(id) ?? id))]),
+  };
+}
+
 const idsOf = (relations: LinkedCharacter[], kind: RelationKind) =>
   relations.filter((r) => r.kind === kind).map((r) => r.id);
 
@@ -316,7 +363,7 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
   // Point de vue de ce perso : dans relationsA il est « A », le libellé décrit B ;
   // dans relationsB il est « B », c'est le libellé inverse qui décrit A.
   // Les liens « Autre acteur » alimentent le sélecteur d'acteur, pas l'arbre familial.
-  const relations = [
+  const allRelations = [
     ...c.relationsA
       .filter((r) => r.typeRelation !== ACTEUR_LABEL)
       .map((r) => toLinked(r.id, r.typeRelation, r.personnageB)),
@@ -325,7 +372,8 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
       .map((r) => toLinked(r.id, r.typeRelationInverse, r.personnageA)),
   ];
 
-  const acteurIds = (await loadActeurGroups()).get(id) ?? [];
+  const acteurGroups = await loadActeurGroups();
+  const acteurIds = acteurGroups.get(id) ?? [];
   const acteurRows = acteurIds.length
     ? await prisma.character.findMany({
         where: { id: { in: acteurIds } },
@@ -345,11 +393,22 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
     current: a.id === id,
   }));
 
-  const parentsLink = await loadParentsLink(relations);
-  const [spouseChildIds, parentSiblingIds] = await Promise.all([
-    loadSpouseChildIds(relations),
-    loadParentSiblingIds(relations),
+  const [allSpouseChildIds, allParentSiblingIds] = await Promise.all([
+    loadSpouseChildIds(allRelations),
+    loadParentSiblingIds(allRelations),
   ]);
+  const linkedCreatedAt = new Map<string, Date>([
+    ...c.relationsA.map((r) => [r.personnageB.id, r.personnageB.createdAt] as const),
+    ...c.relationsB.map((r) => [r.personnageA.id, r.personnageA.createdAt] as const),
+  ]);
+  const {
+    relations,
+    idLists: [spouseChildIds, parentSiblingIds],
+  } = mergeActeurDuplicates(allRelations, linkedCreatedAt, acteurGroups, [
+    allSpouseChildIds,
+    allParentSiblingIds,
+  ]);
+  const parentsLink = await loadParentsLink(relations);
 
   const others: OtherCharacter[] = (c.player?.characters ?? [])
     .map((o) => {
