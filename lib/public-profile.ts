@@ -307,6 +307,24 @@ async function adminClerkIds(): Promise<Set<string>> {
   return ids;
 }
 
+type Cosmetics = { avatarFrame: string | null; profileTitle: string | null; featuredBadges: string[] };
+
+/**
+ * Cosmétiques choisis par ces membres. Lus à part : si la migration qui crée ces colonnes
+ * n'est pas encore passée (build lancé juste avant), le classement s'affiche sans eux.
+ */
+async function loadCosmetics(clerkUserIds: string[]): Promise<Map<string, Cosmetics>> {
+  try {
+    const rows = await prisma.userProfile.findMany({
+      where: { clerkUserId: { in: clerkUserIds } },
+      select: { clerkUserId: true, avatarFrame: true, profileTitle: true, featuredBadges: true },
+    });
+    return new Map(rows.map(({ clerkUserId, ...c }) => [clerkUserId, c]));
+  } catch {
+    return new Map();
+  }
+}
+
 /**
  * Membres triés par points (10 par proposition acceptée). Exclut les admins,
  * les profils masqués ou sans pseudo, et ceux qui n'ont aucun point.
@@ -333,16 +351,16 @@ async function loadLeaderboard(): Promise<LeaderboardEntry[]> {
         totalPoints: true,
         acceptedCount: true,
         badges: true,
-        avatarFrame: true,
-        profileTitle: true,
-        featuredBadges: true,
       },
     }),
   ]);
 
   const ranked = profiles.filter((p) => !admins.has(p.clerkUserId)).slice(0, 100);
 
-  const versionBadges = await getVersionBadges(ranked.map((p) => p.clerkUserId));
+  const [versionBadges, cosmetics] = await Promise.all([
+    getVersionBadges(ranked.map((p) => p.clerkUserId)),
+    loadCosmetics(ranked.map((p) => p.clerkUserId)),
+  ]);
 
   const avatars = new Map<string, string>();
   try {
@@ -362,9 +380,9 @@ async function loadLeaderboard(): Promise<LeaderboardEntry[]> {
     points: p.totalPoints,
     accepted: p.acceptedCount,
     badges: p.badges,
-    avatarFrame: p.avatarFrame,
-    profileTitle: p.profileTitle,
-    featuredBadges: p.featuredBadges,
+    avatarFrame: cosmetics.get(p.clerkUserId)?.avatarFrame ?? null,
+    profileTitle: cosmetics.get(p.clerkUserId)?.profileTitle ?? null,
+    featuredBadges: cosmetics.get(p.clerkUserId)?.featuredBadges ?? [],
     versions: versionBadges.get(p.clerkUserId)?.contributor ?? [],
   }));
 }
