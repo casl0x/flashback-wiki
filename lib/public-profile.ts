@@ -412,7 +412,16 @@ export const getLeaderboard = unstable_cache(
 
 // ─── Admins du site (pied de page du classement) ─────────────────────────────
 
-export type SiteAdmin = { pseudo: string; avatarUrl: string | null };
+export type SiteAdmin = {
+  pseudo: string;
+  avatarUrl: string | null;
+  badges: string[];
+  avatarFrame: string | null;
+  profileTitle: string | null;
+  featuredBadges: string[];
+  cardStyle: string | null;
+  bannerColor: string | null;
+};
 
 /**
  * Admins (membres de l'organisation Clerk admin) ayant un profil public avec
@@ -428,10 +437,11 @@ async function loadSiteAdmins(): Promise<SiteAdmin[]> {
       profilePublic: true,
       pseudo: { not: null },
     },
-    select: { clerkUserId: true, pseudo: true },
+    select: { clerkUserId: true, pseudo: true, badges: true },
     orderBy: { pseudo: "asc" },
   });
   if (!profiles.length) return [];
+  const cosmetics = await loadCosmetics(profiles.map((p) => p.clerkUserId));
 
   const avatars = new Map<string, string>();
   try {
@@ -444,10 +454,19 @@ async function loadSiteAdmins(): Promise<SiteAdmin[]> {
     // Clerk indisponible : admins sans avatar.
   }
 
-  return profiles.map((p) => ({
-    pseudo: p.pseudo!,
-    avatarUrl: avatars.get(p.clerkUserId) ?? null,
-  }));
+  return profiles.map((p) => {
+    const c = cosmetics.get(p.clerkUserId);
+    return {
+      pseudo: p.pseudo!,
+      avatarUrl: avatars.get(p.clerkUserId) ?? null,
+      badges: p.badges,
+      avatarFrame: c?.avatarFrame ?? null,
+      profileTitle: c?.profileTitle ?? null,
+      featuredBadges: c?.featuredBadges ?? [],
+      cardStyle: c?.cardStyle ?? null,
+      bannerColor: c?.bannerColor ?? null,
+    };
+  });
 }
 
 export const getSiteAdmins = unstable_cache(loadSiteAdmins, ["site-admins"], {
