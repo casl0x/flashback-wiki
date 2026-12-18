@@ -2,7 +2,13 @@
 
 import { syncDiscordRoles } from "@/lib/bot-sync";
 import { cleanupReplacedImage } from "@/lib/cloudinary-server";
-import { AVATAR_FRAMES, MAX_FEATURED_BADGES, PROFILE_TITLES } from "@/lib/cosmetics";
+import {
+  AVATAR_FRAMES,
+  CARD_STYLES,
+  cardStyleUnlocked,
+  MAX_FEATURED_BADGES,
+  PROFILE_TITLES,
+} from "@/lib/cosmetics";
 import { invalidateProfilesCache, invalidateWikiCache } from "@/lib/actions";
 import { prisma } from "@/lib/db";
 import { detectSoundPlatform, isTiktokShortUrl } from "@/lib/media-embed";
@@ -490,13 +496,14 @@ export async function updateBannerColor(color: string | null) {
 }
 
 /**
- * Cosmétiques du profil : cadre photo, titre, badges en vitrine. Seuls les champs fournis
+ * Cosmétiques du profil : cadre photo, titre, badges en vitrine, fond de carte du classement. Seuls les champs fournis
  * changent ; null retire le cadre ou le titre. Chaque choix doit être débloqué par un badge du membre.
  */
 export async function updateCosmetics(input: {
   avatarFrame?: string | null;
   profileTitle?: string | null;
   featuredBadges?: string[];
+  cardStyle?: string | null;
 }) {
   const { userId } = await auth();
   if (!userId) throw new Error("Non authentifié");
@@ -532,10 +539,19 @@ export async function updateCosmetics(input: {
     data.featuredBadges = list;
   }
 
+  if (input.cardStyle !== undefined) {
+    const c = CARD_STYLES.find((x) => x.key === input.cardStyle);
+    if (input.cardStyle !== null && (!c || !cardStyleUnlocked(c, owned))) {
+      throw new Error("Ce fond de carte n'est pas encore débloqué.");
+    }
+    data.cardStyle = input.cardStyle;
+  }
+
   await prisma.userProfile.upsert({
     where: { clerkUserId: userId },
     create: {
       clerkUserId: userId,
+      cardStyle: data.cardStyle as string | null | undefined,
       avatarFrame: data.avatarFrame as string | null | undefined,
       profileTitle: data.profileTitle as string | null | undefined,
       featuredBadges: data.featuredBadges as string[] | undefined,

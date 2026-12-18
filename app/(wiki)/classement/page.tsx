@@ -2,7 +2,7 @@ import { BADGES_CONFIG } from "@/app/_composents/user/badges";
 import { FramedAvatar } from "@/app/_composents/user/FramedAvatar";
 import { VersionPill } from "@/app/_composents/user/VersionBadges";
 import { BADGE_THRESHOLDS } from "@/lib/badge-thresholds";
-import { featuredOf, frameOf, titleOf } from "@/lib/cosmetics";
+import { cardLook, featuredOf, frameOf, titleOf } from "@/lib/cosmetics";
 import { anton } from "@/lib/fonts";
 import {
   getLeaderboard,
@@ -84,12 +84,6 @@ function TierTag({ e }: { e: LeaderboardEntry }) {
   );
 }
 
-/** Carte teintée aux paliers Expert et Légende. */
-const ROW_TINT: Record<string, { border: string; bg: string; rank: string }> = {
-  expert: { border: "#1F5A46", bg: "linear-gradient(90deg, #132A22 0%, #15171B 55%)", rank: "#34D399" },
-  legend: { border: "#5A4716", bg: "linear-gradient(90deg, #241C0B 0%, #15171B 60%)", rank: "#F6C453" },
-};
-
 function PodiumSpot({ e }: { e: LeaderboardEntry }) {
   const s = PODIUM[e.rank as 1 | 2 | 3];
   const size = e.rank === 1 ? 112 : 88;
@@ -139,18 +133,20 @@ function Row({ e }: { e: LeaderboardEntry }) {
   const badges = featured.length
     ? featured.flatMap((k) => BADGES_CONFIG.filter((b) => b.key === k))
     : BADGES_CONFIG.filter((b) => e.badges.includes(b.key));
-  const tint = ROW_TINT[tierOf(e.points)?.key ?? ""];
+  // Fond choisi par le membre, sinon teinte automatique aux paliers Expert et Légende.
+  const look = cardLook(e.cardStyle, e.badges, e.bannerColor);
   const frame = frameOf(e.avatarFrame, e.badges);
   return (
     <li>
       <Link
         href={profileHref(e.pseudo)}
-        className="flex items-center gap-3 rounded-xl border border-[#23262D] bg-[#15171B] px-3 py-3 hover:border-[#3A3E47] sm:gap-4 sm:px-4"
-        style={tint ? { borderColor: tint.border, background: tint.bg } : undefined}
+        className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-[#23262D] bg-[#15171B] px-3 py-3 hover:border-[#3A3E47] sm:gap-4 sm:px-4"
+        style={look ? { borderColor: look.border, background: look.background } : undefined}
       >
+        {look?.shine && <span aria-hidden className="card-shine pointer-events-none absolute inset-0" />}
         <span
           className="w-8 flex-none text-center text-[15px] font-bold text-[#9AA0AA]"
-          style={tint ? { color: tint.rank } : undefined}
+          style={look ? { color: look.accent } : undefined}
         >
           {e.rank}
         </span>
@@ -197,7 +193,7 @@ const RULES = [
   ],
   [
     "Cosmétiques",
-    "Chaque palier débloque un cadre photo et des titres à choisir dans ton profil (onglet Compte). Pendant certaines périodes, comme Noël, une contribution validée fait aussi gagner un badge et un cadre de saison.",
+    "Chaque palier débloque un cadre photo, un fond de carte et des titres à choisir dans ton profil (onglet Compte). Pendant certaines périodes, comme Noël, une contribution validée fait aussi gagner un badge et un cadre de saison.",
   ],
   [
     "Qui est classé",

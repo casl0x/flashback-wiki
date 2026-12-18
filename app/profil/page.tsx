@@ -91,6 +91,7 @@ type MeData = {
   avatarFrame: string | null;
   profileTitle: string | null;
   featuredBadges: string[];
+  cardStyle: string | null;
   socialLinks: SocialLink[];
   profilePublic: boolean;
   showStats: boolean;
@@ -763,7 +764,10 @@ function AccountSection({
       <AvatarSettings data={data} onSaved={onLinked} />
 
       <CosmeticsSettings
+        pseudo={data.pseudo}
         avatarUrl={data.avatarUrl}
+        bannerColor={data.bannerColor}
+        cardStyle={data.cardStyle}
         badges={data.badges}
         avatarFrame={data.avatarFrame}
         profileTitle={data.profileTitle}

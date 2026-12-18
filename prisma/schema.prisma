@@ -89,6 +89,7 @@ model UserProfile {
   avatarFrame            String?
   profileTitle           String?
   featuredBadges         String[]  @default([])
+  cardStyle              String?
   // Favoris visibles sur le profil public (privés par défaut).
   showFavorites          Boolean   @default(false)
   // Acceptation des règles de publication créateur (pas de validation admin, trace en cas de litige).

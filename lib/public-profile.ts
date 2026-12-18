@@ -278,6 +278,8 @@ export type LeaderboardEntry = {
   avatarFrame: string | null;
   profileTitle: string | null;
   featuredBadges: string[];
+  cardStyle: string | null;
+  bannerColor: string | null;
   /** Versions où le membre a contribué (sans les créations), de la plus ancienne à la plus récente. */
   versions: VersionBadge[];
 };
@@ -307,7 +309,13 @@ async function adminClerkIds(): Promise<Set<string>> {
   return ids;
 }
 
-type Cosmetics = { avatarFrame: string | null; profileTitle: string | null; featuredBadges: string[] };
+type Cosmetics = {
+  avatarFrame: string | null;
+  profileTitle: string | null;
+  featuredBadges: string[];
+  cardStyle: string | null;
+  bannerColor: string | null;
+};
 
 /**
  * Cosmétiques choisis par ces membres. Lus à part : si la migration qui crée ces colonnes
@@ -317,7 +325,14 @@ async function loadCosmetics(clerkUserIds: string[]): Promise<Map<string, Cosmet
   try {
     const rows = await prisma.userProfile.findMany({
       where: { clerkUserId: { in: clerkUserIds } },
-      select: { clerkUserId: true, avatarFrame: true, profileTitle: true, featuredBadges: true },
+      select: {
+        clerkUserId: true,
+        avatarFrame: true,
+        profileTitle: true,
+        featuredBadges: true,
+        cardStyle: true,
+        bannerColor: true,
+      },
     });
     return new Map(rows.map(({ clerkUserId, ...c }) => [clerkUserId, c]));
   } catch {
@@ -383,6 +398,8 @@ async function loadLeaderboard(): Promise<LeaderboardEntry[]> {
     avatarFrame: cosmetics.get(p.clerkUserId)?.avatarFrame ?? null,
     profileTitle: cosmetics.get(p.clerkUserId)?.profileTitle ?? null,
     featuredBadges: cosmetics.get(p.clerkUserId)?.featuredBadges ?? [],
+    cardStyle: cosmetics.get(p.clerkUserId)?.cardStyle ?? null,
+    bannerColor: cosmetics.get(p.clerkUserId)?.bannerColor ?? null,
     versions: versionBadges.get(p.clerkUserId)?.contributor ?? [],
   }));
 }
