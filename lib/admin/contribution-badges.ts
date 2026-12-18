@@ -4,13 +4,18 @@ import { computeBadges } from "@/lib/badge-thresholds";
 import { syncDiscordRoles } from "@/lib/bot-sync";
 import { prisma } from "@/lib/db";
 import { notifyBadgesEarned } from "@/lib/notifications";
+import { seasonalBadgesAt } from "@/lib/seasons";
 
 /**
  * Recalcule les badges de contribution d'un membre d'après son total de points. Ne retire jamais un badge et
  * peut être relancé sans danger (aucun double comptage).
  * Renvoie les badges nouvellement gagnés.
+ * `contributionAt` : date d'une contribution qui vient d'être créditée, pour son badge de saison.
  */
-export async function syncContributionBadges(userProfileId: string): Promise<string[]> {
+export async function syncContributionBadges(
+  userProfileId: string,
+  options: { contributionAt?: Date } = {},
+): Promise<string[]> {
   const profile = await prisma.userProfile.findUnique({
     where: { id: userProfileId },
     select: {
@@ -20,7 +25,10 @@ export async function syncContributionBadges(userProfileId: string): Promise<str
     },
   });
   if (!profile) return [];
-  const computed = computeBadges(profile.totalPoints);
+  const computed = [
+    ...computeBadges(profile.totalPoints),
+    ...(options.contributionAt ? seasonalBadgesAt(options.contributionAt) : []),
+  ];
   const earned = computed.filter((b) => !profile.badges.includes(b));
   if (!earned.length) return [];
   await prisma.userProfile.update({

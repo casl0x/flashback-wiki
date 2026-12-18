@@ -75,8 +75,8 @@ export async function addPoints(input: PointsInput): Promise<ActionResult> {
       }),
     ]);
 
-    // Les badges dépendent du total de points.
-    await syncContributionBadges(profile.id);
+    // Les badges dépendent du total de points (et de la période pour les badges de saison).
+    await syncContributionBadges(profile.id, { contributionAt: new Date() });
 
     await refreshAll();
     return { ok: true };

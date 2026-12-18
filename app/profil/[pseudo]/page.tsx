@@ -1,5 +1,7 @@
 import { MentionText } from "@/app/_composents/MentionText";
-import { hasCreationBadge, headerBadges } from "@/lib/badge-thresholds";
+import { FramedAvatar } from "@/app/_composents/user/FramedAvatar";
+import { hasCreationBadge } from "@/lib/badge-thresholds";
+import { frameOf, profileHeaderBadges, titleColor, titleOf } from "@/lib/cosmetics";
 import { FavoritesGrid } from "@/app/_composents/user/FavoritesGrid";
 import { BadgePill, CustomBadgePill } from "@/app/_composents/user/badges";
 import { VersionPill } from "@/app/_composents/user/VersionBadges";
@@ -81,6 +83,7 @@ export default async function PublicProfilePage({ params }: Props) {
       <main className="mx-auto flex max-w-295 flex-col gap-7 px-4 pb-14 sm:px-5">
         {/* En-tête : identité */}
         <section className="-mt-14 flex flex-wrap items-end gap-4">
+          <FramedAvatar frame={frameOf(p.avatarFrame, p.badges)} ring={4} gap={null}>
           <span className="flex h-22 w-22 flex-none items-center justify-center overflow-hidden rounded-full border-[5px] border-[#0E0F12] bg-[#22252B] sm:h-30 sm:w-30">
             {p.avatarUrl ? (
               <Image
@@ -95,6 +98,7 @@ export default async function PublicProfilePage({ params }: Props) {
               <User className="h-8 w-8 text-[#9AA0AA]" />
             )}
           </span>
+          </FramedAvatar>
           <div className="flex min-w-0 flex-1 flex-col gap-2 pb-1">
             <h1
               className={cn(
@@ -104,6 +108,13 @@ export default async function PublicProfilePage({ params }: Props) {
             >
               {p.pseudo}
             </h1>
+            {titleOf(p.profileTitle, p.badges) && (
+              <span className="text-[13px] font-bold uppercase tracking-widest"
+                style={{ color: titleColor(p.badges) }}
+              >
+                {titleOf(p.profileTitle, p.badges)}
+              </span>
+            )}
             <div className="flex flex-wrap items-center gap-2">
               {isCreator && !hasCreationBadge(p.badges) && (
                 <ProfilePill bg="#2A2113" color="#F6B26B">
@@ -117,7 +128,7 @@ export default async function PublicProfilePage({ params }: Props) {
                   </ProfilePill>
                 </Link>
               )}
-              {headerBadges(p.badges).map((b) => (
+              {profileHeaderBadges(p.badges, p.featuredBadges).map((b) => (
                 <BadgePill key={b} badgeKey={b} header />
               ))}
               {p.customBadges.map((b) => (

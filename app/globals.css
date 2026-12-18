@@ -133,3 +133,25 @@
     animation: none;
   }
 }
+
+/* Cadre photo animé (cosmétique de profil) : l'anneau tourne lentement. */
+@keyframes frame-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .frame-spin { animation: frame-spin 6s linear infinite; }
+}
+
+/* Décoration de Noël (SeasonalDecor) : neige qui tombe, guirlande qui scintille. */
+@keyframes snow-fall {
+  to { transform: translate3d(var(--drift, 0px), 105vh, 0); }
+}
+@keyframes garland-blink {
+  50% { opacity: 0.35; }
+}
+.snow-flake { animation: snow-fall linear infinite; }
+.garland-light { animation: garland-blink 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .snow { display: none; }
+  .garland-light { animation: none; }
+}

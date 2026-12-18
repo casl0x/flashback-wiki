@@ -1,6 +1,8 @@
 import { BADGES_CONFIG } from "@/app/_composents/user/badges";
+import { FramedAvatar } from "@/app/_composents/user/FramedAvatar";
 import { VersionPill } from "@/app/_composents/user/VersionBadges";
 import { BADGE_THRESHOLDS } from "@/lib/badge-thresholds";
+import { featuredOf, frameOf, titleOf } from "@/lib/cosmetics";
 import { anton } from "@/lib/fonts";
 import {
   getLeaderboard,
@@ -66,18 +68,27 @@ function Avatar({
   );
 }
 
-function TierTag({ points }: { points: number }) {
-  const tier = tierOf(points);
-  if (!tier) return null;
+/** Palier du membre, remplacé par son titre s'il en a choisi un (même couleur). */
+function TierTag({ e }: { e: LeaderboardEntry }) {
+  const tier = tierOf(e.points);
+  const title = titleOf(e.profileTitle, e.badges);
+  if (!tier && !title) return null;
   return (
     <span
       className="text-[11px] font-bold uppercase tracking-widest"
-      style={{ color: tier.color }}
+      style={{ color: tier?.color ?? "#A3A8B3" }}
+      title={title && tier ? `Palier ${tier.label}` : undefined}
     >
-      {tier.label}
+      {title ?? tier?.label}
     </span>
   );
 }
+
+/** Carte teintée aux paliers Expert et Légende. */
+const ROW_TINT: Record<string, { border: string; bg: string; rank: string }> = {
+  expert: { border: "#1F5A46", bg: "linear-gradient(90deg, #132A22 0%, #15171B 55%)", rank: "#34D399" },
+  legend: { border: "#5A4716", bg: "linear-gradient(90deg, #241C0B 0%, #15171B 60%)", rank: "#F6C453" },
+};
 
 function PodiumSpot({ e }: { e: LeaderboardEntry }) {
   const s = PODIUM[e.rank as 1 | 2 | 3];
@@ -104,7 +115,7 @@ function PodiumSpot({ e }: { e: LeaderboardEntry }) {
       >
         {e.pseudo}
       </span>
-      <TierTag points={e.points} />
+      <TierTag e={e} />
       <div
         className={cn(
           "mt-1 flex w-full flex-col items-center gap-1 rounded-t-xl border px-2 pb-4",
@@ -123,17 +134,29 @@ function PodiumSpot({ e }: { e: LeaderboardEntry }) {
 }
 
 function Row({ e }: { e: LeaderboardEntry }) {
-  const badges = BADGES_CONFIG.filter((b) => e.badges.includes(b.key));
+  // Vitrine choisie par le membre, sinon tous ses badges.
+  const featured = featuredOf(e.featuredBadges, e.badges);
+  const badges = featured.length
+    ? featured.flatMap((k) => BADGES_CONFIG.filter((b) => b.key === k))
+    : BADGES_CONFIG.filter((b) => e.badges.includes(b.key));
+  const tint = ROW_TINT[tierOf(e.points)?.key ?? ""];
+  const frame = frameOf(e.avatarFrame, e.badges);
   return (
     <li>
       <Link
         href={profileHref(e.pseudo)}
         className="flex items-center gap-3 rounded-xl border border-[#23262D] bg-[#15171B] px-3 py-3 hover:border-[#3A3E47] sm:gap-4 sm:px-4"
+        style={tint ? { borderColor: tint.border, background: tint.bg } : undefined}
       >
-        <span className="w-8 flex-none text-center text-[15px] font-bold text-[#9AA0AA]">
+        <span
+          className="w-8 flex-none text-center text-[15px] font-bold text-[#9AA0AA]"
+          style={tint ? { color: tint.rank } : undefined}
+        >
           {e.rank}
         </span>
-        <Avatar e={e} size={44} />
+        <FramedAvatar frame={frame} ring={3}>
+          <Avatar e={e} size={frame ? 36 : 44} />
+        </FramedAvatar>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex flex-wrap items-center gap-x-2 text-[16px] font-semibold text-[#ECECEE]">
             <span className="truncate">{e.pseudo}</span>
@@ -143,7 +166,7 @@ function Row({ e }: { e: LeaderboardEntry }) {
               </span>
             ))}
           </span>
-          <TierTag points={e.points} />
+          <TierTag e={e} />
           {e.versions.length > 0 && (
             <span className="mt-1 flex flex-wrap gap-1">
               {e.versions.slice(-3).map((v) => (
@@ -171,6 +194,10 @@ const RULES = [
   [
     "Paliers",
     "Ils dépendent du total de points : Débutant dès 10 points, Contributeur à 50, Expert à 150 et Légende à 300.",
+  ],
+  [
+    "Cosmétiques",
+    "Chaque palier débloque un cadre photo et des titres à choisir dans ton profil (onglet Compte). Pendant certaines périodes, comme Noël, une contribution validée fait aussi gagner un badge et un cadre de saison.",
   ],
   [
     "Qui est classé",

@@ -125,6 +125,9 @@ export async function GET() {
     profilePseudo: profile?.pseudo ?? null,
     bio: profile?.bio ?? null,
     bannerColor: profile?.bannerColor ?? null,
+    avatarFrame: profile?.avatarFrame ?? null,
+    profileTitle: profile?.profileTitle ?? null,
+    featuredBadges: profile?.featuredBadges ?? [],
     socialLinks:
       profile?.socialLinks.map((l) => ({ platform: l.platform, url: l.url })) ??
       [],

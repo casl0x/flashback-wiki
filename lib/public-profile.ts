@@ -26,6 +26,10 @@ export type PublicProfileData = {
   bio: string | null;
   bannerColor: string | null;
   badges: string[];
+  /** Cosmétiques choisis (à revérifier avec frameOf / titleOf / featuredOf). */
+  avatarFrame: string | null;
+  profileTitle: string | null;
+  featuredBadges: string[];
   customBadges: CustomBadgeView[];
   versionBadges: VersionBadges;
   /** null si l'utilisateur a choisi de masquer ses stats. */
@@ -137,6 +141,9 @@ async function loadPublicProfile(
     bio: profile.bio,
     bannerColor: profile.bannerColor,
     badges: profile.badges,
+    avatarFrame: profile.avatarFrame,
+    profileTitle: profile.profileTitle,
+    featuredBadges: profile.featuredBadges,
     customBadges,
     versionBadges,
     stats: profile.showStats
@@ -268,6 +275,9 @@ export type LeaderboardEntry = {
   points: number;
   accepted: number;
   badges: string[];
+  avatarFrame: string | null;
+  profileTitle: string | null;
+  featuredBadges: string[];
   /** Versions où le membre a contribué (sans les créations), de la plus ancienne à la plus récente. */
   versions: VersionBadge[];
 };
@@ -295,6 +305,24 @@ async function adminClerkIds(): Promise<Set<string>> {
     throw new Error("Impossible de lister les admins");
   }
   return ids;
+}
+
+type Cosmetics = { avatarFrame: string | null; profileTitle: string | null; featuredBadges: string[] };
+
+/**
+ * Cosmétiques choisis par ces membres. Lus à part : si la migration qui crée ces colonnes
+ * n'est pas encore passée (build lancé juste avant), le classement s'affiche sans eux.
+ */
+async function loadCosmetics(clerkUserIds: string[]): Promise<Map<string, Cosmetics>> {
+  try {
+    const rows = await prisma.userProfile.findMany({
+      where: { clerkUserId: { in: clerkUserIds } },
+      select: { clerkUserId: true, avatarFrame: true, profileTitle: true, featuredBadges: true },
+    });
+    return new Map(rows.map(({ clerkUserId, ...c }) => [clerkUserId, c]));
+  } catch {
+    return new Map();
+  }
 }
 
 /**
@@ -329,7 +357,10 @@ async function loadLeaderboard(): Promise<LeaderboardEntry[]> {
 
   const ranked = profiles.filter((p) => !admins.has(p.clerkUserId)).slice(0, 100);
 
-  const versionBadges = await getVersionBadges(ranked.map((p) => p.clerkUserId));
+  const [versionBadges, cosmetics] = await Promise.all([
+    getVersionBadges(ranked.map((p) => p.clerkUserId)),
+    loadCosmetics(ranked.map((p) => p.clerkUserId)),
+  ]);
 
   const avatars = new Map<string, string>();
   try {
@@ -349,6 +380,9 @@ async function loadLeaderboard(): Promise<LeaderboardEntry[]> {
     points: p.totalPoints,
     accepted: p.acceptedCount,
     badges: p.badges,
+    avatarFrame: cosmetics.get(p.clerkUserId)?.avatarFrame ?? null,
+    profileTitle: cosmetics.get(p.clerkUserId)?.profileTitle ?? null,
+    featuredBadges: cosmetics.get(p.clerkUserId)?.featuredBadges ?? [],
     versions: versionBadges.get(p.clerkUserId)?.contributor ?? [],
   }));
 }
