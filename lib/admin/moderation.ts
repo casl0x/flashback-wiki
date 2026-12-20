@@ -370,8 +370,10 @@ export async function loadSuggestionDetail(id: string) {
     );
     push("Grade du métier", null, s.grade);
     push("Section", null, s.section);
+    push("Version du métier", null, s.groupe ? autre?.versionMetier : null);
     push("Groupe", null, autre?.groupeAutre ? `+ ${autre.groupeAutre}` : null);
     push("Grade du groupe", null, autre?.gradeAutre);
+    push("Version du groupe", null, autre?.groupeAutre ? autre?.versionAutre : null);
     push("Précision dans le métier", null, autre?.noteMetier);
     push("Précision dans le groupe", null, autre?.noteAutre);
     push("Rôle", c?.role ? ROLE[c.role] : null, s.role ? ROLE[s.role] : null);

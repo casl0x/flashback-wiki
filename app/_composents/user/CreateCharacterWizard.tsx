@@ -50,6 +50,8 @@ const EMPTY = {
   section: "",
   noteMetier: "",
   noteAutre: "",
+  versionMetier: "",
+  versionAutre: "",
   role: "",
   etatVie: "",
   joueur: "",
@@ -64,6 +66,36 @@ const DRAFT_KEY = "proposal-draft:new";
 const LABEL = "text-[11px] font-bold uppercase tracking-widest text-[#8087BA]";
 const TEXTAREA =
   "min-h-20 w-full resize-y rounded-[10px] border border-[#23232E] bg-[#1E1E2A] px-3 py-2 text-[14px] text-[#ECECEE] outline-none focus:border-[#2D70E9]";
+
+/** Liste des versions (vide = aucune). */
+function VersionSelect({
+  label,
+  versions,
+  value,
+  onChange,
+}: {
+  label: string;
+  versions: { id: string; label: string }[];
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <Select value={value} onValueChange={(v) => onChange(v ?? "")}>
+      <SelectTrigger className="w-full" aria-label={label}>
+        <SelectValue placeholder="Aucune" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          {versions.map((v) => (
+            <SelectItem key={v.id} value={v.id}>
+              {v.id} — {v.label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  );
+}
 
 function Field({
   label,
@@ -164,6 +196,8 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
           section: form.section,
           noteMetier: form.groupe ? form.noteMetier : "",
           noteAutre: form.groupeAutre ? form.noteAutre : "",
+          versionMetier: form.groupe ? form.versionMetier || null : null,
+          versionAutre: form.groupeAutre ? form.versionAutre || null : null,
           description: form.description,
           note: form.note,
           role: form.role || null,
@@ -200,24 +234,26 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
 
   const canContinue = step === 0 ? form.nom.trim().length > 0 : true;
 
+  const versionText = (id: string) => {
+    const v = versions.find((x) => x.id === id);
+    return v ? `${v.id} — ${v.label}` : id;
+  };
+
   const recap: [string, string][] = [
     ["Nom", form.nom],
     ["Métier", form.groupe],
     ["Grade du métier", form.grade],
     ["Section(s)", form.section],
     ["Précision dans le métier", form.groupe ? form.noteMetier : ""],
+    ["Version du métier", form.groupe ? versionText(form.versionMetier) : ""],
     ["Groupe", form.groupeAutre],
     ["Grade du groupe", form.gradeAutre],
     ["Précision dans le groupe", form.groupeAutre ? form.noteAutre : ""],
+    ["Version du groupe", form.groupeAutre ? versionText(form.versionAutre) : ""],
     ["Rôle", labelOf(ROLES, form.role)],
     ["État de vie", labelOf(ETATS_VIE, form.etatVie)],
     ["Joueur", form.joueur],
-    [
-      "Version",
-      versions.find((v) => v.id === form.versionId)
-        ? `${form.versionId} — ${versions.find((v) => v.id === form.versionId)?.label}`
-        : form.versionId,
-    ],
+    ["Version du perso", versionText(form.versionId)],
     ["Histoire", parts.histoire],
     ["Motif de l’incarcération", parts.prison],
     ["Cause de la mort", parts.mort],
@@ -299,7 +335,9 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                       choices={metiers}
                       value={form.groupe}
                       placeholder="Rechercher une entreprise ou un service public…"
-                      onChange={(nom) => setForm((p) => ({ ...p, groupe: nom, grade: "", section: "" }))}
+                      onChange={(nom) =>
+                        setForm((p) => ({ ...p, groupe: nom, grade: "", section: "", versionMetier: "" }))
+                      }
                     />
                   </Field>
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -321,6 +359,16 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                     </Field>
                   </div>
                   {form.groupe && (
+                    <Field label="Version du métier (facultatif)">
+                      <VersionSelect
+                        label="Version du métier"
+                        versions={versions}
+                        value={form.versionMetier}
+                        onChange={(v) => set("versionMetier", v)}
+                      />
+                    </Field>
+                  )}
+                  {form.groupe && (
                     <Field label="Précision dans le métier (facultatif)" htmlFor="cw-note-metier">
                       <Input
                         id="cw-note-metier"
@@ -337,7 +385,9 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                       choices={groupes}
                       value={form.groupeAutre}
                       placeholder="Rechercher un groupe…"
-                      onChange={(nom) => setForm((p) => ({ ...p, groupeAutre: nom, gradeAutre: "" }))}
+                      onChange={(nom) =>
+                        setForm((p) => ({ ...p, groupeAutre: nom, gradeAutre: "", versionAutre: "" }))
+                      }
                     />
                   </Field>
                   {form.groupeAutre && (
@@ -347,6 +397,16 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                         groupe={form.groupeAutre}
                         value={form.gradeAutre}
                         onChange={(g) => set("gradeAutre", g)}
+                      />
+                    </Field>
+                  )}
+                  {form.groupeAutre && (
+                    <Field label="Version du groupe (facultatif)">
+                      <VersionSelect
+                        label="Version du groupe"
+                        versions={versions}
+                        value={form.versionAutre}
+                        onChange={(v) => set("versionAutre", v)}
                       />
                     </Field>
                   )}
@@ -406,21 +466,13 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                         placeholder="Rechercher un joueur…"
                       />
                     </Field>
-                    <Field label="Version">
-                      <Select value={form.versionId} onValueChange={(v) => set("versionId", v ?? "")}>
-                        <SelectTrigger className="w-full" aria-label="Version">
-                          <SelectValue placeholder="Aucune" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectGroup>
-                            {versions.map((v) => (
-                              <SelectItem key={v.id} value={v.id}>
-                                {v.id} — {v.label}
-                              </SelectItem>
-                            ))}
-                          </SelectGroup>
-                        </SelectContent>
-                      </Select>
+                    <Field label="Version du perso">
+                      <VersionSelect
+                        label="Version du perso"
+                        versions={versions}
+                        value={form.versionId}
+                        onChange={(v) => set("versionId", v)}
+                      />
                     </Field>
                   </div>
                 </>
@@ -589,8 +641,10 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                   ["Métier", form.groupe],
                   ["Grade du métier", form.grade],
                   ["Section", form.section],
+                  ["Version du métier", form.groupe ? form.versionMetier : ""],
                   ["Groupe", form.groupeAutre],
                   ["Grade du groupe", form.gradeAutre],
+                  ["Version du groupe", form.groupeAutre ? form.versionAutre : ""],
                   ["État", labelOf(ETATS_VIE, form.etatVie)],
                   ["Version", form.versionId],
                 ]

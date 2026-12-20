@@ -24,6 +24,9 @@ export type CharacterPayload = {
   /** Précision affichée sous le nom dans la hiérarchie du métier / du groupe (ex. « Par intérim »). */
   noteMetier?: string | null;
   noteAutre?: string | null;
+  /** Version du passage proposé dans le parcours (métier / groupe) ; sans elle, on prend `Suggestion.versionId`. */
+  versionMetier?: string | null;
+  versionAutre?: string | null;
 };
 
 /** Musique : le perso visé est `Suggestion.characterId`. */

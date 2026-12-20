@@ -25,6 +25,8 @@ export type FieldKey =
   | "gradeAutre"
   | "noteMetier"
   | "noteAutre"
+  | "versionMetier"
+  | "versionAutre"
   | "role"
   | "etatVie"
   | "joueur"
@@ -45,10 +47,12 @@ export const FIELD_LABEL: Record<FieldKey, string> = {
   gradeAutre: "Grade du groupe",
   noteMetier: "Précision dans le métier",
   noteAutre: "Précision dans le groupe",
+  versionMetier: "Version du métier",
+  versionAutre: "Version du groupe",
   role: "Rôle",
   etatVie: "État de vie",
   joueur: "Joueur",
-  versionId: "Version",
+  versionId: "Version du perso",
   lienReddif: "Rediffusion",
   histoire: "Histoire",
   prison: "Motif de l’incarcération",
@@ -267,7 +271,14 @@ export function ProposalProvider({
     if (changed.includes("noteMetier") && values.groupe.trim()) {
       body.groupe = values.groupe;
     }
-    if ((changed.includes("gradeAutre") || changed.includes("noteAutre")) && values.groupeAutre.trim()) {
+    // La version d'un passage dans le parcours s'applique aussi à un groupe.
+    if (changed.includes("versionMetier") && values.groupe.trim()) {
+      body.groupe = values.groupe;
+    }
+    if (
+      (changed.includes("gradeAutre") || changed.includes("noteAutre") || changed.includes("versionAutre")) &&
+      values.groupeAutre.trim()
+    ) {
       body.groupeAutre = values.groupeAutre;
     }
     if (changed.some((k) => k === "histoire" || k === "prison" || k === "mort")) {

@@ -71,13 +71,15 @@ export function summarizeSuggestion(s: Sug, c: Char): SummaryLine[] {
   } else {
     add("Nom", c?.nom, s.nom);
     add("Joueur", c?.player?.pseudo, s.joueur);
-    add("Version", null, s.versionId);
+    add("Version du perso", null, s.versionId);
     const autre = s.payload as CharacterPayload | null;
     add("Métier", null, s.groupe);
     add("Grade du métier", null, s.grade);
     add("Section", null, s.section);
+    add("Version du métier", null, autre?.versionMetier);
     add("Groupe", null, autre?.groupeAutre);
     add("Grade du groupe", null, autre?.gradeAutre);
+    add("Version du groupe", null, autre?.versionAutre);
     add("Précision dans le métier", null, autre?.noteMetier);
     add("Précision dans le groupe", null, autre?.noteAutre);
     add("Rôle", c?.role ? ROLE[c.role] : null, s.role ? ROLE[s.role] : null);

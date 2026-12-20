@@ -213,10 +213,18 @@ export async function POST(req: Request) {
   // Seuls les champs d'une proposition sont acceptés (pas de statut, pas d'auteur…).
   const characterId = text(body.characterId, 64);
   const versionId = text(body.versionId, 32);
-  const [character, version] = await Promise.all([
+  // Version de chaque passage du parcours (métier, groupe) : on ne garde que les versions qui existent.
+  const versionMetierId = text(body.versionMetier, 32);
+  const versionAutreId = text(body.versionAutre, 32);
+  const wantedVersions = [versionId, versionMetierId, versionAutreId].filter((x): x is string => !!x);
+  const [character, knownVersions] = await Promise.all([
     characterId ? prisma.character.findUnique({ where: { id: characterId }, select: { id: true } }) : null,
-    versionId ? prisma.version.findUnique({ where: { id: versionId }, select: { id: true } }) : null,
+    wantedVersions.length
+      ? prisma.version.findMany({ where: { id: { in: wantedVersions } }, select: { id: true } })
+      : [],
   ]);
+  const known = (id: string | null) => (id && knownVersions.some((v) => v.id === id) ? id : null);
+  const version = known(versionId) ? { id: versionId! } : null;
   if (characterId && !character) return NextResponse.json({ error: "Personnage introuvable" }, { status: 400 });
 
   const role = ROLES.includes(body.role as Role) ? (body.role as Role) : null;
@@ -229,8 +237,13 @@ export async function POST(req: Request) {
   // Précision affichée sous le nom dans la hiérarchie (métier / groupe).
   const noteMetier = text(body.noteMetier, 80);
   const noteAutre = text(body.noteAutre, 80);
+  const groupe = text(body.groupe, 200);
+  const versionMetier = groupe ? known(versionMetierId) : null;
+  const versionAutre = groupeAutre ? known(versionAutreId) : null;
   const extra: CharacterPayload = {
     ...(groupeAutre ? { groupeAutre } : {}),
+    ...(versionMetier ? { versionMetier } : {}),
+    ...(versionAutre ? { versionAutre } : {}),
     ...(gradeAutre ? { gradeAutre } : {}),
     ...(noteMetier ? { noteMetier } : {}),
     ...(noteAutre ? { noteAutre } : {}),
@@ -241,7 +254,7 @@ export async function POST(req: Request) {
       clerkUserId: userId,
       characterId: character?.id ?? null,
       nom: text(body.nom, 200),
-      groupe: text(body.groupe, 200),
+      groupe,
       grade: text(body.grade, 100),
       section: text(body.section, 200),
       joueur: text(body.joueur, 200),

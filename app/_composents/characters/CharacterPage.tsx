@@ -40,6 +40,8 @@ function toProposalInitial(c: CharacterPageData): ProposalInitial {
       gradeAutre: "",
       noteMetier: job?.note ?? "",
       noteAutre: groupe?.note ?? "",
+      versionMetier: job?.version?.id ?? "",
+      versionAutre: groupe?.version?.id ?? "",
       role: c.role ?? "",
       etatVie: c.etatVie,
       joueur: c.player?.pseudo ?? "",

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { suggestionKindLabel } from "@/lib/suggestion-kinds";
+import { suggestionKindLabel, type CharacterPayload } from "@/lib/suggestion-kinds";
 import { summarizeSuggestion } from "@/lib/suggestion-summary";
 import { loadCustomBadges } from "@/lib/custom-badges";
 import { loadFavoriteItems } from "@/lib/favorite-items";
@@ -197,6 +197,8 @@ export async function GET() {
               note: s.note,
               groupeAutre: (s.payload as { groupeAutre?: string } | null)?.groupeAutre ?? null,
               gradeAutre: (s.payload as { gradeAutre?: string } | null)?.gradeAutre ?? null,
+              versionMetier: (s.payload as CharacterPayload | null)?.versionMetier ?? null,
+              versionAutre: (s.payload as CharacterPayload | null)?.versionAutre ?? null,
             }
           : null,
       status: s.status,

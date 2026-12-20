@@ -41,6 +41,15 @@ const HINTS: Partial<Record<FieldKey, string>> = {
   noteAutre: "Ex. bras droit, en période d’essai…",
 };
 
+/** Explication sous les champs de version du parcours. */
+const VERSION_HELP: Partial<Record<FieldKey, string>> = {
+  versionMetier:
+    "Version pendant laquelle il avait ce métier (ex. SASP en V5). Une autre version ajoute un passage au parcours.",
+  versionAutre:
+    "Version pendant laquelle il était dans ce groupe. Une autre version ajoute un passage au parcours.",
+  versionId: "Version où le perso apparaît ; elle s’ajoute à ses versions.",
+};
+
 function FieldEditor({ k }: { k: FieldKey }) {
   const { values, setValue, options } = useProposal();
   const v = values[k];
@@ -66,10 +75,10 @@ function FieldEditor({ k }: { k: FieldKey }) {
     );
   }
 
-  if (k === "versionId") {
+  if (k === "versionId" || k === "versionMetier" || k === "versionAutre") {
     return (
       <Select value={v} onValueChange={(x) => setValue(k, x ?? "")}>
-        <SelectTrigger className="w-full" aria-label="Version">
+        <SelectTrigger className="w-full" aria-label={FIELD_LABEL[k]}>
           <SelectValue placeholder="Aucune" />
         </SelectTrigger>
         <SelectContent>
@@ -106,11 +115,14 @@ function FieldEditor({ k }: { k: FieldKey }) {
             onChange={(nom) => {
               setValue(k, nom);
               // Le grade et les sections dépendent du groupe choisi.
+              // La version aussi : c'est un autre passage du parcours.
               if (metier) {
                 setValue("grade", "");
                 setValue("section", "");
+                setValue("versionMetier", "");
               } else {
                 setValue("gradeAutre", "");
+                setValue("versionAutre", "");
               }
             }}
           />
@@ -237,6 +249,9 @@ function FieldCard({ k, wide = false }: { k: FieldKey; wide?: boolean }) {
             <span className="text-[12px] text-[#9FA5AE]">
               Actuellement : {before}
             </span>
+          )}
+          {VERSION_HELP[k] && (
+            <span className="text-[12px] text-[#9FA5AE]">{VERSION_HELP[k]}</span>
           )}
           {k === "lienReddif" && (
             <span className="text-[12px] text-[#9FA5AE]">
@@ -366,16 +381,18 @@ export default function ProposalPanel() {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <FieldCard k="nom" />
+        <FieldCard k="role" />
+        <FieldCard k="etatVie" />
         <FieldCard k="groupe" />
         <FieldCard k="grade" />
         <FieldCard k="section" />
+        {values.groupe.trim() && <FieldCard k="versionMetier" />}
+        <FieldCard k="noteMetier" />
+        <FieldCard k="joueur" />
         <FieldCard k="groupeAutre" />
         <FieldCard k="gradeAutre" />
-        <FieldCard k="noteMetier" />
+        {values.groupeAutre.trim() && <FieldCard k="versionAutre" />}
         <FieldCard k="noteAutre" />
-        <FieldCard k="role" />
-        <FieldCard k="etatVie" />
-        <FieldCard k="joueur" />
         <FieldCard k="versionId" />
         <FieldCard k="lienReddif" />
         <FieldCard k="histoire" wide />
