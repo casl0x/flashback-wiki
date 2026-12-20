@@ -9,14 +9,8 @@ import {
   useProposal,
   type FieldKey,
 } from "@/app/_composents/proposal/ProposalProvider";
-import {
-  GradePicker,
-  GroupePicker,
-  MissingHint,
-  choicesOf,
-  SearchPicker,
-  SectionPicker,
-} from "@/app/_composents/proposal/GroupeChoices";
+import { MissingHint, choicesOf, SearchPicker } from "@/app/_composents/proposal/GroupeChoices";
+import ParcoursEditor from "@/app/_composents/proposal/ParcoursEditor";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -37,17 +31,6 @@ const TEXTAREA =
 
 const HINTS: Partial<Record<FieldKey, string>> = {
   lienReddif: "https://youtube.com/…",
-  noteMetier: "Ex. par intérim, responsable des urgences…",
-  noteAutre: "Ex. bras droit, en période d’essai…",
-};
-
-/** Explication sous les champs de version du parcours. */
-const VERSION_HELP: Partial<Record<FieldKey, string>> = {
-  versionMetier:
-    "Version pendant laquelle il avait ce métier (ex. SASP en V5). Une autre version ajoute un passage au parcours.",
-  versionAutre:
-    "Version pendant laquelle il était dans ce groupe. Une autre version ajoute un passage au parcours.",
-  versionId: "Version où le perso apparaît ; elle s’ajoute à ses versions.",
 };
 
 function FieldEditor({ k }: { k: FieldKey }) {
@@ -75,7 +58,7 @@ function FieldEditor({ k }: { k: FieldKey }) {
     );
   }
 
-  if (k === "versionId" || k === "versionMetier" || k === "versionAutre") {
+  if (k === "versionId") {
     return (
       <Select value={v} onValueChange={(x) => setValue(k, x ?? "")}>
         <SelectTrigger className="w-full" aria-label={FIELD_LABEL[k]}>
@@ -91,60 +74,6 @@ function FieldEditor({ k }: { k: FieldKey }) {
           </SelectGroup>
         </SelectContent>
       </Select>
-    );
-  }
-
-  if (
-    k === "groupe" ||
-    k === "grade" ||
-    k === "section" ||
-    k === "groupeAutre" ||
-    k === "gradeAutre"
-  ) {
-    const metier = k === "groupe" || k === "grade" || k === "section";
-    const choices = choicesOf(options.choices, metier ? "metier" : "groupe");
-    const groupeValue = metier ? values.groupe : values.groupeAutre;
-    return (
-      <div className="flex flex-col gap-2">
-        {(k === "groupe" || k === "groupeAutre") && (
-          <GroupePicker
-            id={id}
-            choices={choices}
-            value={v}
-            placeholder={metier ? "Rechercher une entreprise ou un service public…" : "Rechercher un groupe…"}
-            onChange={(nom) => {
-              setValue(k, nom);
-              // Le grade et les sections dépendent du groupe choisi.
-              // La version aussi : c'est un autre passage du parcours.
-              if (metier) {
-                setValue("grade", "");
-                setValue("section", "");
-                setValue("versionMetier", "");
-              } else {
-                setValue("gradeAutre", "");
-                setValue("versionAutre", "");
-              }
-            }}
-          />
-        )}
-        {(k === "grade" || k === "gradeAutre") && (
-          <GradePicker
-            choices={choices}
-            groupe={groupeValue}
-            value={v}
-            onChange={(g) => setValue(k, g)}
-          />
-        )}
-        {k === "section" && (
-          <SectionPicker
-            choices={choices}
-            groupe={groupeValue}
-            value={v}
-            onChange={(x) => setValue("section", x)}
-          />
-        )}
-        <MissingHint />
-      </div>
     );
   }
 
@@ -182,7 +111,6 @@ function FieldEditor({ k }: { k: FieldKey }) {
       value={v}
       onChange={(e) => setValue(k, e.target.value)}
       placeholder={HINTS[k]}
-      maxLength={k === "noteMetier" || k === "noteAutre" ? 80 : undefined}
     />
   );
 }
@@ -250,8 +178,10 @@ function FieldCard({ k, wide = false }: { k: FieldKey; wide?: boolean }) {
               Actuellement : {before}
             </span>
           )}
-          {VERSION_HELP[k] && (
-            <span className="text-[12px] text-[#9FA5AE]">{VERSION_HELP[k]}</span>
+          {k === "versionId" && (
+            <span className="text-[12px] text-[#9FA5AE]">
+              Version où le perso apparaît ; elle s’ajoute à ses versions.
+            </span>
           )}
           {k === "lienReddif" && (
             <span className="text-[12px] text-[#9FA5AE]">
@@ -343,6 +273,43 @@ function ImageCard() {
   );
 }
 
+/** Parcours (métiers puis groupes) : passages de la fiche et passages proposés, chacun avec sa version. */
+function ParcoursCard() {
+  const { initial, parcours, setParcours, options, values } = useProposal();
+  const changed = parcours.some((d) => d.groupe.trim());
+  const versions = options.versions.map((v) => ({ id: v.id, label: v.label, color: v.color }));
+  return (
+    <div
+      className={cn(
+        "grid gap-4 rounded-[10px] border bg-[#15171B] p-3 lg:grid-cols-2",
+        changed ? "border-[#2D70E9]" : "border-dashed border-[#3A3E47]",
+      )}
+    >
+      {(["metier", "groupe"] as const).map((kind) => (
+        <div key={kind} className="flex min-w-0 flex-col gap-2">
+          <span className={LABEL}>
+            {kind === "metier" ? "Parcours : métiers" : "Parcours : groupes"}
+          </span>
+          <span className="text-[12px] text-[#9FA5AE]">
+            {kind === "metier"
+              ? "Entreprises et services publics, par version ; le dernier est l’actuel."
+              : "Gangs, orgas, associations…, par version ; le dernier est l’actuel."}
+          </span>
+          <ParcoursEditor
+            kind={kind}
+            choices={choicesOf(options.choices, kind)}
+            versions={versions}
+            existing={initial.parcours[kind]}
+            value={parcours}
+            onChange={setParcours}
+            defaultVersion={values.versionId}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** Bandeau « mode proposition » + champs de la fiche, modifiables un par un. */
 export default function ProposalPanel() {
   const { editing, stop, values, initial } = useProposal();
@@ -383,22 +350,14 @@ export default function ProposalPanel() {
         <FieldCard k="nom" />
         <FieldCard k="role" />
         <FieldCard k="etatVie" />
-        <FieldCard k="groupe" />
-        <FieldCard k="grade" />
-        <FieldCard k="section" />
-        {values.groupe.trim() && <FieldCard k="versionMetier" />}
-        <FieldCard k="noteMetier" />
         <FieldCard k="joueur" />
-        <FieldCard k="groupeAutre" />
-        <FieldCard k="gradeAutre" />
-        {values.groupeAutre.trim() && <FieldCard k="versionAutre" />}
-        <FieldCard k="noteAutre" />
         <FieldCard k="versionId" />
         <FieldCard k="lienReddif" />
         <FieldCard k="histoire" wide />
         {showPrison && <FieldCard k="prison" wide />}
         {showMort && <FieldCard k="mort" wide />}
       </div>
+      <ParcoursCard />
       <ImageCard />
     </section>
   );

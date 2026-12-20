@@ -8,6 +8,7 @@ import {
 } from "@/app/_composents/proposal/ProposalProvider";
 import ProposeEditButton from "@/app/_composents/proposal/ProposeEditButton";
 import type { CharacterPageData } from "@/lib/character-page";
+import { PARCOURS_TYPES } from "@/lib/groupe-types";
 import { splitDescription } from "@/lib/utils";
 import { Lock, Skull } from "lucide-react";
 import { Suspense } from "react";
@@ -26,22 +27,23 @@ import SectionTitle from "./SectionTitle";
 /** Valeurs de départ du mode proposition : ce que la fiche affiche aujourd'hui. */
 function toProposalInitial(c: CharacterPageData): ProposalInitial {
   const parts = splitDescription(c.description);
-  // Métier et groupe (gang, orga…) se proposent séparément : on part du dernier passage de chacun.
-  const job = c.currentLegal;
-  const groupe = c.currentIllegal;
+  // Le parcours de la fiche, de chaque côté, pour situer les passages proposés.
+  const toExisting = (st: CharacterPageData["parcours"][number]) => ({
+    key: st.key,
+    groupe: st.groupe.nom,
+    version: st.version,
+    detail: [st.grade, st.sections.map((x) => (x.grade ? `${x.nom} › ${x.grade}` : x.nom)).join(", "), st.note]
+      .filter(Boolean)
+      .join(" · "),
+  });
   return {
     description: c.description ?? "",
+    parcours: {
+      metier: c.parcours.filter((st) => PARCOURS_TYPES.includes(st.groupe.type)).map(toExisting),
+      groupe: c.parcours.filter((st) => !PARCOURS_TYPES.includes(st.groupe.type)).map(toExisting),
+    },
     values: {
       nom: c.nom,
-      groupe: job?.groupe.nom ?? "",
-      grade: "",
-      section: "",
-      groupeAutre: groupe?.groupe.nom ?? "",
-      gradeAutre: "",
-      noteMetier: job?.note ?? "",
-      noteAutre: groupe?.note ?? "",
-      versionMetier: job?.version?.id ?? "",
-      versionAutre: groupe?.version?.id ?? "",
       role: c.role ?? "",
       etatVie: c.etatVie,
       joueur: c.player?.pseudo ?? "",
@@ -51,12 +53,7 @@ function toProposalInitial(c: CharacterPageData): ProposalInitial {
       prison: parts.prison,
       mort: parts.mort,
     },
-    // Un grade / une section proposés s'ajoutent : on montre l'actuel sous le champ.
-    current: {
-      grade: job?.grade ?? "",
-      section: job?.sections.map((x) => x.nom).join(", ") ?? "",
-      gradeAutre: groupe?.grade ?? "",
-    },
+    current: {},
   };
 }
 

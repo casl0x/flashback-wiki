@@ -3,6 +3,7 @@ import "server-only";
 import { parseRediffusions, prisma } from "@/lib/db";
 import { GROUPE_TYPE_META } from "@/lib/groupe-types";
 import {
+  passageText,
   suggestionKindLabel,
   type CharacterPayload,
   type GroupePayload,
@@ -376,6 +377,8 @@ export async function loadSuggestionDetail(id: string) {
     push("Version du groupe", null, autre?.groupeAutre ? autre?.versionAutre : null);
     push("Précision dans le métier", null, autre?.noteMetier);
     push("Précision dans le groupe", null, autre?.noteAutre);
+    for (const p of autre?.parcours ?? [])
+      push(p.kind === "metier" ? "Parcours : métier" : "Parcours : groupe", null, `+ ${passageText(p)}`);
     push("Rôle", c?.role ? ROLE[c.role] : null, s.role ? ROLE[s.role] : null);
     push("État", c ? ETAT[c.etatVie] : null, s.etatVie ? ETAT[s.etatVie] : null);
     push(

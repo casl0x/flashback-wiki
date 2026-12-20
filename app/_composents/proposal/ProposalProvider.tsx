@@ -2,6 +2,14 @@
 
 import { useToast } from "@/app/_composents/toast/ToastProvider";
 import type { GroupeChoice } from "@/app/_composents/proposal/GroupeChoices";
+import {
+  fromPassages,
+  passageCount,
+  toPassages,
+  type ExistingPassage,
+  type PassageDraft,
+} from "@/app/_composents/proposal/ParcoursEditor";
+import type { ParcoursPassage } from "@/lib/suggestion-kinds";
 import type { Version } from "@/lib/db";
 import { joinDescription, splitDescription } from "@/lib/utils";
 import {
@@ -16,17 +24,9 @@ import {
 
 // ─── Champs proposables sur une fiche personnage ─────────────────────────────
 
+// Métiers et groupes ne sont pas des champs : ils se proposent comme passages du parcours.
 export type FieldKey =
   | "nom"
-  | "groupe"
-  | "grade"
-  | "section"
-  | "groupeAutre"
-  | "gradeAutre"
-  | "noteMetier"
-  | "noteAutre"
-  | "versionMetier"
-  | "versionAutre"
   | "role"
   | "etatVie"
   | "joueur"
@@ -40,15 +40,6 @@ export type ProposalValues = Record<FieldKey, string>;
 
 export const FIELD_LABEL: Record<FieldKey, string> = {
   nom: "Nom",
-  groupe: "Métier (entreprise ou service public)",
-  grade: "Grade du métier",
-  section: "Section(s) du métier",
-  groupeAutre: "Groupe (gang, orga, association…)",
-  gradeAutre: "Grade du groupe",
-  noteMetier: "Précision dans le métier",
-  noteAutre: "Précision dans le groupe",
-  versionMetier: "Version du métier",
-  versionAutre: "Version du groupe",
   role: "Rôle",
   etatVie: "État de vie",
   joueur: "Joueur",
@@ -81,19 +72,22 @@ export function displayValue(key: FieldKey, value: string): string {
 }
 
 /** Champs « ajoutés » (vides au départ) : une valeur saisie s'ajoute à la fiche. */
-export const ADDITIVE: FieldKey[] = ["grade", "section", "gradeAutre", "lienReddif"];
+export const ADDITIVE: FieldKey[] = ["lienReddif"];
 
 export type ProposalInitial = {
   values: ProposalValues;
-  /** Valeur actuelle à afficher sous les champs ajoutés (grade, section). */
+  /** Valeur actuelle à afficher sous les champs ajoutés. */
   current: Partial<Record<FieldKey, string>>;
   description: string;
+  /** Parcours de la fiche, de chaque côté, du plus ancien au plus récent. */
+  parcours: { metier: ExistingPassage[]; groupe: ExistingPassage[] };
 };
 
 type Stored = {
   values: ProposalValues;
   imageUrl: string | null;
   note: string;
+  parcours?: ParcoursPassage[];
 };
 
 type Options = { versions: Version[]; choices: GroupeChoice[]; joueurs: string[] };
@@ -105,6 +99,8 @@ type Ctx = {
   values: ProposalValues;
   imageUrl: string | null;
   note: string;
+  /** Passages ajoutés au parcours (métiers et groupes). */
+  parcours: PassageDraft[];
   openField: FieldKey | "image" | null;
   reviewOpen: boolean;
   sending: boolean;
@@ -118,6 +114,7 @@ type Ctx = {
   resetAll: () => void;
   setImageUrl: (v: string | null) => void;
   setNote: (v: string) => void;
+  setParcours: (v: PassageDraft[]) => void;
   setOpenField: (k: FieldKey | "image" | null) => void;
   setReviewOpen: (v: boolean) => void;
   submit: () => Promise<void>;
@@ -147,6 +144,7 @@ export function ProposalProvider({
   const [values, setValues] = useState<ProposalValues>(initial.values);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [parcours, setParcours] = useState<PassageDraft[]>([]);
   const [openField, setOpenField] = useState<FieldKey | "image" | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [sending, setSending] = useState(false);
@@ -170,6 +168,7 @@ export function ProposalProvider({
       setValues({ ...initial.values, ...saved.values });
       setImageUrl(saved.imageUrl ?? null);
       setNote(saved.note ?? "");
+      setParcours(fromPassages(saved.parcours));
       setEditing(true);
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch {
@@ -191,7 +190,7 @@ export function ProposalProvider({
       ),
     [values, initial.values],
   );
-  const count = changed.length + (imageUrl ? 1 : 0);
+  const count = changed.length + (imageUrl ? 1 : 0) + passageCount(parcours);
 
   // Sauvegarde automatique (seulement quand il y a quelque chose à garder).
   useEffect(() => {
@@ -200,13 +199,13 @@ export function ProposalProvider({
       if (count === 0 && !note.trim()) {
         localStorage.removeItem(storageKey(characterId));
       } else {
-        const data: Stored = { values, imageUrl, note };
+        const data: Stored = { values, imageUrl, note, parcours: toPassages(parcours) };
         localStorage.setItem(storageKey(characterId), JSON.stringify(data));
       }
     } catch {
       /* stockage indisponible : le brouillon ne survit pas au rechargement */
     }
-  }, [values, imageUrl, note, count, characterId]);
+  }, [values, imageUrl, note, parcours, count, characterId]);
 
   const loadOptions = useCallback(() => {
     if (optionsLoaded.current) return;
@@ -254,6 +253,7 @@ export function ProposalProvider({
     setValues(initial.values);
     setImageUrl(null);
     setNote("");
+    setParcours([]);
     setOpenField(null);
   }, [initial.values]);
 
@@ -264,23 +264,8 @@ export function ProposalProvider({
       if (k === "histoire" || k === "prison" || k === "mort") continue;
       body[k] = values[k];
     }
-    // Grade et sections s'appliquent à un groupe : on l'envoie même s'il n'a pas changé.
-    if ((changed.includes("grade") || changed.includes("section")) && values.groupe.trim()) {
-      body.groupe = values.groupe;
-    }
-    if (changed.includes("noteMetier") && values.groupe.trim()) {
-      body.groupe = values.groupe;
-    }
-    // La version d'un passage dans le parcours s'applique aussi à un groupe.
-    if (changed.includes("versionMetier") && values.groupe.trim()) {
-      body.groupe = values.groupe;
-    }
-    if (
-      (changed.includes("gradeAutre") || changed.includes("noteAutre") || changed.includes("versionAutre")) &&
-      values.groupeAutre.trim()
-    ) {
-      body.groupeAutre = values.groupeAutre;
-    }
+    const passages = toPassages(parcours);
+    if (passages.length) body.parcours = passages;
     if (changed.some((k) => k === "histoire" || k === "prison" || k === "mort")) {
       body.description = joinDescription({
         ...splitDescription(initial.description),
@@ -304,6 +289,7 @@ export function ProposalProvider({
       setValues(initial.values);
       setImageUrl(null);
       setNote("");
+      setParcours([]);
       setReviewOpen(false);
       setEditing(false);
       setOpenField(null);
@@ -322,7 +308,7 @@ export function ProposalProvider({
     } finally {
       setSending(false);
     }
-  }, [changed, characterId, imageUrl, initial.description, initial.values, note, toast, values]);
+  }, [changed, characterId, imageUrl, initial.description, initial.values, note, parcours, toast, values]);
 
   const ctx: Ctx = {
     characterId,
@@ -331,6 +317,7 @@ export function ProposalProvider({
     values,
     imageUrl,
     note,
+    parcours,
     openField,
     reviewOpen,
     sending,
@@ -344,6 +331,7 @@ export function ProposalProvider({
     resetAll,
     setImageUrl,
     setNote,
+    setParcours,
     setOpenField,
     setReviewOpen,
     submit,

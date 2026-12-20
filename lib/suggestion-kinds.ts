@@ -17,6 +17,23 @@ export type RelationPayload = {
   inverse: string | null;
 };
 
+/** Passage proposé dans le parcours : un métier (entreprise, service public) ou un groupe, dans une version. */
+export type ParcoursPassage = {
+  kind: "metier" | "groupe";
+  /** Nom du groupe tel qu'il existe sur le wiki. */
+  groupe: string;
+  versionId: string | null;
+  grade: string | null;
+  /** Sections cochées (services publics), au format de lib/section-picks. */
+  section: string | null;
+  /** Précision affichée sous le nom dans la hiérarchie (ex. « Par intérim »). */
+  note: string | null;
+};
+
+/** Résumé d'un passage sur une ligne : « SASP · V5 · Sergent · K-9 · par intérim ». */
+export const passageText = (p: ParcoursPassage) =>
+  [p.groupe, p.versionId, p.grade, p.section, p.note].filter(Boolean).join(" · ");
+
 /** Proposition de fiche : le métier est dans les colonnes `groupe` / `grade` / `section`, le groupe (gang, orga…) ici. */
 export type CharacterPayload = {
   groupeAutre?: string | null;
@@ -27,6 +44,8 @@ export type CharacterPayload = {
   /** Version du passage proposé dans le parcours (métier / groupe) ; sans elle, on prend `Suggestion.versionId`. */
   versionMetier?: string | null;
   versionAutre?: string | null;
+  /** Passages ajoutés au parcours (métiers et groupes), chacun avec sa version. */
+  parcours?: ParcoursPassage[];
 };
 
 /** Musique : le perso visé est `Suggestion.characterId`. */

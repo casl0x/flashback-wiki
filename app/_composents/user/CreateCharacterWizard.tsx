@@ -9,7 +9,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { GradePicker, GroupePicker, MissingHint, SearchPicker, SectionPicker, choicesOf, useGroupeChoices } from "@/app/_composents/proposal/GroupeChoices";
+import { MissingHint, SearchPicker, choicesOf, useGroupeChoices } from "@/app/_composents/proposal/GroupeChoices";
+import ParcoursEditor, {
+  fromPassages,
+  toPassages,
+  type PassageDraft,
+} from "@/app/_composents/proposal/ParcoursEditor";
+import { passageText, type ParcoursPassage } from "@/lib/suggestion-kinds";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -41,17 +47,9 @@ const ETATS_VIE = [
 ];
 const STEPS = ["Identité", "Histoire et sources", "Récapitulatif"];
 
+// Métiers et groupes : passages du parcours, à part (voir `parcours`).
 const EMPTY = {
   nom: "",
-  groupe: "",
-  grade: "",
-  groupeAutre: "",
-  gradeAutre: "",
-  section: "",
-  noteMetier: "",
-  noteAutre: "",
-  versionMetier: "",
-  versionAutre: "",
   role: "",
   etatVie: "",
   joueur: "",
@@ -123,17 +121,27 @@ const labelOf = (list: { label: string; value: string }[], v: string) =>
   list.find((x) => x.value === v)?.label ?? v;
 
 
-function readDraft(): { form: Form; imageUrl: string | null } {
+type Draft = { form: Form; imageUrl: string | null; parcours: PassageDraft[] };
+
+function readDraft(): Draft {
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
     if (raw) {
-      const saved = JSON.parse(raw) as { form?: Form; imageUrl?: string | null };
-      return { form: { ...EMPTY, ...saved.form }, imageUrl: saved.imageUrl ?? null };
+      const saved = JSON.parse(raw) as {
+        form?: Form;
+        imageUrl?: string | null;
+        parcours?: ParcoursPassage[];
+      };
+      return {
+        form: { ...EMPTY, ...saved.form },
+        imageUrl: saved.imageUrl ?? null,
+        parcours: fromPassages(saved.parcours),
+      };
     }
   } catch {
     /* brouillon illisible */
   }
-  return { form: EMPTY, imageUrl: null };
+  return { form: EMPTY, imageUrl: null, parcours: [] };
 }
 
 /** Proposer un nouveau personnage : assistant en 3 étapes, brouillon gardé, aperçu en direct. */
@@ -145,11 +153,11 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
   const [initial] = useState(readDraft);
   const [form, setForm] = useState<Form>(initial.form);
   const [imageUrl, setImageUrl] = useState<string | null>(initial.imageUrl);
+  const [parcours, setParcours] = useState<PassageDraft[]>(initial.parcours);
+  const passages = toPassages(parcours);
   const [loading, setLoading] = useState(false);
   const [versions, setVersions] = useState<Version[]>([]);
   const choices = useGroupeChoices(true);
-  const metiers = choicesOf(choices, "metier");
-  const groupes = choicesOf(choices, "groupe");
   const [playerPseudos, setPlayerPseudos] = useState<string[]>([]);
 
   const set = (k: keyof Form, v: string) => setForm((p) => ({ ...p, [k]: v }));
@@ -173,13 +181,16 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
   // Brouillon : sauvegarde à chaque frappe.
   useEffect(() => {
     try {
-      if (form.nom || form.description || form.note || imageUrl) {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, imageUrl, savedAt: Date.now() }));
+      if (form.nom || form.description || form.note || imageUrl || parcours.length) {
+        localStorage.setItem(
+          DRAFT_KEY,
+          JSON.stringify({ form, imageUrl, parcours: toPassages(parcours), savedAt: Date.now() }),
+        );
       }
     } catch {
       /* stockage indisponible */
     }
-  }, [form, imageUrl]);
+  }, [form, imageUrl, parcours]);
 
   async function submit() {
     setLoading(true);
@@ -189,15 +200,7 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           nom: form.nom,
-          groupe: form.groupe,
-          grade: form.grade,
-          groupeAutre: form.groupeAutre,
-          gradeAutre: form.gradeAutre,
-          section: form.section,
-          noteMetier: form.groupe ? form.noteMetier : "",
-          noteAutre: form.groupeAutre ? form.noteAutre : "",
-          versionMetier: form.groupe ? form.versionMetier || null : null,
-          versionAutre: form.groupeAutre ? form.versionAutre || null : null,
+          parcours: passages,
           description: form.description,
           note: form.note,
           role: form.role || null,
@@ -241,15 +244,12 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
 
   const recap: [string, string][] = [
     ["Nom", form.nom],
-    ["Métier", form.groupe],
-    ["Grade du métier", form.grade],
-    ["Section(s)", form.section],
-    ["Précision dans le métier", form.groupe ? form.noteMetier : ""],
-    ["Version du métier", form.groupe ? versionText(form.versionMetier) : ""],
-    ["Groupe", form.groupeAutre],
-    ["Grade du groupe", form.gradeAutre],
-    ["Précision dans le groupe", form.groupeAutre ? form.noteAutre : ""],
-    ["Version du groupe", form.groupeAutre ? versionText(form.versionAutre) : ""],
+    ...passages.map(
+      (p, i): [string, string] => [
+        `${p.kind === "metier" ? "Métier" : "Groupe"} ${i + 1}`,
+        passageText(p),
+      ],
+    ),
     ["Rôle", labelOf(ROLES, form.role)],
     ["État de vie", labelOf(ETATS_VIE, form.etatVie)],
     ["Joueur", form.joueur],
@@ -329,98 +329,25 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                       placeholder="Nom du personnage"
                     />
                   </Field>
-                  <Field label="Métier : entreprise ou service public" htmlFor="cw-groupe">
-                    <GroupePicker
-                      id="cw-groupe"
-                      choices={metiers}
-                      value={form.groupe}
-                      placeholder="Rechercher une entreprise ou un service public…"
-                      onChange={(nom) =>
-                        setForm((p) => ({ ...p, groupe: nom, grade: "", section: "", versionMetier: "" }))
+                  {(["metier", "groupe"] as const).map((kind) => (
+                    <Field
+                      key={kind}
+                      label={
+                        kind === "metier"
+                          ? "Parcours : métiers (entreprises, services publics)"
+                          : "Parcours : groupes (gangs, orgas, associations…)"
                       }
-                    />
-                  </Field>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Grade du métier (facultatif)">
-                      <GradePicker
-                        choices={metiers}
-                        groupe={form.groupe}
-                        value={form.grade}
-                        onChange={(g) => set("grade", g)}
+                    >
+                      <ParcoursEditor
+                        kind={kind}
+                        choices={choicesOf(choices, kind)}
+                        versions={versions.map((v) => ({ id: v.id, label: v.label, color: v.color }))}
+                        value={parcours}
+                        onChange={setParcours}
+                        defaultVersion={form.versionId}
                       />
                     </Field>
-                    <Field label="Section(s) (facultatif)">
-                      <SectionPicker
-                        choices={metiers}
-                        groupe={form.groupe}
-                        value={form.section}
-                        onChange={(x) => set("section", x)}
-                      />
-                    </Field>
-                  </div>
-                  {form.groupe && (
-                    <Field label="Version du métier (facultatif)">
-                      <VersionSelect
-                        label="Version du métier"
-                        versions={versions}
-                        value={form.versionMetier}
-                        onChange={(v) => set("versionMetier", v)}
-                      />
-                    </Field>
-                  )}
-                  {form.groupe && (
-                    <Field label="Précision dans le métier (facultatif)" htmlFor="cw-note-metier">
-                      <Input
-                        id="cw-note-metier"
-                        maxLength={80}
-                        value={form.noteMetier}
-                        onChange={(e) => set("noteMetier", e.target.value)}
-                        placeholder="Ex. par intérim, responsable des urgences…"
-                      />
-                    </Field>
-                  )}
-                  <Field label="Groupe : gang, orga, association… (facultatif)" htmlFor="cw-groupe-autre">
-                    <GroupePicker
-                      id="cw-groupe-autre"
-                      choices={groupes}
-                      value={form.groupeAutre}
-                      placeholder="Rechercher un groupe…"
-                      onChange={(nom) =>
-                        setForm((p) => ({ ...p, groupeAutre: nom, gradeAutre: "", versionAutre: "" }))
-                      }
-                    />
-                  </Field>
-                  {form.groupeAutre && (
-                    <Field label="Grade du groupe (facultatif)">
-                      <GradePicker
-                        choices={groupes}
-                        groupe={form.groupeAutre}
-                        value={form.gradeAutre}
-                        onChange={(g) => set("gradeAutre", g)}
-                      />
-                    </Field>
-                  )}
-                  {form.groupeAutre && (
-                    <Field label="Version du groupe (facultatif)">
-                      <VersionSelect
-                        label="Version du groupe"
-                        versions={versions}
-                        value={form.versionAutre}
-                        onChange={(v) => set("versionAutre", v)}
-                      />
-                    </Field>
-                  )}
-                  {form.groupeAutre && (
-                    <Field label="Précision dans le groupe (facultatif)" htmlFor="cw-note-autre">
-                      <Input
-                        id="cw-note-autre"
-                        maxLength={80}
-                        value={form.noteAutre}
-                        onChange={(e) => set("noteAutre", e.target.value)}
-                        placeholder="Ex. bras droit, en période d’essai…"
-                      />
-                    </Field>
-                  )}
+                  ))}
                   <MissingHint />
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Rôle">
@@ -638,19 +565,16 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                   </div>
                 </div>
                 {[
-                  ["Métier", form.groupe],
-                  ["Grade du métier", form.grade],
-                  ["Section", form.section],
-                  ["Version du métier", form.groupe ? form.versionMetier : ""],
-                  ["Groupe", form.groupeAutre],
-                  ["Grade du groupe", form.gradeAutre],
-                  ["Version du groupe", form.groupeAutre ? form.versionAutre : ""],
+                  ...passages.map((p): [string, string] => [
+                    p.kind === "metier" ? "Métier" : "Groupe",
+                    [p.groupe, p.versionId].filter(Boolean).join(" · "),
+                  ]),
                   ["État", labelOf(ETATS_VIE, form.etatVie)],
                   ["Version", form.versionId],
                 ]
                   .filter(([, v]) => v)
-                  .map(([k, v]) => (
-                    <div key={k} className="flex justify-between gap-3 border-t border-[#23262D] pt-2 text-[13px]">
+                  .map(([k, v], i) => (
+                    <div key={`${k}-${i}`} className="flex justify-between gap-3 border-t border-[#23262D] pt-2 text-[13px]">
                       <span className="text-[#9FA5AE]">{k}</span>
                       <span className="text-right font-semibold text-[#ECECEE]">{v}</span>
                     </div>
