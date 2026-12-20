@@ -136,17 +136,55 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
     const found = await prisma.groupe.findMany({
       where: { OR: passages.map((p) => ({ nom: { equals: p.groupe.trim(), mode: "insensitive" as const } })) },
     });
+    const passageIds: (string | null)[] = [];
     for (const p of passages) {
       const g = found.find((x) => x.nom.toLowerCase() === p.groupe.trim().toLowerCase());
-      if (g)
-        await applyMembership(characterId, g, p.grade, p.section, p.versionId ?? s.versionId ?? null, p.note);
+      passageIds.push(
+        g
+          ? await applyMembership(characterId, g, p.grade, p.section, p.versionId ?? s.versionId ?? null, p.note)
+          : null,
+      );
     }
+    if (autre?.parcoursOrdre?.length) await applyOrdre(characterId, autre.parcoursOrdre, passageIds);
+  } else if (characterId && autre?.parcoursOrdre?.length) {
+    await applyOrdre(characterId, autre.parcoursOrdre, []);
   }
 
   await creditAuthor(s);
 
   if (characterId) await invalidateWikiCache();
   return characterId;
+}
+
+/**
+ * Range le parcours dans l'ordre proposé (`ordre` des appartenances, comme l'éditeur de l'admin).
+ * Les passages que l'ordre ne cite pas (ajoutés depuis par la modération…) gardent leur rang relatif, à la fin.
+ */
+async function applyOrdre(
+  characterId: string,
+  ordre: { ref: string }[],
+  passageIds: (string | null)[],
+): Promise<void> {
+  const all = await prisma.characterGroupe.findMany({
+    where: { characterId },
+    orderBy: { ordre: "asc" },
+    select: { id: true, ordre: true },
+  });
+  const known = new Set(all.map((m) => m.id));
+  const wanted: string[] = [];
+  for (const { ref } of ordre) {
+    const id = ref.startsWith("p:") ? passageIds[Number(ref.slice(2))] : ref.slice(2);
+    if (id && known.has(id) && !wanted.includes(id)) wanted.push(id);
+  }
+  if (!wanted.length) return;
+  const final = [...wanted, ...all.map((m) => m.id).filter((id) => !wanted.includes(id))];
+  const current = new Map(all.map((m) => [m.id, m.ordre]));
+  await prisma.$transaction(
+    final
+      .map((id, i) => [id, i] as const)
+      .filter(([id, i]) => current.get(id) !== i)
+      .map(([id, i]) => prisma.characterGroupe.update({ where: { id }, data: { ordre: i } })),
+  );
 }
 
 /**
@@ -160,7 +198,7 @@ async function applyMembership(
   sectionText: string | null,
   versionId: string | null,
   note: string | null = null,
-): Promise<void> {
+): Promise<string> {
   // Passage sans version dans ce groupe : la version proposée vient le compléter (pas de doublon).
   const existing =
     (await prisma.characterGroupe.findFirst({
@@ -213,7 +251,7 @@ async function applyMembership(
 
   // Sections (services publics) : « Section › Grade, Section » ; les noms inconnus sont ignorés.
   const wanted = parseSectionPicks(sectionText ?? "");
-  if (!wanted.length) return;
+  if (!wanted.length) return membershipId;
   try {
     const found = await prisma.groupeSection.findMany({
       where: {
@@ -237,6 +275,7 @@ async function applyMembership(
   } catch {
     // Tables des sections absentes : la proposition est appliquée sans.
   }
+  return membershipId;
 }
 
 /** Points, compteur et badges de l'auteur d'une proposition acceptée. */

@@ -46,6 +46,11 @@ export type CharacterPayload = {
   versionAutre?: string | null;
   /** Passages ajoutés au parcours (métiers et groupes), chacun avec sa version. */
   parcours?: ParcoursPassage[];
+  /**
+   * Ordre proposé du parcours de la fiche : `m:<id>` (passage existant) ou `p:<n>` (n-ième de `parcours`),
+   * avec un libellé (« V5 SASP ») pour la modération.
+   */
+  parcoursOrdre?: { ref: string; label: string }[];
 };
 
 /** Musique : le perso visé est `Suggestion.characterId`. */

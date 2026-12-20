@@ -94,6 +94,12 @@ export function summarizeSuggestion(s: Sug, c: Char): SummaryLine[] {
         before: null,
         after: passageText(p),
       });
+    if (autre?.parcoursOrdre?.length)
+      lines.push({
+        label: "Ordre du parcours",
+        before: null,
+        after: autre.parcoursOrdre.map((o) => o.label).join(" → "),
+      });
     add("Rôle", c?.role ? ROLE[c.role] : null, s.role ? ROLE[s.role] : null);
     add("État", c ? ETAT[c.etatVie] : null, s.etatVie ? ETAT[s.etatVie] : null);
     add("Rediffusion", null, s.lienReddif);
