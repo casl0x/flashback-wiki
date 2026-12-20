@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/db";
+import { pickCurrentVersionId } from "@/lib/etat-vie";
 
-/** Id de la version marquée « en cours » (une seule à la fois), ou null. */
+/** Id de la version actuelle (cochée « en cours », sinon la plus récente), ou null. */
 export async function getCurrentVersionId(): Promise<string | null> {
-  const v = await prisma.version.findFirst({ where: { enCours: true }, select: { id: true } });
-  return v?.id ?? null;
+  const versions = await prisma.version.findMany({ select: { id: true, enCours: true } });
+  return pickCurrentVersionId(versions);
 }

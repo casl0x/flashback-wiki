@@ -30,6 +30,8 @@ export type QuickRow = {
   job: string | null;
   player: { id: string; pseudo: string } | null;
   etatVie: keyof typeof ETAT_LABELS;
+  /** En vie mais absent de la version actuelle : affiché « Inactif·ve » sur le site. */
+  inactif?: boolean;
 };
 
 /** Panneau latéral d'édition rapide d'un perso (nom, joueur, état, description, image) avec l'aperçu du parcours. */

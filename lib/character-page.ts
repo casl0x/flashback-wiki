@@ -501,7 +501,7 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
 export const getCharacterPage = cache(
   // Clé versionnée : la forme des données a changé (parcours complet), les anciennes entrées du
   // cache ne doivent plus être servies.
-  unstable_cache(loadCharacterPage, ["character-page", "v2"], {
+  unstable_cache(loadCharacterPage, ["character-page", "v3"], {
     revalidate: 300,
     tags: ["wiki-data"],
   }),

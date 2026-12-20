@@ -247,9 +247,10 @@ export default function CharactersTable({
                 </td>
                 <td
                   className="px-3 py-2 font-semibold"
-                  style={{ color: ETAT_COLORS[r.etatVie] }}
+                  style={{ color: r.inactif ? "#B4B8E0" : ETAT_COLORS[r.etatVie] }}
+                  title={r.inactif ? "En vie, mais absent de la version actuelle" : undefined}
                 >
-                  {ETAT_LABELS[r.etatVie]}
+                  {r.inactif ? "Inactif·ve" : ETAT_LABELS[r.etatVie]}
                 </td>
                 <td className="px-3 py-2 text-right">
                   <span className="inline-flex gap-1.5">
