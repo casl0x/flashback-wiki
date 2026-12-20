@@ -47,6 +47,8 @@ export type ProfileSuggestion = {
     note: string | null;
     groupeAutre: string | null;
     gradeAutre: string | null;
+    versionMetier?: string | null;
+    versionAutre?: string | null;
   } | null;
   status: string;
   rejectReason: string | null;
@@ -103,6 +105,8 @@ function saveAsDraft(s: ProfileSuggestion) {
         section: d.section,
         groupeAutre: d.groupeAutre,
         gradeAutre: d.gradeAutre,
+        versionMetier: d.versionMetier ?? null,
+        versionAutre: d.versionAutre ?? null,
         role: d.role,
         etatVie: d.etatVie,
         joueur: d.joueur,
@@ -128,6 +132,8 @@ function saveAsDraft(s: ProfileSuggestion) {
             section: d.section ?? "",
             groupeAutre: d.groupeAutre ?? "",
             gradeAutre: d.gradeAutre ?? "",
+            versionMetier: d.versionMetier ?? "",
+            versionAutre: d.versionAutre ?? "",
             role: d.role ?? "",
             etatVie: d.etatVie ?? "",
             joueur: d.joueur ?? "",

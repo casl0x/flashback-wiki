@@ -38,13 +38,26 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
       : null,
   ]);
 
+  const autre = s.payload as CharacterPayload | null;
+  // Version de chaque passage du parcours ; sans précision, celle de la proposition.
+  const versionMetier = autre?.versionMetier ?? s.versionId ?? null;
+  const versionAutre = autre?.versionAutre ?? s.versionId ?? null;
+  // Un passage dans une version y fait apparaître le perso : ces versions s'ajoutent aux siennes.
+  const versionIds = [
+    ...new Set(
+      [s.versionId, groupe ? versionMetier : null, autre?.groupeAutre ? versionAutre : null].filter(
+        (x): x is string => !!x,
+      ),
+    ),
+  ];
+
   const fields = {
     ...(s.description ? { description: s.description } : {}),
     ...(s.role ? { role: s.role } : {}),
     ...(s.etatVie ? { etatVie: s.etatVie } : {}),
     ...(joueur ? { playerId: joueur.id } : {}),
     ...(s.imageUrl ? { imageUrl: s.imageUrl } : {}),
-    ...(s.versionId ? { versions: { connect: { id: s.versionId } } } : {}),
+    ...(versionIds.length ? { versions: { connect: versionIds.map((id) => ({ id })) } } : {}),
   };
 
   let characterId: string | null = null;
@@ -95,9 +108,8 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
   }
 
   if (characterId) {
-    const autre = s.payload as CharacterPayload | null;
     if (groupe)
-      await applyMembership(characterId, groupe, s.grade, s.section, s.versionId ?? null, autre?.noteMetier ?? null);
+      await applyMembership(characterId, groupe, s.grade, s.section, versionMetier, autre?.noteMetier ?? null);
     // Second rattachement : un gang, une orga… (le métier est dans les colonnes de la proposition).
     if (autre?.groupeAutre) {
       const g2 = await prisma.groupe.findFirst({
@@ -109,7 +121,7 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
           g2,
           autre.gradeAutre ?? null,
           null,
-          s.versionId ?? null,
+          versionAutre,
           autre.noteAutre ?? null,
         );
     }
@@ -133,10 +145,18 @@ async function applyMembership(
   versionId: string | null,
   note: string | null = null,
 ): Promise<void> {
-  const existing = await prisma.characterGroupe.findFirst({
-    where: { characterId, groupeId: groupe.id, ...(versionId ? { versionId } : {}) },
-    orderBy: { ordre: "desc" },
-  });
+  // Passage sans version dans ce groupe : la version proposée vient le compléter (pas de doublon).
+  const existing =
+    (await prisma.characterGroupe.findFirst({
+      where: { characterId, groupeId: groupe.id, ...(versionId ? { versionId } : {}) },
+      orderBy: { ordre: "desc" },
+    })) ??
+    (versionId
+      ? await prisma.characterGroupe.findFirst({
+          where: { characterId, groupeId: groupe.id, versionId: null },
+          orderBy: { ordre: "desc" },
+        })
+      : null);
   // Grade du groupe repris par nom (insensible à la casse) ; sinon laissé vide pour le modérateur.
   const grade = gradeNom
     ? await prisma.groupeGrade.findFirst({
@@ -146,10 +166,15 @@ async function applyMembership(
   let membershipId: string;
   if (existing) {
     membershipId = existing.id;
-    if (grade || note) {
+    const setVersion = !!versionId && existing.versionId !== versionId;
+    if (grade || note || setVersion) {
       await prisma.characterGroupe.update({
         where: { id: existing.id },
-        data: { ...(grade ? { gradeId: grade.id } : {}), ...(note ? { note } : {}) },
+        data: {
+          ...(grade ? { gradeId: grade.id } : {}),
+          ...(note ? { note } : {}),
+          ...(setVersion ? { versionId } : {}),
+        },
       });
     }
   } else {
