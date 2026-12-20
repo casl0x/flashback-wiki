@@ -126,7 +126,7 @@ export default function CharactersTable({
       )}
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
 
-      <div className="overflow-x-auto rounded-[10px] border border-[#23262D]">
+      <div className="relative overflow-x-auto rounded-[10px] border border-[#23262D]">
         <table className="w-full min-w-190 border-collapse text-left text-[14px]">
           <thead>
             <tr className="bg-[#1A1C21] text-[11px] uppercase tracking-widest text-[#A3A8B3]">

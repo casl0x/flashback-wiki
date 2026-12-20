@@ -223,7 +223,7 @@ export default function GroupesList({
       <p className="m-0 text-[13px] text-[#9AA0AA]">
         {filtered.length} organisation{filtered.length > 1 ? "s" : ""}
       </p>
-      <div className="overflow-x-auto rounded-[10px] border border-[#23262D]">
+      <div className="relative overflow-x-auto rounded-[10px] border border-[#23262D]">
         <table className="w-full min-w-220 border-collapse text-left">
           <thead>
             <tr className="bg-[#1A1C21] text-[11px] uppercase tracking-widest text-[#A3A8B3]">
