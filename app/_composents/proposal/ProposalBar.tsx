@@ -34,9 +34,16 @@ function ReviewDialog() {
     submit,
     sending,
     parcours,
+    reordered,
     count,
   } = useProposal();
   const passages = toPassages(parcours);
+  // Ordre proposé, par côté, pour la relecture.
+  const ordreText = (kind: "metier" | "groupe") =>
+    parcours
+      .filter((d) => d.kind === kind && (d.existing || d.groupe.trim()))
+      .map((d) => [d.versionId, d.groupe].filter(Boolean).join(" "))
+      .join(" → ");
 
   const text = (k: FieldKey, v: string) =>
     k === "histoire" || k === "prison" || k === "mort" ? v : displayValue(k, v);
@@ -80,6 +87,18 @@ function ReviewDialog() {
                   <td className="bg-[#0F2218] px-3 py-2 text-[#7FF0B0]">+ {passageText(p)}</td>
                 </tr>
               ))}
+              {reordered &&
+                (["metier", "groupe"] as const)
+                  .filter((kind) => ordreText(kind))
+                  .map((kind) => (
+                    <tr key={`o-${kind}`} className="border-t border-[#23262D] align-top">
+                      <th scope="row" className="px-3 py-2 font-semibold text-[#C4C7CF]">
+                        {kind === "metier" ? "Ordre des métiers" : "Ordre des groupes"}
+                      </th>
+                      <td className="px-3 py-2 text-[#9FA5AE]">—</td>
+                      <td className="bg-[#0F2218] px-3 py-2 text-[#7FF0B0]">{ordreText(kind)}</td>
+                    </tr>
+                  ))}
               {imageUrl && (
                 <tr className="border-t border-[#23262D]">
                   <th scope="row" className="px-3 py-2 font-semibold text-[#C4C7CF]">Image</th>
@@ -137,10 +156,11 @@ export default function ProposalBar() {
     stop,
     setReviewOpen,
     parcours,
-    setParcours,
+    reordered,
+    resetParcours,
   } = useProposal();
   if (!editing) return null;
-  const passages = toPassages(parcours).length;
+  const passages = toPassages(parcours).length + (reordered ? 1 : 0);
 
   return (
     <>
@@ -174,10 +194,10 @@ export default function ProposalBar() {
           ))}
           {passages > 0 && (
             <span className="flex items-center gap-1.5 rounded-full border border-[#2E3036] bg-[#1A1C21] py-1 pl-3 pr-2 text-[13px] text-[#ECECEE]">
-              Parcours ({passages})
+              Parcours{toPassages(parcours).length ? ` (${toPassages(parcours).length})` : " (ordre)"}
               <button
                 type="button"
-                onClick={() => setParcours([])}
+                onClick={resetParcours}
                 aria-label="Annuler le changement : parcours"
                 className="text-[#9FA5AE] hover:text-[#ECECEE]"
               >

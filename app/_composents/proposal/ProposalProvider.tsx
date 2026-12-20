@@ -3,8 +3,11 @@
 import { useToast } from "@/app/_composents/toast/ToastProvider";
 import type { GroupeChoice } from "@/app/_composents/proposal/GroupeChoices";
 import {
-  fromPassages,
+  existingDrafts,
+  ordreChanged,
   passageCount,
+  restoreDrafts,
+  toOrdre,
   toPassages,
   type ExistingPassage,
   type PassageDraft,
@@ -88,6 +91,8 @@ type Stored = {
   imageUrl: string | null;
   note: string;
   parcours?: ParcoursPassage[];
+  /** Ordre du parcours (voir toOrdre), gardé s'il a été changé. */
+  ordre?: string[];
 };
 
 type Options = { versions: Version[]; choices: GroupeChoice[]; joueurs: string[] };
@@ -101,6 +106,10 @@ type Ctx = {
   note: string;
   /** Passages ajoutés au parcours (métiers et groupes). */
   parcours: PassageDraft[];
+  /** Vrai si l'ordre du parcours proposé diffère de la fiche. */
+  reordered: boolean;
+  /** Remet le parcours comme sur la fiche. */
+  resetParcours: () => void;
   openField: FieldKey | "image" | null;
   reviewOpen: boolean;
   sending: boolean;
@@ -144,7 +153,9 @@ export function ProposalProvider({
   const [values, setValues] = useState<ProposalValues>(initial.values);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [note, setNote] = useState("");
-  const [parcours, setParcours] = useState<PassageDraft[]>([]);
+  // Parcours de la fiche + passages proposés, dans l'ordre voulu.
+  const initialParcours = useMemo(() => existingDrafts(initial.parcours), [initial.parcours]);
+  const [parcours, setParcours] = useState<PassageDraft[]>(initialParcours);
   const [openField, setOpenField] = useState<FieldKey | "image" | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [sending, setSending] = useState(false);
@@ -168,7 +179,7 @@ export function ProposalProvider({
       setValues({ ...initial.values, ...saved.values });
       setImageUrl(saved.imageUrl ?? null);
       setNote(saved.note ?? "");
-      setParcours(fromPassages(saved.parcours));
+      setParcours(restoreDrafts(initialParcours, saved.parcours, saved.ordre));
       setEditing(true);
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch {
@@ -190,7 +201,8 @@ export function ProposalProvider({
       ),
     [values, initial.values],
   );
-  const count = changed.length + (imageUrl ? 1 : 0) + passageCount(parcours);
+  const reordered = useMemo(() => ordreChanged(parcours, initialParcours), [parcours, initialParcours]);
+  const count = changed.length + (imageUrl ? 1 : 0) + passageCount(parcours) + (reordered ? 1 : 0);
 
   // Sauvegarde automatique (seulement quand il y a quelque chose à garder).
   useEffect(() => {
@@ -199,13 +211,19 @@ export function ProposalProvider({
       if (count === 0 && !note.trim()) {
         localStorage.removeItem(storageKey(characterId));
       } else {
-        const data: Stored = { values, imageUrl, note, parcours: toPassages(parcours) };
+        const data: Stored = {
+          values,
+          imageUrl,
+          note,
+          parcours: toPassages(parcours),
+          ...(reordered ? { ordre: toOrdre(parcours) } : {}),
+        };
         localStorage.setItem(storageKey(characterId), JSON.stringify(data));
       }
     } catch {
       /* stockage indisponible : le brouillon ne survit pas au rechargement */
     }
-  }, [values, imageUrl, note, parcours, count, characterId]);
+  }, [values, imageUrl, note, parcours, reordered, count, characterId]);
 
   const loadOptions = useCallback(() => {
     if (optionsLoaded.current) return;
@@ -253,9 +271,9 @@ export function ProposalProvider({
     setValues(initial.values);
     setImageUrl(null);
     setNote("");
-    setParcours([]);
+    setParcours(initialParcours);
     setOpenField(null);
-  }, [initial.values]);
+  }, [initial.values, initialParcours]);
 
   const submit = useCallback(async () => {
     setSending(true);
@@ -266,6 +284,7 @@ export function ProposalProvider({
     }
     const passages = toPassages(parcours);
     if (passages.length) body.parcours = passages;
+    if (reordered) body.parcoursOrdre = toOrdre(parcours);
     if (changed.some((k) => k === "histoire" || k === "prison" || k === "mort")) {
       body.description = joinDescription({
         ...splitDescription(initial.description),
@@ -289,7 +308,7 @@ export function ProposalProvider({
       setValues(initial.values);
       setImageUrl(null);
       setNote("");
-      setParcours([]);
+      setParcours(initialParcours);
       setReviewOpen(false);
       setEditing(false);
       setOpenField(null);
@@ -308,7 +327,19 @@ export function ProposalProvider({
     } finally {
       setSending(false);
     }
-  }, [changed, characterId, imageUrl, initial.description, initial.values, note, parcours, toast, values]);
+  }, [
+    changed,
+    characterId,
+    imageUrl,
+    initial.description,
+    initial.values,
+    initialParcours,
+    note,
+    parcours,
+    reordered,
+    toast,
+    values,
+  ]);
 
   const ctx: Ctx = {
     characterId,
@@ -318,6 +349,8 @@ export function ProposalProvider({
     imageUrl,
     note,
     parcours,
+    reordered,
+    resetParcours: () => setParcours(initialParcours),
     openField,
     reviewOpen,
     sending,

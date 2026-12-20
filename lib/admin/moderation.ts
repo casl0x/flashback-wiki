@@ -379,6 +379,8 @@ export async function loadSuggestionDetail(id: string) {
     push("Précision dans le groupe", null, autre?.noteAutre);
     for (const p of autre?.parcours ?? [])
       push(p.kind === "metier" ? "Parcours : métier" : "Parcours : groupe", null, `+ ${passageText(p)}`);
+    if (autre?.parcoursOrdre?.length)
+      push("Ordre du parcours", null, autre.parcoursOrdre.map((o) => o.label).join(" → "));
     push("Rôle", c?.role ? ROLE[c.role] : null, s.role ? ROLE[s.role] : null);
     push("État", c ? ETAT[c.etatVie] : null, s.etatVie ? ETAT[s.etatVie] : null);
     push(

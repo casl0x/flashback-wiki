@@ -275,8 +275,8 @@ function ImageCard() {
 
 /** Parcours (métiers puis groupes) : passages de la fiche et passages proposés, chacun avec sa version. */
 function ParcoursCard() {
-  const { initial, parcours, setParcours, options, values } = useProposal();
-  const changed = parcours.some((d) => d.groupe.trim());
+  const { parcours, setParcours, options, values, reordered } = useProposal();
+  const changed = reordered || parcours.some((d) => !d.existing && d.groupe.trim());
   const versions = options.versions.map((v) => ({ id: v.id, label: v.label, color: v.color }));
   return (
     <div
@@ -299,7 +299,6 @@ function ParcoursCard() {
             kind={kind}
             choices={choicesOf(options.choices, kind)}
             versions={versions}
-            existing={initial.parcours[kind]}
             value={parcours}
             onChange={setParcours}
             defaultVersion={values.versionId}

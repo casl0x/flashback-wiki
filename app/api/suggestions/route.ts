@@ -48,12 +48,17 @@ const httpUrl = (v: unknown) => {
  * Passages du parcours proposés : on ne garde que ceux dont le groupe existe (et du bon côté :
  * métier = entreprise / service public) ; une version inconnue est oubliée.
  */
-async function parseParcours(raw: unknown): Promise<ParcoursPassage[]> {
-  if (!Array.isArray(raw)) return [];
+async function parseParcours(
+  raw: unknown,
+): Promise<{ passages: ParcoursPassage[]; remap: Map<number, number> }> {
+  const remap = new Map<number, number>();
+  if (!Array.isArray(raw)) return { passages: [], remap };
   const rows = raw
     .slice(0, 30)
-    .filter((r): r is Record<string, unknown> => !!r && typeof r === "object")
-    .map((r) => ({
+    .map((r, i) => [r, i] as const)
+    .filter((x): x is readonly [Record<string, unknown>, number] => !!x[0] && typeof x[0] === "object")
+    .map(([r, src]) => ({
+      src,
       kind: r.kind === "groupe" ? ("groupe" as const) : ("metier" as const),
       groupe: text(r.groupe, 200),
       versionId: text(r.versionId, 32),
@@ -62,7 +67,7 @@ async function parseParcours(raw: unknown): Promise<ParcoursPassage[]> {
       note: text(r.note, 80),
     }))
     .filter((r): r is typeof r & { groupe: string } => !!r.groupe);
-  if (!rows.length) return [];
+  if (!rows.length) return { passages: [], remap };
   const [groupes, versions] = await Promise.all([
     prisma.groupe.findMany({
       where: { OR: rows.map((r) => ({ nom: { equals: r.groupe, mode: "insensitive" as const } })) },
@@ -78,13 +83,51 @@ async function parseParcours(raw: unknown): Promise<ParcoursPassage[]> {
     const g = groupes.find((x) => x.nom.toLowerCase() === r.groupe.toLowerCase());
     if (!g || PARCOURS_TYPES.includes(g.type) !== (r.kind === "metier")) continue;
     const versionId = versions.some((v) => v.id === r.versionId) ? r.versionId : null;
+    remap.set(r.src, out.length);
     out.push({
-      ...r,
+      kind: r.kind,
       groupe: g.nom,
       versionId,
+      grade: r.grade,
       // Les sections n'existent que pour les métiers.
       section: r.kind === "metier" ? r.section : null,
+      note: r.note,
     });
+  }
+  return { passages: out, remap };
+}
+
+/**
+ * Ordre proposé du parcours : `m:<id>` (passage de la fiche) ou `p:<n>` (n-ième passage proposé).
+ * On ne garde que les références valides, avec un libellé lisible pour la modération.
+ */
+async function parseOrdre(
+  raw: unknown,
+  characterId: string | null,
+  passages: ParcoursPassage[],
+  remap: Map<number, number>,
+): Promise<NonNullable<CharacterPayload["parcoursOrdre"]>> {
+  if (!characterId || !Array.isArray(raw)) return [];
+  const refs = raw.slice(0, 100).filter((r): r is string => typeof r === "string");
+  const ids = refs.filter((r) => /^m:[\w-]{1,64}$/.test(r)).map((r) => r.slice(2));
+  const members = ids.length
+    ? await prisma.characterGroupe.findMany({
+        where: { characterId, id: { in: ids } },
+        select: { id: true, versionId: true, groupe: { select: { nom: true } } },
+      })
+    : [];
+  const out: NonNullable<CharacterPayload["parcoursOrdre"]> = [];
+  for (const r of refs) {
+    if (out.some((x) => x.ref === r)) continue;
+    if (r.startsWith("m:")) {
+      const m = members.find((x) => x.id === r.slice(2));
+      if (m) out.push({ ref: r, label: [m.versionId, m.groupe.nom].filter(Boolean).join(" ") });
+    } else if (/^p:\d{1,2}$/.test(r)) {
+      const n = remap.get(Number(r.slice(2)));
+      if (n === undefined) continue;
+      const p = passages[n];
+      out.push({ ref: `p:${n}`, label: [p.versionId, p.groupe].filter(Boolean).join(" ") });
+    }
   }
   return out;
 }
@@ -291,9 +334,11 @@ export async function POST(req: Request) {
   const groupe = text(body.groupe, 200);
   const versionMetier = groupe ? known(versionMetierId) : null;
   const versionAutre = groupeAutre ? known(versionAutreId) : null;
-  const parcours = await parseParcours(body.parcours);
+  const { passages: parcours, remap } = await parseParcours(body.parcours);
+  const parcoursOrdre = await parseOrdre(body.parcoursOrdre, character?.id ?? null, parcours, remap);
   const extra: CharacterPayload = {
     ...(parcours.length ? { parcours } : {}),
+    ...(parcoursOrdre.length ? { parcoursOrdre } : {}),
     ...(groupeAutre ? { groupeAutre } : {}),
     ...(versionMetier ? { versionMetier } : {}),
     ...(versionAutre ? { versionAutre } : {}),
