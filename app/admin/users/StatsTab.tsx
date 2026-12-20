@@ -46,7 +46,7 @@ function Tile({
       <span className="text-[12px] font-bold uppercase tracking-widest" style={{ color }}>
         {label}
       </span>
-      <span className={cn(anton.className, "text-[40px] leading-[1.05]")}>{value}</span>
+      <span className={cn(anton.className, "text-[32px] leading-[1.05] sm:text-[40px]")}>{value}</span>
       {sub && <span className="text-[12px] text-[#9AA0AA]">{sub}</span>}
     </div>
   );
@@ -63,7 +63,7 @@ function SectionTitle({ id, children }: { id: string; children: React.ReactNode 
 /** Barre horizontale : libellé, valeur, part du total. */
 function BarRow({ label, value, max, color }: { label: string; value: number; max: number; color: string }) {
   return (
-    <div className="grid grid-cols-[minmax(110px,180px)_1fr_48px] items-center gap-3 text-[13px]">
+    <div className="grid grid-cols-[minmax(90px,180px)_1fr_40px] items-center gap-3 text-[13px]">
       <span className="truncate text-[#C4C7CF]" title={label}>
         {label}
       </span>
@@ -177,7 +177,7 @@ export default async function StatsTab() {
     <div className="flex flex-col gap-6">
       <section aria-labelledby="stats-kpi" className="flex flex-col gap-3">
         <SectionTitle id="stats-kpi">Chiffres clés</SectionTitle>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
           <Tile
             label="Membres"
             value={total}
@@ -245,7 +245,7 @@ export default async function StatsTab() {
 
       <section aria-labelledby="stats-contrib" className="flex flex-col gap-3">
         <SectionTitle id="stats-contrib">Contributions (30 derniers jours)</SectionTitle>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
           <Tile label="Propositions" value={sent} sub={`${pending} en attente`} color="#8AB4FF" />
           <Tile
             label="Taux d’acceptation"
@@ -255,7 +255,7 @@ export default async function StatsTab() {
           />
         </div>
         <div className="flex flex-wrap gap-3">
-          <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-2.5 rounded-[10px] border border-[#23262D] bg-[#15171B] p-4">
+          <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 rounded-[10px] border border-[#23262D] bg-[#15171B] p-4">
             <h3 className="m-0 text-[12px] font-bold uppercase tracking-widest text-[#A3A8B3]">
               Par type
             </h3>
@@ -273,7 +273,7 @@ export default async function StatsTab() {
               ))
             )}
           </div>
-          <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-2.5 rounded-[10px] border border-[#23262D] bg-[#15171B] p-4">
+          <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 rounded-[10px] border border-[#23262D] bg-[#15171B] p-4">
             <h3 className="m-0 text-[12px] font-bold uppercase tracking-widest text-[#A3A8B3]">
               Motifs de refus les plus fréquents
             </h3>
