@@ -205,7 +205,7 @@ async function loadPlayerPageUnsafe(id: string): Promise<PlayerPageData | null> 
 
 // `cache` (React) : partagé entre generateMetadata et la page (une seule lecture par requête).
 export const getPlayerPage = cache(
-  unstable_cache(loadPlayerPage, ["player-page"], {
+  unstable_cache(loadPlayerPage, ["player-page", "v2"], {
     revalidate: 300,
     tags: ["wiki-data"],
   }),

@@ -36,6 +36,7 @@ const pill =
 
 export default function CharacterHero({ c }: { c: CharacterPageData }) {
   const dead = c.etatVie === "MORT";
+  const etat = c.etat ?? c.etatVie;
   // Un perso peut avoir un métier légal (entreprise / service public) et un groupe illégal : un de chaque côté.
   const sides = [
     c.currentLegal && { step: c.currentLegal, label: "Métier" },
@@ -105,11 +106,11 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
                 {c.role === "civil" ? "Civil" : "Illégal"}
               </span>
             )}
-            {c.etat !== "EN_VIE" && (
+            {etat !== "EN_VIE" && (
               <span
-                className={cn(pill, "border", ETAT_BADGE[c.etat].className)}
+                className={cn(pill, "border", ETAT_BADGE[etat].className)}
               >
-                {ETAT_BADGE[c.etat].label}
+                {ETAT_BADGE[etat].label}
               </span>
             )}
           </div>

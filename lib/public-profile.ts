@@ -189,7 +189,7 @@ async function loadPublicProfile(
 
 // `cache` (React) : partagé entre generateMetadata et la page (une seule lecture par requête).
 export const getPublicProfile = cache(
-  unstable_cache(loadPublicProfile, ["public-profile"], {
+  unstable_cache(loadPublicProfile, ["public-profile", "v2"], {
     revalidate: 300,
     tags: ["profiles"],
   }),

@@ -4,7 +4,7 @@ import { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { versionRank } from "@/lib/version-rank";
 import { loadActeurGroups } from "@/lib/acteurs";
-import { etatAffiche } from "@/lib/etat-vie";
+import { etatAffiche, pickCurrentVersionId } from "@/lib/etat-vie";
 
 type CharacterWithRelations = Prisma.CharacterGetPayload<{
   include: {
@@ -175,7 +175,7 @@ export async function fetchWikiData(): Promise<WikiData> {
       };
     };
 
-    const currentVersionId = versions.find((v) => v.enCours)?.id ?? null;
+    const currentVersionId = pickCurrentVersionId(versions);
     const enrichedCharacters = characters.map((character) => ({
       ...character,
       ...acteurInfo(character.id),

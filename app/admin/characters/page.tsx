@@ -7,6 +7,7 @@ import {
   parseMissing,
 } from "@/lib/admin/character-list";
 import { prisma } from "@/lib/db";
+import { etatAffiche, pickCurrentVersionId } from "@/lib/etat-vie";
 import AdminCharacterFilters from "../../_composents/admin/AdminCharacterFilters";
 import Link from "next/link";
 import CharactersTable from "./CharactersTable";
@@ -49,11 +50,12 @@ export default async function AdminCharacters({ searchParams }: Props) {
     }),
     prisma.version.findMany({
       orderBy: [{ ordre: "asc" }, { id: "asc" }],
-      select: { id: true, label: true, color: true, ordre: true },
+      select: { id: true, label: true, color: true, ordre: true, enCours: true },
     }),
     prisma.player.findMany({ orderBy: { pseudo: "asc" }, select: { id: true, pseudo: true } }),
   ]);
-  const versions = versionRows.map((v) => ({ ...v, ordre: String(v.ordre) }));
+  const versions = versionRows.map((v) => ({ id: v.id, label: v.label, color: v.color, ordre: String(v.ordre) }));
+  const currentVersionId = pickCurrentVersionId(versionRows);
 
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
   const qs = (p: number) => {
@@ -147,6 +149,7 @@ export default async function AdminCharacters({ searchParams }: Props) {
           job: currentJob(c),
           player: c.player,
           etatVie: c.etatVie,
+          inactif: etatAffiche(c.etatVie, c.versions.map((v) => v.id), currentVersionId) === "INACTIF",
         }))}
       />
 

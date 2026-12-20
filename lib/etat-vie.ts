@@ -6,9 +6,19 @@ export type EtatVieDb = "EN_VIE" | "MORT" | "PARTI" | "DISPARU" | "PRISON";
 export type EtatAffiche = EtatVieDb | "INACTIF";
 
 /**
+ * Version actuelle : celle cochée « en cours » dans l'admin, sinon la plus récente (V6 > V5…).
+ */
+export function pickCurrentVersionId(versions: { id: string; enCours: boolean }[]): string | null {
+  const enCours = versions.find((v) => v.enCours);
+  if (enCours) return enCours.id;
+  const rank = (id: string) => Number(id.match(/\d+/)?.[0] ?? -1);
+  return [...versions].sort((a, b) => rank(a.id) - rank(b.id)).at(-1)?.id ?? null;
+}
+
+/**
  * « En vie » devient « Inactif » quand le perso a des versions mais qu'aucune n'est la
  * version en cours. Les autres états (mort, parti…) restent tels quels, et sans version
- * en cours sur le wiki rien ne change.
+ * actuelle sur le wiki rien ne change.
  */
 export function etatAffiche(
   etatVie: string | null | undefined,
