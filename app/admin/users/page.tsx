@@ -7,6 +7,7 @@ import {
 } from "@/app/_composents/admin/ui";
 import { shortDate } from "@/lib/admin/format";
 import { displayNames } from "@/lib/admin/moderation";
+import { levelFromRole } from "@/lib/admin/permissions";
 import { prisma } from "@/lib/db";
 import { profileHref } from "@/lib/utils";
 import { clerkClient } from "@clerk/nextjs/server";
@@ -70,6 +71,8 @@ async function loadAdmins() {
         null,
       imageUrl: m.publicUserData?.imageUrl ?? null,
       since: new Date(m.createdAt).toISOString(),
+      // Même règle que l'accès à l'admin : org:admin = admin complet, tout autre rôle = éditeur.
+      level: levelFromRole(m.role),
     }));
   } catch {
     return null;
@@ -308,9 +311,10 @@ export default async function AdminUsers({ searchParams }: Props) {
     body = (
       <div className="flex flex-col gap-4">
         <p className="m-0 rounded-[10px] border border-[#22385E] bg-[#13213A] px-4 py-3.5 text-[#CFE0FF]">
-          Les admins sont les membres de l’organisation Clerk du wiki. Pour en
-          ajouter ou en retirer, passe par Clerk : ils ont tous les mêmes
-          droits.
+          Les admins et éditeurs sont les membres de l’organisation Clerk du
+          wiki. Le rôle Admin de l’organisation donne tous les droits ; les
+          autres membres sont éditeurs (accès limité). Pour en ajouter, en
+          retirer ou changer un rôle, passe par Clerk.
         </p>
         {admins === null ? (
           <Empty>
@@ -342,9 +346,15 @@ export default async function AdminUsers({ searchParams }: Props) {
                     {a.name} · membre depuis le {shortDate(a.since)}
                   </span>
                 </span>
-                <span className="rounded-full bg-[#2A2113] px-2 py-px text-[11px] font-bold text-[#F6B26B]">
-                  Admin
-                </span>
+                {a.level === "admin" ? (
+                  <span className="rounded-full bg-[#2A2113] px-2 py-px text-[11px] font-bold text-[#F6B26B]">
+                    Admin
+                  </span>
+                ) : (
+                  <span className="rounded-full bg-[#13213A] px-2 py-px text-[11px] font-bold text-[#8AB4FF]">
+                    Éditeur
+                  </span>
+                )}
               </div>
             ))}
           </div>
