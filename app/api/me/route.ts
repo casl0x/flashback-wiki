@@ -1,3 +1,4 @@
+import { visibleCharacter } from "@/lib/hidden-characters";
 import { prisma } from "@/lib/db";
 import { suggestionKindLabel } from "@/lib/suggestion-kinds";
 import { summarizeSuggestion } from "@/lib/suggestion-summary";
@@ -106,7 +107,7 @@ export async function GET() {
 
   const playerCharacters = profile?.playerId
     ? await prisma.character.findMany({
-        where: { playerId: profile.playerId },
+        where: { playerId: profile.playerId, ...visibleCharacter },
         orderBy: { nom: "asc" },
         select: {
           id: true,

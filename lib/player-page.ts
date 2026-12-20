@@ -27,7 +27,7 @@ async function loadPlayersList(): Promise<PlayerListItem[]> {
   const players = await withDbRetry("Failed to load players list", () =>
     prisma.player.findMany({
       orderBy: { pseudo: "asc" },
-      include: { _count: { select: { characters: true } } },
+      include: { _count: { select: { characters: { where: visibleCharacter } } } },
     }),
   );
 

@@ -1,3 +1,4 @@
+import { isHiddenCharacter, visibleCharacter } from "@/lib/hidden-characters";
 import { parseRediffusions, prisma, withDbRetry, type Rediffusion } from "@/lib/db";
 import { MATRICULE_TYPES, PARCOURS_TYPES, type GroupeStatut, type GroupeType } from "@/lib/groupe-types";
 import { detectSoundPlatform, type SoundPlatform } from "@/lib/media-embed";
@@ -350,7 +351,7 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
       player: {
         include: {
           characters: {
-            where: { NOT: { id } },
+            where: { NOT: { id }, ...visibleCharacter },
             include: { versions: true, groupes: { include: membershipInclude } },
           },
         },
@@ -484,7 +485,8 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
           reseaux: normalizeReseaux(c.player.reseaux),
           badges: c.player.badges,
           imageUrl: c.player.imageUrl,
-          totalCharacters: others.length + 1,
+          // Le perso lui-même ne compte pas s'il est masqué (même total que la fiche joueur).
+          totalCharacters: others.length + (isHiddenCharacter(id) ? 0 : 1),
           others,
         }
       : null,
