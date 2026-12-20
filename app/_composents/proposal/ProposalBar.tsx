@@ -7,7 +7,9 @@ import {
   useProposal,
   type FieldKey,
 } from "@/app/_composents/proposal/ProposalProvider";
+import { toPassages } from "@/app/_composents/proposal/ParcoursEditor";
 import { Button } from "@/components/ui/button";
+import { passageText } from "@/lib/suggestion-kinds";
 import {
   Dialog,
   DialogContent,
@@ -31,7 +33,10 @@ function ReviewDialog() {
     setNote,
     submit,
     sending,
+    parcours,
+    count,
   } = useProposal();
+  const passages = toPassages(parcours);
 
   const text = (k: FieldKey, v: string) =>
     k === "histoire" || k === "prison" || k === "mort" ? v : displayValue(k, v);
@@ -64,6 +69,15 @@ function ReviewDialog() {
                   <td className="whitespace-pre-line bg-[#0F2218] px-3 py-2 text-[#7FF0B0]">
                     {text(k, values[k])}
                   </td>
+                </tr>
+              ))}
+              {passages.map((p, i) => (
+                <tr key={`p-${i}`} className="border-t border-[#23262D] align-top">
+                  <th scope="row" className="px-3 py-2 font-semibold text-[#C4C7CF]">
+                    {p.kind === "metier" ? "Parcours : métier" : "Parcours : groupe"}
+                  </th>
+                  <td className="px-3 py-2 text-[#9FA5AE]">—</td>
+                  <td className="bg-[#0F2218] px-3 py-2 text-[#7FF0B0]">+ {passageText(p)}</td>
                 </tr>
               ))}
               {imageUrl && (
@@ -102,7 +116,7 @@ function ReviewDialog() {
             disabled={sending}
             className="cursor-pointer border-0 bg-accent text-white hover:bg-accent-hover"
           >
-            {sending ? "Envoi…" : `Envoyer ${plural(changed.length + (imageUrl ? 1 : 0))}`}
+            {sending ? "Envoi…" : `Envoyer ${plural(count)}`}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -122,8 +136,11 @@ export default function ProposalBar() {
     resetAll,
     stop,
     setReviewOpen,
+    parcours,
+    setParcours,
   } = useProposal();
   if (!editing) return null;
+  const passages = toPassages(parcours).length;
 
   return (
     <>
@@ -155,6 +172,19 @@ export default function ProposalBar() {
               </button>
             </span>
           ))}
+          {passages > 0 && (
+            <span className="flex items-center gap-1.5 rounded-full border border-[#2E3036] bg-[#1A1C21] py-1 pl-3 pr-2 text-[13px] text-[#ECECEE]">
+              Parcours ({passages})
+              <button
+                type="button"
+                onClick={() => setParcours([])}
+                aria-label="Annuler le changement : parcours"
+                className="text-[#9FA5AE] hover:text-[#ECECEE]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </span>
+          )}
           {imageUrl && (
             <span className="flex items-center gap-1.5 rounded-full border border-[#2E3036] bg-[#1A1C21] py-1 pl-3 pr-2 text-[13px] text-[#ECECEE]">
               Image

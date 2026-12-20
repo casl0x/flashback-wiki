@@ -1,8 +1,14 @@
 import { slugify } from "@/lib/admin/slug";
 import { splitDescription } from "@/lib/utils";
 import { prisma } from "@/lib/db";
-import { GROUPE_TYPES, type GroupeType } from "@/lib/groupe-types";
-import type { CharacterPayload, GroupePayload, RelationPayload, SoundPayload } from "@/lib/suggestion-kinds";
+import { GROUPE_TYPES, PARCOURS_TYPES, type GroupeType } from "@/lib/groupe-types";
+import type {
+  CharacterPayload,
+  GroupePayload,
+  ParcoursPassage,
+  RelationPayload,
+  SoundPayload,
+} from "@/lib/suggestion-kinds";
 import { auth } from "@clerk/nextjs/server";
 import type { EtatVie, Prisma, Role } from "@prisma/client";
 import { NextResponse } from "next/server";
@@ -37,6 +43,51 @@ const httpUrl = (v: unknown) => {
     return null;
   }
 };
+
+/**
+ * Passages du parcours proposés : on ne garde que ceux dont le groupe existe (et du bon côté :
+ * métier = entreprise / service public) ; une version inconnue est oubliée.
+ */
+async function parseParcours(raw: unknown): Promise<ParcoursPassage[]> {
+  if (!Array.isArray(raw)) return [];
+  const rows = raw
+    .slice(0, 30)
+    .filter((r): r is Record<string, unknown> => !!r && typeof r === "object")
+    .map((r) => ({
+      kind: r.kind === "groupe" ? ("groupe" as const) : ("metier" as const),
+      groupe: text(r.groupe, 200),
+      versionId: text(r.versionId, 32),
+      grade: text(r.grade, 100),
+      section: text(r.section, 200),
+      note: text(r.note, 80),
+    }))
+    .filter((r): r is typeof r & { groupe: string } => !!r.groupe);
+  if (!rows.length) return [];
+  const [groupes, versions] = await Promise.all([
+    prisma.groupe.findMany({
+      where: { OR: rows.map((r) => ({ nom: { equals: r.groupe, mode: "insensitive" as const } })) },
+      select: { nom: true, type: true },
+    }),
+    prisma.version.findMany({
+      where: { id: { in: rows.map((r) => r.versionId).filter((x): x is string => !!x) } },
+      select: { id: true },
+    }),
+  ]);
+  const out: ParcoursPassage[] = [];
+  for (const r of rows) {
+    const g = groupes.find((x) => x.nom.toLowerCase() === r.groupe.toLowerCase());
+    if (!g || PARCOURS_TYPES.includes(g.type) !== (r.kind === "metier")) continue;
+    const versionId = versions.some((v) => v.id === r.versionId) ? r.versionId : null;
+    out.push({
+      ...r,
+      groupe: g.nom,
+      versionId,
+      // Les sections n'existent que pour les métiers.
+      section: r.kind === "metier" ? r.section : null,
+    });
+  }
+  return out;
+}
 
 /** Relation, musique ou entreprise/groupe : on valide le type, on range les données dans `payload`. */
 async function createOtherSuggestion(
@@ -240,7 +291,9 @@ export async function POST(req: Request) {
   const groupe = text(body.groupe, 200);
   const versionMetier = groupe ? known(versionMetierId) : null;
   const versionAutre = groupeAutre ? known(versionAutreId) : null;
+  const parcours = await parseParcours(body.parcours);
   const extra: CharacterPayload = {
+    ...(parcours.length ? { parcours } : {}),
     ...(groupeAutre ? { groupeAutre } : {}),
     ...(versionMetier ? { versionMetier } : {}),
     ...(versionAutre ? { versionAutre } : {}),

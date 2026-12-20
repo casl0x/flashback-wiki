@@ -199,6 +199,7 @@ export async function GET() {
               gradeAutre: (s.payload as { gradeAutre?: string } | null)?.gradeAutre ?? null,
               versionMetier: (s.payload as CharacterPayload | null)?.versionMetier ?? null,
               versionAutre: (s.payload as CharacterPayload | null)?.versionAutre ?? null,
+              parcours: (s.payload as CharacterPayload | null)?.parcours ?? null,
             }
           : null,
       status: s.status,

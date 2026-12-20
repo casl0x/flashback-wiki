@@ -1,4 +1,10 @@
-import type { CharacterPayload, GroupePayload, RelationPayload, SoundPayload } from "@/lib/suggestion-kinds";
+import {
+  passageText,
+  type CharacterPayload,
+  type GroupePayload,
+  type RelationPayload,
+  type SoundPayload,
+} from "@/lib/suggestion-kinds";
 import { GROUPE_TYPE_META } from "@/lib/groupe-types";
 
 export type SummaryLine = { label: string; before: string | null; after: string };
@@ -82,6 +88,12 @@ export function summarizeSuggestion(s: Sug, c: Char): SummaryLine[] {
     add("Version du groupe", null, autre?.versionAutre);
     add("Précision dans le métier", null, autre?.noteMetier);
     add("Précision dans le groupe", null, autre?.noteAutre);
+    for (const p of autre?.parcours ?? [])
+      lines.push({
+        label: p.kind === "metier" ? "Parcours : métier" : "Parcours : groupe",
+        before: null,
+        after: passageText(p),
+      });
     add("Rôle", c?.role ? ROLE[c.role] : null, s.role ? ROLE[s.role] : null);
     add("État", c ? ETAT[c.etatVie] : null, s.etatVie ? ETAT[s.etatVie] : null);
     add("Rediffusion", null, s.lienReddif);

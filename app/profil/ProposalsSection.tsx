@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { anton } from "@/lib/fonts";
 import type { SummaryLine } from "@/lib/suggestion-summary";
+import type { ParcoursPassage } from "@/lib/suggestion-kinds";
 import { cn, splitDescription } from "@/lib/utils";
 import { ChevronDown, FilePenLine } from "lucide-react";
 import Link from "next/link";
@@ -49,6 +50,7 @@ export type ProfileSuggestion = {
     gradeAutre: string | null;
     versionMetier?: string | null;
     versionAutre?: string | null;
+    parcours?: ParcoursPassage[] | null;
   } | null;
   status: string;
   rejectReason: string | null;
@@ -95,18 +97,39 @@ function readNewDraft(): NewDraft | null {
 function saveAsDraft(s: ProfileSuggestion) {
   const d = s.draft;
   if (!d) return;
+  // Métier et groupe des anciennes propositions (un seul de chaque) : repris comme passages du parcours.
+  const parcours: ParcoursPassage[] = [
+    ...(d.groupe
+      ? [
+          {
+            kind: "metier" as const,
+            groupe: d.groupe,
+            versionId: d.versionMetier ?? d.versionId ?? null,
+            grade: d.grade,
+            section: d.section,
+            note: null,
+          },
+        ]
+      : []),
+    ...(d.groupeAutre
+      ? [
+          {
+            kind: "groupe" as const,
+            groupe: d.groupeAutre,
+            versionId: d.versionAutre ?? d.versionId ?? null,
+            grade: d.gradeAutre,
+            section: null,
+            note: null,
+          },
+        ]
+      : []),
+    ...(d.parcours ?? []),
+  ];
   try {
     if (s.characterId) {
       const parts = splitDescription(d.description ?? "");
       const entries: Record<string, string | null> = {
         nom: d.nom,
-        groupe: d.groupe,
-        grade: d.grade,
-        section: d.section,
-        groupeAutre: d.groupeAutre,
-        gradeAutre: d.gradeAutre,
-        versionMetier: d.versionMetier ?? null,
-        versionAutre: d.versionAutre ?? null,
         role: d.role,
         etatVie: d.etatVie,
         joueur: d.joueur,
@@ -119,7 +142,7 @@ function saveAsDraft(s: ProfileSuggestion) {
       const values = Object.fromEntries(Object.entries(entries).filter(([, v]) => v));
       localStorage.setItem(
         `proposal-draft:${s.characterId}`,
-        JSON.stringify({ values, imageUrl: d.imageUrl, note: d.note ?? "" }),
+        JSON.stringify({ values, imageUrl: d.imageUrl, note: d.note ?? "", parcours }),
       );
     } else {
       localStorage.setItem(
@@ -127,13 +150,6 @@ function saveAsDraft(s: ProfileSuggestion) {
         JSON.stringify({
           form: {
             nom: d.nom ?? "",
-            groupe: d.groupe ?? "",
-            grade: d.grade ?? "",
-            section: d.section ?? "",
-            groupeAutre: d.groupeAutre ?? "",
-            gradeAutre: d.gradeAutre ?? "",
-            versionMetier: d.versionMetier ?? "",
-            versionAutre: d.versionAutre ?? "",
             role: d.role ?? "",
             etatVie: d.etatVie ?? "",
             joueur: d.joueur ?? "",
@@ -143,6 +159,7 @@ function saveAsDraft(s: ProfileSuggestion) {
             note: d.note ?? "",
           },
           imageUrl: d.imageUrl,
+          parcours,
           savedAt: Date.now(),
         }),
       );

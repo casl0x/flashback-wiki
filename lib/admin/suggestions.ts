@@ -43,11 +43,15 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
   const versionMetier = autre?.versionMetier ?? s.versionId ?? null;
   const versionAutre = autre?.versionAutre ?? s.versionId ?? null;
   // Un passage dans une version y fait apparaître le perso : ces versions s'ajoutent aux siennes.
+  const passages = autre?.parcours ?? [];
   const versionIds = [
     ...new Set(
-      [s.versionId, groupe ? versionMetier : null, autre?.groupeAutre ? versionAutre : null].filter(
-        (x): x is string => !!x,
-      ),
+      [
+        s.versionId,
+        groupe ? versionMetier : null,
+        autre?.groupeAutre ? versionAutre : null,
+        ...passages.map((p) => p.versionId),
+      ].filter((x): x is string => !!x),
     ),
   ];
 
@@ -124,6 +128,18 @@ export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | n
           versionAutre,
           autre.noteAutre ?? null,
         );
+    }
+  }
+
+  // Passages ajoutés au parcours, dans l'ordre de la proposition (groupe retrouvé par son nom).
+  if (characterId && passages.length) {
+    const found = await prisma.groupe.findMany({
+      where: { OR: passages.map((p) => ({ nom: { equals: p.groupe.trim(), mode: "insensitive" as const } })) },
+    });
+    for (const p of passages) {
+      const g = found.find((x) => x.nom.toLowerCase() === p.groupe.trim().toLowerCase());
+      if (g)
+        await applyMembership(characterId, g, p.grade, p.section, p.versionId ?? s.versionId ?? null, p.note);
     }
   }
 
