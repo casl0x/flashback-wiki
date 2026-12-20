@@ -1,4 +1,5 @@
 import RecentUpdates from "@/app/_composents/homepage/RecentUpdates";
+import StaffPendingBanner from "@/app/_composents/homepage/StaffPendingBanner";
 import TopContributors from "@/app/_composents/homepage/TopContributors";
 import TopPages from "@/app/_composents/homepage/TopPages";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ export default async function HomePage() {
 
   return (
     <main className="max-w-6xl mx-auto flex flex-col gap-8 px-4 py-8 lg:gap-12 lg:px-5 lg:py-12">
+      <StaffPendingBanner />
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 flex items-center justify-center height-160px "></div>
         {/* <Button className="absolute inset-0 flex items-center justify-center">
