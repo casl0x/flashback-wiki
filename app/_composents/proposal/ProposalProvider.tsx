@@ -57,9 +57,9 @@ export const ROLE_LABEL: Record<string, string> = {
 
 export const ETAT_LABEL: Record<string, string> = {
   EN_VIE: "En vie",
-  MORT: "Mort",
-  PARTI: "Parti",
-  DISPARU: "Disparu",
+  MORT: "Mort·e",
+  PARTI: "Parti·e",
+  DISPARU: "Disparu·e",
   PRISON: "En prison",
 };
 

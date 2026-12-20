@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import type { EtatAffiche } from "@/lib/etat-vie";
 
 const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
 
@@ -139,6 +140,8 @@ export type Character = {
   versionId: string | null;
   createdAt: string;
   etatVie: string | null;
+  /** État affiché (« Inactif » si en vie hors version en cours), renseigné par fetchWikiData. */
+  etat?: EtatAffiche;
 
   // Relations incluses par /api/data
   player?: Pick<

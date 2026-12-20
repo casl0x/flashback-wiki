@@ -40,9 +40,9 @@ const ROLES = [
 ];
 const ETATS_VIE = [
   { label: "En vie", value: "EN_VIE" },
-  { label: "Mort", value: "MORT" },
-  { label: "Parti", value: "PARTI" },
-  { label: "Disparu", value: "DISPARU" },
+  { label: "Mort·e", value: "MORT" },
+  { label: "Parti·e", value: "PARTI" },
+  { label: "Disparu·e", value: "DISPARU" },
   { label: "En prison", value: "PRISON" },
 ];
 const STEPS = ["Identité", "Histoire et sources", "Récapitulatif"];

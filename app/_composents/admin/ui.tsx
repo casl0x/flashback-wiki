@@ -271,9 +271,9 @@ export function Notice({
 
 export const ETAT_LABELS = {
   EN_VIE: "En vie",
-  MORT: "Mort",
-  PARTI: "Parti",
-  DISPARU: "Disparu",
+  MORT: "Mort·e",
+  PARTI: "Parti·e",
+  DISPARU: "Disparu·e",
   PRISON: "En prison",
 } as const;
 

@@ -12,9 +12,9 @@ export type SummaryLine = { label: string; before: string | null; after: string 
 const ROLE: Record<string, string> = { civil: "Civil", illegal: "Illégal" };
 const ETAT: Record<string, string> = {
   EN_VIE: "En vie",
-  MORT: "Mort",
-  PARTI: "Parti",
-  DISPARU: "Disparu",
+  MORT: "Mort·e",
+  PARTI: "Parti·e",
+  DISPARU: "Disparu·e",
   PRISON: "En prison",
 };
 

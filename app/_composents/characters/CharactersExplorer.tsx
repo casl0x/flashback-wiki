@@ -259,7 +259,7 @@ export default function CharactersExplorer({
       return (
         matchSearch &&
         (versionFilter === "all" || c.versionId === versionFilter) &&
-        (etatFilter === "all" || c.etatVie === etatFilter) &&
+        (etatFilter === "all" || (c.etat ?? c.etatVie) === etatFilter) &&
         (roleFilter === "all" || c.role === roleFilter)
       );
     });

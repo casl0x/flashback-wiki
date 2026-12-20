@@ -1,4 +1,5 @@
-import type { CharacterPageData, EtatVie } from "@/lib/character-page";
+import type { CharacterPageData } from "@/lib/character-page";
+import type { EtatAffiche } from "@/lib/etat-vie";
 import { cloudinaryUrl } from "@/lib/character-page";
 import { anton } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
@@ -9,13 +10,14 @@ import { FavoriteButton } from "@/app/_composents/user/FavoriteButton";
 import Link from "next/link";
 
 export const ETAT_BADGE: Record<
-  Exclude<EtatVie, "EN_VIE">,
+  Exclude<EtatAffiche, "EN_VIE">,
   { label: string; className: string }
 > = {
-  MORT: { label: "✝ Mort", className: "border-[#E5484D] text-[#FF8A8E]" },
-  PARTI: { label: "Parti", className: "border-[#4A4E58] text-[#C4C7CF]" },
-  DISPARU: { label: "Disparu", className: "border-[#B7791F] text-[#F6B26B]" },
+  MORT: { label: "✝ Mort·e", className: "border-[#E5484D] text-[#FF8A8E]" },
+  PARTI: { label: "Parti·e", className: "border-[#4A4E58] text-[#C4C7CF]" },
+  DISPARU: { label: "Disparu·e", className: "border-[#B7791F] text-[#F6B26B]" },
   PRISON: { label: "En prison", className: "border-[#3B5BA5] text-[#8AB4FF]" },
+  INACTIF: { label: "Inactif·ve", className: "border-[#5B5F86] text-[#B4B8E0]" },
 };
 
 /** Texte sombre sur les couleurs claires, blanc sur les foncées. */
@@ -103,11 +105,11 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
                 {c.role === "civil" ? "Civil" : "Illégal"}
               </span>
             )}
-            {c.etatVie !== "EN_VIE" && (
+            {c.etat !== "EN_VIE" && (
               <span
-                className={cn(pill, "border", ETAT_BADGE[c.etatVie].className)}
+                className={cn(pill, "border", ETAT_BADGE[c.etat].className)}
               >
-                {ETAT_BADGE[c.etatVie].label}
+                {ETAT_BADGE[c.etat].label}
               </span>
             )}
           </div>

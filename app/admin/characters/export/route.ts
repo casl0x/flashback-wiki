@@ -6,7 +6,7 @@ import type { NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-const ETAT: Record<string, string> = { EN_VIE: "En vie", MORT: "Mort", PARTI: "Parti", DISPARU: "Disparu", PRISON: "En prison" };
+const ETAT: Record<string, string> = { EN_VIE: "En vie", MORT: "Mort·e", PARTI: "Parti·e", DISPARU: "Disparu·e", PRISON: "En prison" };
 const cell = (v: string | null | undefined) => `"${(v ?? "").replace(/"/g, '""')}"`;
 
 /** Export CSV des persos (mêmes filtres que la liste). */

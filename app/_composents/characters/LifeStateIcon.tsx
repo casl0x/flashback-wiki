@@ -1,6 +1,6 @@
 import { ETAT_BADGE } from "@/app/_composents/characters/CharacterHero";
 import { cn } from "@/lib/utils";
-import { Heart, Lock, Meh, Plane, Skull } from "lucide-react";
+import { Heart, Lock, Meh, Moon, Plane, Skull } from "lucide-react";
 import { ComponentType } from "react";
 
 type EtatVieConfig = {
@@ -19,19 +19,19 @@ export const ETAT_VIE_CONFIG: EtatVieConfig[] = [
   },
   {
     key: "MORT",
-    label: "Mort",
+    label: "Mort·e",
     description: "Ce personnage est décédé.",
     icon: Skull,
   },
   {
     key: "PARTI",
-    label: "Parti",
+    label: "Parti·e",
     description: "Ce personnage a quitté le serveur.",
     icon: Plane,
   },
   {
     key: "DISPARU",
-    label: "Disparu",
+    label: "Disparu·e",
     description: "Ce personnage a disparu.",
     icon: Meh,
   },
@@ -40,6 +40,12 @@ export const ETAT_VIE_CONFIG: EtatVieConfig[] = [
     label: "En prison",
     description: "Ce personnage est actuellement incarcéré.",
     icon: Lock,
+  },
+  {
+    key: "INACTIF",
+    label: "Inactif·ve",
+    description: "Ce personnage n'apparaît pas dans la version en cours.",
+    icon: Moon,
   },
 ];
 

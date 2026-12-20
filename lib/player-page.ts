@@ -6,6 +6,8 @@ import { toPlayerChannel, type PlayerChannel } from "@/lib/utils";
 import { versionRank } from "@/lib/version-rank";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
+import { etatAffiche, type EtatAffiche } from "@/lib/etat-vie";
+import { getCurrentVersionId } from "@/lib/current-version";
 
 export type { EtatVie, VersionTag };
 
@@ -53,6 +55,8 @@ export type PlayerCharacterCard = {
   nom: string;
   imageUrl: string | null;
   etatVie: EtatVie;
+  /** État affiché : « Inactif » si le perso en vie n'est pas dans la version en cours. */
+  etat: EtatAffiche;
   // "grade · groupe" de l'appartenance pour cette version, sinon le métier.
   subtitle: string | null;
 };
@@ -106,6 +110,7 @@ async function loadPlayerPage(id: string): Promise<PlayerPageData | null> {
 }
 
 async function loadPlayerPageUnsafe(id: string): Promise<PlayerPageData | null> {
+  const currentVersionId = await getCurrentVersionId();
   const p = await prisma.player.findUnique({
     where: { id },
     // Une seule requête SQL (jointures) : moins de connexions du pool utilisées.
@@ -152,6 +157,7 @@ async function loadPlayerPageUnsafe(id: string): Promise<PlayerPageData | null> 
         nom: c.nom,
         imageUrl: c.imageUrl,
         etatVie: c.etatVie as EtatVie,
+        etat: etatAffiche(c.etatVie, c.versions.map((x) => x.id), currentVersionId),
         subtitle,
       });
     }
