@@ -248,7 +248,7 @@ export default async function AdminUsers({ searchParams }: Props) {
             );
           })}
         </ul>
-        <div className="hidden overflow-x-auto rounded-[10px] border border-[#23262D] md:block">
+        <div className="relative hidden overflow-x-auto rounded-[10px] border border-[#23262D] md:block">
           <table className="w-full min-w-190 border-collapse text-left">
             <thead>
               <tr className="bg-[#1A1C21] text-[11px] uppercase tracking-widest text-[#A3A8B3]">

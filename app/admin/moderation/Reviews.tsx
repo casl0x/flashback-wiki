@@ -234,7 +234,7 @@ export function SuggestionReview({
       }
     >
       {d.rows.length > 0 ? (
-        <div className="overflow-x-auto rounded-[10px] border border-[#23262D]">
+        <div className="relative overflow-x-auto rounded-[10px] border border-[#23262D]">
           <table className="w-full min-w-120 border-collapse text-left">
             <thead>
               <tr className="bg-[#1A1C21] text-[11px] uppercase tracking-widest text-[#A3A8B3]">
