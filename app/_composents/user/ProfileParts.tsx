@@ -1,4 +1,5 @@
 import { ETAT_BADGE } from "@/app/_composents/characters/CharacterHero";
+import type { EtatAffiche } from "@/lib/etat-vie";
 import { cloudinaryUrl } from "@/lib/cloudinary";
 import { anton } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
@@ -12,6 +13,8 @@ export type ProfileCharacter = {
   nom: string;
   imageUrl: string | null;
   etatVie: "EN_VIE" | "MORT" | "PARTI" | "DISPARU" | "PRISON";
+  /** État affiché (« Inactif » si en vie hors version en cours) ; à défaut, etatVie. */
+  etat?: EtatAffiche;
   version: { id: string; color: string } | null;
 };
 
@@ -99,7 +102,8 @@ export function ProfileCharacters({
         <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5">
           {characters.map((c) => {
             const dead = c.etatVie === "MORT";
-            const etat = c.etatVie !== "EN_VIE" ? ETAT_BADGE[c.etatVie] : null;
+            const shown = c.etat ?? c.etatVie;
+            const etat = shown !== "EN_VIE" ? ETAT_BADGE[shown] : null;
             return (
               <Link
                 key={c.id}

@@ -37,7 +37,7 @@ export default function PlayerVersionRows({ rows }: { rows: PlayerVersionRow[] }
           <div className="grid min-w-0 flex-[999_1_400px] grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
             {row.characters.map((c) => {
               const dead = c.etatVie === "MORT";
-              const etat = c.etatVie !== "EN_VIE" ? ETAT_BADGE[c.etatVie] : null;
+              const etat = c.etat !== "EN_VIE" ? ETAT_BADGE[c.etat] : null;
               return (
                 <Link
                   key={c.id}

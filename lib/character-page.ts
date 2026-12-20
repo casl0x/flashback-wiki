@@ -8,6 +8,8 @@ import { toPlayerChannel, type PlayerChannel } from "@/lib/utils";
 import { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
+import { etatAffiche, type EtatAffiche } from "@/lib/etat-vie";
+import { getCurrentVersionId } from "@/lib/current-version";
 
 // ─── Données de la fiche personnage (refonte) ────────────────────────────────
 // Tout est mis à plat ici pour que les composants n'aient qu'à afficher.
@@ -84,6 +86,8 @@ export type CharacterPageData = {
   lienReddifs: Rediffusion[];
   imageUrl: string | null;
   etatVie: EtatVie;
+  /** État affiché : « Inactif » si le perso en vie n'est pas dans la version en cours. */
+  etat: EtatAffiche;
   locationX: number | null;
   locationY: number | null;
   versions: VersionTag[];
@@ -372,7 +376,7 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
       .map((r) => toLinked(r.id, r.typeRelationInverse, r.personnageA)),
   ];
 
-  const acteurGroups = await loadActeurGroups();
+  const [acteurGroups, currentVersionId] = await Promise.all([loadActeurGroups(), getCurrentVersionId()]);
   const acteurIds = acteurGroups.get(id) ?? [];
   const acteurRows = acteurIds.length
     ? await prisma.character.findMany({
@@ -458,6 +462,7 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
     lienReddifs: parseRediffusions(c.lienReddifs),
     imageUrl: c.imageUrl,
     etatVie: c.etatVie as EtatVie,
+    etat: etatAffiche(c.etatVie, c.versions.map((v) => v.id), currentVersionId),
     locationX: c.locationX,
     locationY: c.locationY,
     versions: [...c.versions].sort(byVersion).map(toVersionTag),

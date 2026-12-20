@@ -1,5 +1,7 @@
 import { visibleCharacter } from "@/lib/hidden-characters";
 import type { EtatVie, VersionTag } from "@/lib/character-page";
+import { etatAffiche, type EtatAffiche } from "@/lib/etat-vie";
+import { getCurrentVersionId } from "@/lib/current-version";
 import { loadCustomBadges, type CustomBadgeView } from "@/lib/custom-badges";
 import { prisma } from "@/lib/db";
 import { loadFavoriteItems, type FavoriteItem } from "@/lib/favorite-items";
@@ -42,6 +44,7 @@ export type PublicProfileData = {
     nom: string;
     imageUrl: string | null;
     etatVie: EtatVie;
+    etat: EtatAffiche;
     version: Pick<VersionTag, "id" | "color"> | null;
   }[];
   /** Vide si l'utilisateur ne montre pas ses favoris. */
@@ -126,6 +129,7 @@ async function loadPublicProfile(
       })
     : [];
 
+  const currentVersionId = characters.length ? await getCurrentVersionId() : null;
   const customBadges = await loadCustomBadges(profile.id);
   const favorites = profile.showFavorites ? await loadFavoriteItems(profile.id) : [];
 
@@ -164,6 +168,7 @@ async function loadPublicProfile(
       nom: c.nom,
       imageUrl: c.imageUrl,
       etatVie: c.etatVie as EtatVie,
+      etat: etatAffiche(c.etatVie, c.versions.map((v) => v.id), currentVersionId),
       version:
         [...c.versions]
           .sort((a, b) => versionRank(a.id) - versionRank(b.id))

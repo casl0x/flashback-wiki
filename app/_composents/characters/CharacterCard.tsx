@@ -71,11 +71,10 @@ export default function CharacterCard({ character, onClick }: Props) {
             );
           })}
         </div>
-        {character.etatVie && character.etatVie !== "EN_VIE" && (
-          <LifeStateIcon
-            etat={character.etatVie as "MORT" | "PARTI" | "DISPARU" | "PRISON"}
-          />
-        )}
+        {(() => {
+          const etat = character.etat ?? character.etatVie;
+          return etat && etat !== "EN_VIE" ? <LifeStateIcon etat={etat} /> : null;
+        })()}
       </div>
       <div className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-lg">
         {character.imageUrl ? (

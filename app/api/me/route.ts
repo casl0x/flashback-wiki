@@ -4,6 +4,8 @@ import { summarizeSuggestion } from "@/lib/suggestion-summary";
 import { loadCustomBadges } from "@/lib/custom-badges";
 import { loadFavoriteItems } from "@/lib/favorite-items";
 import { versionRank } from "@/lib/version-rank";
+import { etatAffiche } from "@/lib/etat-vie";
+import { getCurrentVersionId } from "@/lib/current-version";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import type { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
@@ -117,6 +119,7 @@ export async function GET() {
         },
       })
     : [];
+  const currentVersionId = playerCharacters.length ? await getCurrentVersionId() : null;
 
   return NextResponse.json({
     // Pseudo affiché : celui du profil wiki, sinon le nom Clerk.
@@ -163,6 +166,7 @@ export async function GET() {
       nom: c.nom,
       imageUrl: c.imageUrl,
       etatVie: c.etatVie,
+      etat: etatAffiche(c.etatVie, c.versions.map((v) => v.id), currentVersionId),
       version:
         [...c.versions]
           .sort((a, b) => versionRank(a.id) - versionRank(b.id))
