@@ -1,5 +1,6 @@
 import { getAdminLevel } from "@/lib/admin/auth";
 import { INCOMPLETE_CHARACTER } from "@/lib/admin/character-list";
+import { getCurrentVersionId } from "@/lib/current-version";
 import { CHANGELOG_STYLE, ago } from "@/lib/admin/format";
 import {
   MOD_TABS,
@@ -36,6 +37,12 @@ export default async function AdminDashboard() {
   monthStart.setUTCDate(1);
   monthStart.setUTCHours(0, 0, 0, 0);
 
+  // Fiches incomplètes : on ne compte que les persos de la version en cours (s'il y en a une).
+  const currentVersionId = await getCurrentVersionId();
+  const incompleteWhere = currentVersionId
+    ? { AND: [INCOMPLETE_CHARACTER, { versions: { some: { id: currentVersionId } } }] }
+    : INCOMPLETE_CHARACTER;
+
   const [
     chars,
     charsMonth,
@@ -51,7 +58,7 @@ export default async function AdminDashboard() {
     prisma.character.count({ where: { createdAt: { gte: monthStart } } }),
     prisma.player.count(),
     prisma.player.count({ where: { createdAt: { gte: monthStart } } }),
-    prisma.character.count({ where: INCOMPLETE_CHARACTER }),
+    prisma.character.count({ where: incompleteWhere }),
     countPending(level),
     prisma.changelogEntry.findMany({ orderBy: { createdAt: "desc" }, take: 8 }),
     topViewed(),
@@ -79,9 +86,13 @@ export default async function AdminDashboard() {
     {
       label: "Fiches incomplètes",
       value: incomplete,
-      sub: "sans image, joueur ou organisation",
+      sub: currentVersionId
+        ? `${currentVersionId} · sans image, joueur ou organisation`
+        : "sans image, joueur ou organisation",
       c: "#F0C766",
-      href: "/admin/characters?incomplet=1",
+      href: currentVersionId
+        ? `/admin/characters?incomplet=1&version=${encodeURIComponent(currentVersionId)}`
+        : "/admin/characters?incomplet=1",
     },
     {
       label: "Personnages",

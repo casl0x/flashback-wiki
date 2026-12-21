@@ -49,11 +49,12 @@ export default async function AdminCharacters({ searchParams }: Props) {
     }),
     prisma.version.findMany({
       orderBy: [{ ordre: "asc" }, { id: "asc" }],
-      select: { id: true, label: true, color: true, ordre: true },
+      select: { id: true, label: true, color: true, ordre: true, enCours: true },
     }),
     prisma.player.findMany({ orderBy: { pseudo: "asc" }, select: { id: true, pseudo: true } }),
   ]);
-  const versions = versionRows.map((v) => ({ ...v, ordre: String(v.ordre) }));
+  const versions = versionRows.map((v) => ({ id: v.id, label: v.label, color: v.color, ordre: String(v.ordre) }));
+  const currentVersion = versionRows.find((v) => v.enCours) ?? null;
 
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
   const qs = (p: number) => {
@@ -131,6 +132,17 @@ export default async function AdminCharacters({ searchParams }: Props) {
             </Link>
           );
         })}
+        {currentVersion && (
+          <Link
+            href={toggleHref({ version: sp.version === currentVersion.id ? null : currentVersion.id })}
+            aria-pressed={sp.version === currentVersion.id}
+            className={chipClass(sp.version === currentVersion.id)}
+          >
+            {sp.version === currentVersion.id
+              ? `Version actuelle (${currentVersion.label}) ✕`
+              : `Version actuelle (${currentVersion.label})`}
+          </Link>
+        )}
         {missing.length > 1 && (
           <span className="text-[12px] text-[#9AA0AA]">les fiches doivent manquer de tout ce qui est coché</span>
         )}
