@@ -14,7 +14,7 @@ export type CharacterFilters = {
   manque?: string;
 };
 
-export type MissingKey = "image" | "joueur" | "organisation" | "version" | "description" | "rediff" | "carte";
+export type MissingKey = "image" | "joueur" | "organisation" | "version" | "rediff";
 
 /** Filtres « il manque… » proposés dans la liste admin des personnages. */
 export const MISSING_FILTERS: { key: MissingKey; label: string; where: Prisma.CharacterWhereInput }[] = [
@@ -22,9 +22,7 @@ export const MISSING_FILTERS: { key: MissingKey; label: string; where: Prisma.Ch
   { key: "joueur", label: "Sans joueur", where: { playerId: null } },
   { key: "organisation", label: "Sans organisation", where: { groupes: { none: {} } } },
   { key: "version", label: "Sans version", where: { versions: { none: {} } } },
-  { key: "description", label: "Sans description", where: { OR: [{ description: null }, { description: "" }] } },
   { key: "rediff", label: "Sans rediffusion", where: { lienReddifs: { equals: [] } } },
-  { key: "carte", label: "Pas sur la carte", where: { OR: [{ locationX: null }, { locationY: null }] } },
 ];
 
 /** Lit le paramètre `manque` en ne gardant que les clés connues. */
