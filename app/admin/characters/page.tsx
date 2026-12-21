@@ -69,6 +69,10 @@ export default async function AdminCharacters({ searchParams }: Props) {
     if (sp[k]) exportParams.set(k, sp[k]!);
 
   const missing = parseMissing(sp.manque);
+  // Activer un filtre « il manque » sans version choisie restreint aussi à la version en cours
+  // (on peut ensuite retirer la pastille « Version actuelle » pour voir toutes les versions).
+  const withCurrentVersion = (changes: Record<string, string | null>, activating: boolean) =>
+    activating && !sp.version && currentVersion ? { ...changes, version: currentVersion.id } : changes;
   const toggleHref = (changes: Record<string, string | null>) => {
     const p = new URLSearchParams(exportParams);
     for (const [k, v] of Object.entries(changes)) {
@@ -111,7 +115,9 @@ export default async function AdminCharacters({ searchParams }: Props) {
       <div className="flex flex-wrap items-center gap-2" aria-label="Fiches incomplètes">
         <span className="text-[12px] font-semibold text-[#9AA0AA]">Il manque :</span>
         <Link
-          href={toggleHref({ incomplet: sp.incomplet === "1" ? null : "1" })}
+          href={toggleHref(
+            withCurrentVersion({ incomplet: sp.incomplet === "1" ? null : "1" }, sp.incomplet !== "1"),
+          )}
           aria-pressed={sp.incomplet === "1"}
           title="Sans image, sans joueur ou sans organisation"
           className={chipClass(sp.incomplet === "1")}
@@ -124,7 +130,7 @@ export default async function AdminCharacters({ searchParams }: Props) {
           return (
             <Link
               key={m.key}
-              href={toggleHref({ manque: next.join(",") || null })}
+              href={toggleHref(withCurrentVersion({ manque: next.join(",") || null }, !active))}
               aria-pressed={active}
               className={chipClass(active)}
             >
