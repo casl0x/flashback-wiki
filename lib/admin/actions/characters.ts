@@ -5,6 +5,7 @@ import { cleanupReplacedImage } from "@/lib/cloudinary-server";
 import { requireAdmin } from "@/lib/admin/auth";
 import { logChange } from "@/lib/changelog";
 import { prisma, type Rediffusion } from "@/lib/db";
+import { PARCOURS_TYPES } from "@/lib/groupe-types";
 import { detectSoundPlatform } from "@/lib/media-embed";
 import type { EtatVie, Prisma, Role } from "@prisma/client";
 import { clean, failure, refreshAll, type ActionResult } from "./shared";
@@ -17,6 +18,7 @@ export type MembershipInput = {
   note?: string | null; // précision affichée sous le nom dans la hiérarchie du groupe
   sectionIds?: string[]; // services publics
   sectionGrades?: Record<string, string | null>; // grade par section (clé = id de section)
+  actuel?: boolean; // second métier actuel, en plus du dernier
 };
 
 /** Longueur max d'une note de membre (une courte précision, pas une description). */
@@ -131,6 +133,16 @@ export async function saveCharacter(
           await tx.characterGroupe.create({
             data: { ...base(m, i), sections: { create: ids.map((sectionId) => ({ sectionId, ...(gradeOf(m, sectionId) ? { gradeId: gradeOf(m, sectionId) } : {}) })) } },
           });
+        }
+        // Second métier actuel : un seul, en plus du dernier métier (actuel d'office).
+        if (input.memberships.some((m) => m.actuel)) {
+          const jobs = await tx.characterGroupe.findMany({
+            where: { characterId: c.id, groupe: { type: { in: PARCOURS_TYPES } } },
+            orderBy: { ordre: "asc" },
+            select: { id: true, ordre: true },
+          });
+          const second = jobs.slice(0, -1).findLast((j) => input.memberships[j.ordre]?.actuel);
+          if (second) await tx.characterGroupeActuel.create({ data: { characterGroupeId: second.id } });
         }
       }
 
@@ -286,6 +298,7 @@ export type QuickMembership = {
   type: string;
   grade: string | null;
   version: { id: string; color: string } | null;
+  actuel: boolean;
 };
 
 export type QuickCharacterDetails = {
@@ -320,6 +333,10 @@ export async function getQuickCharacterDetails(id: string): Promise<ActionResult
       }),
     ]);
     if (!c) return { ok: false, error: "Personnage introuvable." };
+    // Requête à part : la table n'existe pas avant la migration.
+    const actuels = await prisma.characterGroupeActuel
+      .findMany({ where: { characterGroupe: { characterId: id } } })
+      .catch(() => []);
     return {
       ok: true,
       data: {
@@ -330,6 +347,7 @@ export async function getQuickCharacterDetails(id: string): Promise<ActionResult
           type: m.groupe.type,
           grade: m.grade?.nom ?? null,
           version: m.version,
+          actuel: actuels.some((x) => x.characterGroupeId === m.id),
         })),
         mentionChars: chars.map((x) => ({ id: x.id, nom: x.nom, pseudo: x.player?.pseudo ?? null })),
       },

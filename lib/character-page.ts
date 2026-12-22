@@ -37,6 +37,8 @@ export type ParcoursStep = {
   /** Précision libre sur le rôle dans ce groupe (ex. « Par intérim »). */
   note: string | null;
   sections: { nom: string; color: string | null; grade: string | null }[]; // services publics
+  /** Dernier passage de son côté (métiers ou groupes), ou second métier marqué « actuel ». */
+  actuel: boolean;
 };
 
 export type LinkedCharacter = {
@@ -92,9 +94,9 @@ export type CharacterPageData = {
   locationY: number | null;
   versions: VersionTag[];
   parcours: ParcoursStep[];
-  /** Dernier passage côté légal (entreprise / service public) et côté illégal (groupe) : affichés sous le nom. */
-  currentLegal: ParcoursStep | null;
-  currentIllegal: ParcoursStep | null;
+  /** Passages actuels, affichés sous le nom : métiers (un ou deux, le dernier d'abord) et groupe. */
+  currentLegal: ParcoursStep[];
+  currentIllegal: ParcoursStep[];
   /** Vide s'il n'y a qu'un acteur ; sinon toutes les fiches du personnage, la plus ancienne d'abord. */
   acteurs: ActeurLink[];
   sounds: CharacterSound[];
@@ -176,13 +178,8 @@ function toStep(m: Membership): ParcoursStep {
     matricule: matriculeText(m),
     note: m.note?.trim() || null,
     sections: [],
+    actuel: false,
   };
-}
-
-/** Dernier passage répondant au filtre, dans l'ordre chronologique. */
-function lastStep(list: Membership[], keep: (m: Membership) => boolean): ParcoursStep | null {
-  const last = sortMemberships(list).filter(keep).at(-1);
-  return last ? toStep(last) : null;
 }
 
 /** Texte à afficher pour le matricule : réservé aux services publics, précédé du libellé du groupe s'il y en a un. */
@@ -441,14 +438,20 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
       select: { characterGroupeId: true, section: { select: { nom: true, color: true } }, grade: { select: { nom: true } } },
     })
     .catch(() => []);
-  const sectionsOfStep = (key: string) =>
-    sectionRows
-      .filter((x) => x.characterGroupeId === key)
-      .map((x) => ({ nom: x.section.nom, color: x.section.color, grade: x.grade?.nom ?? null }));
-  const withSections = (step: ParcoursStep | null): ParcoursStep | null =>
-    step ? { ...step, sections: sectionsOfStep(step.key) } : null;
-  const parcours = sortParcours(c.groupes).map((m) => ({
+  // Second métier actuel : requête à part aussi, pour la même raison.
+  const actuelRows = await prisma.characterGroupeActuel
+    .findMany({ where: { characterGroupeId: { in: c.groupes.map((m) => m.id) } } })
+    .catch(() => []);
+  const isJob = (x: { groupe: { type: GroupeType } }) => PARCOURS_TYPES.includes(x.groupe.type);
+  const sorted = sortParcours(c.groupes);
+  const lastJob = sorted.filter(isJob).at(-1);
+  const lastGroupe = sorted.filter((m) => !isJob(m)).at(-1);
+  const parcours: ParcoursStep[] = sorted.map((m) => ({
     ...toStep(m),
+    actuel:
+      m === lastJob ||
+      m === lastGroupe ||
+      (isJob(m) && actuelRows.some((x) => x.characterGroupeId === m.id)),
     sections: sectionRows
       .filter((x) => x.characterGroupeId === m.id)
       .map((x) => ({ nom: x.section.nom, color: x.section.color, grade: x.grade?.nom ?? null })),
@@ -467,8 +470,8 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
     locationY: c.locationY,
     versions: [...c.versions].sort(byVersion).map(toVersionTag),
     parcours,
-    currentLegal: withSections(lastStep(c.groupes, (m) => PARCOURS_TYPES.includes(m.groupe.type))),
-    currentIllegal: withSections(lastStep(c.groupes, (m) => !PARCOURS_TYPES.includes(m.groupe.type))),
+    currentLegal: parcours.filter((s) => s.actuel && isJob(s)).reverse(),
+    currentIllegal: parcours.filter((s) => s.actuel && !isJob(s)),
     acteurs,
     sounds: c.sounds.map((s) => ({
       id: s.id,
@@ -501,7 +504,7 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
 export const getCharacterPage = cache(
   // Clé versionnée : la forme des données a changé (parcours complet), les anciennes entrées du
   // cache ne doivent plus être servies.
-  unstable_cache(loadCharacterPage, ["character-page", "v2"], {
+  unstable_cache(loadCharacterPage, ["character-page", "v3"], {
     revalidate: 300,
     tags: ["wiki-data"],
   }),

@@ -661,10 +661,21 @@ model CharacterGroupe {
   // Un perso peut avoir plusieurs passages dans le même groupe (départ puis retour,
   // changement de grade), même au sein d'une version : `ordre` les distingue.
   sections CharacterGroupeSection[]
+  // Présent si ce passage est « actuel » en plus du dernier (deux métiers en même temps).
+  actuel   CharacterGroupeActuel?
 
   @@index([characterId])
   @@index([groupeId])
   @@map("character_groupes")
+}
+
+// Second métier actuel d'un perso : le dernier passage est toujours l'actuel, celui-ci l'est aussi.
+// Table à part : le site continue de fonctionner tant que la migration n'est pas appliquée.
+model CharacterGroupeActuel {
+  characterGroupeId String          @id @map("character_groupe_id")
+  characterGroupe   CharacterGroupe @relation(fields: [characterGroupeId], references: [id], onDelete: Cascade)
+
+  @@map("character_groupe_actuels")
 }
 
 // Sons associés à un perso (page Musiques « par personnage » + éditeur de fiche)

@@ -108,6 +108,20 @@ const loadFiches = unstable_cache(
   { revalidate: 300, tags: ["wiki-data"] },
 );
 
+// Persos dont ce groupe est un second métier actuel. Séparé aussi : table absente avant la migration.
+const loadActuels = unstable_cache(
+  async (groupeId: string) =>
+    prisma.characterGroupeActuel
+      .findMany({
+        where: { characterGroupe: { groupeId } },
+        select: { characterGroupe: { select: { characterId: true } } },
+      })
+      .then((rows) => rows.map((r) => r.characterGroupe.characterId))
+      .catch(() => []),
+  ["groupe-actuels"],
+  { revalidate: 300, tags: ["wiki-data"] },
+);
+
 // Photo d'équipe (couverture). Séparée aussi : table absente avant la migration.
 const loadPhoto = unstable_cache(
   async (groupeId: string) =>
@@ -190,11 +204,12 @@ export default async function GroupePage({
   }
   const meta = GROUPE_TYPE_META[g.type];
 
-  const [fiches, sections, lore, photo] = await Promise.all([
+  const [fiches, sections, lore, photo, actuels] = await Promise.all([
     loadFiches(g.id),
     g.type === "SERVICE_PUBLIC" ? loadSections(g.id) : Promise.resolve([]),
     loadLore(g.id).catch(() => []),
     loadPhoto(g.id),
+    PARCOURS_TYPES.includes(g.type) ? loadActuels(g.id) : Promise.resolve([] as string[]),
   ]);
   const ficheOf = new Map(fiches.map((f) => [f.versionId, f]));
   const accent = g.color ?? "#2F6FEB";
@@ -242,14 +257,15 @@ export default async function GroupePage({
   const current = v === ALL ? allPeriods : (tabs.find((t) => t.id === v) ?? tabs[0] ?? allPeriods);
   const isAll = current.id === ALL;
   // Côté « parcours » (entreprises, services publics) ou côté « groupes » : chaque côté a son actuel,
-  // le dernier passage dans l'ordre du perso. Qui a un autre actuel du même côté est parti.
+  // le dernier passage dans l'ordre du perso. Qui a un autre actuel du même côté est parti,
+  // sauf si ce groupe est son second métier actuel.
   const isParcours = PARCOURS_TYPES.includes(g.type);
   const hasLeft = (m: (typeof g.members)[number]) => {
     const last = (m.character.groupes ?? [])
       .filter((x) => PARCOURS_TYPES.includes(x.groupe.type) === isParcours)
       .sort((a, b) => a.ordre - b.ordre)
       .at(-1);
-    return !!last && last.groupeId !== g.id;
+    return !!last && last.groupeId !== g.id && !actuels.includes(m.characterId);
   };
   // Lore de la page : la version affichée, ou toutes à la suite. Sans fiche pour la version affichée,
   // la description générale s'applique ; sur « Toutes », elle ouvre la page.

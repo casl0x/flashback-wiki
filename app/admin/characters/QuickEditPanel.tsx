@@ -268,7 +268,7 @@ function VersionBadge({ v }: { v: { id: string; color: string } }) {
   );
 }
 
-/** Parcours en lecture seule, du plus ancien au plus récent ; le dernier est l'actuel. */
+/** Parcours en lecture seule, du plus ancien au plus récent ; le dernier est l'actuel (un second métier peut l'être aussi). */
 function MembershipList({ title, rows, loading }: { title: string; rows: QuickMembership[]; loading: boolean }) {
   return (
     <>
@@ -280,7 +280,7 @@ function MembershipList({ title, rows, loading }: { title: string; rows: QuickMe
       ) : (
         <ol className="m-0 flex list-none flex-col gap-1 p-0">
           {rows.map((m, i) => {
-            const current = i === rows.length - 1;
+            const current = i === rows.length - 1 || m.actuel;
             return (
               <li key={m.id} className="flex items-center gap-2">
                 {m.version ? <VersionBadge v={m.version} /> : <span className="w-[26px]" />}

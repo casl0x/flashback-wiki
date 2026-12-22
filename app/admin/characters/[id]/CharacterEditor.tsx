@@ -68,6 +68,8 @@ export type EditorCharacter = {
     matricule: string;
     /** Précision affichée sous le nom dans la hiérarchie du groupe (ex. « Par intérim »). */
     note: string;
+    /** Second métier actuel, en plus du dernier. */
+    actuel: boolean;
     sectionIds: string[];
     /** Grade choisi dans chaque section (clé = id de section). */
     sectionGrades: Record<string, string>;
@@ -304,6 +306,7 @@ export default function CharacterEditor({
         gradeId: m.gradeId,
         matricule: m.matricule,
         note: m.note,
+        actuel: m.actuel,
         sectionIds: m.sectionIds,
         sectionGrades: m.sectionGrades,
       })),
@@ -381,7 +384,7 @@ export default function CharacterEditor({
         aside={
           <span className="text-[12px] text-[#9AA0AA]">
             {isParcours
-              ? "Entreprises et services publics, par version ; le dernier est l’actuel"
+              ? "Entreprises et services publics, par version ; le dernier est l’actuel, un second peut l’être aussi"
               : "Groupes et associations, par version ; le dernier est l’actuel"}
           </span>
         }
@@ -449,6 +452,27 @@ export default function CharacterEditor({
                     <span className="rounded-full bg-[#11281C] px-2 py-px text-[11px] font-bold text-[#6EE7A0]">
                       actuel
                     </span>
+                  )}
+                  {/* Second métier en même temps que le dernier : un seul à la fois. */}
+                  {isParcours && !last && (
+                    <button
+                      type="button"
+                      aria-pressed={m.actuel}
+                      title={m.actuel ? "Ne plus afficher comme métier actuel" : "Afficher aussi comme métier actuel"}
+                      onClick={() =>
+                        setSide(
+                          side,
+                          rows.map((x) => ({ ...x, actuel: x.key === m.key && !m.actuel })),
+                        )
+                      }
+                      className={`flex-none rounded-full border px-2 py-px text-[11px] font-bold ${
+                        m.actuel
+                          ? "border-[#11281C] bg-[#11281C] text-[#6EE7A0]"
+                          : "border-dashed border-[#3A3E47] text-[#9AA0AA] hover:text-white"
+                      }`}
+                    >
+                      {m.actuel ? "actuel" : "+ actuel"}
+                    </button>
                   )}
                   <RemoveButton
                     label={`Retirer ${g?.nom ?? (isParcours ? "ce métier" : "ce groupe")}`}
@@ -615,6 +639,7 @@ export default function CharacterEditor({
                   gradeId: null,
                   matricule: "",
                   note: "",
+                  actuel: false,
                   sectionIds: [],
                   sectionGrades: {},
                 },
