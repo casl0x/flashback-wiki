@@ -37,6 +37,8 @@ export type ExistingPassage = {
   groupe: string;
   version: { id: string; color: string | null; label?: string } | null;
   detail: string;
+  /** Actuel sur la fiche : le dernier, ou un second métier marqué actuel. */
+  actuel?: boolean;
 };
 
 type VersionOption = { id: string; label: string; color: string | null };
@@ -260,7 +262,7 @@ export default function ParcoursEditor({
                 <span className="font-semibold text-[#ECECEE]">{e.groupe}</span>
                 {e.detail && <span className="text-[#9AA0AA]"> · {e.detail}</span>}
               </span>
-              {last && (
+              {(last || e.actuel) && (
                 <span className="rounded-full bg-[#11281C] px-2 py-px text-[11px] font-bold text-[#6EE7A0]">
                   actuel
                 </span>

@@ -102,7 +102,7 @@ function StepList({ steps, etatVie }: Props) {
                       (dissous)
                     </span>
                   )}
-                  {last && (
+                  {s.actuel && (
                     <span className="rounded-full bg-[#11281C] px-2 py-px text-[11px] font-bold text-[#6EE7A0]">
                       {lastLabel}
                     </span>

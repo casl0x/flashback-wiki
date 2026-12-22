@@ -15,7 +15,7 @@ export default async function EditCharacterPage({ params, searchParams }: Props)
   const { player, back } = await searchParams;
   const isNew = id === "new";
 
-  const [c, players, versions, groupes, characters, sectionRows, memberSections] = await Promise.all([
+  const [c, players, versions, groupes, characters, sectionRows, memberSections, actuels] = await Promise.all([
     isNew
       ? null
       : prisma.character.findUnique({
@@ -60,6 +60,9 @@ export default async function EditCharacterPage({ params, searchParams }: Props)
               .then((rows) => rows.map((r) => ({ ...r, gradeId: null as string | null })))
               .catch(() => [] as { characterGroupeId: string; sectionId: string; gradeId: string | null }[]),
           ),
+    isNew
+      ? []
+      : prisma.characterGroupeActuel.findMany({ where: { characterGroupe: { characterId: id } } }).catch(() => []),
   ]);
 
   if (!isNew && !c) notFound();
@@ -85,6 +88,7 @@ export default async function EditCharacterPage({ params, searchParams }: Props)
           gradeId: m.gradeId,
           matricule: m.matricule ?? "",
           note: m.note ?? "",
+          actuel: actuels.some((x) => x.characterGroupeId === m.id),
           sectionIds: memberSections.filter((x) => x.characterGroupeId === m.id).map((x) => x.sectionId),
           sectionGrades: Object.fromEntries(
             memberSections.filter((x) => x.characterGroupeId === m.id && x.gradeId).map((x) => [x.sectionId, x.gradeId!]),

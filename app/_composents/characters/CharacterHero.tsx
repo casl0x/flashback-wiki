@@ -36,11 +36,11 @@ const pill =
 
 export default function CharacterHero({ c }: { c: CharacterPageData }) {
   const dead = c.etatVie === "MORT";
-  // Un perso peut avoir un métier légal (entreprise / service public) et un groupe illégal : un de chaque côté.
+  // Un perso peut avoir un ou deux métiers légaux (entreprise / service public) et un groupe illégal.
   const sides = [
-    c.currentLegal && { step: c.currentLegal, label: "Métier" },
-    c.currentIllegal && { step: c.currentIllegal, label: "Groupe" },
-  ].filter((x): x is { step: NonNullable<typeof c.currentLegal>; label: string } => !!x);
+    ...c.currentLegal.map((step) => ({ step, label: "Métier" })),
+    ...c.currentIllegal.map((step) => ({ step, label: "Groupe" })),
+  ];
 
   return (
     <section

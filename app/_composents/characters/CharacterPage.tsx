@@ -32,6 +32,7 @@ function toProposalInitial(c: CharacterPageData): ProposalInitial {
     key: st.key,
     groupe: st.groupe.nom,
     version: st.version,
+    actuel: st.actuel,
     detail: [st.grade, st.sections.map((x) => (x.grade ? `${x.nom} › ${x.grade}` : x.nom)).join(", "), st.note]
       .filter(Boolean)
       .join(" · "),
