@@ -108,6 +108,17 @@ const loadFiches = unstable_cache(
   { revalidate: 300, tags: ["wiki-data"] },
 );
 
+// Photo d'équipe (couverture). Séparée aussi : table absente avant la migration.
+const loadPhoto = unstable_cache(
+  async (groupeId: string) =>
+    prisma.groupePhoto
+      .findUnique({ where: { groupeId } })
+      .then((p) => p?.imageUrl ?? null)
+      .catch(() => null),
+  ["groupe-photo"],
+  { revalidate: 300, tags: ["wiki-data"] },
+);
+
 // Sections d'un service public et appartenance des membres. Séparé aussi : table absente avant la migration.
 const loadSections = unstable_cache(
   async (groupeId: string) =>
@@ -179,10 +190,11 @@ export default async function GroupePage({
   }
   const meta = GROUPE_TYPE_META[g.type];
 
-  const [fiches, sections, lore] = await Promise.all([
+  const [fiches, sections, lore, photo] = await Promise.all([
     loadFiches(g.id),
     g.type === "SERVICE_PUBLIC" ? loadSections(g.id) : Promise.resolve([]),
     loadLore(g.id).catch(() => []),
+    loadPhoto(g.id),
   ]);
   const ficheOf = new Map(fiches.map((f) => [f.versionId, f]));
   const accent = g.color ?? "#2F6FEB";
@@ -672,10 +684,21 @@ export default async function GroupePage({
 
   return (
     <div className="min-h-full bg-[#0E0F12] text-[15px] leading-normal text-[#ECECEE]">
-      {/* Couverture : le logo flouté remplit le bandeau et se fond dans la page, le logo entier est posé dessus. */}
+      {/* Couverture : la photo d'équipe en grand bandeau si elle existe, avec le logo posé dessus.
+          Sinon le logo flouté remplit le bandeau et se fond dans la page. */}
       <section className="relative overflow-hidden">
         <div aria-hidden className="absolute inset-0" style={{ background: `${accent}18` }}>
-          {g.imageUrl && (
+          {photo ? (
+            <Image
+              src={cloudinaryUrl(photo, "w_1920,c_limit,q_auto")}
+              alt=""
+              fill
+              unoptimized
+              priority
+              sizes="100vw"
+              className="object-cover object-[50%_35%]"
+            />
+          ) : g.imageUrl && (
             <Image
               src={cloudinaryUrl(g.imageUrl, "w_200,h_200,c_fill")}
               alt=""
@@ -685,9 +708,21 @@ export default async function GroupePage({
               className="scale-125 object-cover opacity-45 blur-2xl"
             />
           )}
-          <div className="absolute inset-0 bg-linear-to-b from-[#0E0F12]/30 via-[#0E0F12]/60 to-[#0E0F12]" />
+          <div
+            className={cn(
+              "absolute inset-0 bg-linear-to-b to-[#0E0F12]",
+              photo
+                ? "from-[#0E0F12]/45 via-[#0E0F12]/20 via-40%"
+                : "from-[#0E0F12]/30 via-[#0E0F12]/60",
+            )}
+          />
         </div>
-        <div className="relative mx-auto flex max-w-295 flex-col gap-6 px-4 pb-8 pt-6 sm:px-5 sm:pb-10">
+        <div
+          className={cn(
+            "relative mx-auto flex max-w-295 flex-col gap-6 px-4 pb-8 pt-6 sm:px-5 sm:pb-10",
+            photo && "min-h-90 justify-between sm:min-h-125",
+          )}
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               href="/personnages?vue=groupes"
@@ -706,11 +741,19 @@ export default async function GroupePage({
               }}
             />
           </div>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <div
+            className={cn(
+              "flex flex-col gap-4 sm:flex-row sm:gap-6",
+              photo ? "sm:items-end" : "sm:items-center",
+            )}
+          >
+            {/* Avec une photo, pas de carré d'initiales : seul un vrai logo se pose dessus. */}
+            {(g.imageUrl || !photo) && (
             <span
               className={cn(
-                "relative flex h-28 w-28 flex-none items-center justify-center overflow-hidden rounded-2xl sm:h-40 sm:w-40",
-                g.imageUrl && "bg-black/30",
+                "relative flex flex-none items-center justify-center overflow-hidden rounded-2xl",
+                photo ? "h-20 w-20 sm:h-32 sm:w-32" : "h-28 w-28 sm:h-40 sm:w-40",
+                g.imageUrl && (photo ? "bg-black/60" : "bg-black/30"),
               )}
               style={g.imageUrl ? undefined : { background: accent, color: onAccent }}
             >
@@ -729,6 +772,7 @@ export default async function GroupePage({
                 </span>
               )}
             </span>
+            )}
             <div className="min-w-0">
               <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium uppercase tracking-[0.2em] text-[#C4C7CF] sm:text-[13px]">
                 {kicker.join(" · ")}

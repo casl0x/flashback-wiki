@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
 
-/** Carte d'un groupe : même format que celle d'un personnage, avec le logo en couverture. */
+/** Carte d'un groupe : même format que celle d'un personnage, avec le logo (ou la photo d'équipe) en couverture. */
 export default function GroupeCard({
   groupe,
   categorie,
@@ -68,6 +68,15 @@ export default function GroupeCard({
               className="object-contain transition-transform duration-200 group-hover:scale-105"
             />
           </>
+        ) : groupe.photoUrl ? (
+          <Image
+            src={cloudinaryUrl(groupe.photoUrl, "w_480,h_400,c_fill,g_faces,q_auto")}
+            alt=""
+            fill
+            unoptimized
+            sizes="(max-width: 640px) 50vw, 220px"
+            className="object-cover transition-transform duration-200 group-hover:scale-105"
+          />
         ) : (
           <span
             className={cn(

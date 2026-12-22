@@ -104,6 +104,8 @@ export type Groupe = {
   dissous: boolean;
   juridiction?: "NORD" | "SUD" | "LES_DEUX" | null;
   categorieId: string | null;
+  /** Photo d'équipe (renseignée par fetchWikiData). */
+  photoUrl?: string | null;
   /** Nombre de persos distincts (renseigné par fetchWikiData). */
   membersCount?: number;
   /** Versions où le groupe a eu des membres (renseigné par fetchWikiData). */

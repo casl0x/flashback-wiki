@@ -65,6 +65,7 @@ type G = {
   color: string;
   description: string;
   imageUrl: string | null;
+  photoUrl?: string | null; // photo d'équipe ; undefined : table absente (migration non appliquée)
   type: GroupeType;
   statut: "" | GroupeStatut;
   juridiction: "" | GroupeJuridiction;
@@ -299,6 +300,7 @@ export default function GroupeEditor({
         color: f.color,
         description: f.description,
         imageUrl: f.imageUrl,
+        photoUrl: f.photoUrl,
         type: f.type,
         statut: f.statut || null,
         juridiction: f.juridiction || null,
@@ -1135,6 +1137,18 @@ export default function GroupeEditor({
               preview="w_400,h_400,c_pad,b_transparent"
             />
           </Panel>
+          {f.photoUrl !== undefined && (
+            <Panel legend="Photo d’équipe">
+              <ImageUpload
+                label="photo d’équipe du groupe"
+                value={f.photoUrl}
+                onChange={(v) => setF({ ...f, photoUrl: v })}
+                hint="En couverture de la page. Photo large, visages dans la moitié haute"
+                preview="w_800,h_350,c_fill,g_faces"
+                aspect="wide"
+              />
+            </Panel>
+          )}
           <Panel legend="Aperçu de l’en-tête">
             <div
               className="flex items-center gap-3.5 rounded-[10px] p-4"

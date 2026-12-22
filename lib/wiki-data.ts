@@ -121,7 +121,7 @@ const emptyWikiData: WikiData = {
 // Next.js et unstable_cache refuse silencieusement de le mettre en cache.
 export async function fetchWikiData(): Promise<WikiData> {
   try {
-    const [versions, players, characters, groupes, acteurGroups] = await Promise.all([
+    const [versions, players, characters, groupes, acteurGroups, photos] = await Promise.all([
       prisma.version.findMany({ orderBy: { id: "asc" } }),
       prisma.player.findMany({ orderBy: { pseudo: "asc" } }),
       prisma.character.findMany({
@@ -139,7 +139,10 @@ export async function fetchWikiData(): Promise<WikiData> {
         include: { members: { where: { character: visibleCharacter }, select: { characterId: true, versionId: true } } },
       }),
       loadActeurGroups(),
+      // Table absente tant que la migration n'est pas appliquée.
+      prisma.groupePhoto.findMany().catch(() => []),
     ]);
+    const photoOf = new Map(photos.map((p) => [p.groupeId, p.imageUrl]));
 
     const normalizedVersions = versions.map((version) => ({
       ...version,
@@ -210,6 +213,7 @@ export async function fetchWikiData(): Promise<WikiData> {
       groupes: groupes.map(({ members, ...g }) => ({
         ...g,
         createdAt: g.createdAt.toISOString(),
+        photoUrl: photoOf.get(g.id) ?? null,
         membersCount: new Set(members.map((m) => m.characterId)).size,
         // Versions où le groupe a eu des membres (filtre « Version » de l'Explorer).
         versionIds: [
