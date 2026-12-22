@@ -20,7 +20,10 @@ import { unstable_cache } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, cache } from "react";
-import MembersView from "./MembersView";
+import GroupeTabs, { type GroupeTab } from "./GroupeTabs";
+import { LoreEventList } from "@/app/_composents/lore/LoreTimeline";
+import { getLoreByVersion } from "@/lib/lore";
+import { withTwitchPreviews } from "@/lib/lore-twitch";
 import ProposeGroupeEditButton from "@/app/_composents/proposal/ProposeGroupeEditButton";
 import { notFound, permanentRedirect } from "next/navigation";
 
@@ -28,6 +31,19 @@ import { notFound, permanentRedirect } from "next/navigation";
 // Couleur de repli si un grade (ancien format) n'a pas encore de couleur propre.
 const FALLBACK_COLOR = "#9AA0AA";
 const NONE = "__none__";
+/** Valeur de `?v=` pour afficher toutes les versions à la fois. */
+const ALL = "toutes";
+
+/** Couleur du groupe utilisable en texte sur le fond sombre : éclaircie si elle est trop foncée. */
+function readableAccent(hex: string): string {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!m) return hex;
+  const [r, g, b] = m.slice(1).map((x) => parseInt(x, 16) / 255);
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum >= 0.3
+    ? hex
+    : `color-mix(in srgb, ${hex} ${Math.round(40 + lum * 150)}%, white)`;
+}
 
 /** Un perso peut avoir plusieurs passages dans le groupe : une seule carte par rang. */
 const onePerCharacter = <T extends { characterId: string }>(list: T[]): T[] => {
@@ -112,6 +128,21 @@ const loadSections = unstable_cache(
   { revalidate: 300, tags: ["wiki-data"] },
 );
 
+// Événements du Lore liés au groupe, par version.
+const loadLore = unstable_cache(
+  async (groupeId: string) => {
+    const versions = (await getLoreByVersion())
+      .map((v) => ({
+        ...v,
+        events: v.events.filter((e) => e.groupes.some((x) => x.id === groupeId)),
+      }))
+      .filter((v) => v.events.length > 0);
+    return withTwitchPreviews(versions);
+  },
+  ["groupe-lore"],
+  { revalidate: 300, tags: ["wiki-data"] },
+);
+
 export async function groupeMetadata(
   slug: string,
   type: GroupeType,
@@ -148,12 +179,14 @@ export default async function GroupePage({
   }
   const meta = GROUPE_TYPE_META[g.type];
 
-  const [fiches, sections] = await Promise.all([
+  const [fiches, sections, lore] = await Promise.all([
     loadFiches(g.id),
     g.type === "SERVICE_PUBLIC" ? loadSections(g.id) : Promise.resolve([]),
+    loadLore(g.id).catch(() => []),
   ]);
   const ficheOf = new Map(fiches.map((f) => [f.versionId, f]));
   const accent = g.color ?? "#2F6FEB";
+  const accentText = readableAccent(accent);
   const description = splitDescription(g.description);
   // Le matricule n'existe que pour les services publics (les autres types l'ignorent).
   const matriculeOf = (value: string | null) =>
@@ -193,7 +226,9 @@ export default async function GroupePage({
       versionRank(b.id === NONE ? null : b.id) -
       versionRank(a.id === NONE ? null : a.id),
   );
-  const current = tabs.find((t) => t.id === v) ?? tabs[0];
+  const allPeriods = { id: ALL, label: "Toutes", color: accent, members: g.members };
+  const current = v === ALL ? allPeriods : (tabs.find((t) => t.id === v) ?? tabs[0] ?? allPeriods);
+  const isAll = current.id === ALL;
   // Côté « parcours » (entreprises, services publics) ou côté « groupes » : chaque côté a son actuel,
   // le dernier passage dans l'ordre du perso. Qui a un autre actuel du même côté est parti.
   const isParcours = PARCOURS_TYPES.includes(g.type);
@@ -204,24 +239,57 @@ export default async function GroupePage({
       .at(-1);
     return !!last && last.groupeId !== g.id;
   };
-  // Description et dissolution de la version affichée ; sans fiche, la description générale s'applique.
-  const fiche = current ? ficheOf.get(current.id) : undefined;
-  const histoire = fiche?.description?.trim()
-    ? fiche.description
+  // Lore de la page : la version affichée, ou toutes à la suite. Sans fiche pour la version affichée,
+  // la description générale s'applique ; sur « Toutes », elle ouvre la page.
+  const generalBlock = {
+    id: null as string | null,
+    color: accentText,
+    histoire: description.histoire,
+    dissous: !!description.dissolution.trim(),
+    raison: description.dissolution, // ancien format (bloc caché), avant la migration
+    events: [] as (typeof lore)[number]["events"],
+  };
+  const versionBlock = (id: string) => {
+    const fiche = ficheOf.get(id);
+    const events = lore.find((l) => l.id === id);
+    return {
+      id: id as string | null,
+      color: fiche?.version.color ?? events?.color ?? accentText,
+      histoire: fiche?.description?.trim() ? fiche.description : "",
+      dissous: !!fiche?.dissous,
+      raison: fiche?.raisonDissolution ?? "",
+      events: events?.events ?? [],
+    };
+  };
+  const currentFiche = ficheOf.get(current.id);
+  const histoire = currentFiche?.description?.trim()
+    ? currentFiche.description
     : description.histoire;
-  const dissolution = fiche?.dissous
-    ? (fiche.raisonDissolution ?? "")
-    : fiche
-      ? ""
-      : description.dissolution; // ancien format (bloc caché), avant la migration
-  const showDissolution = fiche ? fiche.dissous : !!description.dissolution.trim();
-  const totalMembers = new Set(g.members.map((m) => m.characterId)).size;
+  const loreBlocks = (
+    isAll
+      ? [
+          generalBlock,
+          ...[...new Set([...fiches.map((f) => f.versionId), ...lore.map((l) => l.id)])]
+            .sort((a, b) => versionRank(b) - versionRank(a))
+            .map(versionBlock),
+        ]
+      : [
+          currentFiche
+            ? { ...versionBlock(current.id), histoire }
+            : { ...generalBlock, id: current.id, color: current.color, events: versionBlock(current.id).events },
+        ]
+  ).filter((b) => b.histoire.trim() || b.dissous || b.events.length > 0);
+  // Du lore existe dans une autre version que celle affichée.
+  const loreElsewhere =
+    !isAll &&
+    (lore.some((l) => l.id !== current.id) ||
+      fiches.some((f) => f.versionId !== current.id && (f.description?.trim() || f.dissous)));
 
   // Un perso qui a eu plusieurs passages dans ce groupe sur la même période (ex. retour après un autre job)
   // n'apparaît qu'une fois : on garde son passage le plus récent (grade, matricule, sections).
   const periodMembers = (() => {
     const latest = new Map<string, (typeof g.members)[number]>();
-    for (const m of current?.members ?? []) {
+    for (const m of current.members) {
       const prev = latest.get(m.characterId);
       if (!prev || m.ordre >= prev.ordre) latest.set(m.characterId, m);
     }
@@ -246,8 +314,7 @@ export default async function GroupePage({
   };
 
   // Hiérarchie de la période : une rangée par grade (ordre défini dans l'admin), puis « Sans grade ».
-  const ranks: Rank[] = current
-    ? [
+  const ranks: Rank[] = [
         ...g.grades.map((gr) => ({
           key: gr.id,
           label: gr.nom,
@@ -270,13 +337,12 @@ export default async function GroupePage({
         },
       ]
         .filter((r) => r.people.length > 0)
-        .map((r) => ({ ...r, people: sortPeople(r.people) }))
-    : [];
+        .map((r) => ({ ...r, people: sortPeople(r.people) }));
 
   // Vue par sections (services publics) : un perso dans plusieurs sections apparaît dans chacune,
   // rangé par grade de la section (grades propres à chaque section).
   const sectionRanks: Rank[] = [];
-  if (current && sections.length) {
+  if (sections.length) {
     for (const sc of sections) {
       const gradeOfMember = new Map(sc.members.map((x) => [x.characterGroupeId, x.gradeId]));
       const inSection = sortPeople(onePerCharacter(periodMembers.filter((m) => gradeOfMember.has(m.id))));
@@ -319,6 +385,99 @@ export default async function GroupePage({
   // Noms des sections d'un passage (pour les persos sans grade : on montre la section à la place).
   const sectionNamesOf = (membershipId: string) =>
     sections.filter((sc) => sc.members.some((x) => x.characterGroupeId === membershipId)).map((sc) => sc.nom);
+
+  const memberCard = (
+    m: (typeof g.members)[number],
+    color: string,
+    showGrade: boolean,
+    showSections: boolean,
+  ) => {
+    const dead = m.character.etatVie === "MORT";
+    // Grisé s'il n'est pas en vie (mort, parti, disparu, prison) ou a quitté le groupe ;
+    // seule la croix reste réservée aux morts.
+    const faded = isFormer(m);
+    const matricule = matriculeOf(m.matricule);
+    // Court : dans le rond ; long : sous le nom (le rond garde la photo).
+    const shortMatricule = matricule.length > 0 && matricule.length <= 4;
+    return (
+      <Link
+        key={m.id}
+        href={`/personnages/${m.character.id}`}
+        className={cn(
+          "flex min-h-16 items-center gap-3 rounded-[10px] border border-l-[3px] border-[#23262D] px-3 py-2.5 hover:bg-[#1A1D23]",
+          faded ? cn("bg-[#131316] opacity-50 hover:opacity-80", HIDE_FORMER) : "bg-[#15171B]",
+        )}
+        style={{ borderLeftColor: color }}
+      >
+        <span
+          aria-hidden
+          className={cn(
+            "relative flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-full bg-[#2B2E35] text-[15px] text-[#C4C7CF]",
+            anton.className,
+          )}
+        >
+          {shortMatricule ? (
+            matricule
+          ) : m.character.imageUrl ? (
+            <Image
+              src={cloudinaryUrl(
+                m.character.imageUrl,
+                "w_80,h_80,c_fill,g_face",
+              )}
+              alt=""
+              fill
+              unoptimized
+              sizes="40px"
+              className={cn(
+                "object-cover",
+                faded && "grayscale",
+              )}
+            />
+          ) : (
+            m.character.nom.slice(0, 1)
+          )}
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="text-[14px] font-semibold leading-tight">
+            {m.character.nom}
+            {dead && (
+              <span
+                className="ml-1 text-[#FF8A8E]"
+                aria-label="mort"
+              >
+                {"✝\uFE0E"}
+              </span>
+            )}
+          </span>
+          {showSections && !m.gradeId && sectionNamesOf(m.id).length > 0 && (
+            <span className="text-[12px] text-[#C4C7CF]">
+              {sectionNamesOf(m.id).join(" · ")}
+            </span>
+          )}
+          {showGrade && m.gradeId && gradeName.get(m.gradeId) && (
+            <span className="text-[12px] text-[#C4C7CF]">
+              {gradeName.get(m.gradeId)}
+            </span>
+          )}
+          {matricule && !shortMatricule && (
+            <span className="text-[12px] text-[#C4C7CF]">
+              {matricule}
+            </span>
+          )}
+          {m.note?.trim() && (
+            <span className="text-[12px] italic leading-snug text-[#C4C7CF]">
+              {m.note.trim()}
+            </span>
+          )}
+          {m.character.player && (
+            <span className="text-[12px] text-[#9AA0AA]">
+              Joué par {m.character.player.pseudo}
+            </span>
+          )}
+        </span>
+      </Link>
+    );
+  };
 
   const renderRanks = (list: Rank[], showGrade: boolean, showSections = false) => (
     <>
@@ -374,93 +533,7 @@ export default async function GroupePage({
                     </div>
                   )}
                   <div className="grid min-w-0 flex-[999_1_400px] grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5">
-                    {r.people.map((m) => {
-                      const dead = m.character.etatVie === "MORT";
-                      // Grisé s'il n'est pas en vie (mort, parti, disparu, prison) ou a quitté le groupe ;
-                      // seule la croix reste réservée aux morts.
-                      const faded = isFormer(m);
-                      const matricule = matriculeOf(m.matricule);
-                      // Court : dans le rond ; long : sous le nom (le rond garde la photo).
-                      const shortMatricule = matricule.length > 0 && matricule.length <= 4;
-                      return (
-                        <Link
-                          key={m.id}
-                          href={`/personnages/${m.character.id}`}
-                          className={cn(
-                            "flex min-h-16 items-center gap-3 rounded-[10px] border border-l-[3px] border-[#23262D] px-3 py-2.5 hover:bg-[#1A1D23]",
-                            faded ? cn("bg-[#131316] opacity-50 hover:opacity-80", HIDE_FORMER) : "bg-[#15171B]",
-                          )}
-                          style={{ borderLeftColor: r.color }}
-                        >
-                          <span
-                            aria-hidden
-                            className={cn(
-                              "relative flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-full bg-[#2B2E35] text-[15px] text-[#C4C7CF]",
-                              anton.className,
-                            )}
-                          >
-                            {shortMatricule ? (
-                              matricule
-                            ) : m.character.imageUrl ? (
-                              <Image
-                                src={cloudinaryUrl(
-                                  m.character.imageUrl,
-                                  "w_80,h_80,c_fill,g_face",
-                                )}
-                                alt=""
-                                fill
-                                unoptimized
-                                sizes="40px"
-                                className={cn(
-                                  "object-cover",
-                                  faded && "grayscale",
-                                )}
-                              />
-                            ) : (
-                              m.character.nom.slice(0, 1)
-                            )}
-                          </span>
-                          <span className="flex min-w-0 flex-col">
-                            <span className="text-[14px] font-semibold leading-tight">
-                              {m.character.nom}
-                              {dead && (
-                                <span
-                                  className="ml-1 text-[#FF8A8E]"
-                                  aria-label="mort"
-                                >
-                                  {"✝\uFE0E"}
-                                </span>
-                              )}
-                            </span>
-                            {showSections && !m.gradeId && sectionNamesOf(m.id).length > 0 && (
-                              <span className="text-[12px] text-[#C4C7CF]">
-                                {sectionNamesOf(m.id).join(" · ")}
-                              </span>
-                            )}
-                            {showGrade && m.gradeId && gradeName.get(m.gradeId) && (
-                              <span className="text-[12px] text-[#C4C7CF]">
-                                {gradeName.get(m.gradeId)}
-                              </span>
-                            )}
-                            {matricule && !shortMatricule && (
-                              <span className="text-[12px] text-[#C4C7CF]">
-                                {matricule}
-                              </span>
-                            )}
-                            {m.note?.trim() && (
-                              <span className="text-[12px] italic leading-snug text-[#C4C7CF]">
-                                {m.note.trim()}
-                              </span>
-                            )}
-                            {m.character.player && (
-                              <span className="text-[12px] text-[#9AA0AA]">
-                                Joué par {m.character.player.pseudo}
-                              </span>
-                            )}
-                          </span>
-                        </Link>
-                      );
-                    })}
+                    {r.people.map((m) => memberCard(m, r.color, showGrade, showSections))}
                   </div>
                 </div>
         </Fragment>
@@ -469,190 +542,228 @@ export default async function GroupePage({
     </>
   );
 
+  const membersCount = periodMembers.length;
+  const kicker = [
+    meta.kicker,
+    g.categorie?.nom,
+    g.statut && GROUPE_STATUT_LABEL[g.statut],
+    g.juridiction && `Juridiction : ${GROUPE_JURIDICTION_LABEL[g.juridiction]}`,
+    `${membersCount} membre${membersCount > 1 ? "s" : ""}${isAll ? "" : current.id === NONE ? " sans version" : ` en ${current.label}`}`,
+  ].filter(Boolean);
+
+  const gradeViews = [
+    ...(g.grades.length > 0
+      ? [
+          {
+            id: "grades",
+            label: "Grades",
+            content: <div className="flex flex-col gap-6">{renderRanks(ranks, false, true)}</div>,
+          },
+        ]
+      : []),
+    ...(sectionRanks.length > 0
+      ? [
+          {
+            id: "sections",
+            label: "Sections",
+            content: <div className="flex flex-col gap-6">{renderRanks(sectionRanks, true)}</div>,
+          },
+        ]
+      : []),
+  ];
+
+  const groupeTabs: GroupeTab[] = [
+    {
+      id: "membres",
+      label: "Membres",
+      members: true,
+      views: [
+        {
+          id: "membres",
+          label: "Membres",
+          content:
+            membersCount === 0 ? (
+              <p className="m-0 text-[14px] text-[#9AA0AA]">
+                {isAll ? "Aucun membre pour l’instant." : "Aucun membre sur cette version."}
+              </p>
+            ) : (
+              // Du plus haut grade au plus bas, sans découpage.
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5">
+                {ranks.flatMap((r) => r.people.map((m) => memberCard(m, r.color, true, true)))}
+              </div>
+            ),
+        },
+      ],
+    },
+    ...(gradeViews.length > 0
+      ? [
+          {
+            id: "grades",
+            label: g.grades.length > 0 ? "Grades" : "Sections",
+            members: true,
+            views: gradeViews,
+          },
+        ]
+      : []),
+    {
+      id: "lore",
+      label: "Lore",
+      views: [
+        {
+          id: "lore",
+          label: "Lore",
+          content: (
+            <div className="flex flex-col gap-10">
+              {loreBlocks.length === 0 && (
+                <p className="m-0 text-[14px] text-[#9AA0AA]">
+                  {isAll || !loreElsewhere
+                    ? "Pas encore de lore pour ce groupe."
+                    : `Pas de lore en ${current.label}.`}
+                </p>
+              )}
+              {loreBlocks.map((b) => (
+                <section key={b.id ?? "general"} className="flex flex-col gap-5">
+                  {isAll && b.id && (
+                    <h2
+                      className={cn(anton.className, "m-0 text-[32px] font-normal uppercase leading-none")}
+                      style={{ color: b.color }}
+                    >
+                      {b.id}
+                    </h2>
+                  )}
+                  {b.histoire.trim() && (
+                    <p className="m-0 max-w-3xl whitespace-pre-wrap wrap-break-word text-[16px] leading-relaxed text-[#D5D7DD]">
+                      <MentionText text={b.histoire.replace(/\r\n?/g, "\n")} />
+                    </p>
+                  )}
+                  {b.dissous && (
+                    <aside className="max-w-3xl rounded-lg border border-[#5A2A2D] bg-[#1E1214] px-4 py-3">
+                      <div className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#FF8A8E]">
+                        {b.id && ficheOf.has(b.id) ? `Dissous en ${b.id}` : "Raison de la dissolution"}
+                      </div>
+                      {b.raison.trim() && (
+                        <p className="m-0 mt-1 whitespace-pre-wrap wrap-break-word text-[15px] leading-relaxed text-[#E8D5D6]">
+                          <MentionText text={b.raison} />
+                        </p>
+                      )}
+                    </aside>
+                  )}
+                  {b.events.length > 0 && (
+                    <LoreEventList events={b.events} color={b.color} className="max-w-3xl" />
+                  )}
+                </section>
+              ))}
+              {loreElsewhere && (
+                <Link
+                  href={`${groupeHref(g)}?v=${ALL}&onglet=lore`}
+                  scroll={false}
+                  className="self-start text-[14px] font-bold hover:underline"
+                  style={{ color: accentText }}
+                >
+                  Voir le lore de toutes les versions →
+                </Link>
+              )}
+            </div>
+          ),
+        },
+      ],
+    },
+  ];
+
   return (
     <div className="min-h-full bg-[#0E0F12] text-[15px] leading-normal text-[#ECECEE]">
-      <section style={{ background: accent, color: onAccent }}>
-        <div className="mx-auto flex max-w-295 flex-wrap items-end justify-between gap-6 px-4 pb-8 pt-10 sm:px-5 sm:pb-10 sm:pt-14">
-          <div className="flex min-w-0 items-center gap-4 sm:gap-5.5">
-            <span className="relative flex h-18 w-18 flex-none items-center justify-center overflow-hidden rounded-2xl bg-black/25 sm:h-26 sm:w-26">
+      {/* Couverture : le logo flouté remplit le bandeau et se fond dans la page, le logo entier est posé dessus. */}
+      <section className="relative overflow-hidden">
+        <div aria-hidden className="absolute inset-0" style={{ background: `${accent}18` }}>
+          {g.imageUrl && (
+            <Image
+              src={cloudinaryUrl(g.imageUrl, "w_200,h_200,c_fill")}
+              alt=""
+              fill
+              unoptimized
+              sizes="100vw"
+              className="scale-125 object-cover opacity-45 blur-2xl"
+            />
+          )}
+          <div className="absolute inset-0 bg-linear-to-b from-[#0E0F12]/30 via-[#0E0F12]/60 to-[#0E0F12]" />
+        </div>
+        <div className="relative mx-auto flex max-w-295 flex-col gap-6 px-4 pb-8 pt-6 sm:px-5 sm:pb-10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link
+              href="/personnages?vue=groupes"
+              className="text-[13px] text-[#C4C7CF] hover:text-[#ECECEE]"
+            >
+              ← Retour aux groupes
+            </Link>
+            <ProposeGroupeEditButton
+              groupe={{
+                id: g.id,
+                nom: g.nom,
+                imageUrl: g.imageUrl,
+                description: histoire,
+                versionId: isAll || current.id === NONE ? null : current.id,
+                grades: g.grades.map((gr) => ({ id: gr.id, nom: gr.nom, note: gr.note })),
+              }}
+            />
+          </div>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <span
+              className={cn(
+                "relative flex h-28 w-28 flex-none items-center justify-center overflow-hidden rounded-2xl sm:h-40 sm:w-40",
+                g.imageUrl && "bg-black/30",
+              )}
+              style={g.imageUrl ? undefined : { background: accent, color: onAccent }}
+            >
               {g.imageUrl ? (
                 <Image
-                  src={cloudinaryUrl(
-                    g.imageUrl,
-                    "w_240,h_240,c_pad,b_transparent",
-                  )}
-                  alt=""
+                  src={cloudinaryUrl(g.imageUrl, "w_480,h_480,c_fit,q_auto")}
+                  alt={`Logo ${g.nom}`}
                   fill
                   unoptimized
-                  sizes="104px"
-                  className="object-contain p-2"
+                  sizes="160px"
+                  className="object-contain"
                 />
               ) : (
-                <span
-                  className={cn(
-                    anton.className,
-                    "text-[28px] opacity-70 sm:text-[40px]",
-                  )}
-                >
+                <span aria-hidden className={cn(anton.className, "text-[44px] sm:text-[60px]")}>
                   {g.nom.slice(0, 2).toUpperCase()}
                 </span>
               )}
             </span>
             <div className="min-w-0">
-              <p className="m-0 text-[11px] font-bold uppercase tracking-[0.14em] opacity-80 sm:text-[13px]">
-                {meta.kicker}
+              <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium uppercase tracking-[0.2em] text-[#C4C7CF] sm:text-[13px]">
+                {kicker.join(" · ")}
+                {g.dissous && (
+                  <span className="rounded bg-[#5A2A2D] px-2 py-0.5 text-[11px] font-bold tracking-[0.1em] text-[#FFD9DA]">
+                    Dissous
+                  </span>
+                )}
               </p>
               <h1
                 className={cn(
                   anton.className,
-                  "m-0 wrap-break-words text-[clamp(52px,10vw,120px)] font-normal leading-[0.9]",
+                  "m-0 mt-2 wrap-break-word text-[clamp(44px,8vw,96px)] font-normal uppercase leading-[0.95]",
                 )}
+                style={{ color: accentText }}
               >
                 {g.nom}
               </h1>
-              {(g.categorie || g.statut || g.juridiction || g.dissous) && (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {/* Catégorie d'abord : celle du groupe (entreprise, service public) ou son statut (groupe). */}
-                  {g.categorie && (
-                    <span className="rounded bg-black/25 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] sm:text-[12px]">
-                      {g.categorie.nom}
-                    </span>
-                  )}
-                  {g.statut && (
-                    <span className="rounded bg-black/25 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] sm:text-[12px]">
-                      {GROUPE_STATUT_LABEL[g.statut]}
-                    </span>
-                  )}
-                  {g.juridiction && (
-                    <span className="rounded bg-black/25 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] sm:text-[12px]">
-                      Juridiction : {GROUPE_JURIDICTION_LABEL[g.juridiction]}
-                    </span>
-                  )}
-                  {g.dissous && (
-                    <span className="rounded bg-black/45 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] sm:text-[12px]">
-                      Dissous
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-          <div className="flex gap-8">
-            <div className="flex flex-col">
-              <span className={cn(anton.className, "text-[40px] leading-none")}>
-                {totalMembers}
-              </span>
-              <span className="text-[12px] uppercase tracking-widest opacity-80">
-                Membres
-              </span>
-            </div>
-            <div className="flex flex-col">
-              <span className={cn(anton.className, "text-[40px] leading-none")}>
-                {tabs.filter((t) => t.id !== NONE).length}
-              </span>
-              <span className="text-[12px] uppercase tracking-widest opacity-80">
-                Périodes
-              </span>
             </div>
           </div>
         </div>
       </section>
 
-      <main className="mx-auto flex max-w-295 flex-col gap-8 px-4 pb-16 pt-6 sm:px-5 sm:pt-7">
-        <div className="-mb-4 flex flex-wrap items-center justify-between gap-3">
-          <Link href="/personnages?vue=groupes" className="text-[13px] text-[#A3A8B3] hover:text-[#ECECEE]">
-            ← Retour aux groupes
-          </Link>
-          <ProposeGroupeEditButton
-            groupe={{
-              id: g.id,
-              nom: g.nom,
-              imageUrl: g.imageUrl,
-              description: histoire,
-              versionId: current?.id ?? null,
-              grades: g.grades.map((gr) => ({ id: gr.id, nom: gr.nom, note: gr.note })),
-            }}
-          />
-        </div>
-
-        {histoire.trim() && (
-          <p className="m-0 max-w-3xl whitespace-pre-wrap wrap-break-word text-[16px] leading-relaxed text-[#D5D7DD]">
-            <MentionText text={histoire.replace(/\r\n?/g, "\n")} />
-          </p>
-        )}
-
-        {tabs.length === 0 ? (
-          <p className="m-0 rounded-xl border border-dashed border-[#3A3E47] p-8 text-center text-[#9AA0AA]">
-            Aucun membre pour l’instant.
-          </p>
-        ) : (
-          <>
-            <nav
-              aria-label="Version"
-              className="-mx-4 flex gap-2 overflow-x-auto border-b border-[#23262D] px-4 pb-3.5 sm:mx-0 sm:flex-wrap sm:px-0"
-            >
-              {tabs.map((t) => {
-                const on = t.id === current.id;
-                return (
-                  <Link
-                    key={t.id}
-                    href={`${groupeHref(g)}?v=${t.id}`}
-                    scroll={false}
-                    aria-current={on ? "page" : undefined}
-                    className={cn(
-                      "inline-flex min-h-11 flex-none items-center gap-1 rounded-lg border px-4 text-[14px] font-bold",
-                      on
-                        ? "border-[#ECECEE] bg-[#ECECEE] text-[#0E0F12]"
-                        : "border-[#3A3E47] text-[#C4C7CF] hover:border-[#6E7380]",
-                    )}
-                  >
-                    {!on && (
-                      <span
-                        aria-hidden
-                        className="mr-1 h-2 w-2 rounded-full"
-                        style={{ background: t.color }}
-                      />
-                    )}
-                    {t.label}
-                    <span className="font-medium opacity-80">
-                      · {new Set(t.members.map((m) => m.characterId)).size}
-                    </span>
-                  </Link>
-                );
-              })}
-            </nav>
-
-            {showDissolution && (
-              <aside className="max-w-3xl rounded-lg border border-[#5A2A2D] border-l-4 border-l-[#E5484D] bg-[#1E1214] px-4 py-3">
-                <div className="mb-1 text-[12px] font-bold uppercase tracking-[0.06em] text-[#FF8A8E]">
-                  {fiche ? `Dissous en ${current?.label}` : "Raison de la dissolution"}
-                </div>
-                {dissolution.trim() && (
-                  <p className="m-0 whitespace-pre-wrap wrap-break-word text-[15px] leading-relaxed text-[#E8D5D6]">
-                    <MentionText text={dissolution} />
-                  </p>
-                )}
-              </aside>
-            )}
-
-            <MembersView
-              key={current.id}
-              title={`${g.grades.length ? "Hiérarchie" : "Membres"} · ${current.label}`}
-              grades={
-                sectionRanks.length > 0 && g.grades.length === 0 ? null : (
-                  <div className="flex flex-col gap-6">{renderRanks(ranks, false, true)}</div>
-                )
-              }
-              sections={
-                sectionRanks.length > 0 ? (
-                  <div className="flex flex-col gap-6">{renderRanks(sectionRanks, true)}</div>
-                ) : null
-              }
-              formerCount={formerCount}
-              defaultFormer={formerCount > 0 && formerCount === periodMembers.length}
-            />
-          </>
-        )}
+      <main className="mx-auto max-w-295 px-4 pb-16 pt-2 sm:px-5">
+        <GroupeTabs
+          tabs={groupeTabs}
+          versions={[
+            ...tabs.map((t) => ({ id: t.id, label: t.label })),
+            ...(tabs.length > 1 || loreElsewhere || isAll ? [{ id: ALL, label: "Toutes" }] : []),
+          ]}
+          currentVersion={current.id}
+          accent={accentText}
+          formerCount={formerCount}
+          defaultFormer={formerCount > 0 && formerCount === membersCount}
+        />
       </main>
     </div>
   );

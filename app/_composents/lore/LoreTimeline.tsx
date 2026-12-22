@@ -41,19 +41,37 @@ export default function LoreTimeline({
                 {countLabel(v.events)}
               </span>
             </div>
-            <ol className="m-0 mt-6 ml-2.5 list-none border-l-2 border-(--c) p-0 pl-5 sm:pl-7">
-              {v.events.map((e) =>
-                e.kind === "TEXT" ? (
-                  <TextBlock key={e.id} event={e} />
-                ) : (
-                  <EventCard key={e.id} event={e} color={v.color} />
-                ),
-              )}
-            </ol>
+            <LoreEventList events={v.events} color={v.color} className="mt-6" />
           </section>
         ),
       }))}
     />
+  );
+}
+
+/** Frise verticale d'événements ; `color` est la couleur de leur version. */
+export function LoreEventList({
+  events,
+  color,
+  className,
+}: {
+  events: LoreEventView[];
+  color: string;
+  className?: string;
+}) {
+  return (
+    <ol
+      className={cn("m-0 ml-2.5 list-none border-l-2 border-(--c) p-0 pl-5 sm:pl-7", className)}
+      style={{ "--c": color } as React.CSSProperties}
+    >
+      {events.map((e) =>
+        e.kind === "TEXT" ? (
+          <TextBlock key={e.id} event={e} />
+        ) : (
+          <EventCard key={e.id} event={e} color={color} />
+        ),
+      )}
+    </ol>
   );
 }
 
