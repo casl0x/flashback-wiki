@@ -21,13 +21,14 @@ import {
   groupeHref,
   type GroupeType,
 } from "@/lib/groupe-types";
-import { cn, matchesSearch } from "@/lib/utils";
+import { matchesSearch } from "@/lib/utils";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import CharacterFilterBar, {
   RoleFilter,
   SortOrder,
 } from "./CharacterFilterBar";
+import UniversSwitch, { type Vue } from "./UniversSwitch";
 
 const getPerPage = () => {
   if (typeof window === "undefined") return 30;
@@ -37,8 +38,6 @@ const getPerPage = () => {
 };
 
 const STORAGE_KEY = "characters-explorer-state";
-
-type Vue = "personnages" | "groupes";
 
 type Props = {
   characters: Character[];
@@ -281,6 +280,15 @@ export default function CharactersExplorer({
     return unique;
   }, [characters, query, versionFilter, etatFilter, roleFilter, sort]);
 
+  // Une fiche par personnage multi-acteurs, comme dans la liste (compteur du switch).
+  const uniqueCharacters = useMemo(
+    () =>
+      characters.filter(
+        (c) => !c.acteurPrincipalId || c.acteurPrincipalId === c.id,
+      ),
+    [characters],
+  );
+
   // Groupes dont le nom correspond à la recherche (encart sur la vue Personnages).
   const matchingGroupes = useMemo(
     () =>
@@ -352,33 +360,16 @@ export default function CharactersExplorer({
   const resetPage = () => setPage(1);
 
   const vueSwitch = (
-    <div
-      role="tablist"
-      aria-label="Vue"
-      className="inline-flex self-start rounded-lg border border-border bg-background p-0.5"
-    >
-      {(["personnages", "groupes"] as const).map((v) => (
-        <button
-          key={v}
-          type="button"
-          role="tab"
-          aria-selected={vue === v}
-          onClick={() => setVue(v)}
-          className={cn(
-            "rounded-md px-4 py-1.5 text-sm font-semibold transition-colors",
-            vue === v
-              ? "bg-accent text-accent-foreground"
-              : "text-text-secondary hover:text-text-primary",
-          )}
-        >
-          {v === "personnages" ? "Personnages" : "Groupes"}
-        </button>
-      ))}
-    </div>
+    <UniversSwitch
+      vue={vue}
+      onChange={setVue}
+      characters={uniqueCharacters}
+      groupes={groupes}
+    />
   );
 
   const groupesGrid = (items: Groupe[]) => (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-3">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4">
       {items.map((g) => (
         <GroupeCard
           key={g.id}
@@ -391,7 +382,7 @@ export default function CharactersExplorer({
 
   if (vue === "groupes") {
     return (
-      <section className="flex flex-col gap-4">
+      <section className="flex flex-col gap-6">
         {vueSwitch}
         <GroupeFilterBar
           query={query}
@@ -460,7 +451,7 @@ export default function CharactersExplorer({
   }
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-6">
       {vueSwitch}
       <CharacterFilterBar
         query={query}

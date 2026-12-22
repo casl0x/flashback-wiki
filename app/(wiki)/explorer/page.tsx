@@ -18,9 +18,9 @@ const ENTRIES = [
   },
   {
     href: "/personnages",
-    title: "Personnages",
+    title: "Univers",
     description: "Tous les personnages et groupes du serveur.",
-    tags: ["Fiches", "Groupes"],
+    tags: ["Personnages", "Groupes"],
     color: "#9D93F5",
   },
 ] as const;
