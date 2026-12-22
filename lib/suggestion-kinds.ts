@@ -63,6 +63,8 @@ export type SoundPayload = { titre: string; artiste: string | null; url: string 
 export type GroupePayload = {
   type: GroupeType;
   description: string | null;
+  /** Photo d'équipe proposée (public_id Cloudinary), en couverture de la page du groupe. */
+  photoUrl?: string;
   groupeId?: string;
   /** Modification : version dont la fiche porte la description proposée (sinon la description générale). */
   versionId?: string | null;

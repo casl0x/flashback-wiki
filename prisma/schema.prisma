@@ -472,9 +472,20 @@ model Groupe {
   sections   GroupeSection[]
   loreEvents LoreEventGroupe[]
   fiches     GroupeVersion[]
+  photo      GroupePhoto?
 
   @@index([type])
   @@map("groupes")
+}
+
+// Photo d'équipe d'un groupe, en couverture de sa page (le logo reste dans `Groupe.imageUrl`).
+// Table à part : absente avant la migration, elle ne casse aucune lecture des groupes.
+model GroupePhoto {
+  groupeId String @id @map("groupe_id")
+  groupe   Groupe @relation(fields: [groupeId], references: [id], onDelete: Cascade)
+  imageUrl String @map("image_url")
+
+  @@map("groupe_photos")
 }
 
 // Fiche d'un groupe pour une version : description propre à la version, état dissous et raison.

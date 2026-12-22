@@ -14,7 +14,7 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
   const { id } = await params;
   const { back } = await searchParams;
   const isNew = id === "new";
-  const [g, others, versions, categories, modeles, fiches, sections, sectionModeles, characters] = await Promise.all([
+  const [g, others, versions, categories, modeles, fiches, sections, sectionModeles, characters, photo] = await Promise.all([
     isNew
       ? null
       : prisma.groupe.findUnique({
@@ -61,6 +61,8 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
       })
       .catch(() => []),
     prisma.character.findMany({ orderBy: { nom: "asc" }, select: { id: true, nom: true, player: { select: { pseudo: true } } } }),
+    // Photo d'équipe : undefined tant que la migration n'est pas appliquée (le champ n'apparaît pas).
+    prisma.groupePhoto.findUnique({ where: { groupeId: id } }).then((p) => p?.imageUrl ?? null).catch(() => undefined),
   ]);
   if (!isNew && !g) notFound();
 
@@ -88,6 +90,7 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
         color: g?.color ?? "#2F6FEB",
         description: g?.description ?? "",
         imageUrl: g?.imageUrl ?? null,
+        photoUrl: photo,
         type: g?.type ?? "GROUPE",
         statut: g?.statut ?? "",
         juridiction: g?.juridiction ?? "",

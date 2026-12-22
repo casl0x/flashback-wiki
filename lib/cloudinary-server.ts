@@ -41,6 +41,7 @@ async function isImageStillUsed(publicId: string): Promise<boolean> {
     prisma.character.count({ where }),
     prisma.player.count({ where }),
     prisma.groupe.count({ where }),
+    prisma.groupePhoto.count({ where }),
     prisma.version.count({ where }),
     prisma.creatorPost.count({ where }),
     prisma.suggestion.count({ where }),

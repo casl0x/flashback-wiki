@@ -272,7 +272,7 @@ export function SuggestionReview({
             </tbody>
           </table>
         </div>
-      ) : d.imageUrl ? null : (
+      ) : d.imageUrl || d.photoUrl ? null : (
         <p className="m-0 text-[#9AA0AA]">
           Aucun changement par rapport à la fiche actuelle.
         </p>
@@ -301,6 +301,33 @@ export function SuggestionReview({
           </div>
           <span className="text-[12px] text-[#9AA0AA]">
             Si la proposition est refusée, l’image est supprimée de Cloudinary.
+          </span>
+        </div>
+      )}
+
+      {d.photoUrl && (
+        <div className="flex flex-col gap-2 rounded-lg bg-[#1A1C21] px-3.5 py-3">
+          <span className="text-[12px] font-bold text-[#A3A8B3]">
+            Photo d’équipe proposée{d.currentPhotoUrl ? " (remplacera l’actuelle)" : ""}
+          </span>
+          <div className="flex flex-wrap gap-3">
+            {d.currentPhotoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={cloudinaryUrl(d.currentPhotoUrl, "w_640,c_limit,q_auto")}
+                alt="Photo d’équipe actuelle"
+                className="h-40 max-w-full rounded-md object-contain opacity-60"
+              />
+            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={cloudinaryUrl(d.photoUrl, "w_640,c_limit,q_auto")}
+              alt="Photo d’équipe proposée"
+              className="h-40 max-w-full rounded-md object-contain"
+            />
+          </div>
+          <span className="text-[12px] text-[#9AA0AA]">
+            En couverture de la page du groupe. Si la proposition est refusée, elle est supprimée de Cloudinary.
           </span>
         </div>
       )}

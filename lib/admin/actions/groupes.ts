@@ -34,6 +34,7 @@ export type GroupeInput = {
   color: string | null;
   description: string | null;
   imageUrl: string | null;
+  photoUrl?: string | null; // photo d'équipe ; absent : table absente (on n'y touche pas)
   type: GroupeType;
   statut: GroupeStatut | null; // type GROUPE uniquement
   juridiction: GroupeJuridiction | null; // type ENTREPRISE uniquement
@@ -139,6 +140,12 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
       ? (await prisma.groupe.findUnique({ where: { id }, select: { imageUrl: true } }))?.imageUrl
       : null;
 
+    const photoUrl = input.photoUrl === undefined ? undefined : clean(input.photoUrl);
+    const previousPhoto =
+      id && photoUrl !== undefined
+        ? (await prisma.groupePhoto.findUnique({ where: { groupeId: id } }))?.imageUrl
+        : null;
+
     const saved = await prisma.$transaction(async (tx) => {
       const g = id ? await tx.groupe.update({ where: { id }, data }) : await tx.groupe.create({ data });
 
@@ -220,10 +227,21 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
           });
         }
       }
+
+      if (photoUrl) {
+        await tx.groupePhoto.upsert({
+          where: { groupeId: g.id },
+          create: { groupeId: g.id, imageUrl: photoUrl },
+          update: { imageUrl: photoUrl },
+        });
+      } else if (photoUrl === null) {
+        await tx.groupePhoto.deleteMany({ where: { groupeId: g.id } });
+      }
       return g;
     }, { timeout: 20000 });
 
     await cleanupReplacedImage(previousImage, data.imageUrl);
+    if (photoUrl !== undefined) await cleanupReplacedImage(previousPhoto, photoUrl);
     await logChange(id ? "edit_groupe" : "add_groupe", saved.nom);
     await refreshAll();
     return { ok: true, data: { id: saved.id, slug: saved.slug } };
@@ -235,8 +253,10 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
 export async function deleteGroupe(id: string): Promise<ActionResult> {
   try {
     await requireAdmin("groupes");
+    const photo = await prisma.groupePhoto.findUnique({ where: { groupeId: id } }).catch(() => null);
     const g = await prisma.groupe.delete({ where: { id }, select: { imageUrl: true, nom: true } });
     await cleanupReplacedImage(g.imageUrl, null);
+    await cleanupReplacedImage(photo?.imageUrl, null);
     await logChange("delete_groupe", g.nom);
     await refreshAll();
     return { ok: true };

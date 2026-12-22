@@ -127,7 +127,9 @@ export default function UniversSwitch({
         selected={vue === "groupes"}
         onSelect={() => onChange("groupes")}
       >
-        {pickPreview(groupes).map((g) => {
+        {pickPreview(
+          groupes.map((g) => ({ ...g, isLogo: !!g.imageUrl, imageUrl: g.imageUrl ?? g.photoUrl ?? null })),
+        ).map((g) => {
           const accent = g.color ?? "#2F6FEB";
           return (
             <span
@@ -141,12 +143,12 @@ export default function UniversSwitch({
             >
               {g.imageUrl ? (
                 <Image
-                  src={cloudinaryUrl(g.imageUrl, "w_80,h_80,c_fit")}
+                  src={cloudinaryUrl(g.imageUrl, g.isLogo ? "w_80,h_80,c_fit" : "w_80,h_80,c_fill,g_faces")}
                   alt=""
                   fill
                   unoptimized
                   sizes="36px"
-                  className="object-contain"
+                  className={g.isLogo ? "object-contain" : "object-cover"}
                 />
               ) : (
                 g.nom.slice(0, 2).toUpperCase()

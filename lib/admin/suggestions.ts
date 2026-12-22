@@ -357,19 +357,29 @@ async function applyOtherSuggestion(s: Suggestion): Promise<string | null> {
   });
   if (taken) throw new Error(`« ${taken.nom} » existe déjà : refuse la proposition ou fusionne à la main.`);
   await prisma.groupe.create({
-    data: { nom: s.nom, slug, type: p.type, description: p.description, imageUrl: s.imageUrl },
+    data: {
+      nom: s.nom,
+      slug,
+      type: p.type,
+      description: p.description,
+      imageUrl: s.imageUrl,
+      ...(p.photoUrl ? { photo: { create: { imageUrl: p.photoUrl } } } : {}),
+    },
   });
   await invalidateWikiCache();
   return null;
 }
 
-/** Modification d'un groupe existant : description, logo et explications de grades proposés. */
+/** Modification d'un groupe existant : description, logo, photo d'équipe et explications de grades proposés. */
 async function applyGroupeEdit(s: Suggestion, p: GroupePayload): Promise<void> {
   const g = await prisma.groupe.findUnique({
     where: { id: p.groupeId! },
     select: { id: true, nom: true, description: true, imageUrl: true },
   });
   if (!g) throw new Error("Le groupe visé n'existe plus.");
+  const oldPhoto = p.photoUrl
+    ? (await prisma.groupePhoto.findUnique({ where: { groupeId: g.id } }))?.imageUrl
+    : null;
 
   await prisma.$transaction(async (tx) => {
     if (p.description) {
@@ -388,6 +398,13 @@ async function applyGroupeEdit(s: Suggestion, p: GroupePayload): Promise<void> {
       }
     }
     if (s.imageUrl) await tx.groupe.update({ where: { id: g.id }, data: { imageUrl: s.imageUrl } });
+    if (p.photoUrl) {
+      await tx.groupePhoto.upsert({
+        where: { groupeId: g.id },
+        update: { imageUrl: p.photoUrl },
+        create: { groupeId: g.id, imageUrl: p.photoUrl },
+      });
+    }
     // Grades supprimés ou déplacés depuis : la mise à jour ne touche que ceux encore dans ce groupe.
     for (const gn of p.gradeNotes ?? []) {
       await tx.groupeGrade.updateMany({ where: { id: gn.gradeId, groupeId: g.id }, data: { note: gn.note } });
@@ -395,6 +412,7 @@ async function applyGroupeEdit(s: Suggestion, p: GroupePayload): Promise<void> {
   });
 
   await cleanupReplacedImage(s.imageUrl ? g.imageUrl : null, s.imageUrl);
+  await cleanupReplacedImage(oldPhoto, p.photoUrl);
   await logChange("edit_groupe", g.nom);
   await invalidateWikiCache();
 }

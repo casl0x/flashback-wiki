@@ -65,6 +65,7 @@ type G = {
   color: string;
   description: string;
   imageUrl: string | null;
+  photoUrl?: string | null; // photo d'équipe ; undefined : table absente (migration non appliquée)
   type: GroupeType;
   statut: "" | GroupeStatut;
   juridiction: "" | GroupeJuridiction;
@@ -299,6 +300,7 @@ export default function GroupeEditor({
         color: f.color,
         description: f.description,
         imageUrl: f.imageUrl,
+        photoUrl: f.photoUrl,
         type: f.type,
         statut: f.statut || null,
         juridiction: f.juridiction || null,
@@ -545,8 +547,8 @@ export default function GroupeEditor({
               )}
               {perVersion ? (
                 <p className="m-0 text-[12px] text-[#9AA0AA] sm:col-span-2">
-                  L’état « dissous » se règle version par version, dans le
-                  panneau « Par version » plus bas.
+                  L’état « dissous » se règle version par version, dans
+                  l’onglet « Versions ».
                   {f.dissous && (
                     <strong className="ml-1 text-[#FF8A8E]">
                       Actuellement : dissous.
@@ -1135,37 +1137,66 @@ export default function GroupeEditor({
               preview="w_400,h_400,c_pad,b_transparent"
             />
           </Panel>
+          {f.photoUrl !== undefined && (
+            <Panel legend="Photo d’équipe">
+              <ImageUpload
+                label="photo d’équipe du groupe"
+                value={f.photoUrl}
+                onChange={(v) => setF({ ...f, photoUrl: v })}
+                hint="En couverture de la page. Photo large, visages dans la moitié haute"
+                preview="w_800,h_350,c_fill,g_faces"
+                aspect="wide"
+              />
+            </Panel>
+          )}
           <Panel legend="Aperçu de l’en-tête">
-            <div
-              className="flex items-center gap-3.5 rounded-[10px] p-4"
-              style={{ background: f.color }}
-            >
-              <span className="relative flex h-14 w-14 flex-none items-center justify-center overflow-hidden rounded-xl bg-black/25 text-[10px] text-white/80">
-                {f.imageUrl ? (
+            {/* Même composition que la page : photo en fond, logo devant ; sinon le logo flouté. */}
+            <div className="relative flex aspect-[16/9] items-end overflow-hidden rounded-[10px] bg-[#0E0F12] p-3.5">
+              <span aria-hidden className="absolute inset-0" style={{ background: `${f.color}18` }}>
+                {(f.photoUrl || f.imageUrl) && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={cloudinaryUrl(
-                      f.imageUrl,
-                      "w_120,h_120,c_pad,b_transparent",
+                      (f.photoUrl || f.imageUrl)!,
+                      f.photoUrl ? "w_800,c_limit,q_auto" : "w_200,h_200,c_fill",
                     )}
                     alt=""
-                    className="h-full w-full object-contain"
+                    className={cn(
+                      "h-full w-full object-cover",
+                      f.photoUrl ? "object-[50%_35%]" : "scale-125 opacity-45 blur-xl",
+                    )}
                   />
-                ) : (
-                  "LOGO"
                 )}
+                <span className="absolute inset-0 bg-linear-to-b from-[#0E0F12]/30 via-[#0E0F12]/30 to-[#0E0F12]" />
               </span>
-              <span className="min-w-0">
-                <span className="block text-[11px] font-bold uppercase tracking-[0.14em] text-white/80">
-                  {GROUPE_TYPE_META[f.type].kicker}
-                </span>
-                <span
-                  className={cn(
-                    anton.className,
-                    "block truncate text-[36px] leading-none text-white",
-                  )}
-                >
-                  {f.nom || "Nom"}
+              <span className="relative flex min-w-0 items-end gap-3">
+                {(f.imageUrl || !f.photoUrl) && (
+                  <span
+                    className={cn(
+                      "flex h-14 w-14 flex-none items-center justify-center overflow-hidden rounded-xl text-[10px] text-white",
+                      f.imageUrl && "bg-black/60",
+                    )}
+                    style={f.imageUrl ? undefined : { background: f.color }}
+                  >
+                    {f.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={cloudinaryUrl(f.imageUrl, "w_120,h_120,c_pad,b_transparent")}
+                        alt=""
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      "LOGO"
+                    )}
+                  </span>
+                )}
+                <span className="min-w-0">
+                  <span className="block text-[11px] font-bold uppercase tracking-[0.14em] text-white/80">
+                    {GROUPE_TYPE_META[f.type].kicker}
+                  </span>
+                  <span className={cn(anton.className, "block truncate text-[32px] uppercase leading-tight text-white")}>
+                    {f.nom || "Nom"}
+                  </span>
                 </span>
               </span>
             </div>
