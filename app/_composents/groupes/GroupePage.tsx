@@ -735,6 +735,7 @@ export default async function GroupePage({
                 id: g.id,
                 nom: g.nom,
                 imageUrl: g.imageUrl,
+                photoUrl: photo,
                 description: histoire,
                 versionId: isAll || current.id === NONE ? null : current.id,
                 grades: g.grades.map((gr) => ({ id: gr.id, nom: gr.nom, note: gr.note })),

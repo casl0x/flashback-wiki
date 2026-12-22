@@ -70,9 +70,12 @@ export function summarizeSuggestion(s: Sug, c: Char): SummaryLine[] {
       for (const gn of p.gradeNotes ?? [])
         lines.push({ label: `Explication « ${gn.nom} »`, before: null, after: gn.note || "retirée" });
       if (s.imageUrl) lines.push({ label: "Logo", before: null, after: "nouveau logo" });
+      if (p.photoUrl) lines.push({ label: "Photo d’équipe", before: null, after: "nouvelle photo" });
     } else if (p) {
       add("Type", null, GROUPE_TYPE_META[p.type]?.label ?? p.type);
       add("Description", null, p.description);
+      if (s.imageUrl) add("Logo", null, "ajouté");
+      if (p.photoUrl) add("Photo d’équipe", null, "ajoutée");
     }
   } else {
     add("Nom", c?.nom, s.nom);

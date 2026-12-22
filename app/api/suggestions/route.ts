@@ -210,7 +210,12 @@ async function createOtherSuggestion(
     select: { nom: true },
   });
   if (exists) return bad(`« ${exists.nom} » existe déjà sur le wiki.`, 409);
-  const payload: GroupePayload = { type, description: text(body.description) };
+  const photoUrl = cloudinaryId(body.photoUrl);
+  const payload: GroupePayload = {
+    type,
+    description: text(body.description),
+    ...(photoUrl ? { photoUrl } : {}),
+  };
   const s = await prisma.suggestion.create({
     data: {
       clerkUserId: userId,
@@ -226,7 +231,7 @@ async function createOtherSuggestion(
 
 /**
  * Modification d'un groupe existant : description (générale ou de la fiche d'une version), logo,
- * explications des grades. On ne garde que ce qui change vraiment.
+ * photo d'équipe, explications des grades. On ne garde que ce qui change vraiment.
  */
 async function createGroupeEdit(userId: string, body: Record<string, unknown>, note: string | null) {
   const groupeId = text(body.groupeId, 64);
@@ -270,7 +275,8 @@ async function createGroupeEdit(userId: string, body: Record<string, unknown>, n
   }
 
   const imageUrl = cloudinaryId(body.imageUrl);
-  if (!description && !imageUrl && gradeNotes.length === 0)
+  const photoUrl = cloudinaryId(body.photoUrl);
+  if (!description && !imageUrl && !photoUrl && gradeNotes.length === 0)
     return bad("Aucun changement à proposer.");
 
   const payload: GroupePayload = {
@@ -278,6 +284,7 @@ async function createGroupeEdit(userId: string, body: Record<string, unknown>, n
     description,
     groupeId: g.id,
     versionId: onFiche ? versionId : null,
+    ...(photoUrl ? { photoUrl } : {}),
     ...(gradeNotes.length ? { gradeNotes } : {}),
   };
   const s = await prisma.suggestion.create({

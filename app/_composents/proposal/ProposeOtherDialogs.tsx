@@ -472,12 +472,73 @@ function LogoPicker({
   );
 }
 
+/** Photo d'équipe (Cloudinary), au format du bandeau de la page du groupe. */
+function TeamPhotoPicker({
+  photoUrl,
+  onChange,
+  currentUrl = null,
+}: {
+  photoUrl: string | null;
+  onChange: (v: string | null) => void;
+  /** Photo actuelle, montrée tant qu'aucune nouvelle n'est choisie. */
+  currentUrl?: string | null;
+}) {
+  const shown = photoUrl ?? currentUrl;
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      <CldUploadWidget
+        uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET!}
+        options={{ folder: CLOUDINARY_FOLDER }}
+        onSuccess={(result) => {
+          const info = result?.info;
+          const id =
+            typeof info === "object" && info && "public_id" in info ? String(info.public_id) : "";
+          if (id) onChange(id);
+        }}
+      >
+        {({ open }) => (
+          <button
+            type="button"
+            onClick={() => open()}
+            aria-label={shown ? "Changer la photo d’équipe" : "Ajouter une photo d’équipe"}
+            className="relative flex aspect-[16/7] w-full items-center justify-center overflow-hidden rounded-[10px] border border-dashed border-[#3A3E47] bg-[#18181C] text-[13px] font-bold text-[#ECECEE] hover:border-[#6E7380]"
+          >
+            {shown ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={cloudinaryUrl(shown, "w_800,h_350,c_fill,g_faces")}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <span className="absolute bottom-2 right-2 rounded-md bg-black/70 px-2.5 py-1 text-[12px]">
+                  Changer
+                </span>
+              </>
+            ) : (
+              "Choisir une photo"
+            )}
+          </button>
+        )}
+      </CldUploadWidget>
+      {photoUrl && (
+        <button type="button" onClick={() => onChange(null)} className="text-[13px] text-[#9FA5AE] underline">
+          Retirer
+        </button>
+      )}
+    </div>
+  );
+}
+
+const PHOTO_HINT = "En grand sur la page du groupe. Prends une photo large, avec les visages dans la moitié haute.";
+
 export function GroupeDialog({ onClose }: { onClose: () => void }) {
   const { send, sending } = useSend(onClose);
   const [nom, setNom] = useState("");
   const [type, setType] = useState<GroupeType>("ENTREPRISE");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [note, setNote] = useState("");
 
   return (
@@ -486,7 +547,7 @@ export function GroupeDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       sending={sending}
       canSubmit={nom.trim() !== ""}
-      onSubmit={() => send({ kind: "groupe", nom, type, description, imageUrl, note })}
+      onSubmit={() => send({ kind: "groupe", nom, type, description, imageUrl, photoUrl, note })}
     >
       <Field label="Nom" htmlFor="grp-nom">
         <Input id="grp-nom" value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Nom de l’entreprise ou du groupe" />
@@ -511,7 +572,17 @@ export function GroupeDialog({ onClose }: { onClose: () => void }) {
           ))}
         </div>
       </Field>
-      <Field label="Description (facultatif)" htmlFor="grp-desc">
+      <Field label="Photo d’équipe (facultatif)" hint={PHOTO_HINT}>
+        <TeamPhotoPicker photoUrl={photoUrl} onChange={setPhotoUrl} />
+      </Field>
+      <Field label="Logo (facultatif)" hint="Posé devant la photo, et utilisé dans la liste des groupes.">
+        <LogoPicker imageUrl={imageUrl} onChange={setImageUrl} />
+      </Field>
+      <Field
+        label="Description (facultatif)"
+        htmlFor="grp-desc"
+        hint="Les grades, sections et catégories sont configurés par la modération après acceptation."
+      >
         <textarea
           id="grp-desc"
           className={TEXTAREA}
@@ -519,9 +590,6 @@ export function GroupeDialog({ onClose }: { onClose: () => void }) {
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Ce que fait le groupe, son histoire…"
         />
-      </Field>
-      <Field label="Logo (facultatif)" hint="Les grades, sections et catégories sont configurés par la modération après acceptation.">
-        <LogoPicker imageUrl={imageUrl} onChange={setImageUrl} />
       </Field>
       <Field label="Note (facultatif)" htmlFor="grp-note">
         <textarea
@@ -542,6 +610,8 @@ export type GroupeEditTarget = {
   id: string;
   nom: string;
   imageUrl: string | null;
+  /** Photo d'équipe en couverture, si le groupe en a une. */
+  photoUrl: string | null;
   /** Description affichée (celle de la fiche de la version si elle en a une). */
   description: string;
   /** Version affichée sur la page, pour savoir quelle description modifier. */
@@ -553,13 +623,15 @@ export function GroupeEditDialog({ groupe, onClose }: { groupe: GroupeEditTarget
   const { send, sending } = useSend(onClose);
   const [description, setDescription] = useState(groupe.description);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>(
     Object.fromEntries(groupe.grades.map((g) => [g.id, g.note ?? ""])),
   );
   const [note, setNote] = useState("");
 
   const changedNotes = groupe.grades.filter((g) => (notes[g.id] ?? "").trim() !== (g.note ?? "").trim());
-  const changed = description.trim() !== groupe.description.trim() || !!imageUrl || changedNotes.length > 0;
+  const changed =
+    description.trim() !== groupe.description.trim() || !!imageUrl || !!photoUrl || changedNotes.length > 0;
 
   return (
     <Shell
@@ -574,11 +646,18 @@ export function GroupeEditDialog({ groupe, onClose }: { groupe: GroupeEditTarget
           versionId: groupe.versionId,
           description,
           imageUrl,
+          photoUrl,
           gradeNotes: changedNotes.map((g) => ({ gradeId: g.id, note: notes[g.id] ?? "" })),
           note,
         })
       }
     >
+      <Field label={groupe.photoUrl ? "Nouvelle photo d’équipe (facultatif)" : "Photo d’équipe (facultatif)"} hint={PHOTO_HINT}>
+        <TeamPhotoPicker photoUrl={photoUrl} onChange={setPhotoUrl} currentUrl={groupe.photoUrl} />
+      </Field>
+      <Field label={groupe.imageUrl ? "Nouveau logo (facultatif)" : "Logo (facultatif)"}>
+        <LogoPicker imageUrl={imageUrl} onChange={setImageUrl} currentUrl={groupe.imageUrl} />
+      </Field>
       <Field label="Description" htmlFor="grp-edit-desc">
         <textarea
           id="grp-edit-desc"
@@ -609,9 +688,6 @@ export function GroupeEditDialog({ groupe, onClose }: { groupe: GroupeEditTarget
           </div>
         </Field>
       )}
-      <Field label="Nouveau logo (facultatif)">
-        <LogoPicker imageUrl={imageUrl} onChange={setImageUrl} currentUrl={groupe.imageUrl} />
-      </Field>
       <Field
         label="Note (facultatif)"
         htmlFor="grp-edit-note"

@@ -5,10 +5,11 @@ import { requireAdmin } from "@/lib/admin/auth";
 import { revalidatePath } from "next/cache";
 import { assertNotClaimedByOther, claimIfFree } from "@/lib/admin/moderation";
 import { applyAcceptedSuggestion } from "@/lib/admin/suggestions";
-import { deleteCloudinaryImage } from "@/lib/cloudinary-server";
+import { cleanupReplacedImage, deleteCloudinaryImage } from "@/lib/cloudinary-server";
 import { syncDiscordRoles } from "@/lib/bot-sync";
 import { prisma } from "@/lib/db";
 import { notifyUser } from "@/lib/notifications";
+import type { GroupePayload } from "@/lib/suggestion-kinds";
 import { clean, failure, refreshAll, type ActionResult } from "./shared";
 
 const label = (nom: string | null | undefined) =>
@@ -89,6 +90,10 @@ export async function rejectSuggestion(
     if (s.imageUrl) {
       await deleteCloudinaryImage(s.imageUrl);
       await prisma.suggestion.update({ where: { id }, data: { imageUrl: null } });
+    }
+    // Photo d'équipe proposée pour un groupe : pareil, sauf si un groupe l'utilise déjà.
+    if (s.kind === "groupe") {
+      await cleanupReplacedImage((s.payload as GroupePayload | null)?.photoUrl, null);
     }
     if (s.clerkUserId) {
       await notifyUser(

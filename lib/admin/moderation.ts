@@ -285,6 +285,9 @@ export async function loadSuggestionDetail(id: string) {
   const rows: DiffRow[] = [];
   // Logo actuel d'un groupe dont on propose la modification (comparaison avec le logo proposé).
   let groupeImage: string | null = null;
+  // Photo d'équipe proposée pour un groupe, et l'actuelle si elle existe.
+  let photoUrl: string | null = null;
+  let currentPhotoUrl: string | null = null;
   const push = (
     field: string,
     before: string | null | undefined,
@@ -319,6 +322,7 @@ export async function loadSuggestionDetail(id: string) {
     }
   } else if (s.kind === "groupe") {
     const p = s.payload as GroupePayload | null;
+    photoUrl = p?.photoUrl ?? null;
     if (p?.groupeId) {
       // Modification d'un groupe existant : avant → après pour chaque champ proposé.
       const g = await prisma.groupe.findUnique({
@@ -344,6 +348,11 @@ export async function loadSuggestionDetail(id: string) {
         );
       }
       groupeImage = g?.imageUrl ?? null;
+      if (photoUrl) {
+        currentPhotoUrl =
+          (await prisma.groupePhoto.findUnique({ where: { groupeId: p.groupeId } }).catch(() => null))
+            ?.imageUrl ?? null;
+      }
       for (const gn of p.gradeNotes ?? []) {
         const before = g?.grades.find((x) => x.id === gn.gradeId)?.note ?? null;
         rows.push({ field: `Explication « ${gn.nom} »`, before: before || "—", after: gn.note || "(retirée)" });
@@ -418,6 +427,8 @@ export async function loadSuggestionDetail(id: string) {
     })),
     imageUrl: s.imageUrl,
     currentImageUrl: c?.imageUrl ?? groupeImage,
+    photoUrl,
+    currentPhotoUrl,
     rows,
   };
 }
