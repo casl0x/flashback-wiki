@@ -1,7 +1,7 @@
 import { parseRediffusions, prisma, withDbRetry, type Rediffusion } from "@/lib/db";
 import { MATRICULE_TYPES, PARCOURS_TYPES, type GroupeStatut, type GroupeType } from "@/lib/groupe-types";
 import { detectSoundPlatform, type SoundPlatform } from "@/lib/media-embed";
-import { loadSoundCharacters, otherSoundCharacters, type SoundCharacter } from "@/lib/shared-sounds";
+import { loadFeaturedSounds, loadSoundFeats, type SoundCharacter } from "@/lib/sound-feats";
 import { pickSpouse } from "@/lib/family-tree";
 import { loadActeurGroups } from "@/lib/acteurs";
 import { ACTEUR_LABEL, relationKind, type RelationKind } from "@/lib/relation-kinds";
@@ -62,8 +62,9 @@ export type CharacterSound = {
   artiste: string | null;
   url: string;
   platform: SoundPlatform;
-  /** Autres persos sur ce même son. */
-  others: SoundCharacter[];
+  feats: SoundCharacter[];
+  /** Perso principal, quand le perso de la fiche n'est qu'en feat. */
+  main: SoundCharacter | null;
 };
 
 export type OtherCharacter = {
@@ -102,7 +103,10 @@ export type CharacterPageData = {
   currentIllegal: ParcoursStep[];
   /** Vide s'il n'y a qu'un acteur ; sinon toutes les fiches du personnage, la plus ancienne d'abord. */
   acteurs: ActeurLink[];
+  /** Sons du perso. */
   sounds: CharacterSound[];
+  /** Sons d'autres persos où il est en feat. */
+  featSounds: CharacterSound[];
   relations: LinkedCharacter[];
   /** Lien entre les deux premiers parents (marié, en couple, ex), s'ils sont renseignés. */
   parentsLink: ParentsLink;
@@ -441,7 +445,8 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
       select: { characterGroupeId: true, section: { select: { nom: true, color: true } }, grade: { select: { nom: true } } },
     })
     .catch(() => []);
-  const soundCharacters = await loadSoundCharacters(c.sounds.map((s) => s.url));
+  const featured = await loadFeaturedSounds([c.id]);
+  const soundFeats = await loadSoundFeats([...c.sounds, ...featured.map((f) => f.sound)].map((s) => s.id));
   // Second métier actuel : requête à part aussi, pour la même raison.
   const actuelRows = await prisma.characterGroupeActuel
     .findMany({ where: { characterGroupeId: { in: c.groupes.map((m) => m.id) } } })
@@ -483,7 +488,17 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
       artiste: s.artiste,
       url: s.url,
       platform: detectSoundPlatform(s.url, s.platform),
-      others: otherSoundCharacters(soundCharacters, s.url, [c.id]),
+      feats: soundFeats.get(s.id) ?? [],
+      main: null,
+    })),
+    featSounds: featured.map(({ sound: s, main }) => ({
+      id: s.id,
+      titre: s.titre,
+      artiste: s.artiste,
+      url: s.url,
+      platform: detectSoundPlatform(s.url, s.platform),
+      feats: soundFeats.get(s.id) ?? [],
+      main,
     })),
     relations,
     parentsLink,

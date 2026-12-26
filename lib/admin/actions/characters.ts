@@ -8,7 +8,7 @@ import { prisma, type Rediffusion } from "@/lib/db";
 import { PARCOURS_TYPES } from "@/lib/groupe-types";
 import { detectSoundPlatform } from "@/lib/media-embed";
 import type { EtatVie, Prisma, Role } from "@prisma/client";
-import { syncSharedSound } from "@/lib/shared-sounds";
+import { loadSoundFeats, saveCharacterSounds } from "@/lib/sound-feats";
 import { clean, failure, refreshAll, type ActionResult } from "./shared";
 
 export type MembershipInput = {
@@ -26,11 +26,11 @@ export type MembershipInput = {
 const NOTE_MAX = 80;
 
 export type SoundInput = {
-  id?: string; // son existant : sert à retrouver les autres fiches si le lien change
+  id?: string; // son existant, mis à jour sur place
   titre: string;
   artiste: string | null;
   url: string;
-  otherIds: string[]; // autres persos sur le même son
+  featIds: string[]; // persos en feat
 };
 
 /** `type` = ce que l'autre perso est pour celui-ci ; `inverse` = l'inverse. */
@@ -93,6 +93,11 @@ export async function saveCharacter(
       ? (await prisma.character.findUnique({ where: { id }, select: { imageUrl: true } }))?.imageUrl
       : null;
 
+    const currentFeats = await loadSoundFeats(
+      input.sounds.flatMap((s) => (s.id ? [s.id] : [])),
+      { includeHidden: true },
+    );
+
     const savedId = await prisma.$transaction(async (tx) => {
       const c = id
         ? await tx.character.update({
@@ -153,26 +158,7 @@ export async function saveCharacter(
         }
       }
 
-      // Sons : l'édition se répercute sur les autres fiches qui ont le même son.
-      const oldSounds = await tx.sound.findMany({ where: { characterId: c.id }, select: { id: true, url: true } });
-      for (const s of input.sounds) {
-        const previousUrl = oldSounds.find((o) => o.id === s.id)?.url ?? null;
-        const data = { titre: s.titre.trim(), artiste: clean(s.artiste), url: s.url.trim() };
-        await syncSharedSound(tx, c.id, previousUrl, data, s.otherIds);
-      }
-      await tx.sound.deleteMany({ where: { characterId: c.id } });
-      if (input.sounds.length) {
-        await tx.sound.createMany({
-          data: input.sounds.map((s, i) => ({
-            characterId: c.id,
-            titre: s.titre.trim(),
-            artiste: clean(s.artiste),
-            url: s.url.trim(),
-            platform: detectSoundPlatform(s.url),
-            ordre: i,
-          })),
-        });
-      }
+      await saveCharacterSounds(tx, c.id, input.sounds, currentFeats);
 
       // Relations : une ligne par paire (A < B). Dans la ligne, typeRelation décrit B pour A.
       const existing = await tx.relation.findMany({

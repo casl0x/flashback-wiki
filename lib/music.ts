@@ -1,7 +1,7 @@
 import { visibleCharacter } from "@/lib/hidden-characters";
 import { prisma } from "@/lib/db";
 import { detectSoundPlatform, soundKey, type SoundPlatform } from "@/lib/media-embed";
-import { loadSoundCharacters, otherSoundCharacters, type SoundCharacter, type SoundCharacters } from "@/lib/shared-sounds";
+import { loadFeaturedSounds, loadSoundFeats, type FeaturedSound, type SoundCharacter, type SoundFeats } from "@/lib/sound-feats";
 import { unstable_cache } from "next/cache";
 
 export type MusicTrack = {
@@ -10,10 +10,13 @@ export type MusicTrack = {
   artiste: string | null;
   url: string;
   platform: SoundPlatform;
-  /** Persos du joueur sur ce son. */
+  /** Persos du joueur à qui appartient le son (vide si le joueur n'est qu'en feat). */
   characters: SoundCharacter[];
-  /** Persos d'autres joueurs sur ce même son. */
-  others: SoundCharacter[];
+  /** Perso principal quand le joueur n'est qu'en feat. */
+  main: SoundCharacter | null;
+  feats: SoundCharacter[];
+  /** Noms des persos du joueur présents sur ce son. */
+  persos: string[];
 };
 
 export type MusicPlayer = {
@@ -24,24 +27,29 @@ export type MusicPlayer = {
 };
 
 /** Sons d'un joueur = sons de tous ses persos ; un son commun à plusieurs persos n'apparaît qu'une fois. */
-export const toTracks = (
+const toTracks = (
   characters: {
     id: string;
     nom: string;
     sounds: { id: string; titre: string; artiste: string | null; url: string; platform: string | null }[];
   }[],
-  shared: SoundCharacters,
+  feats: SoundFeats,
+  featured: FeaturedSound[],
 ): MusicTrack[] => {
-  const ownIds = characters.map((c) => c.id);
+  const own = new Map(characters.map((c) => [c.id, c.nom]));
   const tracks = new Map<string, MusicTrack>();
   for (const c of characters) {
     for (const s of c.sounds) {
       const { key } = soundKey(s.url);
       const known = tracks.get(key);
       if (known) {
-        if (!known.characters.some((x) => x.id === c.id)) known.characters.push({ id: c.id, nom: c.nom });
+        if (!known.characters.some((x) => x.id === c.id)) {
+          known.characters.push({ id: c.id, nom: c.nom });
+          known.persos.push(c.nom);
+        }
         continue;
       }
+      const soundFeats = feats.get(s.id) ?? [];
       tracks.set(key, {
         id: s.id,
         titre: s.titre,
@@ -49,28 +57,56 @@ export const toTracks = (
         url: s.url,
         platform: detectSoundPlatform(s.url, s.platform),
         characters: [{ id: c.id, nom: c.nom }],
-        others: otherSoundCharacters(shared, s.url, ownIds),
+        main: null,
+        feats: soundFeats,
+        persos: [c.nom, ...soundFeats.filter((f) => own.has(f.id)).map((f) => f.nom)],
       });
     }
+  }
+  for (const { characterId, sound: s, main } of featured) {
+    const { key } = soundKey(s.url);
+    if (!own.has(characterId) || tracks.has(key)) continue;
+    const soundFeats = feats.get(s.id) ?? [];
+    tracks.set(key, {
+      id: s.id,
+      titre: s.titre,
+      artiste: s.artiste,
+      url: s.url,
+      platform: detectSoundPlatform(s.url, s.platform),
+      characters: [],
+      main,
+      feats: soundFeats,
+      persos: soundFeats.filter((f) => own.has(f.id)).map((f) => f.nom),
+    });
   }
   return [...tracks.values()];
 };
 
-/** Liens de tous les sons d'une liste de persos. */
-export const soundUrls = (characters: { sounds: { url: string }[] }[]): string[] =>
-  characters.flatMap((c) => c.sounds.map((s) => s.url));
+/** Musiques d'un joueur, y compris celles où ses persos sont en feat. */
+export async function loadTracks(characters: Parameters<typeof toTracks>[0]): Promise<MusicTrack[]> {
+  const featured = await loadFeaturedSounds(characters.map((c) => c.id));
+  const feats = await loadSoundFeats([
+    ...characters.flatMap((c) => c.sounds.map((s) => s.id)),
+    ...featured.map((f) => f.sound.id),
+  ]);
+  return toTracks(characters, feats, featured);
+}
 
 async function loadMusicPlayers(): Promise<MusicPlayer[]> {
   try {
+    const featured = await loadFeaturedSounds();
+    const withSounds = {
+      AND: [visibleCharacter, { OR: [{ sounds: { some: {} } }, { id: { in: featured.map((f) => f.characterId) } }] }],
+    };
     const players = await prisma.player.findMany({
-      where: { characters: { some: { ...visibleCharacter, sounds: { some: {} } } } },
+      where: { characters: { some: withSounds } },
       orderBy: { pseudo: "asc" },
       select: {
         id: true,
         pseudo: true,
         imageUrl: true,
         characters: {
-          where: { ...visibleCharacter, sounds: { some: {} } },
+          where: withSounds,
           orderBy: { nom: "asc" },
           select: {
             id: true,
@@ -83,12 +119,15 @@ async function loadMusicPlayers(): Promise<MusicPlayer[]> {
         },
       },
     });
-    const shared = await loadSoundCharacters(soundUrls(players.flatMap((p) => p.characters)));
+    const feats = await loadSoundFeats([
+      ...players.flatMap((p) => p.characters.flatMap((c) => c.sounds.map((s) => s.id))),
+      ...featured.map((f) => f.sound.id),
+    ]);
     return players.map((p) => ({
       id: p.id,
       pseudo: p.pseudo.trim() || "Joueur",
       imageUrl: p.imageUrl,
-      tracks: toTracks(p.characters, shared),
+      tracks: toTracks(p.characters, feats, featured),
     }));
   } catch (error) {
     console.error("Failed to load music players", error);

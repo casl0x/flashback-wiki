@@ -93,6 +93,7 @@ export default function CharacterPage({
                 imageUrl: c.imageUrl,
                 lienReddifs: c.lienReddifs,
                 sounds: c.sounds.map((s) => ({
+                  id: s.id,
                   titre: s.titre,
                   artiste: s.artiste,
                   url: s.url,
@@ -187,7 +188,7 @@ export default function CharacterPage({
             </section>
           )}
 
-          <CharacterSounds sounds={c.sounds} character={{ id: c.id, nom: c.nom }} />
+          <CharacterSounds sounds={[...c.sounds, ...c.featSounds]} character={{ id: c.id, nom: c.nom }} />
         </div>
 
         <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-5">

@@ -53,12 +53,12 @@ export type CharacterPayload = {
   parcoursOrdre?: { ref: string; label: string }[];
 };
 
-/** Musique : le perso visé est `Suggestion.characterId`. */
+/** Musique : le perso principal est `Suggestion.characterId`. */
 export type SoundPayload = {
   titre: string;
   artiste: string | null;
   url: string;
-  /** Autres persos sur le même son. */
+  /** Persos en feat. */
   autres?: { id: string; nom: string }[];
 };
 

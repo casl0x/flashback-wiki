@@ -11,7 +11,8 @@ import {
 } from "@/lib/cosmetics";
 import { invalidateProfilesCache, invalidateWikiCache } from "@/lib/actions";
 import { prisma } from "@/lib/db";
-import { detectSoundPlatform, isTiktokShortUrl } from "@/lib/media-embed";
+import { isTiktokShortUrl } from "@/lib/media-embed";
+import { saveCharacterSounds } from "@/lib/sound-feats";
 import { notifyFavoriteUpdated } from "@/lib/favorites";
 import { getKickAvatar } from "@/lib/kick";
 import { notifyBadgesEarned } from "@/lib/notifications";
@@ -270,7 +271,7 @@ export async function updateOwnCharacterPresentation(
     description: string;
     imageUrl: string | null;
     lienReddifs: { url: string; titre: string | null }[];
-    sounds: { titre: string; artiste: string | null; url: string }[];
+    sounds: { id?: string; titre: string; artiste: string | null; url: string }[];
   },
 ) {
   const { userId } = await auth();
@@ -290,6 +291,7 @@ export async function updateOwnCharacterPresentation(
     .filter((r) => r.url);
   const sounds = data.sounds
     .map((s) => ({
+      id: s.id,
       titre: s.titre.trim(),
       artiste: s.artiste?.trim() || null,
       url: s.url.trim(),
@@ -305,19 +307,8 @@ export async function updateOwnCharacterPresentation(
         lienReddifs: lienReddifs as Prisma.InputJsonValue,
       },
     });
-    await tx.sound.deleteMany({ where: { characterId } });
-    if (sounds.length) {
-      await tx.sound.createMany({
-        data: sounds.map((s, i) => ({
-          characterId,
-          titre: s.titre,
-          artiste: s.artiste,
-          url: s.url,
-          platform: detectSoundPlatform(s.url),
-          ordre: i,
-        })),
-      });
-    }
+    // Sans `featIds` : les persos en feat restent inchangés.
+    await saveCharacterSounds(tx, characterId, sounds);
   });
 
   await cleanupReplacedImage(character.imageUrl, data.imageUrl?.trim() || null);

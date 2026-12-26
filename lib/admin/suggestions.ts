@@ -10,7 +10,7 @@ import { logChange } from "@/lib/changelog";
 import { slugify } from "@/lib/admin/slug";
 import { updateDescription } from "@/lib/utils";
 import { parseRediffusions, prisma } from "@/lib/db";
-import { addSoundToCharacters } from "@/lib/shared-sounds";
+import { addProposedSound } from "@/lib/sound-feats";
 import { parseSectionPicks } from "@/lib/section-picks";
 import { notifyBadgesEarned } from "@/lib/notifications";
 import type { CharacterPayload, GroupePayload, RelationPayload, SoundPayload } from "@/lib/suggestion-kinds";
@@ -331,8 +331,8 @@ async function applyOtherSuggestion(s: Suggestion): Promise<string | null> {
       where: { id: { in: (p.autres ?? []).map((c) => c.id) } },
       select: { id: true },
     });
-    const ids = [s.characterId, ...autres.map((c) => c.id)];
-    await prisma.$transaction((tx) => addSoundToCharacters(tx, ids, p));
+    const { characterId } = s;
+    await prisma.$transaction((tx) => addProposedSound(tx, characterId, { ...p, featIds: autres.map((c) => c.id) }));
     await invalidateWikiCache();
     return s.characterId;
   }

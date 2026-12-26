@@ -393,7 +393,8 @@ model Character {
   // Remplace l'ancienne relation implicite "CharacterGroupes" : voir la note de migration.
   groupes CharacterGroupe[]
 
-  sounds Sound[]
+  sounds     Sound[]
+  soundFeats SoundFeat[]
 
   playerId String? @map("player_id")
   player   Player? @relation(fields: [playerId], references: [id], onDelete: SetNull)
@@ -691,7 +692,23 @@ model Sound {
   characterId String    @map("character_id")
   character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
 
+  // `character` est le perso principal ; les autres persos du son sont en feat.
+  feats SoundFeat[]
+
   @@map("sounds")
+}
+
+// Perso en feat sur un son : le son s'affiche aussi sur sa fiche, sans y être modifiable.
+// Table à part : le site continue de fonctionner tant que la migration n'est pas appliquée.
+model SoundFeat {
+  soundId     String    @map("sound_id")
+  sound       Sound     @relation(fields: [soundId], references: [id], onDelete: Cascade)
+  characterId String    @map("character_id")
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([soundId, characterId])
+  @@index([characterId])
+  @@map("sound_feats")
 }
 
 model Suggestion {
