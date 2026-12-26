@@ -145,13 +145,15 @@ function CharacterPicker({
   id,
   value,
   onChange,
-  excludeId,
+  excludeIds = [],
+  placeholder = "Rechercher un personnage…",
   locked = false,
 }: {
   id: string;
   value: PickedCharacter | null;
   onChange: (c: PickedCharacter | null) => void;
-  excludeId?: string;
+  excludeIds?: string[];
+  placeholder?: string;
   locked?: boolean;
 }) {
   const [q, setQ] = useState("");
@@ -189,14 +191,14 @@ function CharacterPicker({
     );
   }
 
-  const shown = q.trim().length >= 2 ? results.filter((r) => r.id !== excludeId) : [];
+  const shown = q.trim().length >= 2 ? results.filter((r) => !excludeIds.includes(r.id)) : [];
   return (
     <div className="flex flex-col gap-1">
       <Input
         id={id}
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Rechercher un personnage…"
+        placeholder={placeholder}
         autoComplete="off"
       />
       {q.trim().length >= 2 && (
@@ -311,10 +313,10 @@ export function RelationDialog({
       }
     >
       <Field label="Personnage A" htmlFor="rel-a">
-        <CharacterPicker id="rel-a" value={a} onChange={setA} excludeId={b?.id} locked={!!character} />
+        <CharacterPicker id="rel-a" value={a} onChange={setA} excludeIds={b ? [b.id] : []} locked={!!character} />
       </Field>
       <Field label="Personnage B" htmlFor="rel-b">
-        <CharacterPicker id="rel-b" value={b} onChange={setB} excludeId={a?.id} />
+        <CharacterPicker id="rel-b" value={b} onChange={setB} excludeIds={a ? [a.id] : []} />
       </Field>
       {a && b && (
         <>
@@ -364,6 +366,7 @@ export function SoundDialog({
 }) {
   const { send, sending } = useSend(onClose);
   const [c, setC] = useState<PickedCharacter | null>(character ?? null);
+  const [others, setOthers] = useState<PickedCharacter[]>([]);
   const [titre, setTitre] = useState("");
   const [artiste, setArtiste] = useState("");
   const [url, setUrl] = useState("");
@@ -377,10 +380,47 @@ export function SoundDialog({
       onClose={onClose}
       sending={sending}
       canSubmit={!!c && titre.trim() !== "" && validUrl}
-      onSubmit={() => send({ kind: "sound", characterId: c?.id, titre, artiste, url, note })}
+      onSubmit={() => send({ kind: "sound", characterId: c?.id, otherIds: others.map((o) => o.id), titre, artiste, url, note })}
     >
       <Field label="Personnage" htmlFor="snd-c">
-        <CharacterPicker id="snd-c" value={c} onChange={setC} locked={!!character} />
+        <CharacterPicker
+          id="snd-c"
+          value={c}
+          onChange={setC}
+          excludeIds={others.map((o) => o.id)}
+          locked={!!character}
+        />
+      </Field>
+      <Field label="Autres personnages (facultatif)" htmlFor="snd-others" hint="Si le son est commun à plusieurs personnages.">
+        {others.length > 0 && (
+          <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+            {others.map((o) => (
+              <li
+                key={o.id}
+                className="flex items-center gap-1 rounded-full border border-[#2D70E9] bg-[#18181C] py-1 pr-1 pl-3 text-[13px] font-semibold"
+              >
+                {o.nom}
+                <button
+                  type="button"
+                  aria-label={`Retirer ${o.nom}`}
+                  onClick={() => setOthers(others.filter((x) => x.id !== o.id))}
+                  className="flex h-6 w-6 items-center justify-center text-[#9FA5AE] hover:text-white"
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {/* La clé vide la recherche après chaque ajout. */}
+        <CharacterPicker
+          key={others.length}
+          id="snd-others"
+          value={null}
+          onChange={(o) => o && setOthers([...others, o])}
+          excludeIds={[...(c ? [c.id] : []), ...others.map((o) => o.id)]}
+          placeholder="Ajouter un personnage…"
+        />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Titre" htmlFor="snd-titre">

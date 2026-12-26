@@ -1,7 +1,8 @@
 import { visibleCharacter } from "@/lib/hidden-characters";
 import type { EtatVie, VersionTag } from "@/lib/character-page";
 import { prisma, withDbRetry } from "@/lib/db";
-import { toTracks, type MusicTrack } from "@/lib/music";
+import { soundUrls, toTracks, type MusicTrack } from "@/lib/music";
+import { loadSoundCharacters } from "@/lib/shared-sounds";
 import { toPlayerChannel, type PlayerChannel } from "@/lib/utils";
 import { versionRank } from "@/lib/version-rank";
 import { unstable_cache } from "next/cache";
@@ -199,7 +200,7 @@ async function loadPlayerPageUnsafe(id: string): Promise<PlayerPageData | null> 
     versionCount: versionIds.size,
     rows: sortedRows,
     bannerCharacters,
-    tracks: toTracks(p.characters),
+    tracks: toTracks(p.characters, await loadSoundCharacters(soundUrls(p.characters))),
   };
 }
 

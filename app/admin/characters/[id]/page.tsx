@@ -1,4 +1,5 @@
 import { parseRediffusions, prisma } from "@/lib/db";
+import { loadSoundCharacters, otherSoundCharacters } from "@/lib/shared-sounds";
 import { versionRank } from "@/lib/version-rank";
 import { notFound } from "next/navigation";
 import CharacterEditor, { type EditorCharacter } from "./CharacterEditor";
@@ -67,6 +68,8 @@ export default async function EditCharacterPage({ params, searchParams }: Props)
 
   if (!isNew && !c) notFound();
 
+  const soundCharacters = await loadSoundCharacters(c?.sounds.map((s) => s.url) ?? [], { includeHidden: true });
+
   const initial: EditorCharacter = c
     ? {
         id: c.id,
@@ -94,7 +97,7 @@ export default async function EditCharacterPage({ params, searchParams }: Props)
             memberSections.filter((x) => x.characterGroupeId === m.id && x.gradeId).map((x) => [x.sectionId, x.gradeId!]),
           ),
         })),
-        sounds: c.sounds.map((s) => ({ key: s.id, titre: s.titre, artiste: s.artiste ?? "", url: s.url })),
+        sounds: c.sounds.map((s) => ({ key: s.id, titre: s.titre, artiste: s.artiste ?? "", url: s.url, otherIds: otherSoundCharacters(soundCharacters, s.url, [c.id]).map((o) => o.id) })),
         // Point de vue de ce perso (voir lib/character-page.ts).
         relations: [
           ...c.relationsA.map((r) => ({ key: r.id, otherId: r.personnageBId, type: r.typeRelation ?? "", inverse: r.typeRelationInverse ?? "" })),

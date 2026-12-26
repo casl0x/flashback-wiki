@@ -54,7 +54,13 @@ export type CharacterPayload = {
 };
 
 /** Musique : le perso visé est `Suggestion.characterId`. */
-export type SoundPayload = { titre: string; artiste: string | null; url: string };
+export type SoundPayload = {
+  titre: string;
+  artiste: string | null;
+  url: string;
+  /** Autres persos sur le même son. */
+  autres?: { id: string; nom: string }[];
+};
 
 /**
  * Entreprise ou groupe : le nom est `Suggestion.nom`, le logo `Suggestion.imageUrl`.

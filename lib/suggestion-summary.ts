@@ -62,6 +62,7 @@ export function summarizeSuggestion(s: Sug, c: Char): SummaryLine[] {
       add("Titre", null, p.titre);
       add("Artiste", null, p.artiste);
       add("Lien", null, p.url);
+      add("Avec", null, p.autres?.map((c) => c.nom).join(", "));
     }
   } else if (s.kind === "groupe") {
     const p = s.payload as GroupePayload | null;

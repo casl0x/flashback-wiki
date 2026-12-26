@@ -74,7 +74,14 @@ export type EditorCharacter = {
     /** Grade choisi dans chaque section (clé = id de section). */
     sectionGrades: Record<string, string>;
   }[];
-  sounds: { key: string; titre: string; artiste: string; url: string }[];
+  sounds: {
+    key: string;
+    titre: string;
+    artiste: string;
+    url: string;
+    /** Autres persos sur le même son. */
+    otherIds: string[];
+  }[];
   relations: { key: string; otherId: string; type: string; inverse: string }[];
 };
 
@@ -311,9 +318,11 @@ export default function CharacterEditor({
         sectionGrades: m.sectionGrades,
       })),
       sounds: f.sounds.map((s) => ({
+        id: s.key,
         titre: s.titre,
         artiste: s.artiste,
         url: s.url,
+        otherIds: s.otherIds,
       })),
       relations: f.relations.map((r) => ({
         otherId: r.otherId,
@@ -1123,6 +1132,37 @@ export default function CharacterEditor({
                           )
                         }
                       />
+                      <div className="flex w-full flex-wrap items-center gap-1.5 pl-8">
+                        <span className="text-[12px] text-[#9AA0AA]">Aussi avec</span>
+                        {s.otherIds.map((id) => {
+                          const nom = characters.find((c) => c.id === id)?.nom ?? "Perso";
+                          return (
+                            <span
+                              key={id}
+                              className="flex items-center rounded-full border border-[#3A3E47] pl-2.5 text-[12px] font-semibold text-[#ECECEE]"
+                            >
+                              {nom}
+                              <button
+                                type="button"
+                                aria-label={`Retirer ${nom} de ${s.titre || "ce son"}`}
+                                onClick={() => update({ otherIds: s.otherIds.filter((x) => x !== id) })}
+                                className="flex h-7 w-7 items-center justify-center text-[#9AA0AA] hover:text-white"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </span>
+                          );
+                        })}
+                        <SearchSelect
+                          label="Ajouter un perso à ce son"
+                          className="min-w-45 max-w-70 flex-1"
+                          options={charOptions.filter((o) => !s.otherIds.includes(o.value))}
+                          value={null}
+                          allowClear={false}
+                          onChange={(v) => v && update({ otherIds: [...s.otherIds, v] })}
+                          placeholder="+ Ajouter un perso…"
+                        />
+                      </div>
                     </div>
                   );
                 })}
@@ -1131,7 +1171,7 @@ export default function CharacterEditor({
                   onClick={() =>
                     set("sounds", [
                       ...f.sounds,
-                      { key: newKey(), titre: "", artiste: "", url: "" },
+                      { key: newKey(), titre: "", artiste: "", url: "", otherIds: [] },
                     ])
                   }
                 >
@@ -1139,7 +1179,9 @@ export default function CharacterEditor({
                 </Button>
                 <span className="text-[12px] text-[#9AA0AA]">
                   Colle le lien : le titre et l’artiste sont récupérés
-                  automatiquement quand c’est possible.
+                  automatiquement quand c’est possible. Un son partagé apparaît
+                  sur la fiche de chaque perso ; le modifier ici le modifie
+                  partout, le retirer ne le retire que de cette fiche.
                 </span>
               </div>
             </div>
