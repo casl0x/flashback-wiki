@@ -1,10 +1,11 @@
 "use client";
 
 import { PLATFORM_STYLE, detectSoundPlatform, soundEmbed } from "@/lib/media-embed";
+import type { SoundCharacter } from "@/lib/shared-sounds";
 import { cn } from "@/lib/utils";
 import { Play, Square } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 export type SoundListItem = {
   id: string;
@@ -12,9 +13,22 @@ export type SoundListItem = {
   artiste: string | null;
   url: string;
   platform: ReturnType<typeof detectSoundPlatform>;
-  /** Perso associé : affiché sous le titre (utile hors fiche perso). */
-  character?: { id: string; nom: string };
+  /** Persos associés : affichés sous le titre (utile hors fiche perso). */
+  characters?: SoundCharacter[];
+  /** Autres persos sur le même son : « avec X, Y ». */
+  others?: SoundCharacter[];
 };
+
+function CharacterLinks({ list }: { list: SoundCharacter[] }) {
+  return list.map((c, i) => (
+    <Fragment key={c.id}>
+      {i > 0 && ", "}
+      <Link href={`/personnages/${c.id}`} className="hover:text-[#ECECEE] hover:underline">
+        {c.nom}
+      </Link>
+    </Fragment>
+  ));
+}
 
 /** Liste de sons ; ▶ ouvre le lecteur de la plateforme sous la ligne (un à la fois par liste). */
 export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
@@ -25,6 +39,8 @@ export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
       {sounds.map((s) => {
         const style = PLATFORM_STYLE[s.platform];
         const embed = soundEmbed(s.url, s.platform);
+        const characters = s.characters ?? [];
+        const others = s.others ?? [];
         const open = playing === s.id && embed !== null;
 
         return (
@@ -65,14 +81,16 @@ export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
 
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate font-bold text-[#ECECEE]">{s.titre}</span>
-                {(s.artiste || s.character) && (
-                  <span className="truncate text-[13px] text-[#9AA0AA]">
+                {(s.artiste || characters.length > 0 || others.length > 0) && (
+                  <span className="text-[13px] wrap-break-word text-[#9AA0AA]">
                     {s.artiste}
-                    {s.artiste && s.character && " · "}
-                    {s.character && (
-                      <Link href={`/personnages/${s.character.id}`} className="hover:text-[#ECECEE] hover:underline">
-                        {s.character.nom}
-                      </Link>
+                    {s.artiste && characters.length > 0 && " · "}
+                    <CharacterLinks list={characters} />
+                    {others.length > 0 && (
+                      <>
+                        {(s.artiste || characters.length > 0) && " · "}
+                        avec <CharacterLinks list={others} />
+                      </>
                     )}
                   </span>
                 )}

@@ -315,7 +315,7 @@ export async function loadSuggestionDetail(id: string) {
   } else if (s.kind === "sound") {
     const p = s.payload as SoundPayload | null;
     if (p) {
-      push("Personnage", null, c?.nom);
+      push(p.autres?.length ? "Personnages" : "Personnage", null, [c?.nom, ...(p.autres ?? []).map((x) => x.nom)].filter(Boolean).join(", "));
       push("Titre", null, p.titre);
       push("Artiste", null, p.artiste);
       push("Lien", null, p.url);

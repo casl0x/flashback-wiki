@@ -50,6 +50,26 @@ function youtubePlaylistId(url: string): string | null {
   return safeUrl(url)?.searchParams.get("list") ?? null;
 }
 
+/**
+ * Identité d'un morceau, quelle que soit la forme du lien (youtu.be, ?si=…, /intl-fr/…) :
+ * deux fiches avec la même `key` partagent le même son. `needle` = partie toujours présente dans le lien.
+ */
+export function soundKey(url: string): { key: string; needle: string } {
+  const raw = url.trim();
+  const yt = youtubeVideoId(raw);
+  if (yt) return { key: `youtube:${yt}`, needle: yt };
+  const u = safeUrl(raw);
+  if (!u) return { key: raw, needle: raw };
+  const host = u.hostname.replace(/^(www|m)\./, "");
+  if (host.endsWith("spotify.com")) {
+    const m = u.pathname.match(/\/(track|album|playlist|episode|artist)\/([A-Za-z0-9]+)/);
+    if (m) return { key: `spotify:${m[1]}:${m[2]}`, needle: m[2] };
+  }
+  const path = u.pathname.replace(/\/+$/, "");
+  if (host === "soundcloud.com") return { key: `${host}${path.toLowerCase()}`, needle: path || host };
+  return { key: `${host}${path}${u.search}`, needle: host };
+}
+
 export type SoundEmbed = { src: string; height: number | "video" };
 
 /** Renvoie l'iframe à afficher pour un son, ou null si la plateforme n'est pas intégrable. */

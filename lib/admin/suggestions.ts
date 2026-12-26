@@ -10,7 +10,7 @@ import { logChange } from "@/lib/changelog";
 import { slugify } from "@/lib/admin/slug";
 import { updateDescription } from "@/lib/utils";
 import { parseRediffusions, prisma } from "@/lib/db";
-import { detectSoundPlatform } from "@/lib/media-embed";
+import { addSoundToCharacters } from "@/lib/shared-sounds";
 import { parseSectionPicks } from "@/lib/section-picks";
 import { notifyBadgesEarned } from "@/lib/notifications";
 import type { CharacterPayload, GroupePayload, RelationPayload, SoundPayload } from "@/lib/suggestion-kinds";
@@ -326,20 +326,13 @@ async function applyOtherSuggestion(s: Suggestion): Promise<string | null> {
   if (s.kind === "sound") {
     const p = s.payload as SoundPayload | null;
     if (!p || !s.characterId) throw new Error("Proposition de musique sans données.");
-    const last = await prisma.sound.aggregate({
-      where: { characterId: s.characterId },
-      _max: { ordre: true },
+    // Un perso supprimé depuis la proposition est ignoré.
+    const autres = await prisma.character.findMany({
+      where: { id: { in: (p.autres ?? []).map((c) => c.id) } },
+      select: { id: true },
     });
-    await prisma.sound.create({
-      data: {
-        characterId: s.characterId,
-        titre: p.titre,
-        artiste: p.artiste,
-        url: p.url,
-        platform: detectSoundPlatform(p.url),
-        ordre: (last._max.ordre ?? -1) + 1,
-      },
-    });
+    const ids = [s.characterId, ...autres.map((c) => c.id)];
+    await prisma.$transaction((tx) => addSoundToCharacters(tx, ids, p));
     await invalidateWikiCache();
     return s.characterId;
   }

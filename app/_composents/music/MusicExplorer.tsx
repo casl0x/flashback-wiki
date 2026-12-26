@@ -3,6 +3,7 @@
 import SectionTitle from "@/app/_composents/characters/SectionTitle";
 import SoundList from "@/app/_composents/characters/SoundList";
 import { cloudinaryUrl, initials } from "@/lib/cloudinary";
+import { soundKey } from "@/lib/media-embed";
 import type { MusicPlayer } from "@/lib/music";
 import { cn, matchesSearch } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
@@ -25,14 +26,15 @@ export default function MusicExplorer({ players }: { players: MusicPlayer[] }) {
             (t) =>
               matchesSearch(t.titre, query) ||
               matchesSearch(t.artiste, query) ||
-              matchesSearch(t.character.nom, query),
+              [...t.characters, ...t.others].some((c) => matchesSearch(c.nom, query)),
           );
           return { ...p, tracks };
         })
         .filter((p) => p.tracks.length > 0),
     [players, query],
   );
-  const total = results.reduce((n, p) => n + p.tracks.length, 0);
+  // Un son partagé entre joueurs ne compte qu'une fois.
+  const total = new Set(results.flatMap((p) => p.tracks.map((t) => soundKey(t.url).key))).size;
 
   return (
     <section aria-labelledby="joueurs-h" className="flex flex-col gap-4">
@@ -63,7 +65,7 @@ export default function MusicExplorer({ players }: { players: MusicPlayer[] }) {
             const img = p.imageUrl ? cloudinaryUrl(p.imageUrl, "w_96,h_96,c_fill,g_face") : null;
             // Pendant une recherche, tout est déplié ; sinon à la demande.
             const open = searching || openId === p.id;
-            const persos = [...new Set(p.tracks.map((t) => t.character.nom))];
+            const persos = [...new Set(p.tracks.flatMap((t) => t.characters.map((c) => c.nom)))];
             return (
               <article
                 key={p.id}

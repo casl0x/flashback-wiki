@@ -1,6 +1,7 @@
 import { parseRediffusions, prisma, withDbRetry, type Rediffusion } from "@/lib/db";
 import { MATRICULE_TYPES, PARCOURS_TYPES, type GroupeStatut, type GroupeType } from "@/lib/groupe-types";
 import { detectSoundPlatform, type SoundPlatform } from "@/lib/media-embed";
+import { loadSoundCharacters, otherSoundCharacters, type SoundCharacter } from "@/lib/shared-sounds";
 import { pickSpouse } from "@/lib/family-tree";
 import { loadActeurGroups } from "@/lib/acteurs";
 import { ACTEUR_LABEL, relationKind, type RelationKind } from "@/lib/relation-kinds";
@@ -61,6 +62,8 @@ export type CharacterSound = {
   artiste: string | null;
   url: string;
   platform: SoundPlatform;
+  /** Autres persos sur ce même son. */
+  others: SoundCharacter[];
 };
 
 export type OtherCharacter = {
@@ -438,6 +441,7 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
       select: { characterGroupeId: true, section: { select: { nom: true, color: true } }, grade: { select: { nom: true } } },
     })
     .catch(() => []);
+  const soundCharacters = await loadSoundCharacters(c.sounds.map((s) => s.url));
   // Second métier actuel : requête à part aussi, pour la même raison.
   const actuelRows = await prisma.characterGroupeActuel
     .findMany({ where: { characterGroupeId: { in: c.groupes.map((m) => m.id) } } })
@@ -479,6 +483,7 @@ async function loadCharacterPageUnsafe(id: string): Promise<CharacterPageData | 
       artiste: s.artiste,
       url: s.url,
       platform: detectSoundPlatform(s.url, s.platform),
+      others: otherSoundCharacters(soundCharacters, s.url, [c.id]),
     })),
     relations,
     parentsLink,

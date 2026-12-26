@@ -8,6 +8,7 @@ import { prisma, type Rediffusion } from "@/lib/db";
 import { PARCOURS_TYPES } from "@/lib/groupe-types";
 import { detectSoundPlatform } from "@/lib/media-embed";
 import type { EtatVie, Prisma, Role } from "@prisma/client";
+import { syncSharedSound } from "@/lib/shared-sounds";
 import { clean, failure, refreshAll, type ActionResult } from "./shared";
 
 export type MembershipInput = {
@@ -24,7 +25,13 @@ export type MembershipInput = {
 /** Longueur max d'une note de membre (une courte précision, pas une description). */
 const NOTE_MAX = 80;
 
-export type SoundInput = { titre: string; artiste: string | null; url: string };
+export type SoundInput = {
+  id?: string; // son existant : sert à retrouver les autres fiches si le lien change
+  titre: string;
+  artiste: string | null;
+  url: string;
+  otherIds: string[]; // autres persos sur le même son
+};
 
 /** `type` = ce que l'autre perso est pour celui-ci ; `inverse` = l'inverse. */
 export type RelationInput = { otherId: string; type: string | null; inverse: string | null };
@@ -146,7 +153,13 @@ export async function saveCharacter(
         }
       }
 
-      // Sons
+      // Sons : l'édition se répercute sur les autres fiches qui ont le même son.
+      const oldSounds = await tx.sound.findMany({ where: { characterId: c.id }, select: { id: true, url: true } });
+      for (const s of input.sounds) {
+        const previousUrl = oldSounds.find((o) => o.id === s.id)?.url ?? null;
+        const data = { titre: s.titre.trim(), artiste: clean(s.artiste), url: s.url.trim() };
+        await syncSharedSound(tx, c.id, previousUrl, data, s.otherIds);
+      }
       await tx.sound.deleteMany({ where: { characterId: c.id } });
       if (input.sounds.length) {
         await tx.sound.createMany({

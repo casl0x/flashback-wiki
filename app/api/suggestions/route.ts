@@ -184,7 +184,18 @@ async function createOtherSuggestion(
     if (!url) return bad("Le lien doit commencer par http:// ou https://.");
     const c = await prisma.character.findUnique({ where: { id: characterId }, select: { id: true } });
     if (!c) return bad("Personnage introuvable.");
-    const payload: SoundPayload = { titre, artiste: text(body.artiste, 200), url };
+    const otherIds = (Array.isArray(body.otherIds) ? body.otherIds : [])
+      .map((x) => text(x, 64))
+      .filter((x): x is string => !!x && x !== c.id)
+      .slice(0, 20);
+    const autres = otherIds.length
+      ? await prisma.character.findMany({
+          where: { id: { in: otherIds } },
+          orderBy: { nom: "asc" },
+          select: { id: true, nom: true },
+        })
+      : [];
+    const payload: SoundPayload = { titre, artiste: text(body.artiste, 200), url, ...(autres.length ? { autres } : {}) };
     const s = await prisma.suggestion.create({
       data: {
         clerkUserId: userId,
