@@ -26,7 +26,7 @@ export default function MusicExplorer({ players }: { players: MusicPlayer[] }) {
             (t) =>
               matchesSearch(t.titre, query) ||
               matchesSearch(t.artiste, query) ||
-              [...t.characters, ...t.others].some((c) => matchesSearch(c.nom, query)),
+              [...t.characters, ...t.feats, ...(t.main ? [t.main] : [])].some((c) => matchesSearch(c.nom, query)),
           );
           return { ...p, tracks };
         })
@@ -65,7 +65,7 @@ export default function MusicExplorer({ players }: { players: MusicPlayer[] }) {
             const img = p.imageUrl ? cloudinaryUrl(p.imageUrl, "w_96,h_96,c_fill,g_face") : null;
             // Pendant une recherche, tout est déplié ; sinon à la demande.
             const open = searching || openId === p.id;
-            const persos = [...new Set(p.tracks.flatMap((t) => t.characters.map((c) => c.nom)))];
+            const persos = [...new Set(p.tracks.flatMap((t) => t.persos))];
             return (
               <article
                 key={p.id}

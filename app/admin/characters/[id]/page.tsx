@@ -1,5 +1,6 @@
 import { parseRediffusions, prisma } from "@/lib/db";
-import { loadSoundCharacters, otherSoundCharacters } from "@/lib/shared-sounds";
+import { soundKey } from "@/lib/media-embed";
+import { loadDuplicateOwners, loadFeaturedSounds, loadSoundFeats } from "@/lib/sound-feats";
 import { versionRank } from "@/lib/version-rank";
 import { notFound } from "next/navigation";
 import CharacterEditor, { type EditorCharacter } from "./CharacterEditor";
@@ -68,7 +69,13 @@ export default async function EditCharacterPage({ params, searchParams }: Props)
 
   if (!isNew && !c) notFound();
 
-  const soundCharacters = await loadSoundCharacters(c?.sounds.map((s) => s.url) ?? [], { includeHidden: true });
+  const [soundFeats, duplicates, featured] = c
+    ? await Promise.all([
+        loadSoundFeats(c.sounds.map((s) => s.id), { includeHidden: true }),
+        loadDuplicateOwners(c.sounds.map((s) => s.url), c.id),
+        loadFeaturedSounds([c.id], { includeHidden: true }),
+      ])
+    : [new Map() as Awaited<ReturnType<typeof loadSoundFeats>>, new Map() as Awaited<ReturnType<typeof loadDuplicateOwners>>, []];
 
   const initial: EditorCharacter = c
     ? {
@@ -97,7 +104,15 @@ export default async function EditCharacterPage({ params, searchParams }: Props)
             memberSections.filter((x) => x.characterGroupeId === m.id && x.gradeId).map((x) => [x.sectionId, x.gradeId!]),
           ),
         })),
-        sounds: c.sounds.map((s) => ({ key: s.id, titre: s.titre, artiste: s.artiste ?? "", url: s.url, otherIds: otherSoundCharacters(soundCharacters, s.url, [c.id]).map((o) => o.id) })),
+        sounds: c.sounds.map((s) => ({
+          key: s.id,
+          titre: s.titre,
+          artiste: s.artiste ?? "",
+          url: s.url,
+          featIds: (soundFeats.get(s.id) ?? []).map((x) => x.id),
+          duplicates: duplicates.get(soundKey(s.url).key) ?? [],
+        })),
+        featuredOn: featured.map(({ sound, main }) => ({ id: sound.id, titre: sound.titre, artiste: sound.artiste, main })),
         // Point de vue de ce perso (voir lib/character-page.ts).
         relations: [
           ...c.relationsA.map((r) => ({ key: r.id, otherId: r.personnageBId, type: r.typeRelation ?? "", inverse: r.typeRelationInverse ?? "" })),
@@ -119,6 +134,7 @@ export default async function EditCharacterPage({ params, searchParams }: Props)
         createdAt: null,
         memberships: [],
         sounds: [],
+        featuredOn: [],
         relations: [],
       };
 

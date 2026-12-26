@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 type Rediffusion = { url: string; titre: string | null };
-type Sound = { titre: string; artiste: string | null; url: string };
+type Sound = { id?: string; titre: string; artiste: string | null; url: string };
 
 type FormState = {
   description: string;

@@ -382,7 +382,7 @@ export function SoundDialog({
       canSubmit={!!c && titre.trim() !== "" && validUrl}
       onSubmit={() => send({ kind: "sound", characterId: c?.id, otherIds: others.map((o) => o.id), titre, artiste, url, note })}
     >
-      <Field label="Personnage" htmlFor="snd-c">
+      <Field label="Personnage principal" htmlFor="snd-c">
         <CharacterPicker
           id="snd-c"
           value={c}
@@ -391,7 +391,7 @@ export function SoundDialog({
           locked={!!character}
         />
       </Field>
-      <Field label="Autres personnages (facultatif)" htmlFor="snd-others" hint="Si le son est commun à plusieurs personnages.">
+      <Field label="En feat (facultatif)" htmlFor="snd-others" hint="Les autres personnages présents sur le son.">
         {others.length > 0 && (
           <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
             {others.map((o) => (

@@ -1,7 +1,7 @@
 "use client";
 
 import { PLATFORM_STYLE, detectSoundPlatform, soundEmbed } from "@/lib/media-embed";
-import type { SoundCharacter } from "@/lib/shared-sounds";
+import type { SoundCharacter } from "@/lib/sound-feats";
 import { cn } from "@/lib/utils";
 import { Play, Square } from "lucide-react";
 import Link from "next/link";
@@ -15,8 +15,9 @@ export type SoundListItem = {
   platform: ReturnType<typeof detectSoundPlatform>;
   /** Persos associés : affichés sous le titre (utile hors fiche perso). */
   characters?: SoundCharacter[];
-  /** Autres persos sur le même son : « avec X, Y ». */
-  others?: SoundCharacter[];
+  feats?: SoundCharacter[];
+  /** Perso principal, si le son est affiché chez un perso en feat (badge FEAT). */
+  main?: SoundCharacter | null;
 };
 
 function CharacterLinks({ list }: { list: SoundCharacter[] }) {
@@ -40,7 +41,8 @@ export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
         const style = PLATFORM_STYLE[s.platform];
         const embed = soundEmbed(s.url, s.platform);
         const characters = s.characters ?? [];
-        const others = s.others ?? [];
+        const feats = s.feats ?? [];
+        const owners = s.main ? [s.main] : characters;
         const open = playing === s.id && embed !== null;
 
         return (
@@ -80,16 +82,24 @@ export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
               )}
 
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate font-bold text-[#ECECEE]">{s.titre}</span>
-                {(s.artiste || characters.length > 0 || others.length > 0) && (
+                <span className="flex items-center gap-2">
+                  <span className="truncate font-bold text-[#ECECEE]">{s.titre}</span>
+                  {s.main && (
+                    <span className="flex-none rounded border border-[#8AB4FF]/50 px-1.5 text-[10px] font-extrabold tracking-wide text-[#8AB4FF]">
+                      FEAT
+                    </span>
+                  )}
+                </span>
+                {(s.artiste || owners.length > 0 || feats.length > 0) && (
                   <span className="text-[13px] wrap-break-word text-[#9AA0AA]">
                     {s.artiste}
-                    {s.artiste && characters.length > 0 && " · "}
-                    <CharacterLinks list={characters} />
-                    {others.length > 0 && (
+                    {s.artiste && (owners.length > 0 || feats.length > 0) && " · "}
+                    {s.main && "Son de "}
+                    <CharacterLinks list={owners} />
+                    {feats.length > 0 && (
                       <>
-                        {(s.artiste || characters.length > 0) && " · "}
-                        avec <CharacterLinks list={others} />
+                        {owners.length > 0 && " "}
+                        feat. <CharacterLinks list={feats} />
                       </>
                     )}
                   </span>

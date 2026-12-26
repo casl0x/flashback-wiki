@@ -35,6 +35,7 @@ import { ACTEUR_LABEL, relationKind } from "@/lib/relation-kinds";
 import { cn, splitDescription, updateDescription } from "@/lib/utils";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 
@@ -79,9 +80,13 @@ export type EditorCharacter = {
     titre: string;
     artiste: string;
     url: string;
-    /** Autres persos sur le même son. */
-    otherIds: string[];
+    /** Persos en feat. */
+    featIds: string[];
+    /** Persos qui ont leur propre ligne pour le même morceau (client seulement). */
+    duplicates: { id: string; nom: string }[];
   }[];
+  /** Sons d'autres persos où celui-ci est en feat : lecture seule. */
+  featuredOn: { id: string; titre: string; artiste: string | null; main: { id: string; nom: string } }[];
   relations: { key: string; otherId: string; type: string; inverse: string }[];
 };
 
@@ -322,7 +327,7 @@ export default function CharacterEditor({
         titre: s.titre,
         artiste: s.artiste,
         url: s.url,
-        otherIds: s.otherIds,
+        featIds: s.featIds,
       })),
       relations: f.relations.map((r) => ({
         otherId: r.otherId,
@@ -1133,8 +1138,8 @@ export default function CharacterEditor({
                         }
                       />
                       <div className="flex w-full flex-wrap items-center gap-1.5 pl-8">
-                        <span className="text-[12px] text-[#9AA0AA]">Aussi avec</span>
-                        {s.otherIds.map((id) => {
+                        <span className="text-[12px] text-[#9AA0AA]">En feat</span>
+                        {s.featIds.map((id) => {
                           const nom = characters.find((c) => c.id === id)?.nom ?? "Perso";
                           return (
                             <span
@@ -1145,7 +1150,7 @@ export default function CharacterEditor({
                               <button
                                 type="button"
                                 aria-label={`Retirer ${nom} de ${s.titre || "ce son"}`}
-                                onClick={() => update({ otherIds: s.otherIds.filter((x) => x !== id) })}
+                                onClick={() => update({ featIds: s.featIds.filter((x) => x !== id) })}
                                 className="flex h-7 w-7 items-center justify-center text-[#9AA0AA] hover:text-white"
                               >
                                 <X className="h-3 w-3" />
@@ -1156,12 +1161,26 @@ export default function CharacterEditor({
                         <SearchSelect
                           label="Ajouter un perso à ce son"
                           className="min-w-45 max-w-70 flex-1"
-                          options={charOptions.filter((o) => !s.otherIds.includes(o.value))}
+                          options={charOptions.filter((o) => !s.featIds.includes(o.value))}
                           value={null}
                           allowClear={false}
-                          onChange={(v) => v && update({ otherIds: [...s.otherIds, v] })}
+                          onChange={(v) => v && update({ featIds: [...s.featIds, v] })}
                           placeholder="+ Ajouter un perso…"
                         />
+                        {s.duplicates
+                          .filter((d) => !s.featIds.includes(d.id))
+                          .map((d) => (
+                            <span key={d.id} className="flex w-full flex-wrap items-center gap-1.5 text-[12px] text-[#F2C46D]">
+                              Ce son est aussi enregistré à part sur la fiche de {d.nom}.
+                              <button
+                                type="button"
+                                onClick={() => update({ featIds: [...s.featIds, d.id] })}
+                                className="font-semibold text-[#8AB4FF] underline"
+                              >
+                                Le passer en feat
+                              </button>
+                            </span>
+                          ))}
                       </div>
                     </div>
                   );
@@ -1171,7 +1190,7 @@ export default function CharacterEditor({
                   onClick={() =>
                     set("sounds", [
                       ...f.sounds,
-                      { key: newKey(), titre: "", artiste: "", url: "", otherIds: [] },
+                      { key: newKey(), titre: "", artiste: "", url: "", featIds: [], duplicates: [] },
                     ])
                   }
                 >
@@ -1179,10 +1198,27 @@ export default function CharacterEditor({
                 </Button>
                 <span className="text-[12px] text-[#9AA0AA]">
                   Colle le lien : le titre et l’artiste sont récupérés
-                  automatiquement quand c’est possible. Un son partagé apparaît
-                  sur la fiche de chaque perso ; le modifier ici le modifie
-                  partout, le retirer ne le retire que de cette fiche.
+                  automatiquement quand c’est possible. Le son
+                  s’affiche aussi sur la fiche des persos en feat, et ne se
+                  modifie qu’ici. Si un perso en feat avait déjà ce son sur sa
+                  fiche, son doublon est supprimé.
                 </span>
+                {f.featuredOn.length > 0 && (
+                  <div className="flex flex-col gap-1.5 rounded-lg border border-dashed border-[#3A3E47] p-3">
+                    <span className="text-[13px] font-semibold text-[#C4C7CF]">
+                      En feat sur (modifiable sur la fiche du perso principal)
+                    </span>
+                    {f.featuredOn.map((s) => (
+                      <span key={s.id} className="text-[13px] text-[#9AA0AA]">
+                        <span className="font-semibold text-[#ECECEE]">{s.titre}</span>
+                        {s.artiste && ` · ${s.artiste}`} ·{" "}
+                        <Link href={`/admin/characters/${s.main.id}`} className="text-[#8AB4FF] hover:underline">
+                          Fiche de {s.main.nom}
+                        </Link>
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </Panel>
