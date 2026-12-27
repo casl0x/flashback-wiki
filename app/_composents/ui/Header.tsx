@@ -7,7 +7,8 @@ import {
   useOrganizationList,
   useUser,
 } from "@clerk/nextjs";
-import { LogOut, Menu, Settings, User, X } from "lucide-react";
+import { SUPPORT_URL } from "@/lib/legal";
+import { Heart, LogOut, Menu, Settings, User, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -205,6 +206,16 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-1.5">
+          {SUPPORT_URL && (
+            <Link
+              href="/soutenir"
+              aria-label="Soutenir le wiki"
+              className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-text-muted transition-colors hover:bg-elevated hover:text-text-primary"
+            >
+              <Heart className="h-4 w-4 text-pink-400" aria-hidden />
+              <span className="hidden lg:inline">Soutenir</span>
+            </Link>
+          )}
           <NewsButton />
           <FeedbackButton />
           {isLoaded && isSignedIn && (
