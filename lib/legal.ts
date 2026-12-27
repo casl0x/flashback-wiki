@@ -20,3 +20,10 @@ export const LEGAL_LINKS = [
   { href: "/confidentialite", label: "Confidentialité" },
   { href: "/conditions-utilisation", label: "Conditions d'utilisation" },
 ] as const;
+
+/**
+ * Page Ko-fi pour les dons facultatifs (ex. "https://ko-fi.com/caslox").
+ * Tant qu'elle est vide, le lien du pied de page est masqué et la page /soutenir
+ * indique que les dons arrivent bientôt.
+ */
+export const SUPPORT_URL = "";

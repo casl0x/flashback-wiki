@@ -1,6 +1,7 @@
-import { SupportForm } from "@/app/_composents/support/SupportForm";
+import { SUPPORT_URL } from "@/lib/legal";
 import { anton } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
+import { Heart } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -17,19 +18,7 @@ const COSTS = [
   "le nom de domaine",
 ];
 
-const ERRORS: Record<string, string> = {
-  montant: "Ce montant n'est pas valide. Choisis un montant entre 1 et 500 €.",
-  stripe: "Le paiement n'a pas pu démarrer. Réessaie dans un instant.",
-};
-
-export default async function SoutenirPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ erreur?: string }>;
-}) {
-  const { erreur } = await searchParams;
-  const error = erreur ? ERRORS[erreur] : undefined;
-
+export default function SoutenirPage() {
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-10 sm:px-5">
       <header className="flex flex-col gap-3">
@@ -46,22 +35,36 @@ export default async function SoutenirPage({
         </h1>
         <p className="text-sm leading-relaxed text-text-secondary">
           Le wiki est gratuit, sans publicité et maintenu bénévolement. Si tu veux
-          aider à le garder en ligne, tu peux faire un petit don ponctuel. C&apos;est
-          totalement facultatif et ne débloque rien sur le site : le wiki reste le
-          même pour tout le monde.
+          aider à le garder en ligne, tu peux faire un petit don, du montant de ton
+          choix. C&apos;est totalement facultatif et ne débloque rien sur le site : le
+          wiki reste le même pour tout le monde.
         </p>
       </header>
 
-      {error && (
-        <p
-          role="alert"
-          className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-text-primary"
-        >
-          {error}
-        </p>
-      )}
-
-      <SupportForm />
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
+        {SUPPORT_URL ? (
+          <>
+            <a
+              href={SUPPORT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-fit items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
+            >
+              <Heart className="size-4" aria-hidden />
+              Soutenir sur Ko-fi
+            </a>
+            <p className="text-xs text-text-muted">
+              Tu seras redirigé vers Ko-fi, qui gère le paiement (carte ou PayPal).
+              Pas besoin de créer un compte, et le wiki ne voit jamais tes
+              coordonnées bancaires.
+            </p>
+          </>
+        ) : (
+          <p className="text-sm text-text-secondary">
+            Les dons arrivent bientôt. Merci de ta patience !
+          </p>
+        )}
+      </div>
 
       <section className="flex flex-col gap-3 border-t border-border pt-6 text-sm leading-relaxed text-text-secondary">
         <h2 className="font-display text-lg font-bold text-text-primary">
@@ -75,8 +78,7 @@ export default async function SoutenirPage({
         </ul>
         <p className="text-xs text-text-muted">
           Le wiki est édité par un particulier, pas par une association : les dons ne
-          donnent pas droit à une réduction d&apos;impôt. Le paiement est traité par
-          Stripe, voir la{" "}
+          donnent pas droit à une réduction d&apos;impôt. Voir aussi la{" "}
           <Link
             href="/confidentialite"
             className="text-accent-light underline underline-offset-2"

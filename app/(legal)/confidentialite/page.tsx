@@ -36,10 +36,10 @@ const PROVIDERS = [
     url: "https://cloudinary.com/privacy",
   },
   {
-    name: "Stripe",
-    role: "Paiement des dons facultatifs (page Soutenir le wiki)",
-    place: "Irlande (Union européenne) et États-Unis",
-    url: "https://stripe.com/fr-be/privacy",
+    name: "Ko-fi",
+    role: "Dons facultatifs (page Soutenir le wiki), avec PayPal ou Stripe pour le paiement",
+    place: "Royaume-Uni",
+    url: "https://help.ko-fi.com/hc/en-us/articles/12284014348189",
   },
   {
     name: "Discord",
@@ -103,19 +103,17 @@ export default function ConfidentialitePage() {
 
       <LegalSection title="Dons">
         <p>
-          Si vous faites un don depuis la page{" "}
-          <Link href="/soutenir">Soutenir le wiki</Link>, le paiement se fait sur une
-          page hébergée par{" "}<strong>Stripe</strong>. C&apos;est Stripe qui collecte
-          vos coordonnées de paiement, votre adresse e-mail et, si besoin, votre
-          adresse de facturation. Le wiki ne reçoit jamais vos données bancaires.
+          Le bouton de la page{" "}<Link href="/soutenir">Soutenir le wiki</Link>{" "}mène
+          vers une page{" "}<strong>Ko-fi</strong>, en dehors du site. Le wiki ne charge
+          aucun script ni cookie de Ko-fi. Si vous faites un don, c&apos;est Ko-fi et
+          son prestataire de paiement (PayPal ou Stripe) qui collectent vos données,
+          selon leurs propres politiques. Le wiki ne reçoit jamais vos données
+          bancaires.
         </p>
         <p>
-          L&apos;éditeur voit seulement, dans son espace Stripe, le montant, la date,
-          le nom et l&apos;adresse e-mail indiqués lors du paiement. Ces informations
-          ne sont pas reliées à votre compte sur le wiki. Elles sont traitées pour
-          exécuter le paiement et conservées le temps exigé par les obligations
-          légales de Stripe et de l&apos;éditeur (comptabilité, lutte contre la
-          fraude).
+          L&apos;éditeur voit seulement, dans son espace Ko-fi, le montant, la date, le
+          nom affiché et, le cas échéant, le message et l&apos;adresse e-mail que vous
+          indiquez. Ces informations ne sont pas reliées à votre compte sur le wiki.
         </p>
       </LegalSection>
 
