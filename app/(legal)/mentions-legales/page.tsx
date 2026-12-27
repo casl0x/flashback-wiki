@@ -16,8 +16,11 @@ export default function MentionsLegalesPage() {
         <p>
           Le site{" "}<strong>{SITE_NAME}</strong>{" "}({SITE_URL}) est un projet personnel et
           non commercial, édité par{" "}<strong>{LEGAL_EDITOR}</strong>, particulier résidant
-          en Belgique. Il ne génère aucun revenu (pas de publicité, pas de dons, pas
-          d&apos;abonnement).
+          en Belgique. Il n&apos;affiche aucune publicité et ne propose aucun
+          abonnement. Les visiteurs peuvent faire un{" "}
+          <Link href="/soutenir">don facultatif</Link>, sans contrepartie, qui sert
+          uniquement à couvrir les frais du site. Ces dons ne donnent pas droit à une
+          réduction d&apos;impôt.
         </p>
         <p>
           Contact :{" "}<MailLink />

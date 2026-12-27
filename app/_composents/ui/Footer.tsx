@@ -1,4 +1,4 @@
-import { EDITOR_LINKTREE, LEGAL_EDITOR, LEGAL_LINKS } from "@/lib/legal";
+import { EDITOR_LINKTREE, LEGAL_EDITOR, LEGAL_LINKS, SUPPORT_URL } from "@/lib/legal";
 import { SITE_NAME } from "@/lib/site";
 import Link from "next/link";
 
@@ -20,6 +20,16 @@ export default function Footer() {
         </p>
         <nav aria-label="Informations légales">
           <ul className="flex flex-wrap gap-x-4 gap-y-1">
+            {SUPPORT_URL && (
+              <li>
+                <Link
+                  href="/soutenir"
+                  className="text-text-secondary transition-colors hover:text-text-primary"
+                >
+                  Soutenir le wiki
+                </Link>
+              </li>
+            )}
             {LEGAL_LINKS.map((l) => (
               <li key={l.href}>
                 <Link

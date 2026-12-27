@@ -36,6 +36,12 @@ const PROVIDERS = [
     url: "https://cloudinary.com/privacy",
   },
   {
+    name: "Ko-fi",
+    role: "Dons facultatifs (page Soutenir le wiki), avec PayPal ou Stripe pour le paiement",
+    place: "Royaume-Uni",
+    url: "https://help.ko-fi.com/hc/en-us/articles/12284014348189",
+  },
+  {
     name: "Discord",
     role: "Connexion via Discord, ajout au serveur et attribution de rôles par notre bot, réception des retours (bugs, suggestions)",
     place: "États-Unis",
@@ -93,6 +99,22 @@ export default function ConfidentialitePage() {
             enregistrée.
           </li>
         </ul>
+      </LegalSection>
+
+      <LegalSection title="Dons">
+        <p>
+          Le bouton de la page{" "}<Link href="/soutenir">Soutenir le wiki</Link>{" "}mène
+          vers une page{" "}<strong>Ko-fi</strong>, en dehors du site. Le wiki ne charge
+          aucun script ni cookie de Ko-fi. Si vous faites un don, c&apos;est Ko-fi et
+          son prestataire de paiement (PayPal ou Stripe) qui collectent vos données,
+          selon leurs propres politiques. Le wiki ne reçoit jamais vos données
+          bancaires.
+        </p>
+        <p>
+          L&apos;éditeur voit seulement, dans son espace Ko-fi, le montant, la date, le
+          nom affiché et, le cas échéant, le message et l&apos;adresse e-mail que vous
+          indiquez. Ces informations ne sont pas reliées à votre compte sur le wiki.
+        </p>
       </LegalSection>
 
       <LegalSection title="Membres avec un compte">
