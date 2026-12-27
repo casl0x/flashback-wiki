@@ -26,4 +26,4 @@ export const LEGAL_LINKS = [
  * Tant qu'elle est vide, le lien du pied de page est masqué et la page /soutenir
  * indique que les dons arrivent bientôt.
  */
-export const SUPPORT_URL = "";
+export const SUPPORT_URL = "https://ko-fi.com/caslox";
