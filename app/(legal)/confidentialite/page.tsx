@@ -36,6 +36,12 @@ const PROVIDERS = [
     url: "https://cloudinary.com/privacy",
   },
   {
+    name: "Stripe",
+    role: "Paiement des dons facultatifs (page Soutenir le wiki)",
+    place: "Irlande (Union européenne) et États-Unis",
+    url: "https://stripe.com/fr-be/privacy",
+  },
+  {
     name: "Discord",
     role: "Connexion via Discord, ajout au serveur et attribution de rôles par notre bot, réception des retours (bugs, suggestions)",
     place: "États-Unis",
@@ -93,6 +99,24 @@ export default function ConfidentialitePage() {
             enregistrée.
           </li>
         </ul>
+      </LegalSection>
+
+      <LegalSection title="Dons">
+        <p>
+          Si vous faites un don depuis la page{" "}
+          <Link href="/soutenir">Soutenir le wiki</Link>, le paiement se fait sur une
+          page hébergée par{" "}<strong>Stripe</strong>. C&apos;est Stripe qui collecte
+          vos coordonnées de paiement, votre adresse e-mail et, si besoin, votre
+          adresse de facturation. Le wiki ne reçoit jamais vos données bancaires.
+        </p>
+        <p>
+          L&apos;éditeur voit seulement, dans son espace Stripe, le montant, la date,
+          le nom et l&apos;adresse e-mail indiqués lors du paiement. Ces informations
+          ne sont pas reliées à votre compte sur le wiki. Elles sont traitées pour
+          exécuter le paiement et conservées le temps exigé par les obligations
+          légales de Stripe et de l&apos;éditeur (comptabilité, lutte contre la
+          fraude).
+        </p>
       </LegalSection>
 
       <LegalSection title="Membres avec un compte">

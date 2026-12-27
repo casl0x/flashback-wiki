@@ -13,7 +13,7 @@ export const LEGAL_EMAIL = "caslox.contact@gmail.com";
 export const LEGAL_MIN_AGE = 13;
 
 /** Date de dernière mise à jour des pages légales (affichée en haut de chaque page). */
-export const LEGAL_UPDATED_AT = "7 décembre 2026";
+export const LEGAL_UPDATED_AT = "27 décembre 2026";
 
 export const LEGAL_LINKS = [
   { href: "/mentions-legales", label: "Mentions légales" },

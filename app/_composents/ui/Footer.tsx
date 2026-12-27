@@ -20,6 +20,14 @@ export default function Footer() {
         </p>
         <nav aria-label="Informations légales">
           <ul className="flex flex-wrap gap-x-4 gap-y-1">
+            <li>
+              <Link
+                href="/soutenir"
+                className="text-text-secondary transition-colors hover:text-text-primary"
+              >
+                Soutenir le wiki
+              </Link>
+            </li>
             {LEGAL_LINKS.map((l) => (
               <li key={l.href}>
                 <Link
