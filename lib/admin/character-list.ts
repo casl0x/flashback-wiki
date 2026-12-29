@@ -12,6 +12,8 @@ export type CharacterFilters = {
   incomplet?: string;
   /** Éléments manquants, séparés par des virgules (ex. « image,joueur ») : la fiche doit tous les manquer. */
   manque?: string;
+  /** "1" : persos dont le joueur a le badge « Streamer actif ». */
+  streamer?: string;
 };
 
 export type MissingKey = "image" | "joueur" | "organisation" | "version" | "rediff";
@@ -59,6 +61,7 @@ export function characterWhere(f: CharacterFilters): Prisma.CharacterWhereInput 
   if (f.groupe === "none") and.push({ groupes: { none: {} } });
   else if (f.groupe) and.push({ groupes: { some: { groupeId: f.groupe } } });
   if (f.incomplet === "1") and.push(INCOMPLETE_CHARACTER);
+  if (f.streamer === "1") and.push({ player: { badges: { has: "streamer" } } });
   const missing = parseMissing(f.manque);
   for (const m of MISSING_FILTERS) if (missing.includes(m.key)) and.push(m.where);
   return and.length ? { AND: and } : {};

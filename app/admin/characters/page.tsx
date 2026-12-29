@@ -28,6 +28,7 @@ type Props = {
     role?: string;
     incomplet?: string;
     manque?: string;
+    streamer?: string;
     sort?: string;
     page?: string;
   }>;
@@ -59,13 +60,13 @@ export default async function AdminCharacters({ searchParams }: Props) {
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
   const qs = (p: number) => {
     const params = new URLSearchParams();
-    for (const k of ["q", "version", "etat", "groupe", "role", "incomplet", "manque", "sort"] as const)
+    for (const k of ["q", "version", "etat", "groupe", "role", "incomplet", "manque", "streamer", "sort"] as const)
       if (sp[k]) params.set(k, sp[k]!);
     params.set("page", String(p));
     return `?${params}`;
   };
   const exportParams = new URLSearchParams();
-  for (const k of ["q", "version", "etat", "groupe", "role", "incomplet", "manque", "sort"] as const)
+  for (const k of ["q", "version", "etat", "groupe", "role", "incomplet", "manque", "streamer", "sort"] as const)
     if (sp[k]) exportParams.set(k, sp[k]!);
 
   const missing = parseMissing(sp.manque);
@@ -149,6 +150,14 @@ export default async function AdminCharacters({ searchParams }: Props) {
               : `Version actuelle (${currentVersion.label})`}
           </Link>
         )}
+        <Link
+          href={toggleHref({ streamer: sp.streamer === "1" ? null : "1" })}
+          aria-pressed={sp.streamer === "1"}
+          title="Persos dont le joueur a le badge « Streamer actif »"
+          className={chipClass(sp.streamer === "1")}
+        >
+          {sp.streamer === "1" ? "Streamer actif ✕" : "Streamer actif"}
+        </Link>
         {missing.length > 1 && (
           <span className="text-[12px] text-[#9AA0AA]">les fiches doivent manquer de tout ce qui est coché</span>
         )}
