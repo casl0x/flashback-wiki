@@ -759,6 +759,8 @@ export type LoreEditTarget = {
   groupes: string[];
 };
 
+const DISCORD_INVITE = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "https://discord.gg/9B5dn8EVsw";
+
 type ClipDraft = { key: number; url: string; titre: string };
 
 /** Proposer un événement du lore, ou (avec `event`) une modification d'un événement existant. */
@@ -808,6 +810,19 @@ export function LoreDialog({ onClose, event }: { onClose: () => void; event?: Lo
         })
       }
     >
+      {/* Les blocs de texte du lore (longs, sans clips) passent par un ticket : ils demandent un vrai échange. */}
+      <p className="m-0 rounded-[10px] border border-[#3A2A12] bg-[#1F1A10] px-3 py-2 text-[13px] text-[#F6D7A7]">
+        Un texte de lore long et uniquement textuel (histoire d’un groupe, contexte d’une version…) ?{" "}
+        <a
+          href={DISCORD_INVITE}
+          target="_blank"
+          rel="noreferrer"
+          className="font-semibold text-[#F6B26B] underline hover:text-[#FFD08A]"
+        >
+          Ouvre plutôt un ticket sur le Discord
+        </a>
+        . Ce formulaire sert aux événements de la frise, avec leurs clips.
+      </p>
       <div className="grid gap-4 sm:grid-cols-[120px_1fr]">
         <Field label="Version">
           <Select
