@@ -2,6 +2,7 @@ import {
   passageText,
   type CharacterPayload,
   type GroupePayload,
+  type LorePayload,
   type RelationPayload,
   type SoundPayload,
 } from "@/lib/suggestion-kinds";
@@ -55,6 +56,16 @@ export function summarizeSuggestion(s: Sug, c: Char): SummaryLine[] {
     if (p) {
       add(`${p.bNom} pour ${p.aNom}`, null, p.label);
       add(`${p.aNom} pour ${p.bNom}`, null, p.inverse);
+    }
+  } else if (s.kind === "lore") {
+    const p = s.payload as LorePayload | null;
+    if (p) {
+      add("Titre", null, s.nom);
+      add("Version", null, s.versionId);
+      lines.push({ label: "Résumé", before: null, after: p.loreEventId ? "modifié" : p.resume });
+      if (p.clips.length) add("Clips", null, `${p.clips.length} clip${p.clips.length > 1 ? "s" : ""}`);
+      add("Personnages", null, p.characters.map((c) => c.nom).join(", "));
+      add("Groupes", null, p.groupes.map((g) => g.nom).join(", "));
     }
   } else if (s.kind === "sound") {
     const p = s.payload as SoundPayload | null;

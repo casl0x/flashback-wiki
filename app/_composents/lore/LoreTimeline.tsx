@@ -6,6 +6,7 @@ import { cloudinaryUrl } from "@/lib/cloudinary";
 import ClipRow from "./ClipRow";
 import LoreSlider from "./LoreSlider";
 import ExpandableText from "./ExpandableText";
+import LoreProposeButton from "./LoreProposeButton";
 import LoreText from "./LoreText";
 
 const mix = (c: string, pct: number) =>
@@ -41,7 +42,7 @@ export default function LoreTimeline({
                 {countLabel(v.events)}
               </span>
             </div>
-            <LoreEventList events={v.events} color={v.color} className="mt-6" />
+            <LoreEventList events={v.events} color={v.color} versionId={v.id} className="mt-6" />
           </section>
         ),
       }))}
@@ -53,10 +54,13 @@ export default function LoreTimeline({
 export function LoreEventList({
   events,
   color,
+  versionId,
   className,
 }: {
   events: LoreEventView[];
   color: string;
+  /** Version des événements : avec elle, chaque carte propose « Proposer une modification ». */
+  versionId?: string;
   className?: string;
 }) {
   return (
@@ -68,7 +72,7 @@ export function LoreEventList({
         e.kind === "TEXT" ? (
           <TextBlock key={e.id} event={e} />
         ) : (
-          <EventCard key={e.id} event={e} color={color} />
+          <EventCard key={e.id} event={e} color={color} versionId={versionId} />
         ),
       )}
     </ol>
@@ -110,7 +114,15 @@ function TextBlock({ event: e }: { event: LoreEventView }) {
   );
 }
 
-function EventCard({ event: e, color }: { event: LoreEventView; color: string }) {
+function EventCard({
+  event: e,
+  color,
+  versionId,
+}: {
+  event: LoreEventView;
+  color: string;
+  versionId?: string;
+}) {
   return (
     <li className="relative mb-5">
       <span
@@ -181,6 +193,22 @@ function EventCard({ event: e, color }: { event: LoreEventView; color: string })
         )}
 
         <ClipRow clips={e.clips} color={color} />
+
+        {versionId && (
+          <div className="mt-3 flex justify-end">
+            <LoreProposeButton
+              event={{
+                id: e.id,
+                versionId,
+                titre: e.titre,
+                resume: e.resume,
+                clips: e.clips.map((c) => ({ url: c.url, titre: c.titre })),
+                characters: e.characters.map((c) => ({ id: c.id, nom: c.nom })),
+                groupes: e.groupes.map((g) => g.nom),
+              }}
+            />
+          </div>
+        )}
       </article>
     </li>
   );

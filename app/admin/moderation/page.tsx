@@ -46,6 +46,7 @@ const TYPES = [
   { key: "relation", label: "Relations" },
   { key: "musique", label: "Musiques" },
   { key: "groupe", label: "Entreprises et groupes" },
+  { key: "lore", label: "Lore" },
 ] as const;
 
 export default async function ModerationPage({ searchParams }: Props) {

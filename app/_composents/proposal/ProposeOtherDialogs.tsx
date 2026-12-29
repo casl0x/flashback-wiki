@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { SearchPicker, useGroupeChoices } from "@/app/_composents/proposal/GroupeChoices";
 import { cloudinaryUrl, CLOUDINARY_FOLDER } from "@/lib/cloudinary";
 import { GROUPE_TYPES, GROUPE_TYPE_META, type GroupeType } from "@/lib/groupe-types";
 import { detectSoundPlatform } from "@/lib/media-embed";
@@ -739,6 +740,221 @@ export function GroupeEditDialog({ groupe, onClose }: { groupe: GroupeEditTarget
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Précisions pour les modérateurs, sources…"
+        />
+      </Field>
+    </Shell>
+  );
+}
+
+// ─── Événement du lore ───────────────────────────────────────────────────────
+
+/** Événement existant dont on propose la modification (état actuel, pour préremplir). */
+export type LoreEditTarget = {
+  id: string;
+  versionId: string;
+  titre: string;
+  resume: string;
+  clips: { url: string; titre: string | null }[];
+  characters: PickedCharacter[];
+  groupes: string[];
+};
+
+type ClipDraft = { key: number; url: string; titre: string };
+
+/** Proposer un événement du lore, ou (avec `event`) une modification d'un événement existant. */
+export function LoreDialog({ onClose, event }: { onClose: () => void; event?: LoreEditTarget }) {
+  const { send, sending } = useSend(onClose);
+  const [versions, setVersions] = useState<{ id: string; label: string }[]>([]);
+  const [versionId, setVersionId] = useState(event?.versionId ?? "");
+  const [titre, setTitre] = useState(event?.titre ?? "");
+  const [resume, setResume] = useState(event?.resume ?? "");
+  const [clips, setClips] = useState<ClipDraft[]>(
+    (event?.clips ?? []).map((c, i) => ({ key: i, url: c.url, titre: c.titre ?? "" })),
+  );
+  const [characters, setCharacters] = useState<PickedCharacter[]>(event?.characters ?? []);
+  const [groupes, setGroupes] = useState<string[]>(event?.groupes ?? []);
+  const [note, setNote] = useState("");
+  const groupeChoices = useGroupeChoices(true);
+
+  useEffect(() => {
+    fetch("/api/versions")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((v) => Array.isArray(v) && setVersions(v))
+      .catch(() => {});
+  }, []);
+
+  const filledClips = clips.filter((c) => c.url.trim());
+  const badClip = filledClips.some((c) => !/^https?:\/\/\S+$/i.test(c.url.trim()));
+  const updateClip = (key: number, patch: Partial<ClipDraft>) =>
+    setClips(clips.map((c) => (c.key === key ? { ...c, ...patch } : c)));
+
+  return (
+    <Shell
+      title={event ? "Proposer une modification du lore" : "Proposer un événement du lore"}
+      onClose={onClose}
+      sending={sending}
+      canSubmit={!!versionId && titre.trim() !== "" && resume.trim() !== "" && !badClip}
+      onSubmit={() =>
+        send({
+          kind: "lore",
+          ...(event ? { loreEventId: event.id } : {}),
+          versionId,
+          titre,
+          resume,
+          clips: filledClips.map((c) => ({ url: c.url.trim(), titre: c.titre.trim() || null })),
+          characterIds: characters.map((c) => c.id),
+          groupes,
+          note,
+        })
+      }
+    >
+      <div className="grid gap-4 sm:grid-cols-[120px_1fr]">
+        <Field label="Version">
+          <Select
+            value={versionId || null}
+            items={versions.map((v) => ({ value: v.id, label: v.id }))}
+            onValueChange={(v) => setVersionId((v as string | null) ?? "")}
+          >
+            <SelectTrigger className="w-full" aria-label="Version">
+              <SelectValue placeholder="Choisir…" />
+            </SelectTrigger>
+            <SelectContent alignItemWithTrigger={false}>
+              {versions.map((v) => (
+                <SelectItem key={v.id} value={v.id}>
+                  {v.id} — {v.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label="Titre" htmlFor="lore-titre">
+          <Input
+            id="lore-titre"
+            value={titre}
+            maxLength={200}
+            onChange={(e) => setTitre(e.target.value)}
+            placeholder="Ex. La fusillade du Vanilla"
+          />
+        </Field>
+      </div>
+      <Field label="Résumé" htmlFor="lore-resume" hint="Ce qui s’est passé, qui était là, ce que ça a changé.">
+        <textarea
+          id="lore-resume"
+          className={cn(TEXTAREA, "min-h-32")}
+          value={resume}
+          onChange={(e) => setResume(e.target.value)}
+        />
+      </Field>
+      <Field
+        label="Clips à revoir (facultatif)"
+        hint={badClip ? "Chaque lien doit commencer par https://" : "YouTube, Twitch, Kick…"}
+      >
+        <div className="flex flex-col gap-2">
+          {clips.map((c) => (
+            <div key={c.key} className="flex items-center gap-2">
+              <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-2">
+                <Input
+                  aria-label="Lien du clip"
+                  value={c.url}
+                  onChange={(e) => updateClip(c.key, { url: e.target.value })}
+                  placeholder="https://clips.twitch.tv/…"
+                />
+                <Input
+                  aria-label="Titre du clip"
+                  value={c.titre}
+                  maxLength={150}
+                  onChange={(e) => updateClip(c.key, { titre: e.target.value })}
+                  placeholder="Titre (facultatif)"
+                />
+              </div>
+              <button
+                type="button"
+                aria-label="Retirer ce clip"
+                onClick={() => setClips(clips.filter((x) => x.key !== c.key))}
+                className="flex h-8 w-8 flex-none items-center justify-center text-[#9FA5AE] hover:text-white"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          {clips.length < 12 && (
+            <button
+              type="button"
+              onClick={() => setClips([...clips, { key: Date.now(), url: "", titre: "" }])}
+              className="self-start rounded-md border border-[#3A3E47] px-3 py-1.5 text-[13px] font-bold text-[#ECECEE] hover:border-[#6E7380]"
+            >
+              + Ajouter un clip
+            </button>
+          )}
+        </div>
+      </Field>
+      <Field label="Personnages liés (facultatif)" htmlFor="lore-chars">
+        {characters.length > 0 && (
+          <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+            {characters.map((o) => (
+              <li
+                key={o.id}
+                className="flex items-center gap-1 rounded-full border border-[#2D70E9] bg-[#18181C] py-1 pr-1 pl-3 text-[13px] font-semibold"
+              >
+                {o.nom}
+                <button
+                  type="button"
+                  aria-label={`Retirer ${o.nom}`}
+                  onClick={() => setCharacters(characters.filter((x) => x.id !== o.id))}
+                  className="flex h-6 w-6 items-center justify-center text-[#9FA5AE] hover:text-white"
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {/* La clé vide la recherche après chaque ajout. */}
+        <CharacterPicker
+          key={characters.length}
+          id="lore-chars"
+          value={null}
+          onChange={(o) => o && setCharacters([...characters, o])}
+          excludeIds={characters.map((o) => o.id)}
+          placeholder="Ajouter un personnage…"
+        />
+      </Field>
+      <Field label="Groupes liés (facultatif)" hint="Entreprises, services publics, gangs, associations…">
+        {groupes.length > 0 && (
+          <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+            {groupes.map((g) => (
+              <li
+                key={g}
+                className="flex items-center gap-1 rounded-full border border-[#9D93F5] bg-[#18181C] py-1 pr-1 pl-3 text-[13px] font-semibold"
+              >
+                {g}
+                <button
+                  type="button"
+                  aria-label={`Retirer ${g}`}
+                  onClick={() => setGroupes(groupes.filter((x) => x !== g))}
+                  className="flex h-6 w-6 items-center justify-center text-[#9FA5AE] hover:text-white"
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <SearchPicker
+          key={groupes.length}
+          items={groupeChoices.map((c) => c.nom).filter((n) => !groupes.includes(n))}
+          value=""
+          onChange={(nom) => nom && setGroupes([...groupes, nom])}
+          placeholder="Ajouter un groupe…"
+        />
+      </Field>
+      <Field label="Note (facultatif)" htmlFor="lore-note">
+        <textarea
+          id="lore-note"
+          className={TEXTAREA}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Sources, précisions pour les modérateurs…"
         />
       </Field>
     </Shell>
