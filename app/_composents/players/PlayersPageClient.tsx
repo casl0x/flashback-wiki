@@ -17,6 +17,10 @@ type SortOrder = "az" | "persos";
 
 const PLATFORM_RING = { twitch: "#9146FF", kick: "#53FC18" } as const;
 
+// Catégorie du live : « Grand Theft Auto V » sur Twitch et Kick (mais pas GTA VI).
+const isGta5 = (gameName: string | null) =>
+  !!gameName && /grand theft auto v\b|\bgta ?(v|5)\b/i.test(gameName);
+
 export default function PlayersPageClient({
   players,
 }: {
@@ -28,6 +32,7 @@ export default function PlayersPageClient({
   const setQuery = ctx?.setQuery ?? setLocalQuery;
 
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>("all");
+  const [gtaOnly, setGtaOnly] = useState(false);
   const [sort, setSort] = useState<SortOrder>("az");
   const [showFilters, setShowFilters] = useState(false);
 
@@ -56,24 +61,31 @@ export default function PlayersPageClient({
   const streamerCount = players.filter(
     (p) => p.badges.includes("streamer") && p.chaines.length > 0,
   ).length;
+  // Lives affichés en haut : avec « Sur GTA V », un joueur en live sur un autre
+  // jeu repasse dans la liste du bas.
+  const shownLives = useMemo(
+    () => (gtaOnly ? lives.filter((l) => isGta5(l.status.gameName)) : lives),
+    [lives, gtaOnly],
+  );
   const liveIds = useMemo(
-    () => new Set(lives.map((l) => l.player.id)),
-    [lives],
+    () => new Set(shownLives.map((l) => l.player.id)),
+    [shownLives],
   );
 
   // La recherche et le filtre de plateforme s'appliquent aussi aux lives
   // affichés, pour rester cohérents avec la liste du bas.
   const visibleLives = useMemo(
     () =>
-      lives.filter(
+      shownLives.filter(
         ({ player, channel }) =>
           matchesSearch(player.pseudo, query) &&
           (platformFilter === "all" || channel.platform === platformFilter),
       ),
-    [lives, query, platformFilter],
+    [shownLives, query, platformFilter],
   );
 
-  const activeFilterCount = platformFilter !== "all" ? 1 : 0;
+  const activeFilterCount =
+    (platformFilter !== "all" ? 1 : 0) + (gtaOnly ? 1 : 0);
 
   const filtered = useMemo(() => {
     // Un joueur en live est déjà affiché dans la section « En live » :
@@ -99,6 +111,7 @@ export default function PlayersPageClient({
 
   const resetFilters = () => {
     setPlatformFilter("all");
+    setGtaOnly(false);
   };
 
   return (
@@ -191,6 +204,20 @@ export default function PlayersPageClient({
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={() => setGtaOnly((v) => !v)}
+              aria-pressed={gtaOnly}
+              title="Ne garder que les lives sur Grand Theft Auto V"
+              className={cn(
+                "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold",
+                gtaOnly
+                  ? "border-transparent bg-[#ECECEE] text-[#0E0F12]"
+                  : "border-[#3A3E47] text-[#C4C7CF] hover:border-[#6E7380]",
+              )}
+            >
+              Live sur GTA V
+            </button>
           </div>
         )}
 
@@ -200,6 +227,12 @@ export default function PlayersPageClient({
               <FilterChip
                 label={platformFilter}
                 onRemove={() => setPlatformFilter("all")}
+              />
+            )}
+            {gtaOnly && (
+              <FilterChip
+                label="Live sur GTA V"
+                onRemove={() => setGtaOnly(false)}
               />
             )}
             <button
