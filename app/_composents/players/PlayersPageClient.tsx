@@ -14,8 +14,14 @@ import { liveStatusFor, useLiveStatus } from "./useLiveStatus";
 
 type PlatformFilter = "all" | StreamPlatform;
 type SortOrder = "az" | "persos";
+// « live » : seulement les joueurs en live ; « tous » : tous les streamers, sans statut.
+type View = "live" | "tous";
 
 const PLATFORM_RING = { twitch: "#9146FF", kick: "#53FC18" } as const;
+
+// Catégorie du live : « Grand Theft Auto V » sur Twitch et Kick (mais pas GTA VI).
+const isGta5 = (gameName: string | null) =>
+  !!gameName && /grand theft auto v\b|\bgta ?(v|5)\b/i.test(gameName);
 
 export default function PlayersPageClient({
   players,
@@ -28,10 +34,12 @@ export default function PlayersPageClient({
   const setQuery = ctx?.setQuery ?? setLocalQuery;
 
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>("all");
+  const [view, setView] = useState<View>("live");
+  const [gtaOnly, setGtaOnly] = useState(false);
   const [sort, setSort] = useState<SortOrder>("az");
   const [showFilters, setShowFilters] = useState(false);
 
-  const { twitch, kick } = useLiveStatus();
+  const { twitch, kick, loaded } = useLiveStatus();
 
   const lives: LivePlayer[] = useMemo(() => {
     const result: LivePlayer[] = [];
@@ -56,32 +64,27 @@ export default function PlayersPageClient({
   const streamerCount = players.filter(
     (p) => p.badges.includes("streamer") && p.chaines.length > 0,
   ).length;
-  const liveIds = useMemo(
-    () => new Set(lives.map((l) => l.player.id)),
-    [lives],
-  );
-
-  // La recherche et le filtre de plateforme s'appliquent aussi aux lives
-  // affichés, pour rester cohérents avec la liste du bas.
+  // Vue « En live » : recherche, plateforme et « Live sur GTA V ».
   const visibleLives = useMemo(
     () =>
       lives.filter(
-        ({ player, channel }) =>
+        ({ player, channel, status }) =>
           matchesSearch(player.pseudo, query) &&
-          (platformFilter === "all" || channel.platform === platformFilter),
+          (platformFilter === "all" || channel.platform === platformFilter) &&
+          (!gtaOnly || isGta5(status.gameName)),
       ),
-    [lives, query, platformFilter],
+    [lives, query, platformFilter, gtaOnly],
   );
 
-  const activeFilterCount = platformFilter !== "all" ? 1 : 0;
+  // « Live sur GTA V » n'a de sens que dans la vue « En live ».
+  const gtaActive = view === "live" && gtaOnly;
+  const activeFilterCount =
+    (platformFilter !== "all" ? 1 : 0) + (gtaActive ? 1 : 0);
 
   const filtered = useMemo(() => {
-    // Un joueur en live est déjà affiché dans la section « En live » :
-    // on évite le doublon dans la liste du bas.
     const result = players.filter((p) => {
       if (!p.badges.includes("streamer") || p.chaines.length === 0)
         return false;
-      if (liveIds.has(p.id)) return false;
       const matchSearch = matchesSearch(p.pseudo, query);
       const matchPlatform =
         platformFilter === "all" ||
@@ -95,10 +98,11 @@ export default function PlayersPageClient({
           a.pseudo.localeCompare(b.pseudo, "fr"),
     );
     return result;
-  }, [players, query, platformFilter, sort, liveIds]);
+  }, [players, query, platformFilter, sort]);
 
   const resetFilters = () => {
     setPlatformFilter("all");
+    setGtaOnly(false);
   };
 
   return (
@@ -122,6 +126,35 @@ export default function PlayersPageClient({
           )}
         </p>
       </header>
+
+      <div
+        role="tablist"
+        aria-label="Affichage des joueurs"
+        className="-mt-4 flex w-fit gap-1 rounded-lg border border-[#23262D] bg-[#15171B] p-1"
+      >
+        {(
+          [
+            ["live", `En live${loaded ? ` (${lives.length})` : ""}`],
+            ["tous", "Tous les joueurs"],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={view === key}
+            onClick={() => setView(key)}
+            className={cn(
+              "min-h-9 rounded-md px-3.5 text-[13px] font-semibold",
+              view === key
+                ? "bg-[#ECECEE] text-[#0E0F12]"
+                : "text-[#C4C7CF] hover:text-[#ECECEE]",
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap gap-2">
@@ -154,15 +187,17 @@ export default function PlayersPageClient({
             )}
           </button>
 
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value as SortOrder)}
-            aria-label="Trier les joueurs"
-            className="h-11 rounded-lg border border-[#23262D] bg-[#15171B] px-3 text-[14px] text-[#ECECEE] focus:border-[#3A3E47] focus:outline-none"
-          >
-            <option value="az">A → Z</option>
-            <option value="persos">Nombre de persos</option>
-          </select>
+          {view === "tous" && (
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SortOrder)}
+              aria-label="Trier les joueurs"
+              className="h-11 rounded-lg border border-[#23262D] bg-[#15171B] px-3 text-[14px] text-[#ECECEE] focus:border-[#3A3E47] focus:outline-none"
+            >
+              <option value="az">A → Z</option>
+              <option value="persos">Nombre de persos</option>
+            </select>
+          )}
         </div>
 
         {showFilters && (
@@ -191,6 +226,22 @@ export default function PlayersPageClient({
                 </button>
               );
             })}
+            {view === "live" && (
+              <button
+                type="button"
+                onClick={() => setGtaOnly((v) => !v)}
+                aria-pressed={gtaOnly}
+                title="Ne garder que les lives sur Grand Theft Auto V"
+                className={cn(
+                  "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold",
+                  gtaOnly
+                    ? "border-transparent bg-[#ECECEE] text-[#0E0F12]"
+                    : "border-[#3A3E47] text-[#C4C7CF] hover:border-[#6E7380]",
+                )}
+              >
+                Live sur GTA V
+              </button>
+            )}
           </div>
         )}
 
@@ -200,6 +251,12 @@ export default function PlayersPageClient({
               <FilterChip
                 label={platformFilter}
                 onRemove={() => setPlatformFilter("all")}
+              />
+            )}
+            {gtaActive && (
+              <FilterChip
+                label="Live sur GTA V"
+                onRemove={() => setGtaOnly(false)}
               />
             )}
             <button
@@ -213,35 +270,46 @@ export default function PlayersPageClient({
         )}
       </div>
 
-      <LiveSection lives={visibleLives} />
-
-      <section aria-labelledby="tous-h" className="flex flex-col gap-4">
-        <h2
-          id="tous-h"
-          className={cn(
-            anton.className,
-            "m-0 text-[22px] font-normal uppercase tracking-[0.02em] text-[#ECECEE] sm:text-[26px]",
-          )}
-        >
-          Tous les streamers
-        </h2>
-
-        {filtered.length === 0 ? (
-          <p className="m-0 rounded-xl border border-dashed border-[#3A3E47] p-8 text-center text-[#9AA0AA]">
-            {visibleLives.length > 0
-              ? "Les joueurs correspondants sont actuellement en live, juste au-dessus."
-              : query
+      {view === "live" ? (
+        visibleLives.length > 0 ? (
+          <LiveSection lives={visibleLives} />
+        ) : (
+          <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-[#3A3E47] p-8 text-center text-[#9AA0AA]">
+            <p className="m-0">
+              {!loaded
+                ? "Chargement des lives…"
+                : lives.length > 0
+                  ? "Aucun live ne correspond à ces filtres."
+                  : "Personne n’est en live sur Flashback pour l’instant."}
+            </p>
+            {loaded && (
+              <button
+                type="button"
+                onClick={() => setView("tous")}
+                className="inline-flex min-h-9 items-center rounded-full border border-[#3A3E47] px-3.5 text-[13px] font-semibold text-[#C4C7CF] hover:border-[#6E7380] hover:text-[#ECECEE]"
+              >
+                Voir tous les joueurs
+              </button>
+            )}
+          </div>
+        )
+      ) : (
+        <section aria-label="Tous les joueurs">
+          {filtered.length === 0 ? (
+            <p className="m-0 rounded-xl border border-dashed border-[#3A3E47] p-8 text-center text-[#9AA0AA]">
+              {query
                 ? `Aucun joueur ne correspond à "${query}".`
                 : "Aucun joueur pour l’instant."}
-          </p>
-        ) : (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">
-            {filtered.map((p) => (
-              <PlayerGridCard key={p.id} player={p} />
-            ))}
-          </div>
-        )}
-      </section>
+            </p>
+          ) : (
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">
+              {filtered.map((p) => (
+                <PlayerGridCard key={p.id} player={p} />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

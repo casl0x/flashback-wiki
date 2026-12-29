@@ -18,21 +18,25 @@ export type LiveStatus = {
 export function useLiveStatus() {
   const [twitch, setTwitch] = useState<Map<string, LiveStatus>>(new Map());
   const [kick, setKick] = useState<Map<string, LiveStatus>>(new Map());
+  // Passe à true après la première réponse (ou erreur) des deux plateformes.
+  const [loaded, setLoaded] = useState(false);
 
   const refresh = useCallback(() => {
-    fetch("/api/twitch-live", { cache: "no-store" })
+    const twitchReq = fetch("/api/twitch-live", { cache: "no-store" })
       .then((r) => r.json())
       .then((data: LiveStatus[] | { error: string }) => {
         if (Array.isArray(data)) setTwitch(new Map(data.map((s) => [s.username, s])));
       })
       .catch(() => {});
 
-    fetch("/api/kick-live", { cache: "no-store" })
+    const kickReq = fetch("/api/kick-live", { cache: "no-store" })
       .then((r) => r.json())
       .then((data: LiveStatus[] | { error: string }) => {
         if (Array.isArray(data)) setKick(new Map(data.map((s) => [s.username, s])));
       })
       .catch(() => {});
+
+    Promise.all([twitchReq, kickReq]).then(() => setLoaded(true));
   }, []);
 
   useEffect(() => {
@@ -41,7 +45,7 @@ export function useLiveStatus() {
     return () => clearInterval(interval);
   }, [refresh]);
 
-  return { twitch, kick };
+  return { twitch, kick, loaded };
 }
 
 export function liveStatusFor(
