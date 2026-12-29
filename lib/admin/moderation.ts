@@ -2,11 +2,13 @@ import "server-only";
 
 import { parseRediffusions, prisma } from "@/lib/db";
 import { GROUPE_TYPE_META } from "@/lib/groupe-types";
+import { parseClipInputs } from "@/lib/lore";
 import {
   passageText,
   suggestionKindLabel,
   type CharacterPayload,
   type GroupePayload,
+  type LorePayload,
   type RelationPayload,
   type SoundPayload,
 } from "@/lib/suggestion-kinds";
@@ -159,6 +161,8 @@ async function loadQueueItems(tab: ModTab, take: number): Promise<QueueItem[]> {
           ? "relation"
           : r.kind === "sound"
             ? "musique"
+            : r.kind === "lore"
+              ? "lore"
             : r.kind === "groupe"
               ? "groupe"
               : r.characterId
@@ -311,6 +315,35 @@ export async function loadSuggestionDetail(id: string) {
       push("Personnage B", null, p.bNom);
       push(`${p.bNom} pour ${p.aNom}`, beforeLabel, p.label);
       push(`${p.aNom} pour ${p.bNom}`, beforeInverse, p.inverse);
+    }
+  } else if (s.kind === "lore") {
+    const p = s.payload as LorePayload | null;
+    if (p) {
+      const e = p.loreEventId
+        ? await prisma.loreEvent.findUnique({
+            where: { id: p.loreEventId },
+            select: {
+              titre: true,
+              resume: true,
+              versionId: true,
+              clips: true,
+              characters: { select: { character: { select: { nom: true } } } },
+              groupes: { select: { groupe: { select: { nom: true } } } },
+            },
+          })
+        : null;
+      const clipText = (clips: { url: string; titre: string | null }[]) =>
+        clips.map((c) => (c.titre ? `${c.titre} : ${c.url}` : c.url)).join("\n");
+      push("Titre", e?.titre, s.nom);
+      push("Version", e?.versionId, s.versionId);
+      push("Résumé", e?.resume, p.resume);
+      push("Clips", e ? clipText(parseClipInputs(e.clips)) : null, clipText(p.clips));
+      push(
+        "Personnages",
+        e?.characters.map((c) => c.character.nom).join(", "),
+        p.characters.map((c) => c.nom).join(", "),
+      );
+      push("Groupes", e?.groupes.map((g) => g.groupe.nom).join(", "), p.groupes.map((g) => g.nom).join(", "));
     }
   } else if (s.kind === "sound") {
     const p = s.payload as SoundPayload | null;

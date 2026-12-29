@@ -5,6 +5,7 @@ import { GROUPE_TYPES, PARCOURS_TYPES, type GroupeType } from "@/lib/groupe-type
 import type {
   CharacterPayload,
   GroupePayload,
+  LorePayload,
   ParcoursPassage,
   RelationPayload,
   SoundPayload,
@@ -311,12 +312,111 @@ async function createGroupeEdit(userId: string, body: Record<string, unknown>, n
   return NextResponse.json({ id: s.id });
 }
 
+/**
+ * Événement du lore, nouveau ou modifié (`loreEventId`) : titre, résumé, version, clips, persos et
+ * groupes liés. Une modification garde l'état complet proposé ; elle doit changer quelque chose.
+ */
+async function createLoreSuggestion(userId: string, body: Record<string, unknown>) {
+  const note = text(body.note, 2000);
+  const titre = text(body.titre, 200);
+  const resume = text(body.resume, 4000);
+  const versionId = text(body.versionId, 32);
+  if (!titre || !resume) return bad("Donne un titre et un résumé.");
+  if (!versionId) return bad("Choisis une version.");
+
+  const loreEventId = text(body.loreEventId, 64);
+  const clipsRaw = Array.isArray(body.clips) ? body.clips.slice(0, 12) : [];
+  const clips: LorePayload["clips"] = [];
+  for (const raw of clipsRaw) {
+    if (!raw || typeof raw !== "object") continue;
+    const r = raw as Record<string, unknown>;
+    if (!text(r.url, 500)) continue;
+    const url = httpUrl(r.url);
+    if (!url) return bad("Chaque lien de clip doit commencer par http:// ou https://.");
+    if (!clips.some((c) => c.url === url)) clips.push({ url, titre: text(r.titre, 150) });
+  }
+  const characterIds = Array.isArray(body.characterIds)
+    ? [...new Set(body.characterIds.filter((x): x is string => typeof x === "string"))].slice(0, 40)
+    : [];
+  const groupeNoms = Array.isArray(body.groupes)
+    ? [...new Set(body.groupes.map((x) => text(x, 200)).filter((x): x is string => !!x))].slice(0, 20)
+    : [];
+
+  const [version, event, characters, groupes] = await Promise.all([
+    prisma.version.findUnique({ where: { id: versionId }, select: { id: true } }),
+    loreEventId
+      ? prisma.loreEvent.findUnique({
+          where: { id: loreEventId },
+          select: {
+            id: true,
+            kind: true,
+            titre: true,
+            resume: true,
+            versionId: true,
+            clips: true,
+            characters: { select: { characterId: true } },
+            groupes: { select: { groupeId: true } },
+          },
+        })
+      : null,
+    characterIds.length
+      ? prisma.character.findMany({ where: { id: { in: characterIds } }, select: { id: true, nom: true } })
+      : [],
+    groupeNoms.length
+      ? prisma.groupe.findMany({
+          where: { OR: groupeNoms.map((nom) => ({ nom: { equals: nom, mode: "insensitive" as const } })) },
+          select: { id: true, nom: true },
+        })
+      : [],
+  ]);
+  if (!version) return bad("Version introuvable.");
+  if (loreEventId && (!event || event.kind !== "EVENT")) return bad("Événement introuvable.");
+
+  const payload: LorePayload = {
+    ...(event ? { loreEventId: event.id } : {}),
+    resume,
+    clips,
+    // Dans l'ordre choisi par l'auteur.
+    characters: characterIds
+      .map((id) => characters.find((c) => c.id === id))
+      .filter((c): c is { id: string; nom: string } => !!c),
+    groupes,
+  };
+
+  if (event) {
+    const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+    const oldClips = JSON.stringify(event.clips ?? []);
+    const unchanged =
+      event.titre === titre &&
+      event.resume.trim() === resume &&
+      event.versionId === versionId &&
+      JSON.stringify(clips) === oldClips &&
+      same(event.characters.map((c) => c.characterId), payload.characters.map((c) => c.id)) &&
+      same(event.groupes.map((g) => g.groupeId), payload.groupes.map((g) => g.id));
+    if (unchanged) return bad("Aucun changement à proposer.");
+  }
+
+  const s = await prisma.suggestion.create({
+    data: {
+      clerkUserId: userId,
+      kind: "lore",
+      nom: titre,
+      versionId: version.id,
+      note,
+      payload: payload as unknown as Prisma.InputJsonValue,
+    },
+  });
+  return NextResponse.json({ id: s.id });
+}
+
 export async function POST(req: Request) {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
 
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return NextResponse.json({ error: "Requête invalide" }, { status: 400 });
+
+  if (body.kind === "lore") return createLoreSuggestion(userId, body);
 
   if (body.kind === "relation" || body.kind === "sound" || body.kind === "groupe") {
     return createOtherSuggestion(userId, body.kind, body);

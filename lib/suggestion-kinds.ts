@@ -1,11 +1,27 @@
 import { GROUPE_TYPE_META, type GroupeType } from "@/lib/groupe-types";
 
 // Types de proposition. « character » (fiche perso, création ou modification) utilise les
-// colonnes de Suggestion ; les trois autres rangent leurs données dans `payload`.
+// colonnes de Suggestion ; les autres rangent leurs données dans `payload`.
 
-export type SuggestionKind = "character" | "relation" | "sound" | "groupe";
+export type SuggestionKind = "character" | "relation" | "sound" | "groupe" | "lore";
 
-export const SUGGESTION_KINDS: SuggestionKind[] = ["character", "relation", "sound", "groupe"];
+export const SUGGESTION_KINDS: SuggestionKind[] = ["character", "relation", "sound", "groupe", "lore"];
+
+/**
+ * Événement du lore : le titre est `Suggestion.nom`, la version `Suggestion.versionId`.
+ * Avec `loreEventId`, c'est une modification d'un événement existant (l'état complet proposé).
+ */
+export type LorePayload = {
+  loreEventId?: string;
+  resume: string;
+  clips: { url: string; titre: string | null }[];
+  characters: { id: string; nom: string }[];
+  groupes: { id: string; nom: string }[];
+};
+
+/** Vrai pour une proposition de modification d'un événement du lore existant. */
+export const isLoreEdit = (s: { kind: string; payload: unknown }) =>
+  s.kind === "lore" && !!(s.payload as LorePayload | null)?.loreEventId;
 
 /** Relation : `label` décrit B vu de A (ex. « Collègue »), `inverse` décrit A vu de B (facultatif). */
 export type RelationPayload = {
@@ -90,6 +106,8 @@ export function suggestionKindLabel(s: {
 }): { label: string; color: string } {
   if (s.kind === "relation") return { label: "RELATION", color: "#8AB4FF" };
   if (s.kind === "sound") return { label: "MUSIQUE", color: "#E5A3F0" };
+  if (s.kind === "lore")
+    return isLoreEdit(s) ? { label: "MODIF. LORE", color: "#F6B26B" } : { label: "LORE", color: "#E63946" };
   if (s.kind === "groupe") {
     const type = (s.payload as GroupePayload | null)?.type;
     const meta = type ? GROUPE_TYPE_META[type] : null;

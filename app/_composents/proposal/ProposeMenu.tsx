@@ -2,6 +2,7 @@
 
 import {
   GroupeDialog,
+  LoreDialog,
   RelationDialog,
   SoundDialog,
   type PickedCharacter,
@@ -14,13 +15,14 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
-export type ProposalKind = "character" | "relation" | "sound" | "groupe";
+export type ProposalKind = "character" | "relation" | "sound" | "groupe" | "lore";
 
 const ITEMS: { kind: ProposalKind; title: string; text: string }[] = [
   { kind: "character", title: "Un personnage", text: "Créer une fiche" },
   { kind: "relation", title: "Une relation", text: "Lier deux personnages" },
   { kind: "sound", title: "Une musique", text: "Un titre pour une fiche" },
   { kind: "groupe", title: "Une entreprise ou un groupe", text: "Service public, gang, association…" },
+  { kind: "lore", title: "Un événement du lore", text: "Un moment marquant, avec ses clips" },
 ];
 
 /** Ouvre le formulaire d'un type de proposition (fenêtre montée à l'ouverture, démontée à la fermeture). */
@@ -36,6 +38,7 @@ export function ProposalDialog({
   if (kind === "character") return <CreateCharacterDialog onClose={onClose} />;
   if (kind === "relation") return <RelationDialog onClose={onClose} character={character} />;
   if (kind === "sound") return <SoundDialog onClose={onClose} character={character} />;
+  if (kind === "lore") return <LoreDialog onClose={onClose} />;
   return <GroupeDialog onClose={onClose} />;
 }
 

@@ -13,7 +13,15 @@ import { parseRediffusions, prisma } from "@/lib/db";
 import { addProposedSound } from "@/lib/sound-feats";
 import { parseSectionPicks } from "@/lib/section-picks";
 import { notifyBadgesEarned } from "@/lib/notifications";
-import type { CharacterPayload, GroupePayload, RelationPayload, SoundPayload } from "@/lib/suggestion-kinds";
+import type {
+  CharacterPayload,
+  GroupePayload,
+  LorePayload,
+  RelationPayload,
+  SoundPayload,
+} from "@/lib/suggestion-kinds";
+import { parseClipInputs } from "@/lib/lore";
+import { revalidatePath } from "next/cache";
 import type { Prisma, Suggestion } from "@prisma/client";
 
 /**
@@ -24,6 +32,11 @@ import type { Prisma, Suggestion } from "@prisma/client";
  * Renvoie l'id du perso touché (ou null).
  */
 export async function applyAcceptedSuggestion(s: Suggestion): Promise<string | null> {
+  if (s.kind === "lore") {
+    await applyLoreSuggestion(s);
+    await creditAuthor(s);
+    return null;
+  }
   if (s.kind === "relation" || s.kind === "sound" || s.kind === "groupe") {
     const characterId = await applyOtherSuggestion(s);
     await creditAuthor(s);
@@ -276,6 +289,59 @@ async function applyMembership(
     // Tables des sections absentes : la proposition est appliquée sans.
   }
   return membershipId;
+}
+
+/**
+ * Événement du lore : création en fin de sa version, ou modification de l'événement visé
+ * (qui passe en fin de la nouvelle version s'il en change). Persos et groupes supprimés depuis sont ignorés.
+ */
+async function applyLoreSuggestion(s: Suggestion): Promise<void> {
+  const p = s.payload as LorePayload | null;
+  if (!p || !s.nom || !s.versionId) throw new Error("Proposition de lore sans données.");
+  const versionId = s.versionId;
+  const [characters, groupes] = await Promise.all([
+    prisma.character.findMany({ where: { id: { in: p.characters.map((c) => c.id) } }, select: { id: true } }),
+    prisma.groupe.findMany({ where: { id: { in: p.groupes.map((g) => g.id) } }, select: { id: true } }),
+  ]);
+  const base = {
+    kind: "EVENT" as const,
+    titre: s.nom,
+    resume: p.resume,
+    contenu: null,
+    clips: parseClipInputs(p.clips) as unknown as Prisma.InputJsonValue,
+    versionId,
+  };
+  const links = {
+    characters: { create: characters.map((c) => ({ characterId: c.id })) },
+    groupes: { create: groupes.map((g) => ({ groupeId: g.id })) },
+  };
+  const endOf = async (tx: Prisma.TransactionClient) =>
+    ((await tx.loreEvent.aggregate({ where: { versionId }, _max: { ordre: true } }))._max.ordre ?? -1) + 1;
+
+  await prisma.$transaction(async (tx) => {
+    if (!p.loreEventId) {
+      await tx.loreEvent.create({ data: { ...base, ordre: await endOf(tx), ...links } });
+      return;
+    }
+    const previous = await tx.loreEvent.findUnique({
+      where: { id: p.loreEventId },
+      select: { versionId: true },
+    });
+    if (!previous) throw new Error("L'événement visé n'existe plus.");
+    await tx.loreEventCharacter.deleteMany({ where: { loreEventId: p.loreEventId } });
+    await tx.loreEventGroupe.deleteMany({ where: { loreEventId: p.loreEventId } });
+    await tx.loreEvent.update({
+      where: { id: p.loreEventId },
+      data: {
+        ...base,
+        ...(previous.versionId !== versionId ? { ordre: await endOf(tx) } : {}),
+        ...links,
+      },
+    });
+  });
+  await logChange(p.loreEventId ? "edit_lore" : "add_lore", s.nom);
+  revalidatePath("/explorer/lore");
+  await invalidateWikiCache();
 }
 
 /** Points, compteur et badges de l'auteur d'une proposition acceptée. */

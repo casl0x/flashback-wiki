@@ -1,3 +1,4 @@
+import LoreProposeButton from "@/app/_composents/lore/LoreProposeButton";
 import LoreTimeline from "@/app/_composents/lore/LoreTimeline";
 import { getAdminLevel } from "@/lib/admin/auth";
 import { anton } from "@/lib/fonts";
@@ -47,9 +48,12 @@ export default async function LorePage({
           >
             Lore
           </h1>
-          <p className="mt-3 max-w-140 text-[15px] text-[#8D93A0]">
-            Les événements marquants du serveur, version par version, avec les clips à revoir.
-          </p>
+          <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+            <p className="m-0 max-w-140 text-[15px] text-[#8D93A0]">
+              Les événements marquants du serveur, version par version, avec les clips à revoir.
+            </p>
+            <LoreProposeButton />
+          </div>
         </header>
 
         {versions.length === 0 ? (
