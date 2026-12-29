@@ -26,6 +26,19 @@ export type VersionOption = {
   ordre: string;
 };
 
+/** Groupe de pastilles ajouté au panneau (ex. « Il manque » dans l'admin). */
+export type ExtraFilterGroup = {
+  title: string;
+  hint?: string;
+  options: {
+    key: string;
+    label: string;
+    title?: string;
+    selected: boolean;
+    onToggle: () => void;
+  }[];
+};
+
 type Props = {
   query: string;
   onQueryChange: (value: string) => void;
@@ -43,6 +56,7 @@ type Props = {
   resultCount: number;
   /** Remise à zéro atomique des filtres (évite N mises à jour successives, ex. via l'URL). */
   onResetFilters?: () => void;
+  extraFilters?: ExtraFilterGroup[];
 };
 
 const ROLE_LABELS: Record<RoleFilter, string> = {
@@ -67,12 +81,15 @@ export default function CharacterFilterBar({
   showPanel,
   onTogglePanel,
   resultCount,
+  extraFilters = [],
 }: Props) {
-  const activeFilterCount = [
-    versionFilter !== "all",
-    etatFilter !== "all",
-    roleFilter !== "all",
-  ].filter(Boolean).length;
+  const activeExtras = extraFilters.flatMap((g) => g.options.filter((o) => o.selected));
+  const activeFilterCount =
+    [
+      versionFilter !== "all",
+      etatFilter !== "all",
+      roleFilter !== "all",
+    ].filter(Boolean).length + activeExtras.length;
 
   const hasActiveFilters = activeFilterCount > 0;
 
@@ -85,7 +102,7 @@ export default function CharacterFilterBar({
 
   const activeVersion = versions.find((v) => v.id === versionFilter);
   const activeEtat = ETAT_VIE_CONFIG.find((e) => e.key === etatFilter);
-  const activeRole = ROLE_LABELS[roleFilter];
+  const activeRole = roleFilter !== "all" ? ROLE_LABELS[roleFilter] : null;
 
   return (
     <div className="flex flex-col gap-2">
@@ -215,6 +232,33 @@ export default function CharacterFilterBar({
               </SelectContent>
             </Select>
           </div>
+
+          {extraFilters.map((g) => (
+            <div key={g.title}>
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-text-faint">
+                {g.title}
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {g.options.map((o) => (
+                  <button
+                    key={o.key}
+                    type="button"
+                    onClick={o.onToggle}
+                    aria-pressed={o.selected}
+                    title={o.title}
+                    className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                      o.selected
+                        ? "border-accent bg-accent/10 text-accent"
+                        : "border-border bg-background text-text-secondary hover:bg-muted hover:text-text-primary"
+                    }`}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+                {g.hint && <span className="text-xs text-text-faint">{g.hint}</span>}
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
@@ -240,6 +284,9 @@ export default function CharacterFilterBar({
               onRemove={() => onRoleChange("all")}
             />
           )}
+          {activeExtras.map((o) => (
+            <FilterChip key={o.key} label={o.label} onRemove={o.onToggle} />
+          ))}
 
           <button
             onClick={resetAll}
