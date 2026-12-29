@@ -4,17 +4,10 @@ import {
   characterWhere,
   currentJob,
   MISSING_FILTERS,
-  parseMissing,
 } from "@/lib/admin/character-list";
 import { prisma } from "@/lib/db";
 import AdminCharacterFilters from "../../_composents/admin/AdminCharacterFilters";
-import Link from "next/link";
 import CharactersTable from "./CharactersTable";
-
-const chipClass = (active: boolean) =>
-  active
-    ? "rounded-full border border-[#2A4C8F] bg-[#13203A] px-3 py-1 text-[13px] font-semibold text-[#B9D2FF]"
-    : "rounded-full border border-[#2B2E35] px-3 py-1 text-[13px] font-semibold text-[#C4C7CF] hover:text-[#ECECEE]";
 
 export const dynamic = "force-dynamic";
 const PER_PAGE = 25;
@@ -69,21 +62,6 @@ export default async function AdminCharacters({ searchParams }: Props) {
   for (const k of ["q", "version", "etat", "groupe", "role", "incomplet", "manque", "streamer", "sort"] as const)
     if (sp[k]) exportParams.set(k, sp[k]!);
 
-  const missing = parseMissing(sp.manque);
-  // Activer un filtre « il manque » sans version choisie restreint aussi à la version en cours
-  // (on peut ensuite retirer la pastille « Version actuelle » pour voir toutes les versions).
-  const withCurrentVersion = (changes: Record<string, string | null>, activating: boolean) =>
-    activating && !sp.version && currentVersion ? { ...changes, version: currentVersion.id } : changes;
-  const toggleHref = (changes: Record<string, string | null>) => {
-    const p = new URLSearchParams(exportParams);
-    for (const [k, v] of Object.entries(changes)) {
-      if (v) p.set(k, v);
-      else p.delete(k);
-    }
-    const str = p.toString();
-    return str ? `/admin/characters?${str}` : "/admin/characters";
-  };
-
   return (
     <>
       <PageHeader
@@ -111,57 +89,12 @@ export default async function AdminCharacters({ searchParams }: Props) {
         }
       />
 
-      <AdminCharacterFilters versions={versions} resultCount={rows.length} />
-
-      <div className="flex flex-wrap items-center gap-2" aria-label="Fiches incomplètes">
-        <span className="text-[12px] font-semibold text-[#9AA0AA]">Il manque :</span>
-        <Link
-          href={toggleHref(
-            withCurrentVersion({ incomplet: sp.incomplet === "1" ? null : "1" }, sp.incomplet !== "1"),
-          )}
-          aria-pressed={sp.incomplet === "1"}
-          title="Sans image, sans joueur ou sans organisation"
-          className={chipClass(sp.incomplet === "1")}
-        >
-          {sp.incomplet === "1" ? "Au moins un élément ✕" : "Au moins un élément"}
-        </Link>
-        {MISSING_FILTERS.map((m) => {
-          const active = missing.includes(m.key);
-          const next = active ? missing.filter((k) => k !== m.key) : [...missing, m.key];
-          return (
-            <Link
-              key={m.key}
-              href={toggleHref(withCurrentVersion({ manque: next.join(",") || null }, !active))}
-              aria-pressed={active}
-              className={chipClass(active)}
-            >
-              {active ? `${m.label} ✕` : m.label}
-            </Link>
-          );
-        })}
-        {currentVersion && (
-          <Link
-            href={toggleHref({ version: sp.version === currentVersion.id ? null : currentVersion.id })}
-            aria-pressed={sp.version === currentVersion.id}
-            className={chipClass(sp.version === currentVersion.id)}
-          >
-            {sp.version === currentVersion.id
-              ? `Version actuelle (${currentVersion.label}) ✕`
-              : `Version actuelle (${currentVersion.label})`}
-          </Link>
-        )}
-        <Link
-          href={toggleHref({ streamer: sp.streamer === "1" ? null : "1" })}
-          aria-pressed={sp.streamer === "1"}
-          title="Persos dont le joueur a le badge « Streamer actif »"
-          className={chipClass(sp.streamer === "1")}
-        >
-          {sp.streamer === "1" ? "Streamer actif ✕" : "Streamer actif"}
-        </Link>
-        {missing.length > 1 && (
-          <span className="text-[12px] text-[#9AA0AA]">les fiches doivent manquer de tout ce qui est coché</span>
-        )}
-      </div>
+      <AdminCharacterFilters
+        versions={versions}
+        resultCount={rows.length}
+        missingFilters={MISSING_FILTERS.map(({ key, label }) => ({ key, label }))}
+        currentVersionId={currentVersion?.id ?? null}
+      />
 
       <CharactersTable
         versions={versions}
