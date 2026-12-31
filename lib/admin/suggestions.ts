@@ -4,7 +4,7 @@ import "server-only";
 
 import { invalidateWikiCache } from "@/lib/actions";
 import { computeBadges } from "@/lib/badge-thresholds";
-import { seasonalBadgesAt } from "@/lib/seasons";
+import { awardEventRewards } from "@/lib/site-events";
 import { syncDiscordRoles } from "@/lib/bot-sync";
 import { logChange } from "@/lib/changelog";
 import { slugify } from "@/lib/admin/slug";
@@ -357,8 +357,11 @@ async function creditAuthor(s: Suggestion): Promise<void> {
       update: { totalPoints: { increment: 10 }, acceptedCount: { increment: 1 } },
     });
     const existing = before?.badges ?? [];
-    // Une contribution validée pendant une période fait aussi gagner son badge de saison.
-    const computed = [...computeBadges(updated.totalPoints), ...seasonalBadgesAt(new Date())];
+    // Une contribution validée pendant un événement fait aussi gagner son badge.
+    const computed = [
+      ...computeBadges(updated.totalPoints),
+      ...(await awardEventRewards(s.clerkUserId, new Date())),
+    ];
     const merged = [...new Set([...existing, ...computed])];
     await prisma.userProfile.update({ where: { clerkUserId: s.clerkUserId }, data: { badges: merged } });
     const earned = computed.filter((b) => !existing.includes(b));

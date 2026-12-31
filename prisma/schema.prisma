@@ -122,7 +122,8 @@ model CustomBadge {
   color       String   @default("#8AB4FF")
   createdAt   DateTime @default(now())
 
-  members CustomBadgeAssignment[]
+  members    CustomBadgeAssignment[]
+  siteEvents SiteEvent[]
 
   @@map("custom_badges")
 }
@@ -901,4 +902,29 @@ model ModerationClaim {
 
   @@unique([tab, itemId])
   @@map("moderation_claims")
+}
+
+// Événement du site (admin → Événements & déco) : décoration de toutes les pages, bandeau
+// sous le menu et badge gagné par une contribution validée pendant la période.
+model SiteEvent {
+  id         String    @id @default(cuid())
+  name       String
+  // Décoration : noel | halloween | none (bandeau seul). Voir lib/site-event-kinds.ts.
+  decor      String    @default("none")
+  startsAt   DateTime  @map("starts_at")
+  // Fin de la décoration (exclue).
+  endsAt     DateTime  @map("ends_at")
+  // Fin de la période où l'on gagne le badge (exclue) ; null = même fin que la déco.
+  earnUntil  DateTime? @map("earn_until")
+  bannerText String?   @map("banner_text")
+  enabled    Boolean   @default(true)
+  // Récompense : un badge du site (clé de BADGES_CONFIG, ex. noel-2026) et/ou un badge personnalisé.
+  rewardKey     String?      @map("reward_key")
+  rewardBadgeId String?      @map("reward_badge_id")
+  rewardBadge   CustomBadge? @relation(fields: [rewardBadgeId], references: [id], onDelete: SetNull)
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  @@index([startsAt, endsAt])
+  @@map("site_events")
 }
