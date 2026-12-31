@@ -151,6 +151,15 @@
 }
 .snow-flake { animation: snow-fall linear infinite; }
 .garland-light { animation: garland-blink 2.4s ease-in-out infinite; }
+/* Décoration d'Halloween : chauves-souris qui traversent l'écran. */
+@keyframes bat-fly {
+  0% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(27vw, -18px, 0); }
+  50% { transform: translate3d(54vw, 10px, 0); }
+  75% { transform: translate3d(81vw, -12px, 0); }
+  100% { transform: translate3d(110vw, 0, 0); }
+}
+.bat-fly { animation: bat-fly linear infinite; }
 @media (prefers-reduced-motion: reduce) {
   .snow { display: none; }
   .garland-light { animation: none; }

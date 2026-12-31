@@ -56,6 +56,12 @@ export const ADMIN_NAV: NavGroup[] = [
       { href: "/admin/announcements", label: "Annonces", section: "announcements", keywords: "nouveautés messages" },
       { href: "/admin/polls", label: "Sondages", section: "polls" },
       { href: "/admin/badges", label: "Badges", section: "badges" },
+      {
+        href: "/admin/evenements",
+        label: "Événements & déco",
+        section: "evenements",
+        keywords: "saisons noël halloween décoration bandeau cosmétiques",
+      },
     ],
   },
   {
