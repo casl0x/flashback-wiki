@@ -1613,7 +1613,7 @@ function AvatarSettings({
           <Camera className="h-5 w-5 text-white" />
         </span>
       </button>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-[1_1_9rem] flex-col gap-0.5">
         <span className="text-[14px] font-semibold text-foreground">
           {data.pseudo}
         </span>
@@ -1665,7 +1665,7 @@ function AvatarSettings({
             background: profileColor(bannerColor),
           }}
         />
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="flex min-w-0 flex-[1_1_9rem] flex-col gap-0.5">
           <span className="text-[14px] font-semibold text-foreground">
             Couverture
           </span>
@@ -1811,7 +1811,7 @@ function PseudoSettings({
         </form>
       ) : (
         <>
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <div className="flex min-w-0 flex-[1_1_9rem] flex-col gap-0.5">
             <span className="text-[14px] font-semibold text-foreground">Pseudo</span>
             <span className="truncate text-[14px] text-soft">
               {data.profilePseudo ?? "Pas encore choisi"}
