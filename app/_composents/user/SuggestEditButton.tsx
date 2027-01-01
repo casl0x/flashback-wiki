@@ -554,7 +554,7 @@ function SuggestEditDialog({
                   )}
                 </div>
                 <p className="text-[14px] text-text-muted">
-                  Elle sera vérifiée par un modérateur avant d'être publiée.
+                  Elle sera vérifiée par un modérateur avant d&apos;être publiée.
                 </p>
               </div>
             </div>
