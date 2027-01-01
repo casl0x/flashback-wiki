@@ -2,6 +2,8 @@ export const dynamic = "force-dynamic";
 
 import { invalidateWikiCache } from "@/lib/actions";
 import { logChange } from "@/lib/changelog";
+import { isAdminUser } from "@/lib/admin/auth";
+import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -10,6 +12,8 @@ function sortedPair(a: string, b: string): [string, string] {
 }
 
 export async function POST(request: NextRequest) {
+  if (!(await isAdminUser((await auth()).userId, "characters")))
+    return NextResponse.json({ error: "Action réservée aux admins." }, { status: 403 });
   const { personnage_a, personnage_b, type_relation, type_relation_inverse } =
     await request.json();
 
@@ -64,6 +68,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  if (!(await isAdminUser((await auth()).userId, "characters")))
+    return NextResponse.json({ error: "Action réservée aux admins." }, { status: 403 });
   const { id } = await request.json();
   if (!id) return NextResponse.json({ error: "ID requis" }, { status: 400 });
 

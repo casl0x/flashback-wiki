@@ -3,11 +3,15 @@ export const dynamic = "force-dynamic";
 import { handleFavoriteTargetDeleted, notifyFavoriteUpdated } from "@/lib/favorites";
 import { invalidateWikiCache } from "@/lib/actions";
 import { logChange } from "@/lib/changelog";
+import { isAdminUser } from "@/lib/admin/auth";
+import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
+  if (!(await isAdminUser((await auth()).userId, "characters")))
+    return NextResponse.json({ error: "Action réservée aux admins." }, { status: 403 });
   const {
     nom,
     role,
@@ -56,6 +60,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
+  if (!(await isAdminUser((await auth()).userId, "characters")))
+    return NextResponse.json({ error: "Action réservée aux admins." }, { status: 403 });
   const {
     id,
     nom,
@@ -107,6 +113,8 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  if (!(await isAdminUser((await auth()).userId, "characters")))
+    return NextResponse.json({ error: "Action réservée aux admins." }, { status: 403 });
   const { id } = await request.json();
   if (!id) return NextResponse.json({ error: "ID requis" }, { status: 400 });
 
