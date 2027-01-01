@@ -349,6 +349,7 @@ model Version {
   groupeFiches     GroupeVersion[]
   suggestions      Suggestion[]
   loreEvents       LoreEvent[]
+  groupeLiens      GroupeLien[]
 
   @@map("versions")
 }
@@ -475,6 +476,8 @@ model Groupe {
   loreEvents LoreEventGroupe[]
   fiches     GroupeVersion[]
   photo      GroupePhoto?
+  liensA     GroupeLien[]      @relation("LienGroupeA")
+  liensB     GroupeLien[]      @relation("LienGroupeB")
 
   @@index([type])
   @@map("groupes")
@@ -488,6 +491,54 @@ model GroupePhoto {
   imageUrl String @map("image_url")
 
   @@map("groupe_photos")
+}
+
+// Lien entre deux groupes pendant une version (alliés, en conflit, affaires, enquête) : affiché sur
+// leurs deux pages et dans l'organigramme de l'Univers. Voir lib/groupe-lien-kinds.ts pour `type`.
+// Table à part : absente avant la migration, elle ne casse aucune lecture des groupes.
+model GroupeLien {
+  id        String   @id @default(cuid())
+  type      String
+  // Pourquoi, en une phrase.
+  note      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  groupeAId String @map("groupe_a_id")
+  groupeA   Groupe @relation("LienGroupeA", fields: [groupeAId], references: [id], onDelete: Cascade)
+  groupeBId String @map("groupe_b_id")
+  groupeB   Groupe @relation("LienGroupeB", fields: [groupeBId], references: [id], onDelete: Cascade)
+
+  versionId String  @map("version_id")
+  version   Version @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@unique([groupeAId, groupeBId, versionId])
+  @@index([groupeBId])
+  @@index([versionId])
+  @@map("groupe_liens")
+}
+
+// Journal de l'admin (page Modifications) : qui a changé quoi, dans les sections ouvertes aux éditeurs.
+// Aucune clé étrangère : une ligne reste lisible après la suppression de la fiche concernée.
+model AdminChange {
+  id          String   @id @default(cuid())
+  // Compte Clerk de la personne et nom affiché au moment du changement.
+  adminUserId String   @map("admin_user_id")
+  adminName   String   @map("admin_name")
+  // Section de l'admin : characters | players | groupes | lore | modeles | moderation.
+  section     String
+  // Verbe et objet : « a changé le grade de », « Nina Vance ».
+  action      String
+  label       String
+  href        String?
+  // Détail facultatif : [{ champ, avant, apres }].
+  details     Json     @default("[]")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([section, createdAt])
+  @@index([adminUserId, createdAt])
+  @@map("admin_changes")
 }
 
 // Fiche d'un groupe pour une version : description propre à la version, état dissous et raison.
