@@ -4,6 +4,10 @@
 import "dotenv/config";
 import { defineConfig, env } from "prisma/config";
 
+// `prisma generate` (lancé par `npm run dev`) ne se connecte à aucune base : il doit marcher même quand
+// DATABASE_URL n'est définie que dans .env.local, que la CLI Prisma ne lit pas. Les migrations l'exigent toujours.
+const isGenerate = process.argv.includes("generate");
+
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
@@ -14,6 +18,6 @@ export default defineConfig({
     // La CLI (migrate deploy) prend un verrou de session (pg_advisory_lock) qui ne passe pas
     // par le pooler Neon (PgBouncer) : on préfère la connexion directe quand elle existe.
     // Le client de l'app, lui, continue d'utiliser DATABASE_URL (voir schema.prisma).
-    url: process.env.DATABASE_URL_UNPOOLED ?? env("DATABASE_URL"),
+    url: process.env.DATABASE_URL_UNPOOLED ?? (isGenerate ? (process.env.DATABASE_URL ?? "postgresql://generate") : env("DATABASE_URL")),
   },
 });
