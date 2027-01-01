@@ -42,19 +42,19 @@ function Tile({
   color: string;
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-4">
-      <span className="text-[12px] font-bold uppercase tracking-widest" style={{ color }}>
+    <div className="flex flex-col gap-1 rounded-md border border-line bg-panel p-4">
+      <span className="text-[14px] font-bold" style={{ color }}>
         {label}
       </span>
       <span className={cn(anton.className, "text-[32px] leading-[1.05] sm:text-[40px]")}>{value}</span>
-      {sub && <span className="text-[12px] text-[#B9ABCF]">{sub}</span>}
+      {sub && <span className="text-[14px] text-soft">{sub}</span>}
     </div>
   );
 }
 
 function SectionTitle({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <h2 id={id} className="m-0 text-[13px] font-bold uppercase tracking-[0.12em] text-[#D6CBE6]">
+    <h2 id={id} className="m-0 text-[14px] font-bold text-[#D6CBE6]">
       {children}
     </h2>
   );
@@ -63,11 +63,11 @@ function SectionTitle({ id, children }: { id: string; children: React.ReactNode 
 /** Barre horizontale : libellé, valeur, part du total. */
 function BarRow({ label, value, max, color }: { label: string; value: number; max: number; color: string }) {
   return (
-    <div className="grid grid-cols-[minmax(90px,180px)_1fr_40px] items-center gap-3 text-[13px]">
+    <div className="grid grid-cols-[minmax(90px,180px)_1fr_40px] items-center gap-3 text-[14px]">
       <span className="truncate text-[#D6CBE6]" title={label}>
         {label}
       </span>
-      <span className="h-2.5 overflow-hidden rounded-full bg-[#2A2038]">
+      <span className="h-2.5 overflow-hidden rounded-full bg-raise">
         <span
           className="block h-full rounded-full"
           style={{ width: `${max ? (value / max) * 100 : 0}%`, background: color }}
@@ -145,7 +145,7 @@ export default async function StatsTab() {
   const creators = creatorsByType.reduce((n, c) => n + c._count, 0);
   const creatorDetail = creatorsByType
     .map((c) => `${c._count} ${CREATOR_TYPE_LABELS[c.type] ?? c.type}`)
-    .join(" · ");
+    .join(", ");
 
   const trend = new30 - newPrev30;
   const trendLabel =
@@ -181,7 +181,7 @@ export default async function StatsTab() {
           <Tile
             label="Membres"
             value={total}
-            sub={`+${new7} sur 7 j · +${new30} sur 30 j`}
+            sub={`+${new7} sur 7 j, +${new30} sur 30 j`}
             color="#CDB4FF"
           />
           <Tile label="Nouveaux (30 j)" value={new30} sub={trendLabel} color="#4ADE80" />
@@ -206,7 +206,7 @@ export default async function StatsTab() {
           <Tile
             label="Créateurs"
             value={creators}
-            sub={[creatorDetail, `${pendingCreators} en attente`].filter(Boolean).join(" · ")}
+            sub={[creatorDetail, `${pendingCreators} en attente`].filter(Boolean).join(", ")}
             color="#F6B26B"
           />
         </div>
@@ -214,7 +214,7 @@ export default async function StatsTab() {
 
       <section aria-labelledby="stats-signups" className="flex flex-col gap-3">
         <SectionTitle id="stats-signups">Inscriptions par semaine</SectionTitle>
-        <div className="rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-4">
+        <div className="rounded-md border border-line bg-panel p-4">
           <ol className="m-0 flex h-40 list-none items-end gap-1.5 p-0" aria-label="Inscriptions sur 12 semaines">
             {weeks.map((w) => (
               <li
@@ -222,19 +222,19 @@ export default async function StatsTab() {
                 className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"
                 title={`Semaine du ${weekFmt.format(w.start)} : ${w.count} inscription${w.count > 1 ? "s" : ""}`}
               >
-                <span className="text-[11px] font-semibold tabular-nums text-[#D6CBE6]">{w.count}</span>
+                <span className="text-[14px] font-semibold tabular-nums text-[#D6CBE6]">{w.count}</span>
                 <span
-                  className="w-full rounded-t-[3px] bg-[#CDB4FF]"
+                  className="w-full rounded-t-[3px] bg-lilac"
                   style={{ height: `${(w.count / maxWeek) * 100}%`, minHeight: w.count ? 2 : 0 }}
                 />
               </li>
             ))}
           </ol>
-          <div className="mt-1.5 flex gap-1.5 border-t border-[#3B2F4D] pt-1.5">
+          <div className="mt-1.5 flex gap-1.5 border-t border-line pt-1.5">
             {weeks.map((w) => (
               <span
                 key={w.start.toISOString()}
-                className="min-w-0 flex-1 truncate text-center text-[10px] text-[#9486AB]"
+                className="min-w-0 flex-1 truncate text-center text-[14px] text-[#9486AB]"
               >
                 {weekFmt.format(w.start)}
               </span>
@@ -250,17 +250,17 @@ export default async function StatsTab() {
           <Tile
             label="Taux d’acceptation"
             value={accepted + rejected ? `${pct(accepted, accepted + rejected)} %` : "—"}
-            sub={`${accepted} acceptée${accepted > 1 ? "s" : ""} · ${rejected} refusée${rejected > 1 ? "s" : ""}`}
+            sub={`${accepted} acceptée${accepted > 1 ? "s" : ""}, ${rejected} refusée${rejected > 1 ? "s" : ""}`}
             color="#4ADE80"
           />
         </div>
         <div className="flex flex-wrap gap-3">
-          <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-4">
-            <h3 className="m-0 text-[12px] font-bold uppercase tracking-widest text-[#B9ABCF]">
+          <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 rounded-md border border-line bg-panel p-4">
+            <h3 className="m-0 text-[14px] font-bold text-soft">
               Par type
             </h3>
             {kinds.length === 0 ? (
-              <p className="m-0 text-[13px] text-[#B9ABCF]">Aucune proposition.</p>
+              <p className="m-0 text-[14px] text-soft">Aucune proposition.</p>
             ) : (
               kinds.map((k) => (
                 <BarRow
@@ -273,12 +273,12 @@ export default async function StatsTab() {
               ))
             )}
           </div>
-          <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-4">
-            <h3 className="m-0 text-[12px] font-bold uppercase tracking-widest text-[#B9ABCF]">
+          <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 rounded-md border border-line bg-panel p-4">
+            <h3 className="m-0 text-[14px] font-bold text-soft">
               Motifs de refus les plus fréquents
             </h3>
             {rejectReasons.length === 0 ? (
-              <p className="m-0 text-[13px] text-[#B9ABCF]">Aucun refus avec motif.</p>
+              <p className="m-0 text-[14px] text-soft">Aucun refus avec motif.</p>
             ) : (
               rejectReasons.map((r) => (
                 <BarRow

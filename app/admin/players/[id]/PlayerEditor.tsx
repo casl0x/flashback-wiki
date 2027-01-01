@@ -161,7 +161,7 @@ export default function PlayerEditor({
               <div className="flex flex-col gap-1.5">
                 <span
                   id="pbadges"
-                  className="text-[13px] font-semibold text-[#D6CBE6]"
+                  className="text-[14px] font-semibold text-[#D6CBE6]"
                 >
                   Badges
                 </span>
@@ -187,7 +187,7 @@ export default function PlayerEditor({
                               : [...f.badges, b.key],
                           })
                         }
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-bold"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[14px] font-bold"
                         style={
                           on
                             ? {
@@ -204,7 +204,7 @@ export default function PlayerEditor({
                     );
                   })}
                 </div>
-                <span className="text-[12px] text-[#B9ABCF]">
+                <span className="text-[14px] text-soft">
                   « Streamer actif » active le suivi du live sur le lien de la
                   chaîne.
                 </span>
@@ -214,7 +214,7 @@ export default function PlayerEditor({
 
           <Panel legend="Stream">
             <div className="flex flex-col gap-2">
-              <span className="text-[12px] text-[#B9ABCF]">
+              <span className="text-[14px] text-soft">
                 La plateforme de chaque lien est déduite automatiquement
                 (twitch.tv ou kick.com).
               </span>
@@ -224,7 +224,7 @@ export default function PlayerEditor({
                   <div key={i} className="flex items-center gap-2">
                     {chainPlat && (
                       <span
-                        className="flex-none rounded px-2 py-0.5 text-[11px] font-extrabold"
+                        className="flex-none rounded px-2 py-0.5 text-[14px] font-extrabold"
                         style={{
                           background: PLAT[chainPlat].bg,
                           color: PLAT[chainPlat].fg,
@@ -256,7 +256,7 @@ export default function PlayerEditor({
                           chaines: f.chaines.filter((_, j) => j !== i),
                         })
                       }
-                      className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-[#3B2F4D] text-[#B9ABCF] hover:text-[#FF8A8E]"
+                      className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-line text-soft hover:text-[#FF8A8E]"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -279,7 +279,7 @@ export default function PlayerEditor({
                 return (
                   <div key={key} className="flex items-center gap-2">
                     <span
-                      className="w-25 flex-none text-[13px] font-semibold"
+                      className="w-25 flex-none text-[14px] font-semibold"
                       style={{ color: opt?.color }}
                     >
                       {opt?.label ?? key}
@@ -303,7 +303,7 @@ export default function PlayerEditor({
                         delete next[key];
                         setF({ ...f, reseaux: next });
                       }}
-                      className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-[#3B2F4D] text-[#B9ABCF] hover:text-[#FF8A8E]"
+                      className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-line text-soft hover:text-[#FF8A8E]"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -343,12 +343,12 @@ export default function PlayerEditor({
           </Panel>
 
           {f.id && (
-            <Panel legend={`Personnages · ${characters.length}`}>
+            <Panel legend={`Personnages, ${characters.length}`}>
               <div className="flex flex-col gap-2">
                 {characters.map((c) => (
                   <div
                     key={c.id}
-                    className="flex items-center gap-3 rounded-lg border border-[#3B2F4D] bg-[#0B0710] px-3 py-2"
+                    className="flex items-center gap-3 rounded-md border border-line bg-[#0B0710] px-3 py-2"
                   >
                     {c.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -363,15 +363,15 @@ export default function PlayerEditor({
                     ) : (
                       <span
                         aria-hidden
-                        className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-[#332845] text-[11px] font-bold"
+                        className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-[#332845] text-[14px] font-bold"
                       >
                         {initials(c.nom)}
                       </span>
                     )}
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="font-semibold">{c.nom}</span>
-                      <span className="text-[12px] text-[#B9ABCF]">
-                        {c.job ?? "—"} ·{" "}
+                      <span className="text-[14px] text-soft">
+                        {c.job ?? "—"},{" "}
                         <span style={{ color: ETAT_COLORS[c.etatVie] }}>
                           {ETAT_LABELS[c.etatVie]}
                         </span>
@@ -381,7 +381,7 @@ export default function PlayerEditor({
                       {c.versions.map((v) => (
                         <span
                           key={v.id}
-                          className="rounded px-1.5 py-px text-[11px] font-bold text-[#130D1A]"
+                          className="rounded px-1.5 py-px text-[14px] font-bold text-ink"
                           style={{ background: v.color }}
                         >
                           {v.id}
@@ -390,7 +390,7 @@ export default function PlayerEditor({
                     </span>
                     <Link
                       href={`/admin/characters/${c.id}?back=${encodeURIComponent(`/admin/players/${f.id}`)}`}
-                      className="inline-flex min-h-8 items-center rounded-md border border-[#4D3F63] px-2.5 text-[13px] hover:bg-[#2A2038]"
+                      className="inline-flex min-h-8 items-center rounded-md border border-[#4D3F63] px-2.5 text-[14px] hover:bg-raise"
                     >
                       Modifier
                     </Link>
@@ -470,10 +470,10 @@ export default function PlayerEditor({
                 </div>
               )}
               {avatarMsg && (
-                <span className="text-[12px] text-[#FF8A8E]">{avatarMsg}</span>
+                <span className="text-[14px] text-[#FF8A8E]">{avatarMsg}</span>
               )}
               {!f.imageUrl && (
-                <span className="text-[12px] text-[#B9ABCF]">
+                <span className="text-[14px] text-soft">
                   Sans image : initiales du pseudo, et la bannière de la page
                   joueur est générée avec les photos de ses persos.
                 </span>
@@ -485,7 +485,7 @@ export default function PlayerEditor({
               {account ? (
                 <div className="flex flex-col gap-2.5">
                   <span className="font-semibold">{account}</span>
-                  <span className="text-[12px] text-[#B9ABCF]">
+                  <span className="text-[14px] text-soft">
                     Ce compte peut voir et proposer des modifs sur ses persos.
                   </span>
                   <Button
@@ -498,7 +498,7 @@ export default function PlayerEditor({
                   </Button>
                 </div>
               ) : (
-                <p className="m-0 text-[13px] text-[#B9ABCF]">
+                <p className="m-0 text-[14px] text-soft">
                   Aucun compte lié. Les demandes de lien arrivent dans
                   Modération.
                 </p>
@@ -506,7 +506,7 @@ export default function PlayerEditor({
             </Panel>
           )}
           <Panel legend="Aperçu dans la liste">
-            <div className="flex min-h-18 items-center gap-3 rounded-[10px] border border-[#3B2F4D] bg-[#0B0710] p-3">
+            <div className="flex min-h-18 items-center gap-3 rounded-md border border-line bg-[#0B0710] p-3">
               <span
                 className="relative flex h-12 w-12 flex-none items-center justify-center overflow-hidden rounded-full bg-[#332845] font-bold"
                 style={{
@@ -526,13 +526,13 @@ export default function PlayerEditor({
               </span>
               <span className="flex flex-1 flex-col">
                 <span className="font-bold">{f.pseudo || "Pseudo"}</span>
-                <span className="text-[12px] text-[#B9ABCF]">
+                <span className="text-[14px] text-soft">
                   {characters.length} persos
                 </span>
               </span>
               {plat && (
                 <span
-                  className="rounded px-2 py-0.5 text-[11px] font-extrabold"
+                  className="rounded px-2 py-0.5 text-[14px] font-extrabold"
                   style={{ background: PLAT[plat].bg, color: PLAT[plat].fg }}
                 >
                   {PLAT[plat].label}

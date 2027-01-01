@@ -1,4 +1,4 @@
-import { getAdminLevel } from "@/lib/admin/auth";
+import { currentAdminSummary, getAdminLevel } from "@/lib/admin/auth";
 import { INCOMPLETE_CHARACTER } from "@/lib/admin/character-list";
 import { getCurrentVersionId } from "@/lib/current-version";
 import { CHANGELOG_STYLE, ago } from "@/lib/admin/format";
@@ -10,8 +10,6 @@ import {
   type QueueItem,
 } from "@/lib/admin/moderation";
 import { prisma } from "@/lib/db";
-import { anton } from "@/lib/fonts";
-import { cn } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { PageHeader } from "../_composents/admin/ui";
@@ -51,6 +49,7 @@ export default async function AdminDashboard() {
     incomplete,
     pending,
     changelog,
+    journal,
     top,
     ...queues
   ] = await Promise.all([
@@ -61,6 +60,8 @@ export default async function AdminDashboard() {
     prisma.character.count({ where: incompleteWhere }),
     countPending(level),
     prisma.changelogEntry.findMany({ orderBy: { createdAt: "desc" }, take: 8 }),
+    // Journal avec les noms ; vide tant que la migration n'est pas appliquée (on montre alors l'ancien).
+    prisma.adminChange.findMany({ orderBy: { createdAt: "desc" }, take: 8 }).catch(() => []),
     topViewed(),
     ...MOD_TABS.filter((t) => modTabs.includes(t.key)).map((t) => loadQueue(t.key, 5)),
   ]);
@@ -72,68 +73,58 @@ export default async function AdminDashboard() {
 
   const pendingDetail = MOD_TABS.filter((t) => modTabs.includes(t.key))
     .map((t) => `${pending[t.key]} ${t.label.toLowerCase()}`)
-    .join(" · ");
+    .join(", ");
+  const who = (await currentAdminSummary())?.name;
 
   // « À faire » d'abord, puis l'état du contenu.
   const stats = [
     {
-      label: "À modérer",
+      label: `chose${pending.total > 1 ? "s" : ""} à modérer`,
       value: pending.total,
       sub: pendingDetail,
-      c: "#FF8A8E",
+      c: "#F5B83D",
       href: "/admin/moderation",
     },
     {
-      label: "Fiches incomplètes",
+      label: `fiche${incomplete > 1 ? "s" : ""} incomplète${incomplete > 1 ? "s" : ""}${currentVersionId ? ` en ${currentVersionId}` : ""}`,
       value: incomplete,
-      sub: currentVersionId
-        ? `${currentVersionId} · sans image, joueur ou organisation`
-        : "sans image, joueur ou organisation",
-      c: "#F0C766",
+      sub: "Sans image, joueur ou organisation",
+      c: "#F2704F",
       href: currentVersionId
         ? `/admin/characters?incomplet=1&version=${encodeURIComponent(currentVersionId)}`
         : "/admin/characters?incomplet=1",
     },
     {
-      label: "Personnages",
+      label: "personnages",
       value: chars,
-      sub: `+${charsMonth} ce mois`,
+      sub: `${charsMonth} de plus ce mois-ci`,
       c: "#CDB4FF",
       href: "/admin/characters",
     },
     {
-      label: "Joueurs",
+      label: "joueurs",
       value: players,
-      sub: `+${playersMonth} ce mois`,
-      c: "#C9A2FF",
+      sub: `${playersMonth} de plus ce mois-ci`,
+      c: "#4FB0DC",
       href: "/admin/players",
     },
   ];
 
   return (
     <>
-      <PageHeader
-        title="Tableau de bord"
-        meta="Ce qui demande ton attention, puis les dernières modifications du wiki."
-      />
+      <PageHeader title={who ? `Bonjour ${who}` : "Bonjour"} meta="Voici ce qui demande ton attention." />
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-[1.6fr_1.2fr_1fr_1fr]">
         {stats.map((s) => (
           <Link
             key={s.label}
             href={s.href}
-            className="flex flex-col gap-1 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-4 hover:border-[#4D3F63] hover:bg-[#251C33]"
+            className="flex flex-col gap-1 rounded-md p-4 text-ink no-underline transition-opacity hover:opacity-90 sm:p-5"
+            style={{ background: s.c }}
           >
-            <span
-              className="text-[12px] font-bold uppercase tracking-widest"
-              style={{ color: s.c }}
-            >
-              {s.label}
-            </span>
-            <span className={cn(anton.className, "text-[40px] leading-[1.05]")}>
-              {s.value}
-            </span>
-            <span className="text-[12px] text-[#B9ABCF]">{s.sub}</span>
+            <span className="display text-[clamp(52px,6vw,84px)]">{s.value.toLocaleString("fr-FR")}</span>
+            <span className="text-[17px] font-bold leading-snug sm:text-[19px]">{s.label}</span>
+            <span className="text-[15px]">{s.sub}</span>
           </Link>
         ))}
       </div>
@@ -145,35 +136,35 @@ export default async function AdminDashboard() {
         >
           <h2
             id="todo-h"
-            className="m-0 text-[13px] font-bold uppercase tracking-[0.12em] text-[#D6CBE6]"
+            className="display m-0 text-[28px]"
           >
-            Boîte de réception
+            Les plus anciennes d&apos;abord
           </h2>
           {queue.length === 0 ? (
-            <p className="m-0 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-4 text-[#B9ABCF]">
-              Rien à modérer. 🎉
+            <p className="m-0 rounded-md bg-panel p-4 text-soft">
+              Rien à modérer.
             </p>
           ) : (
-            <div className="flex flex-col overflow-hidden rounded-[10px] border border-[#3B2F4D]">
+            <div className="flex flex-col overflow-hidden rounded-md">
               {queue.map((q) => (
                 <Link
                   key={`${q.tab}-${q.id}`}
                   href={`/admin/moderation?tab=${q.tab}&id=${q.id}`}
-                  className="flex items-center gap-3.5 border-b border-[#3B2F4D] bg-[#1F172B] px-4 py-3 last:border-b-0 hover:bg-[#251C33]"
+                  className="flex items-center gap-3.5 border-b border-line bg-panel px-4 py-3 last:border-b-0 hover:bg-[#251C33]"
                 >
                   <span
-                    className="flex-none rounded bg-[#2A2038] px-2 py-0.5 text-[11px] font-bold"
+                    className="flex-none rounded bg-raise px-2 py-0.5 text-[14px] font-bold"
                     style={{ color: q.color }}
                   >
                     {q.kind}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-semibold">{q.title}</span>
-                    <span className="text-[12px] text-[#B9ABCF]">
-                      par {q.author} · {ago(q.createdAt)}
+                    <span className="text-[14px] text-soft">
+                      par {q.author}, {ago(q.createdAt)}
                     </span>
                   </span>
-                  <span className="hidden text-[12px] text-[#B9ABCF] sm:inline">
+                  <span className="hidden text-[14px] text-soft sm:inline">
                     {q.claim ? `Pris par ${q.claim.name}` : "Non attribué"}
                   </span>
                 </Link>
@@ -182,9 +173,9 @@ export default async function AdminDashboard() {
           )}
           <Link
             href="/admin/moderation"
-            className="self-start text-[13px] font-semibold text-[#CDB4FF] hover:text-[#DCCBFF]"
+            className="self-start text-[14px] font-semibold text-lilac hover:text-[#DCCBFF]"
           >
-            Ouvrir la boîte de réception →
+            Ouvrir la boîte de réception
           </Link>
         </section>
 
@@ -194,15 +185,23 @@ export default async function AdminDashboard() {
         >
           <h2
             id="act-h"
-            className="m-0 text-[13px] font-bold uppercase tracking-[0.12em] text-[#D6CBE6]"
+            className="display m-0 text-[28px]"
           >
             Dernières modifications
           </h2>
-          <ol className="m-0 flex list-none flex-col gap-3.5 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-4">
-            {changelog.length === 0 && (
-              <li className="text-[#B9ABCF]">Aucune modification.</li>
+          <ol className="m-0 flex list-none flex-col gap-3.5 rounded-md bg-panel p-4">
+            {journal.map((j) => (
+              <li key={j.id} className="flex flex-col text-[16px]">
+                <span>
+                  <strong>{j.adminName}</strong> {j.action} <strong>{j.label}</strong>
+                </span>
+                <span className="text-[15px] text-soft">{ago(j.createdAt)}</span>
+              </li>
+            ))}
+            {journal.length === 0 && changelog.length === 0 && (
+              <li className="text-soft">Aucune modification.</li>
             )}
-            {changelog.map((e) => {
+            {(journal.length ? [] : changelog).map((e) => {
               const st = CHANGELOG_STYLE[e.type] ?? {
                 label: e.type,
                 color: "#D6CBE6",
@@ -216,12 +215,12 @@ export default async function AdminDashboard() {
                   />
                   <span className="flex flex-col">
                     <span>
-                      <strong>{e.label}</strong> · {st.label}
+                      <strong>{e.label}</strong>, {st.label}
                       {e.detail && (
-                        <span className="text-[#B9ABCF]"> ({e.detail})</span>
+                        <span className="text-soft"> ({e.detail})</span>
                       )}
                     </span>
-                    <span className="text-[12px] text-[#B9ABCF]">
+                    <span className="text-[14px] text-soft">
                       {ago(e.createdAt)}
                     </span>
                   </span>
@@ -229,26 +228,29 @@ export default async function AdminDashboard() {
               );
             })}
           </ol>
+          <Link href="/admin/modifications" className="self-start text-[16px] font-semibold text-lilac underline underline-offset-4">
+            Toutes les modifications
+          </Link>
 
-          <h2 className="m-0 mt-2 text-[13px] font-bold uppercase tracking-[0.12em] text-[#D6CBE6]">
-            Plus consultés · 30 jours
+          <h2 className="display m-0 mt-2 text-[28px]">
+            Les plus consultés en 30 jours
           </h2>
           {top && top.length > 0 ? (
-            <ol className="m-0 flex flex-col gap-1.5 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] py-3 pl-9 pr-4">
+            <ol className="m-0 flex flex-col gap-1.5 rounded-md bg-panel py-3 pl-9 pr-4">
               {top.map((t) => (
                 <li key={t.path}>
                   <Link
                     href={t.path}
-                    className="text-[#F4EEFF] hover:underline"
+                    className="text-foreground underline underline-offset-4 hover:text-foreground"
                   >
                     {t.name}
                   </Link>
-                  <span className="text-[#B9ABCF]"> · {t.views} vues</span>
+                  <span className="text-soft">, {t.views} vues</span>
                 </li>
               ))}
             </ol>
           ) : (
-            <p className="m-0 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-4 text-[13px] text-[#B9ABCF]">
+            <p className="m-0 rounded-md bg-panel p-4 text-[14px] text-soft">
               Statistiques indisponibles (Vercel Web Analytics).
             </p>
           )}
@@ -259,20 +261,20 @@ export default async function AdminDashboard() {
         <section aria-labelledby="yt-h" className="flex flex-col gap-3">
           <h2
             id="yt-h"
-            className="m-0 text-[13px] font-bold uppercase tracking-[0.12em] text-[#D6CBE6]"
+            className="display m-0 text-[28px]"
           >
             Playlist YouTube
           </h2>
-          <p className="m-0 text-[13px] text-[#B9ABCF]">
+          <p className="m-0 text-[14px] text-soft">
             Ajoute à la playlist les musiques du wiki qui n&apos;y sont pas encore. Rien n&apos;est retiré
             de la playlist. Environ 200 ajouts possibles par jour (quota YouTube).
           </p>
           <YoutubeSyncButton />
           <a
             href="/api/admin/youtube/connect"
-            className="self-start text-[13px] font-semibold text-[#CDB4FF] hover:text-[#DCCBFF]"
+            className="self-start text-[14px] font-semibold text-lilac hover:text-[#DCCBFF]"
           >
-            Connecter le compte YouTube (une seule fois) →
+            Connecter le compte YouTube (une seule fois)
           </a>
         </section>
       )}

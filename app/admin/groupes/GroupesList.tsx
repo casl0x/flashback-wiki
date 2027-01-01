@@ -175,7 +175,7 @@ export default function GroupesList({
 
   return (
     <>
-      <div role="tablist" aria-label="Type d’organisation" className="flex flex-wrap gap-1 border-b border-[#3B2F4D]">
+      <div role="tablist" aria-label="Type d’organisation" className="flex flex-wrap gap-1 border-b border-line">
         {(["all", ...GROUPE_TYPES] as GroupeTypeFilter[]).map((t) => {
           const on = typeFilter === t;
           const n = t === "all" ? typeCounts.all : (typeCounts.by.get(t) ?? 0);
@@ -188,11 +188,11 @@ export default function GroupesList({
               onClick={() => onTypeChange(t)}
               className={cn(
                 "min-h-11 px-3.5 text-[14px] font-semibold",
-                on ? "text-white shadow-[inset_0_-2px_0_#7C3AED]" : "text-[#B9ABCF] hover:text-[#F4EEFF]",
+                on ? "text-white shadow-[inset_0_-2px_0_#7C3AED]" : "text-soft hover:text-foreground",
               )}
             >
               {t === "all" ? "Toutes" : GROUPE_TYPE_META[t as GroupeType].plural}{" "}
-              <span className="text-[12px] text-[#B9ABCF]">{n}</span>
+              <span className="text-[14px] text-soft">{n}</span>
             </button>
           );
         })}
@@ -220,13 +220,13 @@ export default function GroupesList({
         onTogglePanel={() => setShowPanel((s) => !s)}
         resultCount={filtered.length}
       />
-      <p className="m-0 text-[13px] text-[#B9ABCF]">
+      <p className="m-0 text-[14px] text-soft">
         {filtered.length} organisation{filtered.length > 1 ? "s" : ""}
       </p>
-      <div className="relative overflow-x-auto rounded-[10px] border border-[#3B2F4D]">
+      <div className="relative overflow-x-auto rounded-md border border-line">
         <table className="w-full min-w-220 border-collapse text-left">
           <thead>
-            <tr className="bg-[#251C33] text-[11px] uppercase tracking-widest text-[#B9ABCF]">
+            <tr className="bg-[#251C33] text-[14px] text-soft">
               {["Nom", "Type", "Catégorie", "Membres", "Versions", "Grades", "Modèle"].map(
                 (h) => (
                   <th key={h} scope="col" className="px-3 py-2.5">
@@ -244,7 +244,7 @@ export default function GroupesList({
               <tr>
                 <td
                   colSpan={8}
-                  className="bg-[#1F172B] px-3 py-8 text-center text-[#B9ABCF]"
+                  className="bg-panel px-3 py-8 text-center text-soft"
                 >
                   Aucune organisation.
                 </td>
@@ -262,12 +262,12 @@ export default function GroupesList({
               return (
                 <tr
                   key={g.id}
-                  className="border-t border-[#3B2F4D] bg-[#1F172B] hover:bg-[#251C33]"
+                  className="border-t border-line bg-panel hover:bg-[#251C33]"
                 >
                   <td className="px-3 py-2.5">
                     <Link
                       href={editHref(g.id)}
-                      className="flex items-center gap-2 font-semibold hover:underline"
+                      className="flex items-center gap-2 font-semibold underline underline-offset-4 hover:text-foreground"
                     >
                       <span
                         aria-hidden
@@ -276,7 +276,7 @@ export default function GroupesList({
                       />
                       {g.nom}
                       {g.dissous && (
-                        <span className="text-[11px] font-normal uppercase tracking-wide text-[#B9ABCF]">
+                        <span className="text-[14px] font-normal text-soft">
                           dissous
                         </span>
                       )}
@@ -303,7 +303,7 @@ export default function GroupesList({
                   <td className="px-3 py-2.5 text-right">
                     <Link
                       href={editHref(g.id)}
-                      className="inline-flex min-h-8 items-center rounded-md border border-[#4D3F63] px-2.5 text-[13px] hover:bg-[#2A2038]"
+                      className="inline-flex min-h-8 items-center rounded-md border border-[#4D3F63] px-2.5 text-[14px] hover:bg-raise"
                     >
                       Modifier
                     </Link>

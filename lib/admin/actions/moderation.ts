@@ -1,6 +1,8 @@
 "use server";
 
 import { invalidateWikiCacheNow } from "@/lib/actions";
+import { diff, recordChange, snapCharacter } from "@/lib/admin/journal";
+import { profilePseudoOf } from "@/lib/display-name";
 import { requireAdmin } from "@/lib/admin/auth";
 import { revalidatePath } from "next/cache";
 import { assertNotClaimedByOther, claimIfFree } from "@/lib/admin/moderation";
@@ -10,6 +12,7 @@ import { syncDiscordRoles } from "@/lib/bot-sync";
 import { prisma } from "@/lib/db";
 import { notifyUser } from "@/lib/notifications";
 import type { GroupePayload } from "@/lib/suggestion-kinds";
+import type { JournalDetail } from "@/lib/admin/journal-kinds";
 import { clean, failure, refreshAll, type ActionResult } from "./shared";
 
 const label = (nom: string | null | undefined) =>
@@ -18,6 +21,23 @@ const label = (nom: string | null | undefined) =>
 /** Nom cité dans les notifications : le perso pour une fiche, le titre (« A ↔ B », musique, groupe) sinon. */
 const titleOf = (s: { kind: string; nom: string | null; character: { nom: string } | null }) =>
   s.kind === "character" ? (s.character?.nom ?? s.nom) : s.nom;
+
+/** Décision sur une proposition, avec le nom de la personne qui l'avait envoyée. */
+async function recordReview(
+  s: { kind: string; nom: string | null; clerkUserId: string | null; character: { nom: string } | null },
+  verdict: "a accepté" | "a refusé",
+  characterId: string | null,
+  details: JournalDetail[],
+) {
+  const by = s.clerkUserId ? await profilePseudoOf(s.clerkUserId).catch(() => null) : null;
+  await recordChange({
+    section: "moderation",
+    action: `${verdict} la proposition sur`,
+    label: titleOf(s) ?? "un perso",
+    href: characterId ? `/personnages/${characterId}` : null,
+    details: [...(by ? [{ champ: "Proposé par", avant: null, apres: by }] : []), ...details],
+  });
+}
 
 export async function acceptSuggestion(
   id: string,
@@ -35,6 +55,7 @@ export async function acceptSuggestion(
       },
       include: { character: { select: { nom: true } } },
     });
+    const before = await snapCharacter(s.characterId);
     let characterId: string | null;
     try {
       characterId = await applyAcceptedSuggestion(s);
@@ -46,6 +67,7 @@ export async function acceptSuggestion(
       });
       throw e;
     }
+    await recordReview(s, "a accepté", characterId, diff(before, await snapCharacter(characterId)));
     // Décision prise : la conversation n'a plus lieu d'être.
     await prisma.suggestionMessage.deleteMany({ where: { suggestionId: id } });
     if (s.clerkUserId) {
@@ -86,6 +108,7 @@ export async function rejectSuggestion(
       include: { character: { select: { nom: true } } },
     });
     await prisma.suggestionMessage.deleteMany({ where: { suggestionId: id } });
+    await recordReview(s, "a refusé", s.characterId, clean(reason) ? [{ champ: "Motif", avant: null, apres: clean(reason) }] : []);
     // Proposition refusée : l'image envoyée n'a plus d'utilité.
     if (s.imageUrl) {
       await deleteCloudinaryImage(s.imageUrl);

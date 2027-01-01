@@ -33,7 +33,7 @@ export default function ImageUpload({ value, onChange, label, hint, preview = "w
             onClick={() => open()}
             aria-label={value ? `Changer : ${label}` : `Ajouter : ${label}`}
             className={cn(
-              "relative flex w-full items-center justify-center overflow-hidden rounded-[10px] border border-dashed border-[#4D3F63] bg-[#0B0710] text-center text-[13px] text-[#B9ABCF] hover:border-[#9486AB]",
+              "relative flex w-full items-center justify-center overflow-hidden rounded-md bg-panel bg-[#0B0710] text-center text-[14px] text-soft hover:border-[#9486AB]",
               aspect === "wide" ? "aspect-[16/7]" : aspect === "portrait" ? "aspect-[3/4]" : "aspect-square max-h-64",
             )}
           >
@@ -43,14 +43,14 @@ export default function ImageUpload({ value, onChange, label, hint, preview = "w
             ) : (
               <span className="px-4">
                 Cliquer pour envoyer une image
-                {hint && <span className="mt-1 block text-[12px]">{hint}</span>}
+                {hint && <span className="mt-1 block text-[14px]">{hint}</span>}
               </span>
             )}
           </button>
         )}
       </CldUploadWidget>
       {value && (
-        <button type="button" onClick={() => onChange(null)} className="self-start text-[13px] text-[#FF8A8E] hover:underline">
+        <button type="button" onClick={() => onChange(null)} className="self-start text-[14px] text-[#FF8A8E] underline underline-offset-4 hover:text-foreground">
           Retirer l’image
         </button>
       )}

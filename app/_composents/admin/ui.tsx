@@ -1,11 +1,12 @@
 // Briques visuelles de l'admin (refonte) : mêmes couleurs que les maquettes.
-import { anton } from "@/lib/fonts";
+import { pick } from "@/app/_composents/v3/ui";
 import { cn } from "@/lib/utils";
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
 export const inputCls =
-  "min-h-10 w-full rounded-lg border border-[#4D3F63] bg-[#0B0710] px-3 text-[14px] text-[#F4EEFF] placeholder:text-[#9486AB] focus:border-[#7C3AED] focus:outline-none";
+  "min-h-11 w-full rounded-md border border-line bg-deep px-3 text-[15px] text-foreground placeholder:text-soft focus:border-lilac focus:outline-none";
 
 export function PageHeader({
   title,
@@ -24,20 +25,14 @@ export function PageHeader({
         {back && (
           <Link
             href={back.href}
-            className="text-[13px] text-[#B9ABCF] hover:text-[#F4EEFF]"
+            className="inline-flex min-h-8 items-center gap-1 text-[15px] font-semibold text-soft hover:text-foreground"
           >
-            ← {back.label}
+            <ChevronLeft className="h-4 w-4" aria-hidden />
+            {back.label}
           </Link>
         )}
-        <h1
-          className={cn(
-            anton.className,
-            "m-0 text-[32px] uppercase leading-tight text-[#F4EEFF] sm:text-[40px]",
-          )}
-        >
-          {title}
-        </h1>
-        {meta && <div className="text-[12px] text-[#B9ABCF]">{meta}</div>}
+        <h1 className="display m-0 wrap-break-word text-[40px] sm:text-[56px]">{title}</h1>
+        {meta && <div className="mt-2 text-[16px] text-soft">{meta}</div>}
       </div>
       {actions && (
         <div className="flex flex-wrap items-center gap-2">{actions}</div>
@@ -60,14 +55,14 @@ export function Panel({
   return (
     <section
       className={cn(
-        "rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-4 sm:p-4.5",
+        "rounded-md bg-panel p-4 sm:p-5",
         className,
       )}
     >
       {(legend || aside) && (
         <div className="mb-3.5 flex items-center justify-between gap-3">
           {legend && (
-            <h2 className="m-0 text-[12px] font-bold uppercase tracking-[0.12em] text-[#B9ABCF]">
+            <h2 className="display m-0 text-[26px]">
               {legend}
             </h2>
           )}
@@ -93,14 +88,14 @@ export function Field({
   return (
     <label
       className={cn(
-        "flex min-w-0 flex-col gap-1 text-[13px] font-semibold text-[#D6CBE6]",
+        "flex min-w-0 flex-col gap-1.5 text-[15px] font-semibold text-foreground",
         className,
       )}
     >
       {label}
       {children}
       {hint && (
-        <span className="text-[12px] font-normal text-[#B9ABCF]">{hint}</span>
+        <span className="text-[14px] font-normal text-soft">{hint}</span>
       )}
     </label>
   );
@@ -139,7 +134,7 @@ const VARIANTS: Record<Variant, string> = {
   primary:
     "bg-[#7C3AED] text-white hover:bg-[#6D28D9] border border-transparent",
   secondary:
-    "border border-[#4D3F63] bg-transparent text-[#F4EEFF] hover:bg-[#2A2038]",
+    "border border-line bg-raise text-foreground hover:bg-line",
   danger:
     "border border-[#5A2A2E] bg-transparent text-[#FF8A8E] hover:bg-[#2A1416]",
   ghost:
@@ -158,7 +153,7 @@ export function Button({
       type="button"
       {...props}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-1 text-[14px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex items-center justify-center min-h-11 gap-2 rounded-md px-4 py-1 text-[15px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
         VARIANTS[variant],
         className,
       )}
@@ -175,7 +170,7 @@ export function ButtonLink({
     <Link
       {...props}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-1 text-[14px] font-bold transition-colors",
+        "inline-flex items-center justify-center min-h-11 gap-2 rounded-md px-4 py-1 text-[15px] font-bold transition-colors",
         VARIANTS[variant],
         className,
       )}
@@ -192,23 +187,18 @@ export function LinkTabs({
   return (
     <nav
       aria-label="Onglets"
-      className="flex flex-wrap gap-2 border-b border-[#3B2F4D] pb-3.5"
+      className="flex flex-wrap gap-1.5"
     >
       {tabs.map((t) => (
         <Link
           key={t.href}
           href={t.href}
           aria-current={t.active ? "page" : undefined}
-          className={cn(
-            "inline-flex items-center gap-1 rounded-md border px-3.5 py-1 text-[14px] font-bold",
-            t.active
-              ? "border-[#F4EEFF] bg-[#F4EEFF] text-[#130D1A]"
-              : "border-[#4D3F63] text-[#D6CBE6] hover:border-[#9486AB]",
-          )}
+          className={cn(pick(false), t.active && "bg-lilac text-ink hover:bg-lilac")}
         >
           {t.label}
           {t.count != null && (
-            <span className="font-medium opacity-80">· {t.count}</span>
+            <span className="font-normal opacity-80">{t.count}</span>
           )}
         </Link>
       ))}
@@ -228,7 +218,7 @@ export function Tag({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded px-2 py-0.5 text-[11px] font-bold",
+        "inline-flex items-center rounded-sm px-2 py-1 text-[14px] font-bold leading-none",
         className,
       )}
       style={color ? { background: color, color: "#130D1A" } : undefined}
@@ -240,7 +230,7 @@ export function Tag({
 
 export function Empty({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-[#4D3F63] p-8 text-center text-[14px] text-[#B9ABCF]">
+    <div className="rounded-md bg-panel p-10 text-center text-[16px] text-soft">
       {children}
     </div>
   );
@@ -258,7 +248,7 @@ export function Notice({
     <p
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "m-0 rounded-lg px-3 py-2 text-[13px]",
+        "m-0 rounded-md px-4 py-3 text-[15px] font-semibold",
         tone === "ok"
           ? "bg-[#0F2218] text-[#7FF0B0]"
           : "bg-[#2A1416] text-[#FF9A9E]",

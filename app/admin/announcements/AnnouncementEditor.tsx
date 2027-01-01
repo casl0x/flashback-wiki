@@ -15,7 +15,7 @@ import {
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 
 const inputCls =
-  "w-full rounded-md border border-border bg-input px-3 py-2 text-[13px] text-text-primary outline-none focus:border-accent";
+  "w-full rounded-md border border-border bg-input px-3 py-2 text-[14px] text-text-primary outline-none focus:border-accent";
 const areaCls = `${inputCls} min-h-24 resize-y`;
 
 /** Éditeur d'une annonce publique : type, titre, message d'intro et étapes, avec aperçu. */
@@ -44,7 +44,7 @@ export default function AnnouncementEditor({
       <div className="flex min-w-0 flex-col gap-4">
         {/* Type */}
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-medium text-text-secondary">Type</span>
+          <span className="text-[14px] font-medium text-text-secondary">Type</span>
           <div className="flex flex-wrap gap-1.5">
             {(Object.keys(ANNOUNCEMENT_KINDS) as AnnouncementKind[]).map((k) => {
               const kind = ANNOUNCEMENT_KINDS[k];
@@ -55,7 +55,7 @@ export default function AnnouncementEditor({
                   type="button"
                   onClick={() => set({ kind: k })}
                   aria-pressed={on}
-                  className="flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-semibold transition-colors"
+                  className="flex items-center gap-1.5 rounded-full border px-3 py-1 text-[14px] font-semibold transition-colors"
                   style={
                     on
                       ? { color: kind.color, background: `${kind.color}1F`, borderColor: `${kind.color}66` }
@@ -71,7 +71,7 @@ export default function AnnouncementEditor({
         </div>
 
         {/* Titre */}
-        <label className="flex flex-col gap-1.5 text-[11px] font-medium text-text-secondary">
+        <label className="flex flex-col gap-1.5 text-[14px] font-medium text-text-secondary">
           Titre
           <input
             value={value.title}
@@ -84,7 +84,7 @@ export default function AnnouncementEditor({
 
         {/* Message d'intro */}
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-medium text-text-secondary">
+          <span className="text-[14px] font-medium text-text-secondary">
             Message (première page, optionnel s&apos;il y a des étapes)
           </span>
           <MentionTextarea
@@ -98,13 +98,13 @@ export default function AnnouncementEditor({
 
         {/* Étapes */}
         <div className="flex flex-col gap-3">
-          <span className="text-[11px] font-medium text-text-secondary">
+          <span className="text-[14px] font-medium text-text-secondary">
             Étapes ({value.steps.length}/{ANNOUNCEMENT_LIMITS.steps})
           </span>
           {value.steps.map((s, i) => (
-            <div key={i} className="flex flex-col gap-2.5 rounded-xl border border-border bg-elevated p-3">
+            <div key={i} className="flex flex-col gap-2.5 rounded-md border border-border bg-elevated p-3">
               <div className="flex items-center gap-2">
-                <span className="text-[12px] font-bold text-text-primary">Étape {i + 1}</span>
+                <span className="text-[14px] font-bold text-text-primary">Étape {i + 1}</span>
                 <span className="ml-auto flex gap-1">
                   <IconBtn label="Monter" disabled={i === 0} onClick={() => move(i, -1)}>
                     <ArrowUp className="h-3.5 w-3.5" />
@@ -152,7 +152,7 @@ export default function AnnouncementEditor({
             type="button"
             disabled={value.steps.length >= ANNOUNCEMENT_LIMITS.steps}
             onClick={() => set({ steps: [...value.steps, { icon: "", title: "", text: "" }] })}
-            className="flex w-fit items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[12px] font-medium text-text-secondary transition-colors hover:bg-elevated hover:text-text-primary disabled:opacity-50"
+            className="flex w-fit items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[14px] font-medium text-text-secondary transition-colors hover:bg-elevated hover:text-text-primary disabled:opacity-50"
           >
             <Plus className="h-3.5 w-3.5" />
             Ajouter une étape
@@ -162,8 +162,8 @@ export default function AnnouncementEditor({
 
       {/* Aperçu */}
       <div className="flex min-w-0 flex-col gap-2 lg:sticky lg:top-4 lg:self-start">
-        <span className="text-[11px] font-medium text-text-secondary">Aperçu</span>
-        <div className="rounded-xl border border-dashed border-border bg-black/40 p-4">
+        <span className="text-[14px] font-medium text-text-secondary">Aperçu</span>
+        <div className="rounded-md border border-dashed border-border bg-black/40 p-4">
           <AnnouncementCard
             data={{ ...value, title: value.title.trim() || "Titre de l'annonce" }}
             onDone={() => {}}

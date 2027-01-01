@@ -3,12 +3,14 @@
 import { handleFavoriteTargetDeleted, notifyFavoriteUpdated } from "@/lib/favorites";
 import { cleanupReplacedImage } from "@/lib/cloudinary-server";
 import { requireAdmin } from "@/lib/admin/auth";
+import { recordChange, recordSave, snapCharacter } from "@/lib/admin/journal";
 import { logChange } from "@/lib/changelog";
 import { prisma, type Rediffusion } from "@/lib/db";
 import { PARCOURS_TYPES } from "@/lib/groupe-types";
 import { detectSoundPlatform } from "@/lib/media-embed";
 import type { EtatVie, Prisma, Role } from "@prisma/client";
 import { loadSoundFeats, saveCharacterSounds } from "@/lib/sound-feats";
+import { ETAT_LABELS } from "@/app/_composents/admin/ui";
 import { clean, failure, refreshAll, type ActionResult } from "./shared";
 
 export type MembershipInput = {
@@ -89,6 +91,7 @@ export async function saveCharacter(
       playerId: input.playerId || null,
     };
 
+    const before = await snapCharacter(id);
     const previousImage = id
       ? (await prisma.character.findUnique({ where: { id }, select: { imageUrl: true } }))?.imageUrl
       : null;
@@ -188,6 +191,14 @@ export async function saveCharacter(
     await cleanupReplacedImage(previousImage, base.imageUrl);
     if (id) await notifyFavoriteUpdated("CHARACTER", id, base.nom);
     await logChange(id ? "edit_info" : "add_global", base.nom, input.versionIds.at(-1));
+    await recordSave({
+      section: "characters",
+      label: base.nom,
+      href: `/personnages/${savedId}`,
+      before,
+      after: await snapCharacter(savedId),
+      noun: "la fiche de",
+    });
     await refreshAll();
     return { ok: true, data: { id: savedId } };
   } catch (e) {
@@ -198,10 +209,12 @@ export async function saveCharacter(
 export async function deleteCharacter(id: string): Promise<ActionResult> {
   try {
     await requireAdmin("characters");
+    const before = await snapCharacter(id);
     const c = await prisma.character.delete({ where: { id }, select: { nom: true, imageUrl: true } });
     await cleanupReplacedImage(c.imageUrl, null);
     await handleFavoriteTargetDeleted("CHARACTER", id, c.nom);
     await logChange("edit_info", c.nom, "Personnage supprimé");
+    await recordSave({ section: "characters", label: c.nom, before, after: null, noun: "la fiche de" });
     await refreshAll();
     return { ok: true };
   } catch (e) {
@@ -212,17 +225,41 @@ export async function deleteCharacter(id: string): Promise<ActionResult> {
 export async function saveCharacterLocation(id: string, x: number | null, y: number | null): Promise<ActionResult> {
   try {
     await requireAdmin("characters");
+    const before = await snapCharacter(id);
     const c = await prisma.character.update({
       where: { id },
       data: { locationX: x, locationY: y },
       select: { nom: true },
     });
     await logChange(x == null ? "edit_lieu" : "add_lieu", c.nom);
+    await recordSave({
+      section: "characters",
+      label: c.nom,
+      href: `/personnages/${id}`,
+      before,
+      after: await snapCharacter(id),
+      noun: "la fiche de",
+    });
     await refreshAll();
     return { ok: true };
   } catch (e) {
     return failure(e);
   }
+}
+
+/** Changement fait sur plusieurs persos d'un coup : une seule ligne au journal, avec leurs noms. */
+async function recordBulk(ids: string[], action: string) {
+  const chars = await prisma.character
+    .findMany({ where: { id: { in: ids } }, orderBy: { nom: "asc" }, select: { nom: true } })
+    .catch(() => []);
+  const one = chars.length === 1;
+  await recordChange({
+    section: "characters",
+    action,
+    label: one ? chars[0].nom : `${chars.length} persos`,
+    href: one ? `/personnages/${ids[0]}` : null,
+    details: one ? [] : [{ champ: "Persos", avant: null, apres: chars.map((c) => c.nom).join(", ") }],
+  });
 }
 
 /** Ajoute (ou retire) une version à plusieurs persos d'un coup. */
@@ -242,6 +279,7 @@ export async function bulkSetVersion(
         }),
       ),
     );
+    await recordBulk(ids, mode === "add" ? `a ajouté la ${versionId} à` : `a retiré la ${versionId} de`);
     await refreshAll();
     return { ok: true, data: { count: ids.length } };
   } catch (e) {
@@ -363,6 +401,7 @@ export async function quickUpdateCharacter(id: string, input: QuickCharacterInpu
     const nom = input.nom.trim();
     if (!nom) return { ok: false, error: "Le nom est requis." };
     const imageUrl = clean(input.imageUrl);
+    const before = await snapCharacter(id);
     const previous = await prisma.character.findUnique({ where: { id }, select: { imageUrl: true } });
     await prisma.character.update({
       where: { id },
@@ -377,6 +416,14 @@ export async function quickUpdateCharacter(id: string, input: QuickCharacterInpu
     await cleanupReplacedImage(previous?.imageUrl ?? null, imageUrl);
     await notifyFavoriteUpdated("CHARACTER", id, nom);
     await logChange("edit_info", nom);
+    await recordSave({
+      section: "characters",
+      label: nom,
+      href: `/personnages/${id}`,
+      before,
+      after: await snapCharacter(id),
+      noun: "la fiche de",
+    });
     await refreshAll();
     return { ok: true };
   } catch (e) {
@@ -390,6 +437,7 @@ export async function bulkSetEtat(ids: string[], etatVie: EtatVie): Promise<Acti
     await requireAdmin("characters");
     if (!ids.length) return { ok: false, error: "Sélection vide." };
     const r = await prisma.character.updateMany({ where: { id: { in: ids } }, data: { etatVie } });
+    await recordBulk(ids, `a passé en « ${ETAT_LABELS[etatVie]} »`);
     await refreshAll();
     return { ok: true, data: { count: r.count } };
   } catch (e) {

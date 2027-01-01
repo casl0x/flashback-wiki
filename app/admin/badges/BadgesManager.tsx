@@ -56,7 +56,7 @@ export default function BadgesManager({ badges }: { badges: BadgeRow[] }) {
       />
 
       {badges.length === 0 ? (
-        <p className="text-[13px] text-[#B9ABCF]">Aucun badge pour l’instant.</p>
+        <p className="text-[14px] text-soft">Aucun badge pour l’instant.</p>
       ) : (
         badges.map((b) => (
           <BadgeCard key={b.id} badge={b} pending={pending} run={run} />
@@ -97,7 +97,7 @@ function BadgeForm({
             value={v.color}
             onChange={(e) => setV({ ...v, color: e.target.value })}
             aria-label="Couleur du badge"
-            className="h-10 w-full cursor-pointer rounded-lg border border-[#4D3F63] bg-[#0B0710] p-1"
+            className="h-10 w-full cursor-pointer rounded-md border border-[#4D3F63] bg-[#0B0710] p-1"
           />
         </Field>
         <Field label="Description (au survol, optionnelle)" className="sm:col-span-3">
@@ -109,7 +109,7 @@ function BadgeForm({
         </Field>
       </div>
       <div className="flex flex-wrap items-center gap-3 pt-1">
-        <span className="text-[12px] text-[#B9ABCF]">Aperçu :</span>
+        <span className="text-[14px] text-soft">Aperçu :</span>
         <CustomBadgePill badge={{ ...v, label: v.label || "Nom du badge", description: v.description || null }} />
         <span className="ml-auto flex gap-2">
           {onCancel && <Button onClick={onCancel}>Annuler</Button>}
@@ -141,10 +141,10 @@ function BadgeCard({ badge, pending, run }: { badge: BadgeRow; pending: boolean;
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-4">
+    <section className="flex flex-col gap-3 rounded-md border border-line bg-panel p-4">
       <div className="flex flex-wrap items-center gap-3">
         <CustomBadgePill badge={badge} />
-        {badge.description && <span className="text-[13px] text-[#B9ABCF]">{badge.description}</span>}
+        {badge.description && <span className="text-[14px] text-soft">{badge.description}</span>}
         <span className="ml-auto flex gap-2">
           <Button onClick={() => setEditing(true)}>Modifier</Button>
           <Button
@@ -165,11 +165,11 @@ function BadgeCard({ badge, pending, run }: { badge: BadgeRow; pending: boolean;
       </div>
 
       <div className="flex flex-wrap gap-1.5">
-        {badge.members.length === 0 && <span className="text-[13px] text-[#B9ABCF]">Attribué à personne.</span>}
+        {badge.members.length === 0 && <span className="text-[14px] text-soft">Attribué à personne.</span>}
         {badge.members.map((m) => (
           <span
             key={m.userProfileId}
-            className="flex items-center gap-1.5 rounded-md border border-[#4D3F63] bg-[#130D1A] px-2.5 py-1 text-[12px] text-[#D6CBE6]"
+            className="flex items-center gap-1.5 rounded-md border border-[#4D3F63] bg-ink px-2.5 py-1 text-[14px] text-[#D6CBE6]"
           >
             <User className="h-3 w-3" />
             {m.name}
@@ -178,7 +178,7 @@ function BadgeCard({ badge, pending, run }: { badge: BadgeRow; pending: boolean;
               aria-label={`Retirer le badge à ${m.name}`}
               disabled={pending}
               onClick={() => run(() => unassignCustomBadge(badge.id, m.userProfileId), "Badge retiré.")}
-              className="text-[#B9ABCF] hover:text-[#FF8A8E]"
+              className="text-soft hover:text-[#FF8A8E]"
             >
               <X className="h-3 w-3" />
             </button>
@@ -219,7 +219,7 @@ function AssignUser({ badgeId, pending, run }: { badgeId: string; pending: boole
         aria-label="Rechercher un utilisateur à qui attribuer le badge"
       />
       {visible.length > 0 && (
-        <div className="absolute z-10 mt-1 w-full rounded-md border border-[#4D3F63] bg-[#1F172B] shadow-lg">
+        <div className="absolute z-10 mt-1 w-full rounded-md border border-[#4D3F63] bg-panel shadow-lg">
           {visible.map((u) => (
             <button
               key={u.clerkUserId}
@@ -231,9 +231,9 @@ function AssignUser({ badgeId, pending, run }: { badgeId: string; pending: boole
                   setResults([]);
                 })
               }
-              className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] text-[#D6CBE6] hover:bg-[#251C33]"
+              className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] text-[#D6CBE6] hover:bg-[#251C33]"
             >
-              <User className="h-3 w-3 text-[#B9ABCF]" />
+              <User className="h-3 w-3 text-soft" />
               {u.username}
             </button>
           ))}

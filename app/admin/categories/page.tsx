@@ -31,7 +31,7 @@ export default async function AdminCategories() {
           <Panel
             legend="Groupes"
             aside={
-              <span className="text-[12px] text-[#B9ABCF]">Liste fixe</span>
+              <span className="text-[14px] text-soft">Liste fixe</span>
             }
           >
             <div className="flex flex-col gap-2">
@@ -40,16 +40,16 @@ export default async function AdminCategories() {
                 return (
                   <div
                     key={s}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-[#3B2F4D] bg-[#0B0710] px-3 py-2.5 text-[14px]"
+                    className="flex items-center justify-between gap-2 rounded-md border border-line bg-[#0B0710] px-3 py-2.5 text-[14px]"
                   >
                     <span>{GROUPE_STATUT_LABEL[s]}</span>
-                    <span className="text-[12px] text-[#B9ABCF]">
+                    <span className="text-[14px] text-soft">
                       {n ? `${n} groupe${n > 1 ? "s" : ""}` : ""}
                     </span>
                   </div>
                 );
               })}
-              <span className="text-[12px] text-[#B9ABCF]">
+              <span className="text-[14px] text-soft">
                 Ces catégories ne se modifient pas ici : on les choisit dans
                 l’éditeur de chaque groupe.
               </span>

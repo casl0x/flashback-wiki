@@ -195,7 +195,7 @@ function OrderButtons({
         aria-label={`Monter ${label}`}
         disabled={index === 0}
         onClick={() => onMove(index - 1)}
-        className="flex h-4.25 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
+        className="flex h-4.25 w-7 items-center justify-center text-soft hover:text-white disabled:opacity-30"
       >
         <ArrowUp className="h-3.5 w-3.5" />
       </button>
@@ -204,7 +204,7 @@ function OrderButtons({
         aria-label={`Descendre ${label}`}
         disabled={index === length - 1}
         onClick={() => onMove(index + 1)}
-        className="flex h-4.25 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
+        className="flex h-4.25 w-7 items-center justify-center text-soft hover:text-white disabled:opacity-30"
       >
         <ArrowDown className="h-3.5 w-3.5" />
       </button>
@@ -224,7 +224,7 @@ function RemoveButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-[#3B2F4D] text-[#B9ABCF] hover:border-[#5A2A2E] hover:text-[#FF8A8E]"
+      className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-line text-soft hover:border-[#5A2A2E] hover:text-[#FF8A8E]"
     >
       <X className="h-4 w-4" />
     </button>
@@ -396,7 +396,7 @@ export default function CharacterEditor({
       <Panel
         legend={isParcours ? "Parcours" : "Groupes"}
         aside={
-          <span className="text-[12px] text-[#B9ABCF]">
+          <span className="text-[14px] text-soft">
             {isParcours
               ? "Entreprises et services publics, par version ; le dernier est l’actuel, un second peut l’être aussi"
               : "Groupes et associations, par version ; le dernier est l’actuel"}
@@ -405,7 +405,7 @@ export default function CharacterEditor({
       >
         <div className="flex flex-col gap-2">
           {rows.length === 0 && (
-            <p className="m-0 text-[13px] text-[#B9ABCF]">
+            <p className="m-0 text-[14px] text-soft">
               {isParcours ? "Aucun métier." : "Aucun groupe."}
             </p>
           )}
@@ -420,7 +420,7 @@ export default function CharacterEditor({
             return (
               <div
                 key={m.key}
-                className="flex flex-col gap-2 rounded-lg border border-[#3B2F4D] bg-[#0B0710] p-2"
+                className="flex flex-col gap-2 rounded-md border border-line bg-[#0B0710] p-2"
               >
                 {/* Étage 1 : ordre, version, groupe ; « actuel » et retrait calés à droite. */}
                 <div className="flex items-center gap-2">
@@ -463,7 +463,7 @@ export default function CharacterEditor({
                     placeholder={isParcours ? "Entreprise ou service public…" : "Groupe…"}
                   />
                   {last && (
-                    <span className="rounded-full bg-[#11281C] px-2 py-px text-[11px] font-bold text-[#6EE7A0]">
+                    <span className="rounded-full bg-[#11281C] px-2 py-px text-[14px] font-bold text-[#6EE7A0]">
                       actuel
                     </span>
                   )}
@@ -479,10 +479,10 @@ export default function CharacterEditor({
                           rows.map((x) => ({ ...x, actuel: x.key === m.key && !m.actuel })),
                         )
                       }
-                      className={`flex-none rounded-full border px-2 py-px text-[11px] font-bold ${
+                      className={`flex-none rounded-full border px-2 py-px text-[14px] font-bold ${
                         m.actuel
                           ? "border-[#11281C] bg-[#11281C] text-[#6EE7A0]"
-                          : "border-dashed border-[#4D3F63] text-[#B9ABCF] hover:text-white"
+                          : "border-dashed border-[#4D3F63] text-soft hover:text-white"
                       }`}
                     >
                       {m.actuel ? "actuel" : "+ actuel"}
@@ -557,7 +557,7 @@ export default function CharacterEditor({
                 {/* Étage 3 : sections du service public (plusieurs possibles). */}
                 {g && g.type === "SERVICE_PUBLIC" && g.sections.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[12px] text-[#B9ABCF]">Sections :</span>
+                    <span className="text-[14px] text-soft">Sections :</span>
                     {g.sections.map((sc) => {
                       const on = m.sectionIds.includes(sc.id);
                       return (
@@ -575,8 +575,8 @@ export default function CharacterEditor({
                                 : m.sectionGrades,
                             })
                           }
-                          className={`rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${
-                            on ? "text-[#0B0710]" : "border-[#3B2F4D] text-[#B9ABCF] hover:text-white"
+                          className={`rounded-full border px-2.5 py-0.5 text-[14px] font-semibold ${
+                            on ? "text-[#0B0710]" : "border-line text-soft hover:text-white"
                           }`}
                           style={on ? { background: sc.color ?? "#B9ABCF", borderColor: sc.color ?? "#B9ABCF" } : undefined}
                         >
@@ -593,7 +593,7 @@ export default function CharacterEditor({
                     .filter((sc) => m.sectionIds.includes(sc.id) && sc.grades.length > 0)
                     .map((sc) => (
                       <div key={sc.id} className="flex flex-wrap items-center gap-2">
-                        <span className="w-24 flex-none truncate text-[12px] text-[#B9ABCF]">{sc.nom}</span>
+                        <span className="w-24 flex-none truncate text-[14px] text-soft">{sc.nom}</span>
                         <Select
                           aria-label={`Grade dans ${sc.nom}`}
                           value={m.sectionGrades[sc.id] ?? ""}
@@ -617,7 +617,7 @@ export default function CharacterEditor({
                 {g &&
                   g.type === "SERVICE_PUBLIC" &&
                   g.sections.some((sc) => m.sectionIds.includes(sc.id) && sc.grades.length === 0) && (
-                    <span className="text-[12px] text-[#B9ABCF]">
+                    <span className="text-[14px] text-soft">
                       Aucun grade défini pour{" "}
                       {g.sections
                         .filter((sc) => m.sectionIds.includes(sc.id) && sc.grades.length === 0)
@@ -662,7 +662,7 @@ export default function CharacterEditor({
           >
             {isParcours ? "+ Ajouter au parcours" : "+ Ajouter un groupe"}
           </Button>
-          <span className="text-[12px] text-[#B9ABCF]">
+          <span className="text-[14px] text-soft">
             Les grades proposés sont ceux définis dans la fiche du groupe.
           </span>
         </div>
@@ -674,7 +674,7 @@ export default function CharacterEditor({
     <>
       {f.id && (
         <ButtonLink href={`/personnages/${f.id}`} target="_blank">
-          Voir sur le site ↗
+          Voir sur le site
         </ButtonLink>
       )}
       <Button variant="primary" disabled={pending || !dirty} onClick={save}>
@@ -732,7 +732,7 @@ export default function CharacterEditor({
               <div className="flex flex-col gap-1.5 sm:col-span-2">
                 <span
                   id="cversions"
-                  className="text-[13px] font-semibold text-[#D6CBE6]"
+                  className="text-[14px] font-semibold text-[#D6CBE6]"
                 >
                   Versions
                 </span>
@@ -757,7 +757,7 @@ export default function CharacterEditor({
                               : [...f.versionIds, v.id],
                           )
                         }
-                        className="min-h-9 rounded-full border px-3.5 text-[13px] font-bold"
+                        className="min-h-9 rounded-full border px-3.5 text-[14px] font-bold"
                         style={
                           on
                             ? {
@@ -773,7 +773,7 @@ export default function CharacterEditor({
                     );
                   })}
                 </div>
-                <span className="text-[12px] text-[#B9ABCF]">
+                <span className="text-[14px] text-soft">
                   Coche toutes les versions où le perso apparaît.
                 </span>
               </div>
@@ -820,12 +820,12 @@ export default function CharacterEditor({
               }
               characters={mentionChars}
               placeholder="Parcours, anecdotes… Tape @ pour lier un perso."
-              className="min-h-36 w-full rounded-lg border border-[#4D3F63] bg-[#0B0710] px-3 py-2.5 text-[14px] leading-relaxed text-[#F4EEFF]"
+              className="min-h-36 w-full rounded-md border border-[#4D3F63] bg-[#0B0710] px-3 py-2.5 text-[14px] leading-relaxed text-foreground"
             />
             {(f.etatVie === "PRISON" ||
               splitDescription(f.description).prison) && (
               <div className="mt-3 flex flex-col gap-1">
-                <span className="text-[12px] font-semibold text-[#CDB4FF]">
+                <span className="text-[14px] font-semibold text-lilac">
                   Motif de l&apos;incarcération
                 </span>
                 <MentionTextarea
@@ -835,13 +835,13 @@ export default function CharacterEditor({
                   }
                   characters={mentionChars}
                   placeholder="Pourquoi le personnage est-il en prison ? (affiché à la fin de l'Histoire)"
-                  className="min-h-20 w-full rounded-lg border border-[#4A2E80] bg-[#0B0710] px-3 py-2.5 text-[14px] leading-relaxed text-[#F4EEFF]"
+                  className="min-h-20 w-full rounded-md border border-[#4A2E80] bg-[#0B0710] px-3 py-2.5 text-[14px] leading-relaxed text-foreground"
                 />
               </div>
             )}
             {(f.etatVie === "MORT" || splitDescription(f.description).mort) && (
               <div className="mt-3 flex flex-col gap-1">
-                <span className="text-[12px] font-semibold text-[#FF8A8E]">
+                <span className="text-[14px] font-semibold text-[#FF8A8E]">
                   Cause de la mort
                 </span>
                 <MentionTextarea
@@ -851,7 +851,7 @@ export default function CharacterEditor({
                   }
                   characters={mentionChars}
                   placeholder="Comment le personnage est-il mort ? (affiché à la fin de l'Histoire)"
-                  className="min-h-20 w-full rounded-lg border border-[#5A2A2D] bg-[#0B0710] px-3 py-2.5 text-[14px] leading-relaxed text-[#F4EEFF]"
+                  className="min-h-20 w-full rounded-md border border-[#5A2A2D] bg-[#0B0710] px-3 py-2.5 text-[14px] leading-relaxed text-foreground"
                 />
               </div>
             )}
@@ -866,7 +866,7 @@ export default function CharacterEditor({
             </datalist>
             <div className="flex flex-col gap-2">
               {f.relations.filter((r) => r.type !== ACTEUR_LABEL).length === 0 && (
-                <p className="m-0 text-[13px] text-[#B9ABCF]">
+                <p className="m-0 text-[14px] text-soft">
                   Aucune relation.
                 </p>
               )}
@@ -882,7 +882,7 @@ export default function CharacterEditor({
                 return (
                   <div
                     key={r.key}
-                    className="flex flex-wrap items-center gap-2 rounded-lg border border-[#3B2F4D] bg-[#0B0710] p-2"
+                    className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-[#0B0710] p-2"
                   >
                     <SearchSelect
                       label="Perso lié"
@@ -893,7 +893,7 @@ export default function CharacterEditor({
                       onChange={(v) => update({ otherId: v ?? "" })}
                       placeholder="Perso…"
                     />
-                    <label className="flex flex-[1_1_150px] flex-col gap-0.5 text-[11px] text-[#B9ABCF]">
+                    <label className="flex flex-[1_1_150px] flex-col gap-0.5 text-[14px] text-soft">
                       Pour {firstName},{" "}
                       {other ? other.nom.split(/\s+/)[0] : "il/elle"} est…
                       <TextInput
@@ -903,7 +903,7 @@ export default function CharacterEditor({
                         placeholder="Père, Ex…"
                       />
                     </label>
-                    <label className="flex flex-[1_1_150px] flex-col gap-0.5 text-[11px] text-[#B9ABCF]">
+                    <label className="flex flex-[1_1_150px] flex-col gap-0.5 text-[14px] text-soft">
                       … et {firstName} est pour lui/elle
                       <TextInput
                         list="relation-types"
@@ -912,8 +912,8 @@ export default function CharacterEditor({
                         placeholder="Fille, Ex…"
                       />
                     </label>
-                    <span className="w-27.5 flex-none text-[11px] text-[#B9ABCF]">
-                      {r.type ? `→ ${KIND_LABEL[relationKind(r.type)]}` : ""}
+                    <span className="w-27.5 flex-none text-[14px] text-soft">
+                      {r.type ? `${KIND_LABEL[relationKind(r.type)]}` : ""}
                     </span>
                     <RemoveButton
                       label={`Retirer la relation${other ? ` avec ${other.nom}` : ""}`}
@@ -938,7 +938,7 @@ export default function CharacterEditor({
               >
                 + Ajouter une relation
               </Button>
-              <span className="text-[12px] text-[#B9ABCF]">
+              <span className="text-[14px] text-soft">
                 Le libellé place le perso dans l’arbre de la fiche (parents,
                 fratrie, cœur) ou dans « Famille élargie ».
               </span>
@@ -953,7 +953,7 @@ export default function CharacterEditor({
                 .map((r) => (
                   <div
                     key={r.key}
-                    className="flex flex-wrap items-center gap-2 rounded-lg border border-[#3B2F4D] bg-[#0B0710] p-2"
+                    className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-[#0B0710] p-2"
                   >
                     <SearchSelect
                       label="Autre fiche du même personnage"
@@ -998,7 +998,7 @@ export default function CharacterEditor({
               >
                 + Ajouter un autre acteur
               </Button>
-              <span className="text-[12px] text-[#B9ABCF]">
+              <span className="text-[14px] text-soft">
                 Relie cette fiche à une autre fiche du même personnage jouée
                 par un autre joueur : un sélecteur « Joué par » apparaît sur les
                 deux fiches, et la liste n&apos;affiche qu&apos;une carte.
@@ -1010,13 +1010,13 @@ export default function CharacterEditor({
           <Panel legend="Médias">
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
-                <span className="text-[13px] font-semibold text-[#D6CBE6]">
+                <span className="text-[14px] font-semibold text-[#D6CBE6]">
                   Rediffusions (dans l&apos;ordre de visionnage)
                 </span>
                 {f.lienReddifs.map((r, i) => (
                   <div
                     key={i}
-                    className="flex flex-wrap items-center gap-2 rounded-lg border border-[#3B2F4D] bg-[#0B0710] p-2"
+                    className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-[#0B0710] p-2"
                   >
                     <OrderButtons
                       index={i}
@@ -1074,7 +1074,7 @@ export default function CharacterEditor({
                 </Button>
               </div>
               <div className="flex flex-col gap-2">
-                <span className="text-[13px] font-semibold text-[#D6CBE6]">
+                <span className="text-[14px] font-semibold text-[#D6CBE6]">
                   Sons du perso
                 </span>
                 {f.sounds.map((s, i) => {
@@ -1089,7 +1089,7 @@ export default function CharacterEditor({
                   return (
                     <div
                       key={s.key}
-                      className="flex flex-wrap items-center gap-2 rounded-lg border border-[#3B2F4D] bg-[#0B0710] p-2"
+                      className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-[#0B0710] p-2"
                     >
                       <OrderButtons
                         index={i}
@@ -1122,7 +1122,7 @@ export default function CharacterEditor({
                       />
                       {s.url && (
                         <span
-                          className="flex-none rounded px-2 py-0.5 text-[11px] font-extrabold"
+                          className="flex-none rounded px-2 py-0.5 text-[14px] font-extrabold"
                           style={{ background: pf.bg, color: pf.fg }}
                         >
                           {pf.label}
@@ -1138,20 +1138,20 @@ export default function CharacterEditor({
                         }
                       />
                       <div className="flex w-full flex-wrap items-center gap-1.5 pl-8">
-                        <span className="text-[12px] text-[#B9ABCF]">En feat</span>
+                        <span className="text-[14px] text-soft">En feat</span>
                         {s.featIds.map((id) => {
                           const nom = characters.find((c) => c.id === id)?.nom ?? "Perso";
                           return (
                             <span
                               key={id}
-                              className="flex items-center rounded-full border border-[#4D3F63] pl-2.5 text-[12px] font-semibold text-[#F4EEFF]"
+                              className="flex items-center rounded-full border border-[#4D3F63] pl-2.5 text-[14px] font-semibold text-foreground"
                             >
                               {nom}
                               <button
                                 type="button"
                                 aria-label={`Retirer ${nom} de ${s.titre || "ce son"}`}
                                 onClick={() => update({ featIds: s.featIds.filter((x) => x !== id) })}
-                                className="flex h-7 w-7 items-center justify-center text-[#B9ABCF] hover:text-white"
+                                className="flex h-7 w-7 items-center justify-center text-soft hover:text-white"
                               >
                                 <X className="h-3 w-3" />
                               </button>
@@ -1170,12 +1170,12 @@ export default function CharacterEditor({
                         {s.duplicates
                           .filter((d) => !s.featIds.includes(d.id))
                           .map((d) => (
-                            <span key={d.id} className="flex w-full flex-wrap items-center gap-1.5 text-[12px] text-[#F2C46D]">
+                            <span key={d.id} className="flex w-full flex-wrap items-center gap-1.5 text-[14px] text-[#F2C46D]">
                               Ce son est aussi enregistré à part sur la fiche de {d.nom}.
                               <button
                                 type="button"
                                 onClick={() => update({ featIds: [...s.featIds, d.id] })}
-                                className="font-semibold text-[#CDB4FF] underline"
+                                className="font-semibold text-lilac underline"
                               >
                                 Le passer en feat
                               </button>
@@ -1196,7 +1196,7 @@ export default function CharacterEditor({
                 >
                   + Ajouter un son
                 </Button>
-                <span className="text-[12px] text-[#B9ABCF]">
+                <span className="text-[14px] text-soft">
                   Colle le lien : le titre et l’artiste sont récupérés
                   automatiquement quand c’est possible. Le son
                   s’affiche aussi sur la fiche des persos en feat, et ne se
@@ -1204,15 +1204,15 @@ export default function CharacterEditor({
                   fiche, son doublon est supprimé.
                 </span>
                 {f.featuredOn.length > 0 && (
-                  <div className="flex flex-col gap-1.5 rounded-lg border border-dashed border-[#4D3F63] p-3">
-                    <span className="text-[13px] font-semibold text-[#D6CBE6]">
+                  <div className="flex flex-col gap-1.5 rounded-md bg-panel p-3">
+                    <span className="text-[14px] font-semibold text-[#D6CBE6]">
                       En feat sur (modifiable sur la fiche du perso principal)
                     </span>
                     {f.featuredOn.map((s) => (
-                      <span key={s.id} className="text-[13px] text-[#B9ABCF]">
-                        <span className="font-semibold text-[#F4EEFF]">{s.titre}</span>
-                        {s.artiste && ` · ${s.artiste}`} ·{" "}
-                        <Link href={`/admin/characters/${s.main.id}`} className="text-[#CDB4FF] hover:underline">
+                      <span key={s.id} className="text-[14px] text-soft">
+                        <span className="font-semibold text-foreground">{s.titre}</span>
+                        {s.artiste && `, ${s.artiste}`},{" "}
+                        <Link href={`/admin/characters/${s.main.id}`} className="text-lilac underline underline-offset-4 hover:text-foreground">
                           Fiche de {s.main.nom}
                         </Link>
                       </span>
@@ -1279,7 +1279,7 @@ export default function CharacterEditor({
                 }}
               />
             ) : (
-              <p className="m-0 text-[13px] text-[#B9ABCF]">
+              <p className="m-0 text-[14px] text-soft">
                 Enregistre la fiche pour placer le perso sur la carte.
               </p>
             )}
@@ -1288,8 +1288,8 @@ export default function CharacterEditor({
           <Panel legend="Aperçu dans la liste">
             <div
               className={cn(
-                "relative flex h-62.5 w-45 flex-col justify-end overflow-hidden rounded-[10px] border border-[#3B2F4D]",
-                f.etatVie === "MORT" ? "bg-[#1F172B]" : "bg-[#251C33]",
+                "relative flex h-62.5 w-45 flex-col justify-end overflow-hidden rounded-md border border-line",
+                f.etatVie === "MORT" ? "bg-panel" : "bg-[#251C33]",
               )}
             >
               {f.imageUrl ? (
@@ -1311,22 +1311,22 @@ export default function CharacterEditor({
                 {f.versionIds.map((v) => (
                   <span
                     key={v}
-                    className="rounded px-1.5 py-px text-[11px] font-bold text-[#130D1A]"
+                    className="rounded px-1.5 py-px text-[14px] font-bold text-ink"
                     style={{ background: versionById.get(v)?.color }}
                   >
                     {v}
                   </span>
                 ))}
               </span>
-              <span className="relative flex flex-col bg-linear-to-t from-[#130D1A] from-45% to-transparent p-3">
+              <span className="relative flex flex-col bg-linear-to-t from-ink from-45% to-transparent p-3">
                 <span className="text-[17px] font-bold uppercase leading-tight">
                   {f.nom || "Nom"}
                 </span>
-                <span className="text-[12px] text-[#D6CBE6]">
+                <span className="text-[14px] text-[#D6CBE6]">
                   {currentGroupe
                     ? [currentGrade?.nom, currentGroupe.nom]
                         .filter(Boolean)
-                        .join(" · ")
+                        .join(", ")
                     : "—"}
                 </span>
               </span>

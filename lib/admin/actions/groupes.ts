@@ -2,6 +2,7 @@
 
 import { cleanupReplacedImage } from "@/lib/cloudinary-server";
 import { requireAdmin } from "@/lib/admin/auth";
+import { recordChange, recordSave, snapGroupe } from "@/lib/admin/journal";
 import { logChange } from "@/lib/changelog";
 import { prisma } from "@/lib/db";
 import { slugify } from "@/lib/admin/slug";
@@ -10,6 +11,8 @@ import {
   CATEGORIE_TYPES,
   GROUPE_JURIDICTIONS,
   GROUPE_STATUTS,
+  GROUPE_TYPE_META,
+  groupeHref,
   type GroupeJuridiction,
   type GroupeStatut,
   type GroupeType,
@@ -136,6 +139,7 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
       ...(sections ? { sectionModeleId } : {}),
     };
 
+    const before = await snapGroupe(id);
     const previousImage = id
       ? (await prisma.groupe.findUnique({ where: { id }, select: { imageUrl: true } }))?.imageUrl
       : null;
@@ -243,6 +247,14 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
     await cleanupReplacedImage(previousImage, data.imageUrl);
     if (photoUrl !== undefined) await cleanupReplacedImage(previousPhoto, photoUrl);
     await logChange(id ? "edit_groupe" : "add_groupe", saved.nom);
+    await recordSave({
+      section: "groupes",
+      label: saved.nom,
+      href: groupeHref(saved),
+      before,
+      after: await snapGroupe(saved.id),
+      noun: "la fiche de",
+    });
     await refreshAll();
     return { ok: true, data: { id: saved.id, slug: saved.slug } };
   } catch (e) {
@@ -253,11 +265,13 @@ export async function saveGroupe(id: string | null, input: GroupeInput): Promise
 export async function deleteGroupe(id: string): Promise<ActionResult> {
   try {
     await requireAdmin("groupes");
+    const before = await snapGroupe(id);
     const photo = await prisma.groupePhoto.findUnique({ where: { groupeId: id } }).catch(() => null);
     const g = await prisma.groupe.delete({ where: { id }, select: { imageUrl: true, nom: true } });
     await cleanupReplacedImage(g.imageUrl, null);
     await cleanupReplacedImage(photo?.imageUrl, null);
     await logChange("delete_groupe", g.nom);
+    await recordSave({ section: "groupes", label: g.nom, before, after: null, noun: "la fiche de" });
     await refreshAll();
     return { ok: true };
   } catch (e) {
@@ -274,6 +288,10 @@ export async function mergeGroupe(sourceId: string, targetId: string): Promise<A
     await requireAdmin("groupes");
     if (sourceId === targetId) return { ok: false, error: "Choisis un autre groupe." };
 
+    const [source, target] = await Promise.all([
+      prisma.groupe.findUnique({ where: { id: sourceId }, select: { nom: true } }),
+      prisma.groupe.findUnique({ where: { id: targetId }, select: { nom: true, slug: true, type: true } }),
+    ]);
     const moved = await prisma.$transaction(async (tx) => {
       const [srcGrades, tgtGrades] = await Promise.all([
         tx.groupeGrade.findMany({ where: { groupeId: sourceId } }),
@@ -315,6 +333,15 @@ export async function mergeGroupe(sourceId: string, targetId: string): Promise<A
       return count;
     }, { timeout: 30000 });
 
+    if (source && target) {
+      await recordChange({
+        section: "groupes",
+        action: `a fusionné ${source.nom} dans`,
+        label: target.nom,
+        href: groupeHref(target),
+        details: [{ champ: "Membres déplacés", avant: null, apres: String(moved) }],
+      });
+    }
     await refreshAll();
     return { ok: true, data: { moved } };
   } catch (e) {
@@ -335,6 +362,11 @@ export async function saveCategories(type: GroupeType, list: CategorieInput[]): 
     if (names.some((n) => !n)) return { ok: false, error: "Chaque catégorie doit avoir un nom." };
     if (new Set(names).size !== names.length) return { ok: false, error: "Deux catégories portent le même nom." };
 
+    const readNames = async () =>
+      (await prisma.groupeCategorie.findMany({ where: { type }, orderBy: { ordre: "asc" }, select: { nom: true } }))
+        .map((c) => c.nom)
+        .join("\n") || null;
+    const before = await readNames();
     await prisma.$transaction(async (tx) => {
       const keep = list.filter((c) => c.id).map((c) => c.id!);
       await tx.groupeCategorie.deleteMany({ where: { type, id: { notIn: keep } } });
@@ -349,6 +381,16 @@ export async function saveCategories(type: GroupeType, list: CategorieInput[]): 
       }
     }, { timeout: 20000 });
 
+    const after = await readNames();
+    if (before !== after) {
+      await recordChange({
+        section: "modeles",
+        action: "a changé les catégories du type",
+        label: GROUPE_TYPE_META[type].label,
+        href: "/admin/categories",
+        details: [{ champ: "Catégories", avant: before, apres: after }],
+      });
+    }
     await refreshAll();
     return { ok: true };
   } catch (e) {

@@ -1,6 +1,7 @@
 "use server";
 
 import { requireAdmin } from "@/lib/admin/auth";
+import { recordModeles, snapModeles } from "@/lib/admin/journal";
 import { prisma } from "@/lib/db";
 import { GROUPE_TYPES, type GroupeType } from "@/lib/groupe-types";
 import { syncGroupesWithModele } from "@/lib/admin/grade-modele-sync";
@@ -34,6 +35,7 @@ export async function saveGradeModeles(list: GradeModeleInput[]): Promise<Action
       }
     }
 
+    const before = await snapModeles("grades");
     const synced = await prisma.$transaction(
       async (tx) => {
         const report: string[] = [];
@@ -77,6 +79,7 @@ export async function saveGradeModeles(list: GradeModeleInput[]): Promise<Action
       { timeout: 30000 },
     );
 
+    await recordModeles(before, await snapModeles("grades"), "/admin/grade-modeles");
     await refreshAll();
     return { ok: true, data: { synced } };
   } catch (e) {

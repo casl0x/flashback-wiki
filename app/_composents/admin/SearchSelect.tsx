@@ -97,7 +97,7 @@ export default function SearchSelect({
           type="button"
           aria-label={`Vider ${label}`}
           onClick={() => onChange(null)}
-          className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-[#B9ABCF] hover:text-white"
+          className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-soft hover:text-white"
         >
           ×
         </button>
@@ -106,9 +106,9 @@ export default function SearchSelect({
         <ul
           id={`${id}-list`}
           role="listbox"
-          className="absolute left-0 right-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-lg border border-[#3B2F4D] bg-[#251C33] p-1 shadow-[0_14px_30px_rgba(0,0,0,0.5)]"
+          className="absolute left-0 right-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-md border border-line bg-[#251C33] p-1 shadow-[0_14px_30px_rgba(0,0,0,0.5)]"
         >
-          {total === 0 && <li className="px-2.5 py-2 text-[13px] text-[#B9ABCF]">Aucun résultat</li>}
+          {total === 0 && <li className="px-2.5 py-2 text-[14px] text-soft">Aucun résultat</li>}
           {filtered.map((o, i) => (
             <li
               key={o.value}
@@ -122,12 +122,12 @@ export default function SearchSelect({
               onMouseEnter={() => setActive(i)}
               className={cn(
                 "flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-2 text-[14px]",
-                i === active ? "bg-[#2A2038]" : "",
+                i === active ? "bg-raise" : "",
                 o.value === value && "font-bold text-white",
               )}
             >
               <span className="truncate">{o.label}</span>
-              {o.hint && <span className="flex-none text-[12px] text-[#B9ABCF]">{o.hint}</span>}
+              {o.hint && <span className="flex-none text-[14px] text-soft">{o.hint}</span>}
             </li>
           ))}
           {canCreate && (
@@ -140,7 +140,7 @@ export default function SearchSelect({
                 pick(filtered.length);
               }}
               onMouseEnter={() => setActive(filtered.length)}
-              className={cn("cursor-pointer rounded-md px-2.5 py-2 text-[14px] text-[#CDB4FF]", active === filtered.length && "bg-[#2A2038]")}
+              className={cn("cursor-pointer rounded-md px-2.5 py-2 text-[14px] text-lilac", active === filtered.length && "bg-raise")}
             >
               {createLabel(query.trim())}
             </li>

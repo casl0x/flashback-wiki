@@ -92,12 +92,12 @@ export default function AdminCreatorsPage() {
           Array.from({ length: 3 }).map((_, i) => (
             <div
               key={i}
-              className="h-20 rounded-xl border border-border bg-card animate-pulse"
+              className="h-20 rounded-md border border-border bg-card animate-pulse"
             />
           ))
         ) : posts.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-text-muted">
-            <p className="text-sm">Aucune publication pour l&apos;instant</p>
+            <p className="text-[15px]">Aucune publication pour l&apos;instant</p>
           </div>
         ) : (
           posts.map((p) => {
@@ -105,10 +105,10 @@ export default function AdminCreatorsPage() {
             return (
               <div
                 key={p.id}
-                className="flex items-start gap-4 rounded-xl border border-border bg-card p-4"
+                className="flex items-start gap-4 rounded-md border border-border bg-card p-4"
               >
                 {/* Aperçu */}
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-border bg-muted overflow-hidden">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md border border-border bg-muted overflow-hidden">
                   {p.imageUrl ? (
                     <img
                       src={`https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/w_56,h_56,c_fill/${p.imageUrl}`}
@@ -137,11 +137,11 @@ export default function AdminCreatorsPage() {
                         <User className="h-3 w-3 text-muted-foreground" />
                       )}
                     </div>
-                    <span className="text-[13px] font-medium text-text-primary">
+                    <span className="text-[14px] font-medium text-text-primary">
                       {p.user.pseudo ?? p.user.clerkUsername}
                     </span>
                     <span
-                      className={`flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border ${TYPE_META[p.type].className}`}
+                      className={`flex items-center gap-1 text-[14px] px-2 py-0.5 rounded-full border ${TYPE_META[p.type].className}`}
                     >
                       <TypeIcon className="h-2.5 w-2.5" />
                       {TYPE_META[p.type].label}
@@ -149,7 +149,7 @@ export default function AdminCreatorsPage() {
                     {p.characters.map((c) => (
                       <span
                         key={c.id}
-                        className="text-[10px] px-2 py-0.5 rounded-full border border-border text-text-muted"
+                        className="text-[14px] px-2 py-0.5 rounded-full border border-border text-text-muted"
                       >
                         {c.nom}
                       </span>
@@ -157,7 +157,7 @@ export default function AdminCreatorsPage() {
                   </div>
 
                   {p.caption && (
-                    <p className="text-[12px] text-text-secondary mt-1.5">
+                    <p className="text-[14px] text-text-secondary mt-1.5">
                       {p.caption}
                     </p>
                   )}
@@ -167,14 +167,14 @@ export default function AdminCreatorsPage() {
                       href={p.linkUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-flex items-center gap-1 text-[11px] text-text-muted hover:text-accent-light border border-border bg-elevated rounded-md px-2 py-0.5 transition-colors"
+                      className="mt-2 inline-flex items-center gap-1 text-[14px] text-text-muted hover:text-accent-light border border-border bg-elevated rounded-md px-2 py-0.5 transition-colors"
                     >
                       {p.platform ? PLATFORM_LABELS[p.platform] : "Lien"}
                       <ExternalLink className="h-2.5 w-2.5" />
                     </a>
                   )}
 
-                  <p className="text-[10px] text-text-muted mt-1.5">
+                  <p className="text-[14px] text-text-muted mt-1.5">
                     Publié le{" "}
                     {new Date(p.createdAt).toLocaleDateString("fr-FR", {
                       day: "numeric",

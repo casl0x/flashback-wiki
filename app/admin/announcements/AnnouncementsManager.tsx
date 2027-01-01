@@ -178,16 +178,16 @@ export default function AnnouncementsManager() {
 
       <div className="p-6 space-y-6">
         {/* Formulaire */}
-        <div ref={formRef} className="rounded-xl border border-border bg-card p-4 space-y-3">
+        <div ref={formRef} className="rounded-md border border-border bg-card p-4 space-y-3">
           {editingId && (
-            <div className="flex flex-wrap items-center gap-3 rounded-md border border-accent/40 bg-accent/10 px-3 py-2 text-[12px] text-accent-light">
+            <div className="flex flex-wrap items-center gap-3 rounded-md border border-accent/40 bg-accent/10 px-3 py-2 text-[14px] text-accent-light">
               <span className="font-semibold">Modification d&apos;une annonce existante</span>
               <label className="flex cursor-pointer items-center gap-1.5 text-text-secondary">
                 <input
                   type="checkbox"
                   checked={resend}
                   onChange={(e) => setResend(e.target.checked)}
-                  className="accent-[#7C3AED]"
+                  className="accent-violet"
                 />
                 La réafficher à tout le monde, même à ceux qui l&apos;ont déjà vue
               </label>
@@ -210,7 +210,7 @@ export default function AnnouncementsManager() {
                 key={key}
                 type="button"
                 onClick={() => setTarget(key)}
-                className={`rounded-md border px-3 py-1.5 text-[12px] font-medium transition-colors ${
+                className={`rounded-md border px-3 py-1.5 text-[14px] font-medium transition-colors ${
                   target === key
                     ? "border-accent/40 bg-accent/10 text-accent-light"
                     : "border-border bg-muted text-muted-foreground"
@@ -228,7 +228,7 @@ export default function AnnouncementsManager() {
                   {selectedUsers.map((u) => (
                     <span
                       key={u.clerkUserId}
-                      className="flex items-center gap-1.5 rounded-md border border-border bg-elevated px-2.5 py-1 text-[12px] text-text-secondary"
+                      className="flex items-center gap-1.5 rounded-md border border-border bg-elevated px-2.5 py-1 text-[14px] text-text-secondary"
                     >
                       <User className="h-3 w-3" />
                       {u.username}
@@ -255,7 +255,7 @@ export default function AnnouncementsManager() {
                       ? "Ajouter un autre destinataire…"
                       : "Rechercher un pseudo du wiki..."
                   }
-                  className="w-full rounded-md border border-border bg-input px-3 py-2 text-[13px] text-text-primary outline-none focus:border-accent"
+                  className="w-full rounded-md border border-border bg-input px-3 py-2 text-[14px] text-text-primary outline-none focus:border-accent"
                 />
                 {visibleResults.length > 0 && (
                   <div className="absolute z-10 mt-1 w-full rounded-md border border-border bg-card shadow-lg">
@@ -268,7 +268,7 @@ export default function AnnouncementsManager() {
                           setUserQuery("");
                           setUserResults([]);
                         }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-text-secondary hover:bg-elevated"
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] text-text-secondary hover:bg-elevated"
                       >
                         <User className="h-3 w-3 text-muted-foreground" />
                         {u.username}
@@ -288,14 +288,14 @@ export default function AnnouncementsManager() {
                 onChange={setMessage}
                 characters={mentionable}
                 placeholder="Ton message privé pour cet utilisateur..."
-                className="min-h-28 w-full resize-y rounded-md border border-border bg-input px-3 py-2 text-[13px] text-text-primary outline-none focus:border-accent"
+                className="min-h-28 w-full resize-y rounded-md border border-border bg-input px-3 py-2 text-[14px] text-text-primary outline-none focus:border-accent"
               />
               {message.trim() && (
                 <div className="rounded-md border border-dashed border-border bg-elevated px-3 py-2">
-                  <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="mb-1 text-[14px] font-medium text-muted-foreground">
                     Aperçu
                   </p>
-                  <p className="m-0 whitespace-pre-wrap text-[13px] text-text-secondary">
+                  <p className="m-0 whitespace-pre-wrap text-[14px] text-text-secondary">
                     <MentionText text={message} links />
                   </p>
                 </div>
@@ -308,7 +308,7 @@ export default function AnnouncementsManager() {
               sending ||
               (target === "user" ? !message.trim() || selectedUsers.length === 0 : !draft.title.trim())
             }
-            className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[12px] font-medium text-white hover:bg-accent/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[14px] font-medium text-white hover:bg-accent/90 transition-colors disabled:opacity-50"
           >
             <Plus className="h-3.5 w-3.5" />
             {sending
@@ -322,44 +322,44 @@ export default function AnnouncementsManager() {
                     : "Envoyer le message"}
           </button>
 
-          {formError && <p className="text-[12px] text-red-400">{formError}</p>}
+          {formError && <p className="text-[14px] text-red-400">{formError}</p>}
           {sentFeedback && (
-            <p className="text-[11px] text-green-400">{sentFeedback}</p>
+            <p className="text-[14px] text-green-400">{sentFeedback}</p>
           )}
         </div>
 
         {/* Liste des annonces publiques */}
         <div className="space-y-2">
-          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="text-[14px] font-medium text-muted-foreground">
             Annonces publiques
           </p>
           {loading ? (
             Array.from({ length: 2 }).map((_, i) => (
               <div
                 key={i}
-                className="h-16 rounded-xl border border-border bg-card animate-pulse"
+                className="h-16 rounded-md border border-border bg-card animate-pulse"
               />
             ))
           ) : data.length === 0 ? (
-            <p className="text-sm text-text-muted">
+            <p className="text-[15px] text-text-muted">
               Aucune annonce pour l&apos;instant.
             </p>
           ) : (
             data.map((a) => (
               <div
                 key={a.id}
-                className="flex items-start gap-3 rounded-xl border border-border bg-card p-3"
+                className="flex items-start gap-3 rounded-md border border-border bg-card p-3"
               >
                 <div className="flex-1 min-w-0">
                   <AnnouncementSummary message={a.message} />
-                  <p className="text-[10px] text-text-muted mt-1.5">
+                  <p className="text-[14px] text-text-muted mt-1.5">
                     {new Date(a.createdAt).toLocaleDateString("fr-FR", {
                       day: "numeric",
                       month: "long",
                       year: "numeric",
                     })}
                     {!a.active && (
-                      <span className="ml-2 rounded-full border border-border px-1.5 py-0.5 text-[9px]">
+                      <span className="ml-2 rounded-full border border-border px-1.5 py-0.5 text-[14px]">
                         Désactivée
                       </span>
                     )}
@@ -368,14 +368,14 @@ export default function AnnouncementsManager() {
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     onClick={() => startEdit(a)}
-                    className="rounded-md border border-border px-2 py-1 text-[11px] text-text-muted hover:text-text-primary hover:bg-elevated transition-colors"
+                    className="rounded-md border border-border px-2 py-1 text-[14px] text-text-muted hover:text-text-primary hover:bg-elevated transition-colors"
                   >
                     Modifier
                   </button>
                   <button
                     onClick={() => handleToggle(a.id, !a.active)}
                     disabled={pending[a.id]}
-                    className="rounded-md border border-border px-2 py-1 text-[11px] text-text-muted hover:text-text-primary hover:bg-elevated transition-colors disabled:opacity-50"
+                    className="rounded-md border border-border px-2 py-1 text-[14px] text-text-muted hover:text-text-primary hover:bg-elevated transition-colors disabled:opacity-50"
                   >
                     {a.active ? "Désactiver" : "Activer"}
                   </button>
@@ -404,20 +404,20 @@ function AnnouncementSummary({ message }: { message: string }) {
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-center gap-2">
         <span
-          className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+          className="rounded-full px-2 py-0.5 text-[14px] font-bold"
           style={{ color: kind.color, background: `${kind.color}1F` }}
         >
           {kind.label}
         </span>
-        <span className="text-[13px] font-semibold text-text-primary">{d.title}</span>
+        <span className="text-[14px] font-semibold text-text-primary">{d.title}</span>
         {d.steps.length > 0 && (
-          <span className="text-[11px] text-text-muted">
+          <span className="text-[14px] text-text-muted">
             {d.steps.length} étape{d.steps.length > 1 ? "s" : ""}
           </span>
         )}
       </div>
       {d.intro && (
-        <p className="m-0 line-clamp-2 whitespace-pre-wrap text-[12px] text-text-secondary">
+        <p className="m-0 line-clamp-2 whitespace-pre-wrap text-[14px] text-text-secondary">
           <MentionText text={d.intro} links />
         </p>
       )}

@@ -112,7 +112,7 @@ export default async function AdminCharacters({ searchParams }: Props) {
 
       <nav
         aria-label="Pagination"
-        className="flex items-center justify-between gap-3 text-[13px] text-[#B9ABCF]"
+        className="flex items-center justify-between gap-3 text-[14px] text-soft"
       >
         <span>
           {total === 0
@@ -123,7 +123,7 @@ export default async function AdminCharacters({ searchParams }: Props) {
         <span className="flex gap-2">
           {page > 1 && <ButtonLink href={qs(page - 1)}>← Précédent</ButtonLink>}
           {page < pages && (
-            <ButtonLink href={qs(page + 1)}>Suivant →</ButtonLink>
+            <ButtonLink href={qs(page + 1)}>Suivant</ButtonLink>
           )}
         </span>
       </nav>

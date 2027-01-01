@@ -85,7 +85,7 @@ export function PlayerBadges({
                   style={{ color: cfg.color }}
                   className={`inline-flex cursor-default items-center gap-1.5 rounded-sm bg-ink font-bold ${
                     size === "sm"
-                      ? "px-1.5 py-1 text-[12px]"
+                      ? "px-1.5 py-1 text-[14px]"
                       : "px-2.5 py-1.5 text-[14px]"
                   }`}
                 >
@@ -94,7 +94,7 @@ export function PlayerBadges({
                 </span>
               </TooltipTrigger>
               <TooltipContent side="top" className="text-center">
-                <p className="text-xs text-muted-foreground">
+                <p className="text-[14px] text-muted-foreground">
                   {cfg.description}
                 </p>
               </TooltipContent>

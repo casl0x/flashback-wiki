@@ -89,10 +89,10 @@ export default async function AdminPlayers({ searchParams }: Props) {
       />
       <AdminPlayerFilters resultCount={rows.length} />
 
-      <div className="relative overflow-x-auto rounded-[10px] border border-[#3B2F4D]">
+      <div className="relative overflow-x-auto rounded-md border border-line">
         <table className="w-full min-w-180 border-collapse text-left">
           <thead>
-            <tr className="bg-[#251C33] text-[11px] uppercase tracking-widest text-[#B9ABCF]">
+            <tr className="bg-[#251C33] text-[14px] text-soft">
               <th scope="col" className="px-3 py-2.5">
                 Pseudo
               </th>
@@ -121,7 +121,7 @@ export default async function AdminPlayers({ searchParams }: Props) {
               <tr>
                 <td
                   colSpan={7}
-                  className="bg-[#1F172B] px-3 py-8 text-center text-[#B9ABCF]"
+                  className="bg-panel px-3 py-8 text-center text-soft"
                 >
                   Aucun joueur.
                 </td>
@@ -139,12 +139,12 @@ export default async function AdminPlayers({ searchParams }: Props) {
               return (
                 <tr
                   key={p.id}
-                  className="border-t border-[#3B2F4D] bg-[#1F172B] hover:bg-[#251C33]"
+                  className="border-t border-line bg-panel hover:bg-[#251C33]"
                 >
                   <td className="px-3 py-2.5 font-semibold">
                     <Link
                       href={editHref(p.id)}
-                      className="flex items-center gap-2.5 hover:underline"
+                      className="flex items-center gap-2.5 underline underline-offset-4 hover:text-foreground"
                     >
                       {p.imageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -156,7 +156,7 @@ export default async function AdminPlayers({ searchParams }: Props) {
                       ) : (
                         <span
                           aria-hidden
-                          className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-[#332845] text-[11px] font-bold text-[#D6CBE6]"
+                          className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-[#332845] text-[14px] font-bold text-[#D6CBE6]"
                         >
                           {initials(p.pseudo)}
                         </span>
@@ -171,7 +171,7 @@ export default async function AdminPlayers({ searchParams }: Props) {
                     {plat ? (
                       <span className="inline-flex items-center gap-1">
                         <span
-                          className="rounded px-2 py-0.5 text-[11px] font-extrabold"
+                          className="rounded px-2 py-0.5 text-[14px] font-extrabold"
                           style={
                             plat === "twitch"
                               ? { background: "#9146FF", color: "#fff" }
@@ -181,7 +181,7 @@ export default async function AdminPlayers({ searchParams }: Props) {
                           {plat === "twitch" ? "Twitch" : "Kick"}
                         </span>
                         {extraChaines > 0 && (
-                          <span className="text-[11px] text-[#9486AB]">
+                          <span className="text-[14px] text-[#9486AB]">
                             +{extraChaines}
                           </span>
                         )}
@@ -200,7 +200,7 @@ export default async function AdminPlayers({ searchParams }: Props) {
                         return (
                           <span
                             key={b}
-                            className="rounded-full border px-2 py-px text-[11px] font-semibold"
+                            className="rounded-full border px-2 py-px text-[14px] font-semibold"
                             style={{
                               color: cfg?.color,
                               borderColor: `${cfg?.color ?? "#4D3F63"}66`,
@@ -242,7 +242,7 @@ export default async function AdminPlayers({ searchParams }: Props) {
                   <td className="px-3 py-2.5 text-right">
                     <Link
                       href={editHref(p.id)}
-                      className="inline-flex min-h-8 items-center rounded-md border border-[#4D3F63] px-2.5 text-[13px] hover:bg-[#2A2038]"
+                      className="inline-flex min-h-8 items-center rounded-md border border-[#4D3F63] px-2.5 text-[14px] hover:bg-raise"
                     >
                       Modifier
                     </Link>
@@ -256,7 +256,7 @@ export default async function AdminPlayers({ searchParams }: Props) {
 
       <nav
         aria-label="Pagination"
-        className="flex items-center justify-between text-[13px] text-[#B9ABCF]"
+        className="flex items-center justify-between text-[14px] text-soft"
       >
         <span>
           Page {page} sur {pages}
@@ -264,7 +264,7 @@ export default async function AdminPlayers({ searchParams }: Props) {
         <span className="flex gap-2">
           {page > 1 && <ButtonLink href={qs(page - 1)}>← Précédent</ButtonLink>}
           {page < pages && (
-            <ButtonLink href={qs(page + 1)}>Suivant →</ButtonLink>
+            <ButtonLink href={qs(page + 1)}>Suivant</ButtonLink>
           )}
         </span>
       </nav>

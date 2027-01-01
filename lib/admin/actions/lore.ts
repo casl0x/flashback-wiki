@@ -1,6 +1,7 @@
 "use server";
 
 import { requireAdmin } from "@/lib/admin/auth";
+import { recordChange, recordSave, snapLore } from "@/lib/admin/journal";
 import { logChange } from "@/lib/changelog";
 import { prisma } from "@/lib/db";
 import { parseClipInputs, type LoreClipInput } from "@/lib/lore";
@@ -75,6 +76,7 @@ export async function saveLoreEvent(
       groupes: { create: groupeIds.map((groupeId) => ({ groupeId })) },
     };
 
+    const before = await snapLore(originalId);
     const id = await prisma.$transaction(async (tx) => {
       if (!originalId) {
         const max = await tx.loreEvent.aggregate({
@@ -111,6 +113,14 @@ export async function saveLoreEvent(
     });
 
     await logChange(originalId ? "edit_lore" : "add_lore", base.titre);
+    await recordSave({
+      section: "lore",
+      label: base.titre,
+      href: "/explorer/lore",
+      before,
+      after: await snapLore(id),
+      noun: isText ? "le texte" : "l'événement",
+    });
     await after();
     return { ok: true, data: { id } };
   } catch (e) {
@@ -127,6 +137,7 @@ export async function reorderLoreEvents(versionId: string, ids: string[]): Promi
     );
     const v = await prisma.version.findUnique({ where: { id: versionId }, select: { label: true } });
     await logChange("edit_lore", v?.label ?? versionId, "Ordre modifié");
+    await recordChange({ section: "lore", action: "a changé l'ordre du lore de", label: v?.label ?? versionId, href: "/explorer/lore" });
     await after();
     return { ok: true };
   } catch (e) {
@@ -137,8 +148,10 @@ export async function reorderLoreEvents(versionId: string, ids: string[]): Promi
 export async function deleteLoreEvent(id: string): Promise<ActionResult> {
   try {
     await requireAdmin("lore");
+    const before = await snapLore(id);
     const e = await prisma.loreEvent.delete({ where: { id }, select: { titre: true } });
     await logChange("delete_lore", e.titre);
+    await recordSave({ section: "lore", label: e.titre, before, after: null, noun: "l'événement" });
     await after();
     return { ok: true };
   } catch (e) {

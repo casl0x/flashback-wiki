@@ -42,7 +42,7 @@ function move<T>(list: T[], from: number, to: number): T[] {
 }
 
 const arrowBtn =
-  "flex h-4 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30";
+  "flex h-4 w-7 items-center justify-center text-soft hover:text-white disabled:opacity-30";
 
 export default function SectionModelesManager({ initial }: { initial: Modele[] }) {
   const router = useRouter();
@@ -87,7 +87,7 @@ export default function SectionModelesManager({ initial }: { initial: Modele[] }
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
 
       {modeles.length === 0 && (
-        <p className="m-0 text-[13px] text-[#B9ABCF]">Aucun modèle.</p>
+        <p className="m-0 text-[14px] text-soft">Aucun modèle.</p>
       )}
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
@@ -121,7 +121,7 @@ export default function SectionModelesManager({ initial }: { initial: Modele[] }
                   onClick={() =>
                     setModeles(modeles.filter((x) => x.key !== m.key))
                   }
-                  className="flex h-8 w-8 items-center justify-center rounded-md border border-[#3B2F4D] text-[#B9ABCF] hover:text-[#FF8A8E]"
+                  className="flex h-8 w-8 items-center justify-center rounded-md border border-line text-soft hover:text-[#FF8A8E]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -140,12 +140,12 @@ export default function SectionModelesManager({ initial }: { initial: Modele[] }
               </div>
 
               {m.groupes.length > 0 && (
-                <p className="m-0 text-[12px] text-[#B9ABCF]">Services liés : {m.groupes.join(", ")}</p>
+                <p className="m-0 text-[14px] text-soft">Services liés : {m.groupes.join(", ")}</p>
               )}
 
               <div className="flex flex-col gap-2">
                 {m.sections.length === 0 && (
-                  <p className="m-0 text-[13px] text-[#B9ABCF]">Aucune section.</p>
+                  <p className="m-0 text-[14px] text-soft">Aucune section.</p>
                 )}
                 {m.sections.map((g, gi) => {
                   const setSections = (sections: Section[]) =>
@@ -153,7 +153,7 @@ export default function SectionModelesManager({ initial }: { initial: Modele[] }
                   return (
                     <div
                       key={g.key}
-                      className="flex flex-wrap items-center gap-2 rounded-lg border border-[#3B2F4D] bg-[#0B0710] p-2"
+                      className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-[#0B0710] p-2"
                     >
                       <span className="flex flex-none flex-col">
                         <button
@@ -207,7 +207,7 @@ export default function SectionModelesManager({ initial }: { initial: Modele[] }
                         onClick={() =>
                           setSections(m.sections.filter((x) => x.key !== g.key))
                         }
-                        className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-[#3B2F4D] text-[#B9ABCF] hover:text-[#FF8A8E]"
+                        className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-line text-soft hover:text-[#FF8A8E]"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -262,7 +262,7 @@ export default function SectionModelesManager({ initial }: { initial: Modele[] }
         <Button disabled={!dirty || pending} onClick={() => setModeles(initial)}>
           Annuler
         </Button>
-        <span className="text-[12px] text-[#B9ABCF]">
+        <span className="text-[14px] text-soft">
           Un modèle s’applique à un service depuis son éditeur ; les services liés (non dissous) suivent ensuite ses changements, grades de section compris. Une section ou un grade retiré reste dans les services où des persos l’ont encore.
         </span>
       </div>

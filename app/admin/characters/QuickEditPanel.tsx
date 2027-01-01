@@ -20,7 +20,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 
 const textareaCls =
-  "w-full rounded-lg border bg-[#0B0710] px-3 py-2.5 text-[14px] leading-relaxed text-[#F4EEFF]";
+  "w-full rounded-md border bg-[#0B0710] px-3 py-2.5 text-[14px] leading-relaxed text-foreground";
 
 export type QuickRow = {
   id: string;
@@ -117,7 +117,7 @@ export default function QuickEditPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby="quick-edit-title"
-        className="fixed right-0 top-0 z-50 flex h-dvh w-[min(420px,100vw)] flex-col gap-4 overflow-y-auto border-l border-[#3B2F4D] bg-[#1A1323] p-5"
+        className="fixed right-0 top-0 z-50 flex h-dvh w-[min(420px,100vw)] flex-col gap-4 overflow-y-auto border-l border-line bg-[#1A1323] p-5"
       >
         <div className="flex items-center gap-3">
           {row.imageUrl ? (
@@ -136,13 +136,13 @@ export default function QuickEditPanel({
             <h2 id="quick-edit-title" className="m-0 truncate text-[18px] font-bold">
               {row.nom}
             </h2>
-            <span className="text-[12px] text-[#B9ABCF]">Édition rapide</span>
+            <span className="text-[14px] text-soft">Édition rapide</span>
           </span>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-[#B9ABCF] hover:text-[#F4EEFF]"
+            className="flex h-10 w-10 items-center justify-center rounded-md text-soft hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
@@ -153,7 +153,7 @@ export default function QuickEditPanel({
         <Field label="Nom complet">
           <TextInput value={nom} onChange={(e) => setNom(e.target.value)} />
         </Field>
-        <div className="flex flex-col gap-1 text-[13px] font-semibold text-[#D6CBE6]">
+        <div className="flex flex-col gap-1 text-[14px] font-semibold text-[#D6CBE6]">
           Joueur
           <SearchSelect
             label="Joueur"
@@ -173,7 +173,7 @@ export default function QuickEditPanel({
           </Select>
         </Field>
 
-        <div className="flex flex-col gap-1 text-[13px] font-semibold text-[#D6CBE6]">
+        <div className="flex flex-col gap-1 text-[14px] font-semibold text-[#D6CBE6]">
           Image
           <ImageUpload
             label="image du perso"
@@ -183,7 +183,7 @@ export default function QuickEditPanel({
           />
         </div>
 
-        <div className="flex flex-col gap-1 text-[13px] font-semibold text-[#D6CBE6]">
+        <div className="flex flex-col gap-1 text-[14px] font-semibold text-[#D6CBE6]">
           Description
           {details ? (
             <MentionTextarea
@@ -194,12 +194,12 @@ export default function QuickEditPanel({
               className={`${textareaCls} min-h-32 border-[#4D3F63] font-normal`}
             />
           ) : (
-            <span className="text-[12px] font-normal text-[#B9ABCF]">Chargement…</span>
+            <span className="text-[14px] font-normal text-soft">Chargement…</span>
           )}
         </div>
         {details && (etat === "PRISON" || parts.prison) && (
           <div className="flex flex-col gap-1">
-            <span className="text-[12px] font-semibold text-[#CDB4FF]">Motif de l&apos;incarcération</span>
+            <span className="text-[14px] font-semibold text-lilac">Motif de l&apos;incarcération</span>
             <MentionTextarea
               value={parts.prison}
               onChange={(v) => setPart({ prison: v })}
@@ -211,7 +211,7 @@ export default function QuickEditPanel({
         )}
         {details && (etat === "MORT" || parts.mort) && (
           <div className="flex flex-col gap-1">
-            <span className="text-[12px] font-semibold text-[#FF8A8E]">Cause de la mort</span>
+            <span className="text-[14px] font-semibold text-[#FF8A8E]">Cause de la mort</span>
             <MentionTextarea
               value={parts.mort}
               onChange={(v) => setPart({ mort: v })}
@@ -222,7 +222,7 @@ export default function QuickEditPanel({
           </div>
         )}
 
-        <div className="flex flex-col gap-1.5 rounded-lg border border-[#3B2F4D] bg-[#1F172B] p-3 text-[13px]">
+        <div className="flex flex-col gap-1.5 rounded-md border border-line bg-panel p-3 text-[14px]">
           <span className="font-semibold text-[#D6CBE6]">Versions</span>
           <span className="flex flex-wrap gap-1">
             {row.versions.length === 0 && <span className="text-[#9486AB]">—</span>}
@@ -240,7 +240,7 @@ export default function QuickEditPanel({
             loading={!details}
             rows={(details?.memberships ?? []).filter(isParcours)}
           />
-          <span className="mt-1 text-[12px] text-[#B9ABCF]">
+          <span className="mt-1 text-[14px] text-soft">
             Organisations, versions, relations et sons se modifient dans la fiche complète.
           </span>
         </div>
@@ -250,7 +250,7 @@ export default function QuickEditPanel({
             {pending ? "Enregistrement…" : "Enregistrer"}
           </Button>
           <ButtonLink href={fullHref} className="min-h-10 flex-1">
-            Fiche complète →
+            Fiche complète
           </ButtonLink>
         </div>
       </aside>
@@ -262,7 +262,7 @@ const isParcours = (m: QuickMembership) => PARCOURS_TYPES.includes(m.type as Gro
 
 function VersionBadge({ v }: { v: { id: string; color: string } }) {
   return (
-    <span className="rounded px-1.5 py-px text-[11px] font-bold text-[#130D1A]" style={{ background: v.color }}>
+    <span className="rounded px-1.5 py-px text-[14px] font-bold text-ink" style={{ background: v.color }}>
       {v.id}
     </span>
   );
@@ -284,10 +284,10 @@ function MembershipList({ title, rows, loading }: { title: string; rows: QuickMe
             return (
               <li key={m.id} className="flex items-center gap-2">
                 {m.version ? <VersionBadge v={m.version} /> : <span className="w-[26px]" />}
-                <span className={current ? "text-[#F4EEFF]" : "text-[#B9ABCF]"}>
-                  {m.grade ? `${m.grade} · ${m.groupe}` : m.groupe}
+                <span className={current ? "text-foreground" : "text-soft"}>
+                  {m.grade ? `${m.grade}, ${m.groupe}` : m.groupe}
                 </span>
-                {current && <span className="text-[11px] font-semibold text-[#7FD49B]">actuel</span>}
+                {current && <span className="text-[14px] font-semibold text-[#7FD49B]">actuel</span>}
               </li>
             );
           })}

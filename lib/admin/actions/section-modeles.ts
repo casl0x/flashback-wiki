@@ -1,6 +1,7 @@
 "use server";
 
 import { requireAdmin } from "@/lib/admin/auth";
+import { recordModeles, snapModeles } from "@/lib/admin/journal";
 import { prisma } from "@/lib/db";
 import { syncGroupesWithSectionModele, type SectionItemState } from "@/lib/admin/section-modele-sync";
 import { clean, failure, refreshAll, type ActionResult } from "./shared";
@@ -37,6 +38,7 @@ export async function saveSectionModeles(list: SectionModeleInput[]): Promise<Ac
       }
     }
 
+    const before = await snapModeles("sections");
     const synced = await prisma.$transaction(
       async (tx) => {
         const report: string[] = [];
@@ -99,6 +101,7 @@ export async function saveSectionModeles(list: SectionModeleInput[]): Promise<Ac
       { timeout: 30000 },
     );
 
+    await recordModeles(before, await snapModeles("sections"), "/admin/section-modeles");
     await refreshAll();
     return { ok: true, data: { synced } };
   } catch (e) {

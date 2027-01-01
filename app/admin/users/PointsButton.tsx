@@ -36,13 +36,13 @@ export default function PointsButton({ userProfileId, name, characters }: Props)
           setError(null);
           dialog.current?.showModal();
         }}
-        className="min-h-8 px-2.5 text-[13px]"
+        className="min-h-8 px-2.5 text-[14px]"
       >
         + Points
       </Button>
       <dialog
         ref={dialog}
-        className="m-auto w-[min(92vw,460px)] rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-0 text-[#F4EEFF] backdrop:bg-black/60"
+        className="m-auto w-[min(92vw,460px)] rounded-md border border-line bg-panel p-0 text-foreground backdrop:bg-black/60"
       >
         <form
           className="flex flex-col gap-3.5 p-5"
@@ -72,7 +72,7 @@ export default function PointsButton({ userProfileId, name, characters }: Props)
                   setPoints(String(p.points));
                   setReason(p.reason);
                 }}
-                className="rounded-full border border-[#3B2F4D] px-3 py-1 text-xs font-medium hover:bg-[#2A2038]"
+                className="rounded-full border border-line px-3 py-1 text-[14px] font-medium hover:bg-raise"
               >
                 {p.label}
               </button>

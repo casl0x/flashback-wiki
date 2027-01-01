@@ -73,16 +73,16 @@ export default function YoutubeSyncButton() {
             href={playlistUrl}
             target="_blank"
             rel="noreferrer"
-            className="text-[13px] font-semibold text-[#CDB4FF] hover:text-[#DCCBFF]"
+            className="text-[14px] font-semibold text-lilac hover:text-[#DCCBFF]"
           >
-            Ouvrir la playlist ↗
+            Ouvrir la playlist
           </a>
         )}
       </div>
       {failed.length > 0 && (
         <SoundList
           title={`${failed.length} vidéo(s) refusée(s) par YouTube (supprimée, privée…)`}
-          sounds={failed.map((f) => ({ ...f, titre: `${f.titre} · ${f.reason}` }))}
+          sounds={failed.map((f) => ({ ...f, titre: `${f.titre}, ${f.reason}` }))}
         />
       )}
       {notYoutube.length > 0 && (
@@ -94,13 +94,13 @@ export default function YoutubeSyncButton() {
 
 function SoundList({ title, sounds }: { title: string; sounds: Sound[] }) {
   return (
-    <details className="rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] px-4 py-3 text-[13px]">
+    <details className="rounded-md border border-line bg-panel px-4 py-3 text-[14px]">
       <summary className="cursor-pointer font-semibold text-[#D6CBE6]">{title}</summary>
       <ul className="m-0 mt-2 flex list-none flex-col gap-1 p-0">
         {sounds.map((s) => (
-          <li key={s.id} className="text-[#B9ABCF]">
-            <span className="text-[#F4EEFF]">{s.titre}</span> · {s.perso} ·{" "}
-            <a href={s.url} target="_blank" rel="noreferrer" className="text-[#CDB4FF] hover:underline">
+          <li key={s.id} className="text-soft">
+            <span className="text-foreground">{s.titre}</span>, {s.perso},{" "}
+            <a href={s.url} target="_blank" rel="noreferrer" className="text-lilac underline underline-offset-4 hover:text-foreground">
               lien
             </a>
           </li>

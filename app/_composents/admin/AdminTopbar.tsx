@@ -31,9 +31,9 @@ export default function AdminTopbar({ level }: { level: AdminLevel | null }) {
   }, [open]);
 
   return (
-    <div className="flex min-h-14 flex-wrap items-center gap-3 border-b border-[#3B2F4D] bg-[#1A1323] px-4 py-2 sm:px-8">
-      <nav aria-label="Fil d’Ariane" className="min-w-0 flex-1 truncate text-[13px] text-[#B9ABCF]">
-        <Link href="/admin" className="hover:text-[#F4EEFF]">
+    <div className="flex min-h-16 flex-wrap items-center gap-3 px-4 pt-3 sm:px-8">
+      <nav aria-label="Fil d’Ariane" className="min-w-0 flex-1 truncate text-[14px] text-soft">
+        <Link href="/admin" className="hover:text-foreground">
           Admin
         </Link>
         {found?.group && <span> / {found.group}</span>}
@@ -41,18 +41,18 @@ export default function AdminTopbar({ level }: { level: AdminLevel | null }) {
           <>
             {" / "}
             {deeper ? (
-              <Link href={found.item.href} className="hover:text-[#F4EEFF]">
+              <Link href={found.item.href} className="hover:text-foreground">
                 {found.item.label}
               </Link>
             ) : (
-              <strong className="font-semibold text-[#F4EEFF]">{found.item.label}</strong>
+              <strong className="font-semibold text-foreground">{found.item.label}</strong>
             )}
           </>
         )}
         {found?.item.exact && (
           <>
             {" / "}
-            <strong className="font-semibold text-[#F4EEFF]">{found.item.label}</strong>
+            <strong className="font-semibold text-foreground">{found.item.label}</strong>
           </>
         )}
       </nav>
@@ -63,7 +63,7 @@ export default function AdminTopbar({ level }: { level: AdminLevel | null }) {
             aria-haspopup="menu"
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#7C3AED] px-3.5 text-[14px] font-semibold text-white hover:bg-[#6D28D9]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-violet px-3.5 text-[14px] font-semibold text-white hover:bg-[#6D28D9]"
           >
             <Plus className="h-4 w-4" aria-hidden />
             Créer
@@ -72,7 +72,7 @@ export default function AdminTopbar({ level }: { level: AdminLevel | null }) {
           {open && (
             <div
               role="menu"
-              className="absolute right-0 top-full z-40 mt-1.5 flex min-w-48 flex-col rounded-lg border border-[#332845] bg-[#1F172B] p-1 shadow-xl"
+              className="absolute right-0 top-full z-40 mt-1.5 flex min-w-48 flex-col rounded-md border border-[#332845] bg-panel p-1 shadow-xl"
             >
               {creates.map((c) => (
                 <Link

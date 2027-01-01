@@ -18,6 +18,8 @@ export type AdminSection =
   | "players"
   | "groupes"
   | "categories"
+  | "relations" // liens entre groupes (organigramme)
+  | "modifications" // journal : qui a changé quoi, dans les sections des éditeurs
   | "grade-modeles"
   | "section-modeles"
   | "versions"
@@ -43,6 +45,8 @@ export const EDITOR_SECTIONS: readonly AdminSection[] = [
   "characters",
   "players",
   "groupes",
+  "relations",
+  "modifications",
   "categories",
   "grade-modeles",
   "section-modeles",
@@ -69,7 +73,7 @@ export function sectionFromPath(pathname: string): AdminSection | null {
   const seg = m[1];
   if (!seg) return "dashboard";
   const known: AdminSection[] = [
-    "moderation", "characters", "players", "groupes", "categories", "grade-modeles", "section-modeles",
+    "moderation", "characters", "players", "groupes", "relations", "modifications", "categories", "grade-modeles", "section-modeles",
     "versions", "lore", "clips", "creators", "announcements", "badges", "evenements", "polls", "suggestions", "users",
   ];
   return (known as string[]).includes(seg) ? (seg as AdminSection) : null;

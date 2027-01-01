@@ -68,9 +68,9 @@ export function PollAdmin({ onCreated }: { onCreated?: () => void }) {
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5">
+    <div className="rounded-md border border-border bg-card p-5">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-[13px] font-semibold text-text-primary tracking-wide">
+        <h2 className="text-[14px] font-semibold text-text-primary tracking-wide">
           Créer un sondage
         </h2>
       </div>
@@ -78,20 +78,20 @@ export function PollAdmin({ onCreated }: { onCreated?: () => void }) {
       <div className="flex flex-col gap-3 pb-5 border-b border-border">
         {/* Question */}
         <div className="flex flex-col gap-1">
-          <label className="text-[10px] uppercase tracking-widest text-text-muted">
+          <label className="text-[14px] text-text-muted">
             Question
           </label>
           <Input
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ex : Quel personnage a eu le meilleur arc ce mois-ci ?"
-            className="h-8 text-[13px]"
+            className="h-8 text-[14px]"
           />
         </div>
 
         {/* Options */}
         <div className="flex flex-col gap-1">
-          <label className="text-[10px] uppercase tracking-widest text-text-muted">
+          <label className="text-[14px] text-text-muted">
             Options{allowProposals ? " (facultatif)" : ""}
           </label>
           <div className="space-y-2">
@@ -101,7 +101,7 @@ export function PollAdmin({ onCreated }: { onCreated?: () => void }) {
                   value={opt}
                   onChange={(e) => updateOption(i, e.target.value)}
                   placeholder={`Option ${i + 1}`}
-                  className="h-8 text-[13px]"
+                  className="h-8 text-[14px]"
                 />
                 {options.length > 2 && (
                   <button
@@ -117,7 +117,7 @@ export function PollAdmin({ onCreated }: { onCreated?: () => void }) {
           {options.length < 6 && (
             <button
               onClick={addOption}
-              className="mt-1 w-full text-[12px] text-text-muted border border-dashed border-border rounded-md py-1.5 hover:border-border-mid hover:text-text-secondary transition-colors"
+              className="mt-1 w-full text-[14px] text-text-muted border border-dashed border-border rounded-md py-1.5 hover:border-border-mid hover:text-text-secondary transition-colors"
             >
               + Ajouter une option
             </button>
@@ -126,7 +126,7 @@ export function PollAdmin({ onCreated }: { onCreated?: () => void }) {
 
         {/* Visibilité */}
         <div className="flex flex-col gap-1">
-          <label className="text-[10px] uppercase tracking-widest text-text-muted">
+          <label className="text-[14px] text-text-muted">
             Qui peut répondre ?
           </label>
           <div className="grid grid-cols-2 gap-2">
@@ -144,10 +144,10 @@ export function PollAdmin({ onCreated }: { onCreated?: () => void }) {
                     : "border-border text-text-muted hover:border-border-mid"
                 }`}
               >
-                <span className="block text-[13px] font-medium">
+                <span className="block text-[14px] font-medium">
                   {opt.label}
                 </span>
-                <span className="block text-[11px]">{opt.hint}</span>
+                <span className="block text-[14px]">{opt.hint}</span>
               </button>
             ))}
           </div>
@@ -161,9 +161,9 @@ export function PollAdmin({ onCreated }: { onCreated?: () => void }) {
             onChange={(e) => setAllowProposals(e.target.checked)}
             className="mt-0.5"
           />
-          <span className="text-[12px] text-text-secondary">
+          <span className="text-[14px] text-text-secondary">
             Autoriser les votants à proposer leurs propres options
-            <span className="block text-[11px] text-text-muted">
+            <span className="block text-[14px] text-text-muted">
               Les options ci-dessus deviennent facultatives.
             </span>
           </span>
@@ -171,14 +171,14 @@ export function PollAdmin({ onCreated }: { onCreated?: () => void }) {
 
         {/* Date de fin */}
         <div className="flex flex-col gap-1">
-          <label className="text-[10px] uppercase tracking-widest text-text-muted">
+          <label className="text-[14px] text-text-muted">
             Date de fin (optionnel)
           </label>
           <Input
             type="datetime-local"
             value={endsAt}
             onChange={(e) => setEndsAt(e.target.value)}
-            className="h-8 text-[13px]"
+            className="h-8 text-[14px]"
           />
         </div>
       </div>
@@ -186,7 +186,7 @@ export function PollAdmin({ onCreated }: { onCreated?: () => void }) {
       <div className="flex items-center justify-between pt-4">
         {message ? (
           <p
-            className={`text-[12px] ${message.ok ? "text-green-400" : "text-red-400"}`}
+            className={`text-[14px] ${message.ok ? "text-green-400" : "text-red-400"}`}
           >
             {message.text}
           </p>

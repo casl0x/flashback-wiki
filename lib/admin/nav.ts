@@ -24,6 +24,7 @@ export const ADMIN_NAV: NavGroup[] = [
     items: [
       { href: "/admin", label: "Accueil", section: "dashboard", exact: true, keywords: "tableau de bord" },
       { href: "/admin/moderation", label: "Boîte de réception", section: "moderation", keywords: "modération propositions signalements" },
+      { href: "/admin/modifications", label: "Modifications", section: "modifications", keywords: "historique journal qui a changé" },
     ],
   },
   {
@@ -31,7 +32,8 @@ export const ADMIN_NAV: NavGroup[] = [
     items: [
       { href: "/admin/characters", label: "Personnages", section: "characters", keywords: "persos" },
       { href: "/admin/players", label: "Joueurs", section: "players" },
-      { href: "/admin/groupes", label: "Organisations", section: "groupes", keywords: "groupes entreprises services publics associations" },
+      { href: "/admin/groupes", label: "Organisations", section: "groupes", keywords: "groupes entreprises services publics associations membres" },
+      { href: "/admin/relations", label: "Liens entre groupes", section: "relations", keywords: "organigramme alliés conflit affaires enquête" },
       { href: "/admin/lore", label: "Lore", section: "lore", keywords: "frise événements" },
       { href: "/admin/versions", label: "Versions", section: "versions" },
       { href: "/admin/clips", label: "Clips Twitch", section: "clips" },
@@ -42,7 +44,7 @@ export const ADMIN_NAV: NavGroup[] = [
     items: [
       {
         href: "/admin/grade-modeles",
-        label: "Modèles & catégories",
+        label: "Modèles et catégories",
         section: "grade-modeles",
         also: ["/admin/section-modeles", "/admin/categories"],
         keywords: "grades sections catégories",
@@ -58,7 +60,7 @@ export const ADMIN_NAV: NavGroup[] = [
       { href: "/admin/badges", label: "Badges", section: "badges" },
       {
         href: "/admin/evenements",
-        label: "Événements & déco",
+        label: "Événements et déco",
         section: "evenements",
         keywords: "saisons noël halloween décoration bandeau cosmétiques",
       },
@@ -66,7 +68,7 @@ export const ADMIN_NAV: NavGroup[] = [
   },
   {
     title: "Équipe",
-    items: [{ href: "/admin/users", label: "Membres & accès", section: "users", keywords: "utilisateurs points rôles" }],
+    items: [{ href: "/admin/users", label: "Membres et accès", section: "users", keywords: "utilisateurs points rôles" }],
   },
 ];
 

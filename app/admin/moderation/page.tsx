@@ -124,7 +124,7 @@ export default async function ModerationPage({ searchParams }: Props) {
       <QueueShortcuts upHref={upHref} downHref={downHref} />
       <PageHeader
         title="Boîte de réception"
-        meta="Raccourcis : J élément suivant · K élément précédent"
+        meta="Raccourcis : J élément suivant, K élément précédent"
       />
       <LinkTabs
         tabs={[
@@ -148,10 +148,10 @@ export default async function ModerationPage({ searchParams }: Props) {
               href={`/admin/moderation?tab=${tab}${f.key === DEFAULT_FILTRE ? "" : `&filtre=${f.key}`}${typeQ}`}
               aria-current={f.key === filtre ? "true" : undefined}
               className={cn(
-                "rounded-full border px-3 py-1 text-[13px] font-semibold",
+                "rounded-full border px-3 py-1 text-[14px] font-semibold",
                 f.key === filtre
-                  ? "border-[#7C3AED] bg-[#2B1A4D] text-[#F4EEFF]"
-                  : "border-[#3B2F4D] bg-[#1F172B] text-[#B9ABCF] hover:text-[#F4EEFF]",
+                  ? "border-violet bg-[#2B1A4D] text-foreground"
+                  : "border-line bg-panel text-soft hover:text-foreground",
               )}
             >
               {f.label}
@@ -184,7 +184,7 @@ export default async function ModerationPage({ searchParams }: Props) {
         <div className="flex flex-wrap items-start gap-5">
           <nav
             aria-label="File d’attente"
-            className="flex max-h-[70vh] min-w-0 flex-[1_1_280px] flex-col overflow-y-auto rounded-[10px] border border-[#3B2F4D] lg:max-w-85"
+            className="flex max-h-[70vh] min-w-0 flex-[1_1_280px] flex-col overflow-y-auto rounded-md border border-line lg:max-w-85"
           >
             {items.map((i) => {
               const on = i === selected;
@@ -194,29 +194,29 @@ export default async function ModerationPage({ searchParams }: Props) {
                   href={itemHref(i)}
                   aria-current={on ? "true" : undefined}
                   className={cn(
-                    "flex flex-col gap-0.5 border-b border-l-[3px] border-b-[#3B2F4D] px-3.5 py-3 last:border-b-0",
+                    "flex flex-col gap-0.5 border-b border-l-[3px] border-b-line px-3.5 py-3 last:border-b-0",
                     on
-                      ? "border-l-[#7C3AED] bg-[#2B1A4D]"
-                      : "border-l-transparent bg-[#1F172B] hover:bg-[#251C33]",
+                      ? "border-l-violet bg-[#2B1A4D]"
+                      : "border-l-transparent bg-panel hover:bg-[#251C33]",
                   )}
                 >
                   <span
-                    className="text-[11px] font-bold"
+                    className="text-[14px] font-bold"
                     style={{ color: i.color }}
                   >
                     {i.kind}
                   </span>
                   <span className="font-semibold">{i.title}</span>
                   {i.replied && (
-                    <span className="w-fit rounded-full bg-[#2B1A4D] px-2 py-0.5 text-[11px] font-bold text-[#CDB4FF]">
+                    <span className="w-fit rounded-full bg-[#2B1A4D] px-2 py-0.5 text-[14px] font-bold text-lilac">
                       Réponse reçue
                     </span>
                   )}
-                  <span className="text-[12px] text-[#B9ABCF]">
-                    par {i.author} · {ago(i.createdAt)}
+                  <span className="text-[14px] text-soft">
+                    par {i.author}, {ago(i.createdAt)}
                   </span>
                   <span
-                    className="w-fit rounded-full px-2 py-0.5 text-[11px] font-bold"
+                    className="w-fit rounded-full px-2 py-0.5 text-[14px] font-bold"
                     style={
                       i.claim
                         ? i.claim.userId === userId

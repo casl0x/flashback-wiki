@@ -25,7 +25,7 @@ export function TypeFilter({
   const text = (o: Option) =>
     o.count === undefined ? o.label : `${o.label} (${o.count})`;
   return (
-    <div className="flex items-center gap-2 text-[13px] text-[#B9ABCF]">
+    <div className="flex items-center gap-2 text-[14px] text-soft">
       <span id="type-filter-label">{label}</span>
       <Select
         value={value}
@@ -37,7 +37,7 @@ export function TypeFilter({
       >
         <SelectTrigger
           aria-labelledby="type-filter-label"
-          className="min-w-52 font-semibold text-[#F4EEFF]"
+          className="min-w-52 font-semibold text-foreground"
         >
           <SelectValue />
         </SelectTrigger>

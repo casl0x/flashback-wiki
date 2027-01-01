@@ -90,16 +90,16 @@ export default function ConversationsManager({ initialId }: { initialId: string 
 
   return (
     <div className="p-6">
-      {error && <p className="mb-3 text-[12px] text-red-400">{error}</p>}
+      {error && <p className="mb-3 text-[14px] text-red-400">{error}</p>}
       <div className="grid min-h-[480px] grid-cols-1 gap-4 md:grid-cols-[280px_1fr]">
         {/* Liste */}
         <div className="flex flex-col gap-1.5">
           {list === null ? (
             Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="h-16 animate-pulse rounded-xl border border-border bg-card" />
+              <div key={i} className="h-16 animate-pulse rounded-md border border-border bg-card" />
             ))
           ) : list.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-border p-4 text-sm text-text-muted">
+            <p className="rounded-md border border-dashed border-border p-4 text-[15px] text-text-muted">
               Aucune conversation ouverte. Envoie un message privé depuis l&apos;onglet Annonces
               (« Un utilisateur ») : le membre pourra y répondre ici.
             </p>
@@ -110,22 +110,22 @@ export default function ConversationsManager({ initialId }: { initialId: string 
                 type="button"
                 onClick={() => select(c.id)}
                 className={cn(
-                  "flex flex-col gap-0.5 rounded-xl border p-3 text-left transition-colors",
+                  "flex flex-col gap-0.5 rounded-md border p-3 text-left transition-colors",
                   c.id === selectedId
                     ? "border-accent/50 bg-accent/10"
                     : "border-border bg-card hover:bg-elevated",
                 )}
               >
                 <span className="flex items-center gap-2">
-                  <span className="truncate text-[13px] font-semibold text-text-primary">{name(c)}</span>
+                  <span className="truncate text-[14px] font-semibold text-text-primary">{name(c)}</span>
                   {c.unread > 0 && (
-                    <span className="rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">
+                    <span className="rounded-full bg-red-500 px-1.5 text-[14px] font-bold text-white">
                       {c.unread}
                     </span>
                   )}
-                  <span className="ml-auto flex-none text-[10px] text-text-muted">{when(c.lastMessageAt)}</span>
+                  <span className="ml-auto flex-none text-[14px] text-text-muted">{when(c.lastMessageAt)}</span>
                 </span>
-                <span className="line-clamp-1 text-[12px] text-text-secondary">
+                <span className="line-clamp-1 text-[14px] text-text-secondary">
                   {c.lastFromAdmin ? "Toi : " : ""}
                   {c.lastText}
                 </span>
@@ -135,9 +135,9 @@ export default function ConversationsManager({ initialId }: { initialId: string 
         </div>
 
         {/* Fil */}
-        <div className="flex h-[min(70vh,640px)] flex-col overflow-hidden rounded-xl border border-border bg-card">
+        <div className="flex h-[min(70vh,640px)] flex-col overflow-hidden rounded-md border border-border bg-card">
           {!selectedId ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-2 text-sm text-text-muted">
+            <div className="flex flex-1 flex-col items-center justify-center gap-2 text-[15px] text-text-muted">
               <MessageCircle className="h-6 w-6" />
               Choisis une conversation.
             </div>
@@ -146,25 +146,25 @@ export default function ConversationsManager({ initialId }: { initialId: string 
           ) : (
             <>
               <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-                <span className="text-[13px] font-semibold text-text-primary">{name(current)}</span>
+                <span className="text-[14px] font-semibold text-text-primary">{name(current)}</span>
                 <div className="ml-auto flex items-center gap-1.5">
                   {confirmClose ? (
                     <>
-                      <span className="text-[11px] text-text-secondary">
+                      <span className="text-[14px] text-text-secondary">
                         Supprimer la conversation et ses messages ?
                       </span>
                       <button
                         type="button"
                         onClick={close}
                         disabled={closing}
-                        className="rounded-md border border-red-500/40 bg-red-500/10 px-2 py-1 text-[11px] font-semibold text-red-400 hover:bg-red-500/20 disabled:opacity-50"
+                        className="rounded-md border border-red-500/40 bg-red-500/10 px-2 py-1 text-[14px] font-semibold text-red-400 hover:bg-red-500/20 disabled:opacity-50"
                       >
                         {closing ? "…" : "Fermer et supprimer"}
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmClose(false)}
-                        className="rounded-md border border-border px-2 py-1 text-[11px] text-text-muted hover:text-text-primary"
+                        className="rounded-md border border-border px-2 py-1 text-[14px] text-text-muted hover:text-text-primary"
                       >
                         Annuler
                       </button>
@@ -173,7 +173,7 @@ export default function ConversationsManager({ initialId }: { initialId: string 
                     <button
                       type="button"
                       onClick={() => setConfirmClose(true)}
-                      className="flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] text-text-muted hover:border-red-500/30 hover:text-red-400"
+                      className="flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[14px] text-text-muted hover:border-red-500/30 hover:text-red-400"
                     >
                       <Trash2 className="h-3 w-3" />
                       Fermer la conversation

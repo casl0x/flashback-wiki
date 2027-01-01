@@ -1,4 +1,6 @@
 import { versionRank } from "@/lib/version-rank";
+import { getCurrentVersionId } from "@/lib/current-version";
+import { PARCOURS_TYPES } from "@/lib/groupe-types";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import GroupeEditor from "./GroupeEditor";
@@ -21,7 +23,27 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
           where: { id },
           include: {
             grades: { orderBy: { ordre: "asc" }, include: { _count: { select: { members: true } } } },
-            members: { select: { characterId: true, versionId: true } },
+            members: {
+              orderBy: { character: { nom: "asc" } },
+              select: {
+                id: true,
+                characterId: true,
+                versionId: true,
+                gradeId: true,
+                matricule: true,
+                note: true,
+                sections: { select: { sectionId: true, gradeId: true } },
+                character: {
+                  select: {
+                    nom: true,
+                    imageUrl: true,
+                    etatVie: true,
+                    player: { select: { pseudo: true } },
+                    groupes: { orderBy: { ordre: "asc" }, select: { groupeId: true, groupe: { select: { type: true } } } },
+                  },
+                },
+              },
+            },
           },
         }),
     prisma.groupe.findMany({ where: isNew ? {} : { NOT: { id } }, orderBy: { nom: "asc" }, select: { id: true, nom: true } }),
@@ -60,9 +82,27 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
         select: { id: true, nom: true, sections: { orderBy: { ordre: "asc" }, select: { nom: true, color: true, grades: { orderBy: { ordre: "asc" }, select: { nom: true, color: true } } } } },
       })
       .catch(() => []),
-    prisma.character.findMany({ orderBy: { nom: "asc" }, select: { id: true, nom: true, player: { select: { pseudo: true } } } }),
+    prisma.character.findMany({
+      orderBy: { nom: "asc" },
+      select: {
+        id: true,
+        nom: true,
+        imageUrl: true,
+        player: { select: { pseudo: true } },
+        groupes: { orderBy: { ordre: "desc" }, take: 1, select: { groupe: { select: { nom: true } }, grade: { select: { nom: true } } } },
+      },
+    }),
     // Photo d'équipe : undefined tant que la migration n'est pas appliquée (le champ n'apparaît pas).
     prisma.groupePhoto.findUnique({ where: { groupeId: id } }).then((p) => p?.imageUrl ?? null).catch(() => undefined),
+  ]);
+  const [currentVersionId, actuels] = await Promise.all([
+    getCurrentVersionId(),
+    // Second métier actuel : table absente tant que la migration n'est pas appliquée.
+    isNew
+      ? []
+      : prisma.characterGroupeActuel
+          .findMany({ where: { characterGroupe: { groupeId: id } }, select: { characterGroupe: { select: { characterId: true } } } })
+          .catch(() => []),
   ]);
   if (!isNew && !g) notFound();
 
@@ -76,6 +116,29 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
   const presence = [...perVersion.entries()]
     .sort(([a], [b]) => versionRank(b) - versionRank(a))
     .map(([v, s]) => ({ id: v, color: color.get(v) ?? "#D6CBE6", count: s.size }));
+
+  // « Parti » : même règle que la page publique (son dernier passage du même côté est dans un autre groupe).
+  const isParcours = !!g && PARCOURS_TYPES.includes(g.type);
+  const stillHere = new Set(actuels.map((a) => a.characterGroupe.characterId));
+  const memberRows = (g?.members ?? []).map((m) => {
+    const last = m.character.groupes.filter((x) => PARCOURS_TYPES.includes(x.groupe.type) === isParcours).at(-1);
+    return {
+      id: m.id,
+      characterId: m.characterId,
+      nom: m.character.nom,
+      imageUrl: m.character.imageUrl,
+      joueur: m.character.player?.pseudo ?? null,
+      etatVie: m.character.etatVie,
+      left: !!last && last.groupeId !== g!.id && !stillHere.has(m.characterId),
+      versionId: m.versionId,
+      gradeId: m.gradeId,
+      matricule: m.matricule ?? "",
+      note: m.note ?? "",
+      sections: m.sections,
+    };
+  });
+  const defaultVersion =
+    presence.find((p) => p.id === currentVersionId)?.id ?? presence[0]?.id ?? currentVersionId ?? versions[0]?.id ?? "";
 
   const backHref = back && back.startsWith("/admin/") ? back : "/admin/groupes";
 
@@ -120,7 +183,16 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
       categories={categories}
       modeles={modeles}
       sectionModeles={sectionModeles}
-      characters={characters}
+      characters={characters.map((c) => ({ id: c.id, nom: c.nom, player: c.player }))}
+      candidates={characters.map((c) => ({
+        id: c.id,
+        nom: c.nom,
+        imageUrl: c.imageUrl,
+        joueur: c.player?.pseudo ?? null,
+        groupe: c.groupes[0] ? [c.groupes[0].groupe.nom, c.groupes[0].grade?.nom].filter(Boolean).join(", ") : null,
+      }))}
+      memberRows={memberRows}
+      defaultVersion={defaultVersion}
       versionOptions={[...versions]
         .sort((a, b) => versionRank(b.id) - versionRank(a.id))
         .map((v) => ({ id: v.id, color: v.color }))}

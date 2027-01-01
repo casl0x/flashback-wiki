@@ -44,21 +44,21 @@ export default function BadgeButton({ userProfileId, clerkUserId, name, badges, 
           setError(null);
           dialog.current?.showModal();
         }}
-        className="min-h-8 px-2.5 text-[13px]"
+        className="min-h-8 px-2.5 text-[14px]"
       >
         Badge
       </Button>
       <dialog
         ref={dialog}
-        className="m-auto w-[min(92vw,460px)] rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-0 text-[#F4EEFF] backdrop:bg-black/60"
+        className="m-auto w-[min(92vw,460px)] rounded-md border border-line bg-panel p-0 text-foreground backdrop:bg-black/60"
       >
         <div className="flex flex-col gap-3.5 p-5">
           <h2 className="m-0 text-[17px] font-bold">Badges de {name}</h2>
           {badges.length === 0 ? (
-            <p className="m-0 text-[13px] text-[#B9ABCF]">
+            <p className="m-0 text-[14px] text-soft">
               Aucun badge personnalisé pour l’instant.{" "}
-              <Link href="/admin/badges" className="font-semibold text-[#CDB4FF] hover:underline">
-                En créer un →
+              <Link href="/admin/badges" className="font-semibold text-lilac underline underline-offset-4 hover:text-foreground">
+                En créer un
               </Link>
             </p>
           ) : (
@@ -72,7 +72,7 @@ export default function BadgeButton({ userProfileId, clerkUserId, name, badges, 
                       variant={has ? "secondary" : "primary"}
                       disabled={pending}
                       onClick={() => toggle(b)}
-                      className="min-h-8 px-2.5 text-[13px]"
+                      className="min-h-8 px-2.5 text-[14px]"
                     >
                       {has ? "Retirer" : "Attribuer"}
                     </Button>
