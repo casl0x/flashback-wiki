@@ -138,6 +138,8 @@ export type Groupe = {
   photoUrl?: string | null;
   /** Nombre de persos distincts (renseigné par fetchWikiData). */
   membersCount?: number;
+  /** Nombre de persos distincts par version (renseigné par fetchWikiData). */
+  membersByVersion?: Record<string, number>;
   /** Versions où le groupe a eu des membres (renseigné par fetchWikiData). */
   versionIds?: string[];
 };

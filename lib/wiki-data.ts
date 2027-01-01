@@ -215,6 +215,13 @@ export async function fetchWikiData(): Promise<WikiData> {
         createdAt: g.createdAt.toISOString(),
         photoUrl: photoOf.get(g.id) ?? null,
         membersCount: new Set(members.map((m) => m.characterId)).size,
+        // Une appartenance n'a qu'une ligne par perso, groupe et version, sauf doublon : on compte les persos.
+        membersByVersion: Object.fromEntries(
+          [...new Set(members.map((m) => m.versionId).filter((v): v is string => !!v))].map((v) => [
+            v,
+            new Set(members.filter((m) => m.versionId === v).map((m) => m.characterId)).size,
+          ]),
+        ),
         // Versions où le groupe a eu des membres (filtre « Version » de l'Explorer).
         versionIds: [
           ...new Set(members.map((m) => m.versionId).filter((v): v is string => !!v)),

@@ -6,6 +6,9 @@ export const LIEN_TYPES: LienType[] = ["ALLIES", "CONFLIT", "PROTEGE", "FOURNIT"
 type LienMeta = {
   label: string;
   color: string;
+  /** Trait sur l'organigramme : pointillés (stroke-dasharray) et épaisseur. */
+  dash?: string;
+  width: number;
   /** Lien à sens unique, du premier groupe (a) vers le second (b) : flèche sur l'organigramme. */
   sens?: {
     /** « LSPD protège Vagos ». */
@@ -16,11 +19,11 @@ type LienMeta = {
 };
 
 export const LIEN_META: Record<LienType, LienMeta> = {
-  ALLIES: { label: "Alliés", color: "#5CC08B" },
-  CONFLIT: { label: "En conflit", color: "#FF8A8E" },
-  PROTEGE: { label: "Protège", color: "#4FB0DC", sens: { verbe: "protège", inverse: "Protégé par" } },
-  FOURNIT: { label: "Fournit", color: "#F5B83D", sens: { verbe: "fournit", inverse: "Fourni par" } },
-  ISSU_DE: { label: "Issu de", color: "#A996FF", sens: { verbe: "est issu de", inverse: "À l'origine de" } },
+  ALLIES: { label: "Alliés", color: "#5CC08B", width: 4 },
+  CONFLIT: { label: "En conflit", color: "#FF8A8E", width: 3, dash: "11 7" },
+  PROTEGE: { label: "Protège", color: "#4FB0DC", width: 3, sens: { verbe: "protège", inverse: "Protégé par" } },
+  FOURNIT: { label: "Fournit", color: "#F5B83D", width: 3.5, dash: "1 8", sens: { verbe: "fournit", inverse: "Fourni par" } },
+  ISSU_DE: { label: "Issu de", color: "#A996FF", width: 2, sens: { verbe: "est issu de", inverse: "À l'origine de" } },
 };
 
 export const isLienType = (v: string): v is LienType => (LIEN_TYPES as string[]).includes(v);

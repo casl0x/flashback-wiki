@@ -1,183 +1,181 @@
-// Place les groupes de l'organigramme : trois bandes (services publics, entreprises, groupes),
-// puis un ordre dans chaque bande qui rapproche les groupes liés pour limiter les croisements.
-import type { GroupeType } from "@/lib/groupe-types";
+// Place les groupes de l'organigramme en réseau : les groupes liés s'attirent, les autres se repoussent.
+// Le tirage est fixe (même liste, même dessin) : le schéma ne bouge pas d'une visite à l'autre.
 
-export const ORGA = { width: 1232, nodeW: 190, nodeH: 92, row: 170, top: 116, perRow: 4 } as const;
+export const ORGA = { width: 900, minHeight: 600 } as const;
 
-const BANDS: { title: string; types: GroupeType[] }[] = [
-  { title: "Services publics", types: ["SERVICE_PUBLIC"] },
-  { title: "Entreprises", types: ["ENTREPRISE"] },
-  { title: "Groupes et associations", types: ["GROUPE", "ASSOCIATION"] },
-];
+/** Place prise sous un rond par le nom et le nombre de membres. */
+const LABEL = { h: 52, half: 82 } as const;
 
-type Node = { id: string; nom: string; type: GroupeType };
+/** `chars` : longueur du texte affiché sous le rond, pour que les traits s'arrêtent avant. */
+type Node = { id: string; members: number; chars: number };
 type Edge = { id: string; a: string; b: string };
-export type Band = { title: string; y: number; height: number };
-export type Placed = { x: number; y: number };
-export type Trait = {
-  id: string;
-  d: string;
-  mx: number;
-  my: number;
-  /** Point où le trait touche la carte du second groupe, et sa direction en degrés (flèche). */
-  tip: { x: number; y: number; angle: number };
-};
+export type Placed = { x: number; y: number; r: number };
+/** Trait d'un bord de rond à l'autre ; `angle` est sa direction en degrés (flèche). */
+export type Trait = { id: string; x1: number; y1: number; x2: number; y2: number; angle: number };
+
+/** Rayon : grandit avec le nombre de membres, sans qu'un très gros groupe écrase les autres. */
+const radius = (members: number) => Math.round(Math.min(60, 28 + Math.sqrt(members) * 2.6));
+
+function random(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 1664525 + 1013904223) % 4294967296;
+    return s / 4294967296;
+  };
+}
 
 export function layoutOrganigramme(nodes: Node[], edges: Edge[]) {
-  const near = new Map<string, string[]>();
-  for (const e of edges) {
-    near.set(e.a, [...(near.get(e.a) ?? []), e.b]);
-    near.set(e.b, [...(near.get(e.b) ?? []), e.a]);
-  }
-  const bands = BANDS.map((b) => ({
-    title: b.title,
-    list: nodes.filter((n) => b.types.includes(n.type)).sort((x, y) => x.nom.localeCompare(y.nom, "fr")),
-  })).filter((b) => b.list.length > 0);
+  const n = nodes.length;
+  const height = Math.max(ORGA.minHeight, 300 + n * 40);
+  const index = new Map(nodes.map((x, i) => [x.id, i]));
+  // Beaucoup de groupes : des ronds un peu plus petits laissent de la place aux traits.
+  const scale = n > 40 ? 0.7 : n > 20 ? 0.82 : 1;
+  const r = nodes.map((x) => Math.round(radius(x.members) * scale));
+  const links = edges.flatMap((e) => {
+    const a = index.get(e.a);
+    const b = index.get(e.b);
+    return a === undefined || b === undefined ? [] : [[a, b] as const];
+  });
+  const clamp = (p: { x: number; y: number }, i: number) => {
+    const side = Math.max(r[i], LABEL.half) + 10;
+    p.x = Math.min(ORGA.width - side, Math.max(side, p.x));
+    p.y = Math.min(height - r[i] - LABEL.h - 12, Math.max(r[i] + 20, p.y));
+  };
+  const ideal = Math.min(300, Math.sqrt((ORGA.width * height) / Math.max(1, n)) * 0.9);
 
-  const pos = new Map<string, Placed>();
-  // Décalage horizontal de chaque rangée, en fraction de pas.
-  const shifts = new Map<string, number>();
-  const rowKeys = new Set<string>();
-  const place = () => {
-    const out: Band[] = [];
-    let y = 0;
-    for (const b of bands) {
-      const rows = Math.ceil(b.list.length / ORGA.perRow);
-      // Rangées équilibrées : 5 groupes font 3 + 2, pas 4 + 1.
-      const size = Math.ceil(b.list.length / rows);
-      b.list.forEach((n, i) => {
-        const row = Math.floor(i / size);
-        const count = Math.min(size, b.list.length - row * size);
-        const step = ORGA.width / count;
-        const key = `${b.title}-${row}`;
-        rowKeys.add(key);
-        const room = (step - ORGA.nodeW) / 2 - 12;
-        const shift = (shifts.get(key) ?? 0) * Math.max(0, room);
-        pos.set(n.id, {
-          x: step * ((i % size) + 0.5) + shift,
-          y: y + ORGA.top + row * ORGA.row,
-        });
-      });
-      const height = ORGA.top + (rows - 1) * ORGA.row + ORGA.nodeH / 2 + 46;
-      out.push({ title: b.title, y, height });
-      y += height;
-    }
-    return { out, height: y };
-  };
-
-  let placed = place();
-  // Barycentres : chaque groupe se range vers la moyenne de ses voisins.
-  for (let pass = 0; pass < 6; pass++) {
-    for (const b of pass % 2 ? [...bands].reverse() : bands) {
-      const score = new Map(
-        b.list.map((n) => {
-          const xs = (near.get(n.id) ?? []).map((k) => pos.get(k)?.x).filter((x): x is number => x != null);
-          return [n.id, xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : pos.get(n.id)!.x];
-        }),
-      );
-      b.list.sort((x, y) => score.get(x.id)! - score.get(y.id)! || x.nom.localeCompare(y.nom, "fr"));
-      placed = place();
-    }
-  }
-
-  // Un trait qui passe derrière une carte se lit mal : on décale les rangées pour en laisser le moins possible.
-  const hidden = () => {
-    let n = 0;
-    for (const e of edges) {
-      const a = pos.get(e.a);
-      const b = pos.get(e.b);
-      if (!a || !b || a.y === b.y) continue;
-      for (const [k, c] of pos) {
-        if (k === e.a || k === e.b || (c.y - a.y) * (c.y - b.y) >= 0) continue;
-        const x = a.x + ((c.y - a.y) / (b.y - a.y)) * (b.x - a.x);
-        const d = Math.abs(x - c.x);
-        if (d < ORGA.nodeW / 2 + 14) n += 1 + (ORGA.nodeW / 2 - d) / ORGA.nodeW;
-      }
-    }
-    return n;
-  };
-  const crossings = () => {
-    const seg = edges.flatMap((e) => {
-      const a = pos.get(e.a);
-      const b = pos.get(e.b);
-      return a && b ? [{ e, a, b }] : [];
-    });
-    const side = (p: Placed, q: Placed, r: Placed) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
-    let n = 0;
-    for (let i = 0; i < seg.length; i++)
-      for (let j = i + 1; j < seg.length; j++) {
-        const [s, t] = [seg[i], seg[j]];
-        if ([t.e.a, t.e.b].includes(s.e.a) || [t.e.a, t.e.b].includes(s.e.b)) continue;
-        if (side(s.a, s.b, t.a) !== side(s.a, s.b, t.b) && side(t.a, t.b, s.a) !== side(t.a, t.b, s.b)) n++;
-      }
-    const length = seg.reduce((sum, { a, b }) => sum + Math.hypot(a.x - b.x, a.y - b.y), 0);
-    return n + length / 1500;
-  };
-  const cost = () => hidden() * 3 + crossings();
-  let best = cost();
-  const improves = () => {
-    placed = place();
-    const c = cost();
-    if (c >= best - 0.01) return false;
-    best = c;
-    return true;
-  };
-  for (let pass = 0; pass < 3; pass++) {
-    const before = best;
-    for (const { list } of bands) {
-      for (let i = 0; i < list.length; i++)
-        for (let j = i + 1; j < list.length; j++) {
-          [list[i], list[j]] = [list[j], list[i]];
-          if (!improves()) [list[i], list[j]] = [list[j], list[i]];
+  const run = (seed: number) => {
+    const rnd = random(seed);
+    const p = nodes.map(() => ({ x: ORGA.width * (0.1 + 0.8 * rnd()), y: height * (0.1 + 0.8 * rnd()) }));
+    const steps = 260;
+    for (let s = 0; s < steps; s++) {
+      const heat = 42 * (1 - s / steps) + 1;
+      const f = p.map(() => ({ x: 0, y: 0 }));
+      for (let i = 0; i < n; i++)
+        for (let j = i + 1; j < n; j++) {
+          const dx = p[i].x - p[j].x || 0.1;
+          const dy = p[i].y - p[j].y || 0.1;
+          const d = Math.hypot(dx, dy);
+          const push = (ideal * ideal) / d / d;
+          f[i].x += dx * push;
+          f[i].y += dy * push;
+          f[j].x -= dx * push;
+          f[j].y -= dy * push;
         }
-    }
-    for (const key of rowKeys) {
-      let keep = shifts.get(key) ?? 0;
-      for (const v of [0, -0.5, 0.5, -1, 1]) {
-        shifts.set(key, v);
-        if (improves()) keep = v;
+      for (const [a, b] of links) {
+        const dx = p[a].x - p[b].x;
+        const dy = p[a].y - p[b].y;
+        const pull = Math.hypot(dx, dy) / ideal;
+        f[a].x -= dx * pull;
+        f[a].y -= dy * pull;
+        f[b].x += dx * pull;
+        f[b].y += dy * pull;
       }
-      shifts.set(key, keep);
+      for (let i = 0; i < n; i++) {
+        // Légère attraction vers le centre, sinon tout s'aligne contre les bords.
+        f[i].x += (ORGA.width / 2 - p[i].x) * 0.35;
+        f[i].y += (height / 2 - p[i].y) * 0.12;
+        const d = Math.hypot(f[i].x, f[i].y) || 1;
+        p[i].x += (f[i].x / d) * Math.min(d, heat);
+        p[i].y += (f[i].y / d) * Math.min(d, heat);
+        clamp(p[i], i);
+      }
+      // Ni les ronds ni leurs noms ne se chevauchent (plusieurs passes à la fin, quand tout est en place).
+      for (let pass = s < steps - 1 ? 1 : 60; pass > 0; pass--)
+        for (let i = 0; i < n; i++)
+          for (let j = i + 1; j < n; j++) {
+            const [hi, lo] = p[i].y <= p[j].y ? [i, j] : [j, i];
+            const ox = Math.max(r[i], LABEL.half) + Math.max(r[j], LABEL.half) + 12 - Math.abs(p[i].x - p[j].x);
+            const oy = r[hi] + LABEL.h + r[lo] + 14 - (p[lo].y - p[hi].y);
+            if (ox <= 0 || oy <= 0) continue;
+            if (ox < oy) {
+              const k = p[i].x < p[j].x ? -1 : 1;
+              p[i].x += (k * ox) / 2;
+              p[j].x -= (k * ox) / 2;
+            } else {
+              p[hi].y -= oy / 2;
+              p[lo].y += oy / 2;
+            }
+            clamp(p[i], i);
+            clamp(p[j], j);
+          }
     }
-    if (before - best < 0.01) break;
-  }
-  placed = place();
+    return p;
+  };
 
-  // Traits droits ; un arc sous les cartes quand un autre groupe se trouve entre les deux.
-  const labels: Placed[] = [];
-  const free = (p: Placed) =>
-    labels.every((l) => Math.abs(l.x - p.x) > 104 || Math.abs(l.y - p.y) > 32) &&
-    [...pos.values()].every(
-      (n) => Math.abs(n.x - p.x) > ORGA.nodeW / 2 + 40 || Math.abs(n.y - p.y) > ORGA.nodeH / 2 + 12,
-    );
-  const traits: Trait[] = [];
-  for (const e of edges) {
+  // Plusieurs essais : on garde celui où les traits se croisent le moins et ne passent sur aucun groupe.
+  const cost = (p: { x: number; y: number }[]) => {
+    const side = (a: number, b: number, c: number) =>
+      Math.sign((p[b].x - p[a].x) * (p[c].y - p[a].y) - (p[b].y - p[a].y) * (p[c].x - p[a].x));
+    let c = 0;
+    for (let i = 0; i < links.length; i++) {
+      const [a, b] = links[i];
+      for (let j = i + 1; j < links.length; j++) {
+        const [u, v] = links[j];
+        if (a === u || a === v || b === u || b === v) continue;
+        if (side(a, b, u) !== side(a, b, v) && side(u, v, a) !== side(u, v, b)) c += 1;
+      }
+      const dx = p[b].x - p[a].x;
+      const dy = p[b].y - p[a].y;
+      const len2 = dx * dx + dy * dy || 1;
+      c += Math.sqrt(len2) / 2500;
+      for (let k = 0; k < n; k++) {
+        if (k === a || k === b) continue;
+        // Le nom est sous le rond : on vise le milieu de l'ensemble.
+        const cy = p[k].y + LABEL.h / 2;
+        const t = Math.min(1, Math.max(0, ((p[k].x - p[a].x) * dx + (cy - p[a].y) * dy) / len2));
+        if (Math.hypot(p[a].x + t * dx - p[k].x, p[a].y + t * dy - cy) < r[k] + LABEL.h / 2 + 4) c += 2;
+      }
+    }
+    for (let i = 0; i < n; i++)
+      for (let j = i + 1; j < n; j++) {
+        const dy = Math.abs(p[i].y - p[j].y);
+        if (Math.abs(p[i].x - p[j].x) < 2 * LABEL.half && dy < r[i] + r[j] + LABEL.h) c += 4;
+      }
+    return c;
+  };
+  let best = run(1);
+  let low = cost(best);
+  const tries = n > 40 ? 5 : n > 20 ? 12 : 24;
+  for (let seed = 2; seed <= tries && low > 1; seed++) {
+    const p = run(seed * 7919);
+    const c = cost(p);
+    if (c < low) [best, low] = [p, c];
+  }
+
+  const pos = new Map<string, Placed>(
+    nodes.map((x, i) => [x.id, { x: Math.round(best[i].x), y: Math.round(best[i].y), r: r[i] }]),
+  );
+  const half = new Map(nodes.map((x) => [x.id, x.chars * 4.7 + 4]));
+  /** Distance du centre au bord dans la direction (ux, uy) : le rond, ou son texte si le trait le traverse. */
+  const edge = (id: string, ux: number, uy: number) => {
+    const r0 = pos.get(id)!.r + 8;
+    if (uy <= 0) return r0;
+    const w = half.get(id)!;
+    const bottom = r0 + LABEL.h - 6;
+    const out = Math.min(bottom / uy, ux ? w / Math.abs(ux) : Infinity);
+    // Le trait sort de la boîte sous le haut du texte : il le traverserait.
+    return out * uy > r0 + 2 ? Math.max(r0, out) : r0;
+  };
+  const traits: Trait[] = edges.flatMap((e) => {
     const a = pos.get(e.a);
     const b = pos.get(e.b);
-    if (!a || !b) continue;
-    const between = [...pos.entries()].some(
-      ([k, n]) =>
-        k !== e.a && k !== e.b && a.y === b.y && n.y === a.y && n.x > Math.min(a.x, b.x) && n.x < Math.max(a.x, b.x),
-    );
-    const bend = between ? ORGA.nodeH + 46 : 0;
-    const c = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + bend };
-    const at = (t: number): Placed => ({
-      x: (1 - t) ** 2 * a.x + 2 * t * (1 - t) * c.x + t * t * b.x,
-      y: (1 - t) ** 2 * a.y + 2 * t * (1 - t) * c.y + t * t * b.y,
-    });
-    const spot = [0.5, 0.42, 0.58, 0.35, 0.65, 0.3, 0.7].map(at).find(free) ?? at(0.5);
-    labels.push(spot);
-    // Direction d'arrivée sur b : depuis a, ou depuis le creux de l'arc.
-    const from = bend ? c : a;
-    const [dx, dy] = [b.x - from.x, b.y - from.y];
-    const cut = Math.min(ORGA.nodeW / 2 / Math.abs(dx || 1e-6), ORGA.nodeH / 2 / Math.abs(dy || 1e-6));
-    traits.push({
-      tip: { x: b.x - dx * cut, y: b.y - dy * cut, angle: (Math.atan2(dy, dx) * 180) / Math.PI },
-      id: e.id,
-      d: bend ? `M${a.x} ${a.y} Q${c.x} ${c.y} ${b.x} ${b.y}` : `M${a.x} ${a.y} L${b.x} ${b.y}`,
-      mx: spot.x,
-      my: spot.y,
-    });
-  }
-  return { bands: placed.out, height: placed.height, pos, traits };
+    if (!a || !b) return [];
+    const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const [ux, uy] = [(b.x - a.x) / d, (b.y - a.y) / d];
+    let da = edge(e.a, ux, uy);
+    let db = edge(e.b, -ux, -uy);
+    // Groupes très proches : mieux vaut un trait derrière le texte que pas de trait.
+    if (da + db > d - 20) [da, db] = [a.r + 8, b.r + 8];
+    return [
+      {
+        id: e.id,
+        x1: Math.round(a.x + ux * da),
+        y1: Math.round(a.y + uy * da),
+        x2: Math.round(b.x - ux * db),
+        y2: Math.round(b.y - uy * db),
+        angle: Math.round((Math.atan2(uy, ux) * 180) / Math.PI),
+      },
+    ];
+  });
+  return { height, pos, traits };
 }
