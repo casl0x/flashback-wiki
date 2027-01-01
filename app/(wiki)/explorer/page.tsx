@@ -50,7 +50,7 @@ function Band({
 export default async function ExplorerPage() {
   const [{ characters, groupes }, lore] = await Promise.all([
     getWikiData(),
-    prisma.loreEvent.findMany({ where: { kind: "EVENT" }, select: { clips: true } }).catch(() => []),
+    prisma.loreEvent.findMany({ select: { clips: true } }).catch(() => []),
   ]);
   const events = lore.length;
   const clips = lore.reduce((n, e) => n + parseClipInputs(e.clips).length, 0);

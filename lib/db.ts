@@ -178,3 +178,15 @@ export type LinkedRelation = {
     player_pseudo: string | null;
   };
 };
+
+/**
+ * Lecture d'une table récente, sans bloquer la page : rend `fallback` si la table n'existe pas encore
+ * en base, ou si le client Prisma local n'a pas été régénéré (le modèle est alors `undefined`).
+ */
+export async function readOptional<T, F>(fn: () => Promise<T>, fallback: F): Promise<T | F> {
+  try {
+    return await fn();
+  } catch {
+    return fallback;
+  }
+}

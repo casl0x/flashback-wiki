@@ -9,7 +9,7 @@ import {
   loadQueue,
   type QueueItem,
 } from "@/lib/admin/moderation";
-import { prisma } from "@/lib/db";
+import { prisma, readOptional } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { PageHeader } from "../_composents/admin/ui";
@@ -61,7 +61,7 @@ export default async function AdminDashboard() {
     countPending(level),
     prisma.changelogEntry.findMany({ orderBy: { createdAt: "desc" }, take: 8 }),
     // Journal avec les noms ; vide tant que la migration n'est pas appliquée (on montre alors l'ancien).
-    prisma.adminChange.findMany({ orderBy: { createdAt: "desc" }, take: 8 }).catch(() => []),
+    readOptional(() => prisma.adminChange.findMany({ orderBy: { createdAt: "desc" }, take: 8 }), []),
     topViewed(),
     ...MOD_TABS.filter((t) => modTabs.includes(t.key)).map((t) => loadQueue(t.key, 5)),
   ]);

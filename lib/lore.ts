@@ -91,7 +91,7 @@ export type LoreKind = "EVENT" | "TEXT";
 
 export type LoreEventView = {
   id: string;
-  /** EVENT : carte de la frise. TEXT : bloc de texte mis en forme (lore hors gameplay). */
+  /** EVENT : résumé, clips, persos. TEXT : événement raconté par un texte (`contenu`). Les deux sont des points de la frise. */
   kind: LoreKind;
   titre: string;
   resume: string;
@@ -111,6 +111,10 @@ export type LoreVersionView = {
   enCours: boolean;
   events: LoreEventView[];
 };
+
+/** Récit d'un événement, quel que soit son type. */
+export const loreStory = (e: Pick<LoreEventView, "kind" | "resume" | "contenu">) =>
+  (e.kind === "TEXT" ? e.contenu : e.resume)?.trim() ?? "";
 
 /** Lore public : versions qui ont au moins une entrée, dans l'ordre défini en admin. */
 export async function getLoreByVersion(): Promise<LoreVersionView[]> {

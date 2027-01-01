@@ -1,7 +1,7 @@
 import { ButtonLink, Notice, PageHeader } from "@/app/_composents/admin/ui";
 import { pick } from "@/app/_composents/v3/ui";
 import { JOURNAL_SECTIONS, isJournalSection, type JournalDetail } from "@/lib/admin/journal-kinds";
-import { prisma } from "@/lib/db";
+import { prisma, readOptional } from "@/lib/db";
 import { cn } from "@/lib/utils";
 import type { Prisma } from "@prisma/client";
 import { Search } from "lucide-react";
@@ -29,7 +29,7 @@ export default async function ModificationsPage({ searchParams }: Props) {
         }
       : {}),
   };
-  const data = await Promise.all([
+  const data = await readOptional(() => Promise.all([
     prisma.adminChange.findMany({ where, orderBy: { createdAt: "desc" }, take: limit }),
     prisma.adminChange.count({ where }),
     // Une personne par compte, sous son nom le plus récent.
@@ -38,7 +38,7 @@ export default async function ModificationsPage({ searchParams }: Props) {
       orderBy: [{ adminUserId: "asc" }, { createdAt: "desc" }],
       select: { adminUserId: true, adminName: true },
     }),
-  ]).catch(() => null);
+  ]), null);
 
   const link = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams();

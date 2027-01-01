@@ -64,7 +64,7 @@ export const getHomeVersions = unstable_cache(loadHomeVersions, ["home-versions"
 export async function getLastEpisode(): Promise<{ version: string; event: LoreEventView } | null> {
   const versions = await getLoreByVersion();
   for (const v of [...versions].reverse()) {
-    const event = v.events.filter((e) => e.kind === "EVENT").at(-1);
+    const event = v.events.at(-1);
     if (event) return { version: v.id, event };
   }
   return null;

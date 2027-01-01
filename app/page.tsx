@@ -9,7 +9,9 @@ import { Poll } from "@/app/_composents/Poll";
 import ProposeMenu from "@/app/_composents/proposal/ProposeMenu";
 import { btn } from "@/app/_composents/v3/ui";
 import { getHomeVersions, getLastEpisode } from "@/lib/home";
+import { loreStory } from "@/lib/lore";
 import { getPlayersList } from "@/lib/player-page";
+import { stripFormatting, stripMentions } from "@/lib/utils";
 import { Play } from "lucide-react";
 import Link from "next/link";
 
@@ -21,6 +23,8 @@ export default async function HomePage() {
   ]);
   const streamers = players.filter((p) => p.badges.includes("streamer") && p.chaines.length > 0);
   const clips = episode?.event.clips.length ?? 0;
+  // Extrait sans mise en forme : un événement textuel peut contenir des titres et des listes.
+  const story = episode ? stripFormatting(stripMentions(loreStory(episode.event))).replace(/^#{1,3}\s.*$|^\s*(>|[-*•])\s+/gm, "").trim() : "";
 
   return (
     <main className="text-[16px]">
@@ -36,11 +40,11 @@ export default async function HomePage() {
           <div className="flex min-w-0 flex-col gap-5">
             <h2 className="h2-v3">Dernier épisode</h2>
             <Link
-              href={`/explorer/lore?v=${encodeURIComponent(episode.version)}`}
+              href={`/explorer/lore?v=${encodeURIComponent(episode.version)}&e=${episode.event.id}`}
               className="flex flex-1 flex-col justify-between gap-5 rounded-md bg-violet p-6 text-white no-underline transition-colors hover:bg-[#6D28D9]"
             >
               <span className="display text-[36px]">{episode.event.titre}</span>
-              {episode.event.resume && <span className="line-clamp-4">{episode.event.resume}</span>}
+              {story && <span className="line-clamp-4">{story}</span>}
               <span className="flex items-center gap-2.5 font-bold">
                 <Play className="h-5 w-5 fill-current" aria-hidden />
                 {clips > 1 ? `Revoir les ${clips} clips` : clips === 1 ? "Revoir le clip" : `Lire l’histoire de la ${episode.version}`}

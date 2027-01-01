@@ -3,21 +3,18 @@
 import { Poster, btn, pick } from "@/app/_composents/v3/ui";
 import { cloudinaryUrl } from "@/lib/cloudinary";
 import { readable, textOn } from "@/lib/color";
-import type { LoreEventView, LoreVersionView } from "@/lib/lore";
+import { loreStory, type LoreEventView, type LoreVersionView } from "@/lib/lore";
 import { cn } from "@/lib/utils";
 import { Play } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import ClipRow from "./ClipRow";
-import ExpandableText from "./ExpandableText";
 import LoreProposeButton from "./LoreProposeButton";
 import LoreText from "./LoreText";
 import { toEditTarget } from "./LoreTimeline";
 
 /** Au-delà, le résumé passe sous la scène au lieu de tenir à côté du titre. */
 const SHORT = 260;
-
-const eventsOf = (v: LoreVersionView) => v.events.filter((e) => e.kind !== "TEXT");
 
 /**
  * Page Lore : un événement à la fois sur un grand aplat de la couleur de sa version, la frise de la
@@ -42,11 +39,11 @@ export default function LoreStage({
   const [eid, setEid] = useState<string | null>(initialEvent ?? null);
   const railRef = useRef<HTMLOListElement>(null);
   const clipsRef = useRef<HTMLDivElement>(null);
+  const storyRef = useRef<HTMLElement>(null);
 
   const version = versions.find((v) => v.id === vid) ?? start;
   const vIndex = versions.indexOf(version);
-  const events = eventsOf(version);
-  const texts = version.events.filter((e) => e.kind === "TEXT");
+  const events = version.events;
   const index = Math.max(0, events.findIndex((e) => e.id === eid));
   const event: LoreEventView | undefined = events[index];
   const color = version.color;
@@ -66,17 +63,17 @@ export default function LoreStage({
   };
 
   // Suite : l'événement d'après, sinon le premier de la version suivante qui en a un.
-  const nextVersion = versions.slice(vIndex + 1).find((v) => eventsOf(v).length > 0);
-  const prevVersion = versions.slice(0, vIndex).reverse().find((v) => eventsOf(v).length > 0);
+  const nextVersion = versions.slice(vIndex + 1).find((v) => v.events.length > 0);
+  const prevVersion = versions.slice(0, vIndex).reverse().find((v) => v.events.length > 0);
   const next = events[index + 1]
     ? { v: version.id, e: events[index + 1].id, label: "Événement suivant" }
     : nextVersion
-      ? { v: nextVersion.id, e: eventsOf(nextVersion)[0].id, label: `Passer à la ${nextVersion.id}` }
+      ? { v: nextVersion.id, e: nextVersion.events[0].id, label: `Passer à la ${nextVersion.id}` }
       : null;
   const prev = events[index - 1]
     ? { v: version.id, e: events[index - 1].id }
     : prevVersion
-      ? { v: prevVersion.id, e: eventsOf(prevVersion).at(-1)!.id }
+      ? { v: prevVersion.id, e: prevVersion.events.at(-1)!.id }
       : null;
 
   // Flèches du clavier (sauf dans un champ de saisie).
@@ -101,7 +98,11 @@ export default function LoreStage({
   }, [vid, index]);
 
   const portraits = event?.characters.filter((c) => c.imageUrl).slice(0, 2) ?? [];
-  const short = !!event && event.resume.length <= SHORT;
+  // Un événement textuel est raconté en entier sous la scène ; un résumé court tient à côté du titre.
+  const story = event ? loreStory(event) : "";
+  const isText = event?.kind === "TEXT";
+  const short = !isText && story.length <= SHORT;
+  const visual = portraits.length > 0 || !!version.imageUrl;
 
   return (
     <div className="flex flex-col gap-9">
@@ -128,7 +129,7 @@ export default function LoreStage({
         <>
           <section
             aria-live="polite"
-            className="grid grid-cols-1 overflow-hidden rounded-md lg:min-h-120 lg:grid-cols-2"
+            className={cn("grid grid-cols-1 overflow-hidden rounded-md", visual && "lg:min-h-120 lg:grid-cols-2")}
             style={{ background: color, color: ink, "--c": ink } as React.CSSProperties}
           >
             <div className="flex min-w-0 flex-col items-start gap-4 p-5 sm:p-10">
@@ -143,9 +144,9 @@ export default function LoreStage({
               >
                 {event.titre}
               </h2>
-              {short && event.resume.trim() && (
+              {short && story && (
                 <div className="max-w-130 font-medium [&_a]:text-inherit sm:[&_p]:text-[19px]">
-                  <LoreText text={event.resume} />
+                  <LoreText text={story} />
                 </div>
               )}
               <div className="mt-3 flex flex-wrap gap-2.5 lg:mb-auto">
@@ -157,6 +158,15 @@ export default function LoreStage({
                   >
                     <Play className="h-5 w-5 fill-current" aria-hidden />
                     {event.clips.length > 1 ? `Revoir les ${event.clips.length} clips` : "Revoir le clip"}
+                  </button>
+                )}
+                {isText && story && (
+                  <button
+                    type="button"
+                    onClick={() => storyRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                    className={cn(btn.ink, "cursor-pointer")}
+                  >
+                    Lire le récit
                   </button>
                 )}
                 {next && (
@@ -173,7 +183,7 @@ export default function LoreStage({
                 )}
               </div>
             </div>
-            {(portraits.length > 0 || version.imageUrl) && (
+            {visual && (
               <div aria-hidden className="flex h-60 min-w-0 sm:h-90 lg:h-auto">
                 {portraits.length > 0 ? (
                   portraits.map((c) => (
@@ -237,10 +247,10 @@ export default function LoreStage({
             </ol>
           )}
 
-          {!short && (
-            <section className="max-w-[72ch]" style={{ "--c": readable(color) } as React.CSSProperties}>
-              <h2 className="h2-v3 m-0 mb-4">Ce qui s’est passé</h2>
-              <LoreText text={event.resume} />
+          {!short && story && (
+            <section ref={storyRef} className="max-w-[72ch] scroll-mt-24" style={{ "--c": readable(color) } as React.CSSProperties}>
+              <h2 className="h2-v3 m-0 mb-4">{isText ? "Le récit" : "Ce qui s’est passé"}</h2>
+              <LoreText text={story} />
             </section>
           )}
 
@@ -289,22 +299,10 @@ export default function LoreStage({
           </section>
         )}
         <section className="flex flex-col gap-5" style={{ "--c": readable(color) } as React.CSSProperties}>
-          <h2 className="h2-v3 m-0">En coulisses</h2>
-          {texts.length === 0 && (
-            <p className="m-0 text-[17px] leading-relaxed">
-              Il manque un moment marquant de la {version.id} ? Propose-le, avec ses clips.
-            </p>
-          )}
-          {texts.map((t) => (
-            <article key={t.id} className="rounded-md bg-panel p-5">
-              <h3 className="display m-0 mb-3 text-[26px]">{t.titre}</h3>
-              {t.contenu && (
-                <ExpandableText maxHeight={260}>
-                  <LoreText text={t.contenu} />
-                </ExpandableText>
-              )}
-            </article>
-          ))}
+          <h2 className="h2-v3 m-0">Il manque un moment ?</h2>
+          <p className="m-0 text-[17px] leading-relaxed">
+            Propose un événement marquant de la {version.id}, avec ses clips.
+          </p>
           <div>
             <LoreProposeButton />
           </div>

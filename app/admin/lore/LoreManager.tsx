@@ -145,7 +145,7 @@ export default function LoreManager({
         meta="Événements et textes par version. L’ordre de la liste est celui de la frise, du plus ancien au plus récent."
         actions={
           <>
-            <ButtonLink href={href(versionId, "new-text")}>+ Nouveau texte</ButtonLink>
+            <ButtonLink href={href(versionId, "new-text")}>+ Nouvel événement textuel</ButtonLink>
             <ButtonLink href={href(versionId, "new")} variant="primary">
               + Nouvel événement
             </ButtonLink>
@@ -239,7 +239,7 @@ export default function LoreManager({
           })}
           {isNew && (
             <div className="border-t border-line bg-[#2B1A4D] px-3 py-3 font-semibold">
-              {selected === "new-text" ? "Nouveau texte…" : "Nouvel événement…"}
+              {selected === "new-text" ? "Nouvel événement textuel…" : "Nouvel événement…"}
             </div>
           )}
         </nav>
@@ -251,7 +251,7 @@ export default function LoreManager({
             save();
           }}
         >
-          <Panel legend={isText ? (isNew ? "Nouveau texte" : "Texte") : isNew ? "Nouvel événement" : "Événement"}>
+          <Panel legend={isText ? (isNew ? "Nouvel événement textuel" : "Événement textuel") : isNew ? "Nouvel événement" : "Événement"}>
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <Field label="Titre" className="sm:col-span-2">
                 <TextInput

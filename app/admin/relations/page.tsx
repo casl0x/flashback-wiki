@@ -1,6 +1,6 @@
 import { ButtonLink, Notice, PageHeader } from "@/app/_composents/admin/ui";
 import { getCurrentVersionId } from "@/lib/current-version";
-import { prisma } from "@/lib/db";
+import { prisma, readOptional } from "@/lib/db";
 import { versionRank } from "@/lib/version-rank";
 import LiensManager from "./LiensManager";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function RelationsPage() {
   const [liens, groupes, versions, current] = await Promise.all([
     // null tant que la migration n'est pas appliquée : la page l'explique au lieu d'échouer.
-    prisma.groupeLien.findMany({ orderBy: { createdAt: "asc" } }).catch(() => null),
+    readOptional(() => prisma.groupeLien.findMany({ orderBy: { createdAt: "asc" } }), null),
     prisma.groupe.findMany({ orderBy: { nom: "asc" }, select: { id: true, nom: true } }),
     prisma.version.findMany({ select: { id: true, color: true } }),
     getCurrentVersionId(),
