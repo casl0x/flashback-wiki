@@ -72,7 +72,7 @@ function Entry({ item }: { item: ChangelogItem }) {
   const color =
     removed || item.type.startsWith("delete_")
       ? DELETE_COLOR
-      : (CHANGELOG_STYLE[item.type]?.color ?? "#A3A8B3");
+      : (CHANGELOG_STYLE[item.type]?.color ?? "#B9ABCF");
   const extra = removed ? null : item.detail;
 
   return (

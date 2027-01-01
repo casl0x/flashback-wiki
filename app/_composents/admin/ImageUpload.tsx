@@ -33,7 +33,7 @@ export default function ImageUpload({ value, onChange, label, hint, preview = "w
             onClick={() => open()}
             aria-label={value ? `Changer : ${label}` : `Ajouter : ${label}`}
             className={cn(
-              "relative flex w-full items-center justify-center overflow-hidden rounded-[10px] border border-dashed border-[#3A3E47] bg-[#0B0C0F] text-center text-[13px] text-[#9AA0AA] hover:border-[#6E7380]",
+              "relative flex w-full items-center justify-center overflow-hidden rounded-[10px] border border-dashed border-[#4D3F63] bg-[#0B0710] text-center text-[13px] text-[#B9ABCF] hover:border-[#9486AB]",
               aspect === "wide" ? "aspect-[16/7]" : aspect === "portrait" ? "aspect-[3/4]" : "aspect-square max-h-64",
             )}
           >

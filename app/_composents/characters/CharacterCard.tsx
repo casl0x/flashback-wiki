@@ -45,7 +45,7 @@ export default function CharacterCard({ character, onClick }: Props) {
     : character.version
       ? [character.version]
       : [];
-  const versionColor = versions[0]?.color || "#64748b";
+  const versionColor = versions[0]?.color || "#7A6A93";
 
   return (
     <div
@@ -55,7 +55,7 @@ export default function CharacterCard({ character, onClick }: Props) {
       <div className="absolute top-2 left-2 right-2 flex items-start justify-between gap-2 z-10">
         <div className="min-w-0 flex-1 flex flex-wrap gap-1">
           {versions.map((version) => {
-            const color = version.color || "#64748b";
+            const color = version.color || "#7A6A93";
 
             return (
               <span
@@ -89,7 +89,7 @@ export default function CharacterCard({ character, onClick }: Props) {
         ) : (
           <div
             className="flex h-full w-full items-center justify-center text-4xl font-semibold"
-            style={getAvatarStyle(versionColor || "#64748b")}
+            style={getAvatarStyle(versionColor || "#7A6A93")}
           >
             {getInitials(character.nom)}
           </div>

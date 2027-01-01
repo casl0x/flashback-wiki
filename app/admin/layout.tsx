@@ -25,7 +25,7 @@ export default async function AdminLayout({
   const pending = await countPending(admin?.level);
 
   return (
-    <div className="min-h-dvh bg-[#0B0C0F] text-[14px] leading-normal text-[#ECECEE] lg:flex">
+    <div className="min-h-dvh bg-[#0B0710] text-[14px] leading-normal text-[#F4EEFF] lg:flex">
       <AdminSidebar pending={pending.total} admin={admin} />
       <div className="flex min-w-0 flex-1 flex-col">
         <AdminTopbar level={admin?.level ?? null} />

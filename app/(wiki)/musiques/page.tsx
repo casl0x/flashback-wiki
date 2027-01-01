@@ -13,14 +13,14 @@ export const metadata: Metadata = {
 
 const PLATFORMS = {
   youtube: { label: "YouTube", bg: "#FF0033", fg: "#FFFFFF" },
-  spotify: { label: "Spotify", bg: "#1DB954", fg: "#0E0F12" },
+  spotify: { label: "Spotify", bg: "#1DB954", fg: "#130D1A" },
 } as const;
 
 export default async function MusiquesPage() {
   const players = await getMusicPlayers();
   return (
-    <div className="min-h-full bg-[#0E0F12] text-[15px] leading-normal text-[#ECECEE]">
-      <header className="mx-auto max-w-295 px-4 pt-10 pb-4 sm:px-5 sm:pt-14">
+    <div className="min-h-full bg-[#130D1A] text-[15px] leading-normal text-[#F4EEFF]">
+      <header className="mx-auto max-w-320 px-4 pt-10 pb-4 sm:px-5 sm:pt-14">
         <h1
           className={cn(
             anton.className,
@@ -29,16 +29,16 @@ export default async function MusiquesPage() {
         >
           Musiques
         </h1>
-        <p className="mt-3 max-w-2xl text-[16px] text-[#A3A8B3]">
+        <p className="mt-3 max-w-2xl text-[16px] text-[#B9ABCF]">
           Les sons des joueurs, liés à leurs personnages. Retrouve aussi{" "}
-          <a href="#playlists" className="text-[#8AB4FF] hover:underline">
+          <a href="#playlists" className="text-[#CDB4FF] hover:underline">
             les playlists complètes du serveur
           </a>
           .
         </p>
       </header>
 
-      <main className="mx-auto flex max-w-295 flex-col gap-6 px-4 pb-16 sm:px-5">
+      <main className="mx-auto flex max-w-320 flex-col gap-6 px-4 pb-16 sm:px-5">
 
         <MusicExplorer players={players} />
 
@@ -53,7 +53,7 @@ export default async function MusiquesPage() {
               title="Musiques des personnages du serveur"
               openHref="https://www.youtube.com/playlist?list=PLDqUbGZOxflY"
             >
-              <p className="m-0 text-[13px] text-[#9AA0AA]">
+              <p className="m-0 text-[13px] text-[#B9ABCF]">
                 Régulièrement synchronisée avec les musiques présentes sur le wiki.
               </p>
               <div
@@ -106,7 +106,7 @@ function PlaylistCard({
 }) {
   const style = PLATFORMS[platform];
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-[#23262D] bg-[#15171B] p-4 sm:p-5">
+    <div className="flex flex-col gap-3 rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span
@@ -115,7 +115,7 @@ function PlaylistCard({
           >
             {style.label}
           </span>
-          <span className="text-[14px] font-semibold text-[#ECECEE]">
+          <span className="text-[14px] font-semibold text-[#F4EEFF]">
             {title}
           </span>
         </div>
@@ -123,7 +123,7 @@ function PlaylistCard({
           href={openHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-11 flex-none items-center text-[13px] font-semibold text-[#8AB4FF] hover:underline"
+          className="flex min-h-11 flex-none items-center text-[13px] font-semibold text-[#CDB4FF] hover:underline"
         >
           Ouvrir ↗
         </a>

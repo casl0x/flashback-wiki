@@ -73,7 +73,7 @@ export default function YoutubeSyncButton() {
             href={playlistUrl}
             target="_blank"
             rel="noreferrer"
-            className="text-[13px] font-semibold text-[#8AB4FF] hover:text-[#B9D2FF]"
+            className="text-[13px] font-semibold text-[#CDB4FF] hover:text-[#DCCBFF]"
           >
             Ouvrir la playlist ↗
           </a>
@@ -94,13 +94,13 @@ export default function YoutubeSyncButton() {
 
 function SoundList({ title, sounds }: { title: string; sounds: Sound[] }) {
   return (
-    <details className="rounded-[10px] border border-[#23262D] bg-[#15171B] px-4 py-3 text-[13px]">
-      <summary className="cursor-pointer font-semibold text-[#C4C7CF]">{title}</summary>
+    <details className="rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] px-4 py-3 text-[13px]">
+      <summary className="cursor-pointer font-semibold text-[#D6CBE6]">{title}</summary>
       <ul className="m-0 mt-2 flex list-none flex-col gap-1 p-0">
         {sounds.map((s) => (
-          <li key={s.id} className="text-[#9AA0AA]">
-            <span className="text-[#ECECEE]">{s.titre}</span> · {s.perso} ·{" "}
-            <a href={s.url} target="_blank" rel="noreferrer" className="text-[#8AB4FF] hover:underline">
+          <li key={s.id} className="text-[#B9ABCF]">
+            <span className="text-[#F4EEFF]">{s.titre}</span> · {s.perso} ·{" "}
+            <a href={s.url} target="_blank" rel="noreferrer" className="text-[#CDB4FF] hover:underline">
               lien
             </a>
           </li>

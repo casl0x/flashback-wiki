@@ -22,9 +22,9 @@ export default async function CharacterContributors({
           <li key={c.pseudo}>
             <Link
               href={profileHref(c.pseudo)}
-              className="flex min-h-11 items-center gap-2 rounded-full border border-[#23262D] bg-[#15171B] py-1 pl-1 pr-3.5 text-[14px] font-semibold text-[#ECECEE] hover:border-[#3A3E47]"
+              className="flex min-h-11 items-center gap-2 rounded-full border border-[#3B2F4D] bg-[#1F172B] py-1 pl-1 pr-3.5 text-[14px] font-semibold text-[#F4EEFF] hover:border-[#4D3F63]"
             >
-              <span className="flex h-8 w-8 flex-none items-center justify-center overflow-hidden rounded-full bg-[#22252B]">
+              <span className="flex h-8 w-8 flex-none items-center justify-center overflow-hidden rounded-full bg-[#2A2038]">
                 {c.avatarUrl ? (
                   <Image
                     src={c.avatarUrl}
@@ -35,7 +35,7 @@ export default async function CharacterContributors({
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <User className="h-4 w-4 text-[#9AA0AA]" />
+                  <User className="h-4 w-4 text-[#B9ABCF]" />
                 )}
               </span>
               {c.pseudo}

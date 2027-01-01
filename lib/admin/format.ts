@@ -28,7 +28,7 @@ const C = {
   joueur: "#F472B6",
   groupe: "#FACC15",
   lore: "#22D3EE",
-  site: "#A3A8B3",
+  site: "#B9ABCF",
 };
 
 export const CHANGELOG_STYLE: Record<string, { label: string; color: string }> = {

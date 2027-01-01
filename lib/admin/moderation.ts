@@ -120,7 +120,7 @@ const CREATOR_KIND_LABEL: Record<string, string> = {
 
 const COLORS = {
   edit: "#F6B26B",
-  add: "#8AB4FF",
+  add: "#CDB4FF",
   art: "#E5A3F0",
   link: "#6EE7A0",
   report: "#FF8A8E",

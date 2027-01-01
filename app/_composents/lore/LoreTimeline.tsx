@@ -32,13 +32,13 @@ export default function LoreTimeline({
         count: countLabel(v.events),
         pane: (
           <section>
-            <div className="flex items-baseline gap-4 border-b border-[#1c1e24] pb-3">
+            <div className="flex items-baseline gap-4 border-b border-[#2A2038] pb-3">
               <h2
                 className={cn(anton.className, "m-0 text-[clamp(40px,7vw,64px)] font-normal uppercase leading-none text-(--c)")}
               >
                 {v.id}
               </h2>
-              <span className="text-[13px] uppercase tracking-[0.2em] text-[#8D93A0]">
+              <span className="text-[13px] uppercase tracking-[0.2em] text-[#B9ABCF]">
                 {countLabel(v.events)}
               </span>
             </div>
@@ -92,14 +92,14 @@ function countLabel(entries: LoreEventView[]) {
 function TextBlock({ event: e }: { event: LoreEventView }) {
   return (
     <li className="relative mb-5">
-      <article className="rounded-xl border border-dashed border-[#2a2d35] p-4 sm:px-5 sm:py-5">
+      <article className="rounded-xl border border-dashed border-[#332845] p-4 sm:px-5 sm:py-5">
         <span className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-(--c)">
           Lore
         </span>
         <h3
           className={cn(
             anton.className,
-            "m-0 mt-1.5 mb-3 text-[clamp(22px,3.4vw,30px)] font-normal uppercase leading-tight text-[#ECECEE]",
+            "m-0 mt-1.5 mb-3 text-[clamp(22px,3.4vw,30px)] font-normal uppercase leading-tight text-[#F4EEFF]",
           )}
         >
           {e.titre}
@@ -129,33 +129,33 @@ function EventCard({
         aria-hidden
         className={cn(
           "absolute top-5.5 -left-[29px] h-3.5 w-3.5 rounded-full border-2 border-(--c) sm:-left-[37px]",
-          e.major ? "bg-(--c)" : "bg-[#080808]",
+          e.major ? "bg-(--c)" : "bg-[#130D1A]",
         )}
         style={e.major ? { boxShadow: `0 0 0 5px ${mix(color, 25)}` } : undefined}
       />
       <article
         className={cn(
           "rounded-xl border p-4 sm:px-5",
-          e.major ? "border-[#1c1e24]" : "border-[#1c1e24] bg-[#0f1014]",
+          e.major ? "border-[#2A2038]" : "border-[#2A2038] bg-[#1F172B]",
         )}
         style={
           e.major
             ? {
-                borderColor: `color-mix(in srgb, ${color} 55%, #1c1e24)`,
-                background: `linear-gradient(135deg, color-mix(in srgb, ${color} 10%, #0f1014), #0f1014 60%)`,
+                borderColor: `color-mix(in srgb, ${color} 55%, #2A2038)`,
+                background: `linear-gradient(135deg, color-mix(in srgb, ${color} 10%, #1F172B), #1F172B 60%)`,
               }
             : undefined
         }
       >
         {e.major && (
-          <span className="inline-block rounded-full bg-(--c) px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#0b0b0e]">
+          <span className="inline-block rounded-full bg-(--c) px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#0B0710]">
             Majeur
           </span>
         )}
         <h3
           className={cn(
             anton.className,
-            "m-0 font-normal uppercase leading-tight text-[#ECECEE]",
+            "m-0 font-normal uppercase leading-tight text-[#F4EEFF]",
             e.major ? "mt-2 text-[clamp(22px,3.4vw,30px)]" : "text-[clamp(18px,2.6vw,22px)]",
           )}
         >
@@ -173,7 +173,7 @@ function EventCard({
               <Link
                 key={c.id}
                 href={c.href}
-                className="flex items-center gap-1.5 rounded-full border border-[#2a2d35] bg-[#16181d] px-2.5 py-0.5 text-[12px] text-[#d7d9e0] hover:border-[#4ade80]"
+                className="flex items-center gap-1.5 rounded-full border border-[#332845] bg-[#1F172B] px-2.5 py-0.5 text-[12px] text-[#DFD6EC] hover:border-[#4ade80]"
               >
                 <i className="h-[7px] w-[7px] rounded-full bg-[#4ade80]" />
                 {c.nom}
@@ -183,9 +183,9 @@ function EventCard({
               <Link
                 key={g.id}
                 href={g.href}
-                className="flex items-center gap-1.5 rounded-full border border-[#2a2d35] bg-[#16181d] px-2.5 py-0.5 text-[12px] text-[#d7d9e0] hover:border-[#9D93F5]"
+                className="flex items-center gap-1.5 rounded-full border border-[#332845] bg-[#1F172B] px-2.5 py-0.5 text-[12px] text-[#DFD6EC] hover:border-[#CDB4FF]"
               >
-                <i className="h-[7px] w-[7px] rounded-[2px] bg-[#9D93F5]" />
+                <i className="h-[7px] w-[7px] rounded-[2px] bg-[#CDB4FF]" />
                 {g.nom}
               </Link>
             ))}

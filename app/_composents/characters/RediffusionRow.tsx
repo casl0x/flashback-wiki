@@ -24,10 +24,10 @@ function RediffusionCard({ url, title, label, color, thumb }: CardProps) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-4 rounded-[10px] border border-[#23262D] bg-[#15171B] p-3.5 hover:border-[#3A3E47] sm:gap-4.5"
+      className="flex items-center gap-4 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-3.5 hover:border-[#4D3F63] sm:gap-4.5"
     >
       <span
-        className="relative flex h-17 w-30 flex-none flex-col items-center justify-center gap-1.5 overflow-hidden rounded-md bg-[#22252B] sm:h-24 sm:w-42"
+        className="relative flex h-17 w-30 flex-none flex-col items-center justify-center gap-1.5 overflow-hidden rounded-md bg-[#2A2038] sm:h-24 sm:w-42"
         style={{ color }}
       >
         {thumb ? (
@@ -36,7 +36,7 @@ function RediffusionCard({ url, title, label, color, thumb }: CardProps) {
           <>
             <svg aria-hidden width="34" height="24" viewBox="0 0 34 24" fill="currentColor">
               <rect width="34" height="24" rx="6" />
-              <path d="M14 7l7 5-7 5z" fill="#0E0F12" />
+              <path d="M14 7l7 5-7 5z" fill="#130D1A" />
             </svg>
             <span className="max-w-full truncate px-2 text-[11px] font-semibold uppercase tracking-wide">
               {label}
@@ -46,7 +46,7 @@ function RediffusionCard({ url, title, label, color, thumb }: CardProps) {
       </span>
       <span className="flex min-w-0 flex-col gap-1">
         <span className="line-clamp-2 text-[16px] font-semibold sm:text-[18px]">{title}</span>
-        <span className="truncate text-[14px] text-[#A3A8B3]">Ouvre {label} ↗</span>
+        <span className="truncate text-[14px] text-[#B9ABCF]">Ouvre {label} ↗</span>
       </span>
     </a>
   );

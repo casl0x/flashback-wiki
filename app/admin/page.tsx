@@ -98,7 +98,7 @@ export default async function AdminDashboard() {
       label: "Personnages",
       value: chars,
       sub: `+${charsMonth} ce mois`,
-      c: "#8AB4FF",
+      c: "#CDB4FF",
       href: "/admin/characters",
     },
     {
@@ -122,7 +122,7 @@ export default async function AdminDashboard() {
           <Link
             key={s.label}
             href={s.href}
-            className="flex flex-col gap-1 rounded-[10px] border border-[#23262D] bg-[#15171B] p-4 hover:border-[#3A3E47] hover:bg-[#1A1D23]"
+            className="flex flex-col gap-1 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-4 hover:border-[#4D3F63] hover:bg-[#251C33]"
           >
             <span
               className="text-[12px] font-bold uppercase tracking-widest"
@@ -133,7 +133,7 @@ export default async function AdminDashboard() {
             <span className={cn(anton.className, "text-[40px] leading-[1.05]")}>
               {s.value}
             </span>
-            <span className="text-[12px] text-[#9AA0AA]">{s.sub}</span>
+            <span className="text-[12px] text-[#B9ABCF]">{s.sub}</span>
           </Link>
         ))}
       </div>
@@ -145,35 +145,35 @@ export default async function AdminDashboard() {
         >
           <h2
             id="todo-h"
-            className="m-0 text-[13px] font-bold uppercase tracking-[0.12em] text-[#C4C7CF]"
+            className="m-0 text-[13px] font-bold uppercase tracking-[0.12em] text-[#D6CBE6]"
           >
             Boîte de réception
           </h2>
           {queue.length === 0 ? (
-            <p className="m-0 rounded-[10px] border border-[#23262D] bg-[#15171B] p-4 text-[#9AA0AA]">
+            <p className="m-0 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-4 text-[#B9ABCF]">
               Rien à modérer. 🎉
             </p>
           ) : (
-            <div className="flex flex-col overflow-hidden rounded-[10px] border border-[#23262D]">
+            <div className="flex flex-col overflow-hidden rounded-[10px] border border-[#3B2F4D]">
               {queue.map((q) => (
                 <Link
                   key={`${q.tab}-${q.id}`}
                   href={`/admin/moderation?tab=${q.tab}&id=${q.id}`}
-                  className="flex items-center gap-3.5 border-b border-[#23262D] bg-[#15171B] px-4 py-3 last:border-b-0 hover:bg-[#1A1D23]"
+                  className="flex items-center gap-3.5 border-b border-[#3B2F4D] bg-[#1F172B] px-4 py-3 last:border-b-0 hover:bg-[#251C33]"
                 >
                   <span
-                    className="flex-none rounded bg-[#1F2228] px-2 py-0.5 text-[11px] font-bold"
+                    className="flex-none rounded bg-[#2A2038] px-2 py-0.5 text-[11px] font-bold"
                     style={{ color: q.color }}
                   >
                     {q.kind}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-semibold">{q.title}</span>
-                    <span className="text-[12px] text-[#9AA0AA]">
+                    <span className="text-[12px] text-[#B9ABCF]">
                       par {q.author} · {ago(q.createdAt)}
                     </span>
                   </span>
-                  <span className="hidden text-[12px] text-[#A3A8B3] sm:inline">
+                  <span className="hidden text-[12px] text-[#B9ABCF] sm:inline">
                     {q.claim ? `Pris par ${q.claim.name}` : "Non attribué"}
                   </span>
                 </Link>
@@ -182,7 +182,7 @@ export default async function AdminDashboard() {
           )}
           <Link
             href="/admin/moderation"
-            className="self-start text-[13px] font-semibold text-[#8AB4FF] hover:text-[#B9D2FF]"
+            className="self-start text-[13px] font-semibold text-[#CDB4FF] hover:text-[#DCCBFF]"
           >
             Ouvrir la boîte de réception →
           </Link>
@@ -194,18 +194,18 @@ export default async function AdminDashboard() {
         >
           <h2
             id="act-h"
-            className="m-0 text-[13px] font-bold uppercase tracking-[0.12em] text-[#C4C7CF]"
+            className="m-0 text-[13px] font-bold uppercase tracking-[0.12em] text-[#D6CBE6]"
           >
             Dernières modifications
           </h2>
-          <ol className="m-0 flex list-none flex-col gap-3.5 rounded-[10px] border border-[#23262D] bg-[#15171B] p-4">
+          <ol className="m-0 flex list-none flex-col gap-3.5 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-4">
             {changelog.length === 0 && (
-              <li className="text-[#9AA0AA]">Aucune modification.</li>
+              <li className="text-[#B9ABCF]">Aucune modification.</li>
             )}
             {changelog.map((e) => {
               const st = CHANGELOG_STYLE[e.type] ?? {
                 label: e.type,
-                color: "#C4C7CF",
+                color: "#D6CBE6",
               };
               return (
                 <li key={e.id} className="flex gap-2.5">
@@ -218,10 +218,10 @@ export default async function AdminDashboard() {
                     <span>
                       <strong>{e.label}</strong> · {st.label}
                       {e.detail && (
-                        <span className="text-[#9AA0AA]"> ({e.detail})</span>
+                        <span className="text-[#B9ABCF]"> ({e.detail})</span>
                       )}
                     </span>
-                    <span className="text-[12px] text-[#9AA0AA]">
+                    <span className="text-[12px] text-[#B9ABCF]">
                       {ago(e.createdAt)}
                     </span>
                   </span>
@@ -230,25 +230,25 @@ export default async function AdminDashboard() {
             })}
           </ol>
 
-          <h2 className="m-0 mt-2 text-[13px] font-bold uppercase tracking-[0.12em] text-[#C4C7CF]">
+          <h2 className="m-0 mt-2 text-[13px] font-bold uppercase tracking-[0.12em] text-[#D6CBE6]">
             Plus consultés · 30 jours
           </h2>
           {top && top.length > 0 ? (
-            <ol className="m-0 flex flex-col gap-1.5 rounded-[10px] border border-[#23262D] bg-[#15171B] py-3 pl-9 pr-4">
+            <ol className="m-0 flex flex-col gap-1.5 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] py-3 pl-9 pr-4">
               {top.map((t) => (
                 <li key={t.path}>
                   <Link
                     href={t.path}
-                    className="text-[#ECECEE] hover:underline"
+                    className="text-[#F4EEFF] hover:underline"
                   >
                     {t.name}
                   </Link>
-                  <span className="text-[#9AA0AA]"> · {t.views} vues</span>
+                  <span className="text-[#B9ABCF]"> · {t.views} vues</span>
                 </li>
               ))}
             </ol>
           ) : (
-            <p className="m-0 rounded-[10px] border border-[#23262D] bg-[#15171B] p-4 text-[13px] text-[#9AA0AA]">
+            <p className="m-0 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-4 text-[13px] text-[#B9ABCF]">
               Statistiques indisponibles (Vercel Web Analytics).
             </p>
           )}
@@ -259,18 +259,18 @@ export default async function AdminDashboard() {
         <section aria-labelledby="yt-h" className="flex flex-col gap-3">
           <h2
             id="yt-h"
-            className="m-0 text-[13px] font-bold uppercase tracking-[0.12em] text-[#C4C7CF]"
+            className="m-0 text-[13px] font-bold uppercase tracking-[0.12em] text-[#D6CBE6]"
           >
             Playlist YouTube
           </h2>
-          <p className="m-0 text-[13px] text-[#9AA0AA]">
+          <p className="m-0 text-[13px] text-[#B9ABCF]">
             Ajoute à la playlist les musiques du wiki qui n&apos;y sont pas encore. Rien n&apos;est retiré
             de la playlist. Environ 200 ajouts possibles par jour (quota YouTube).
           </p>
           <YoutubeSyncButton />
           <a
             href="/api/admin/youtube/connect"
-            className="self-start text-[13px] font-semibold text-[#8AB4FF] hover:text-[#B9D2FF]"
+            className="self-start text-[13px] font-semibold text-[#CDB4FF] hover:text-[#DCCBFF]"
           >
             Connecter le compte YouTube (une seule fois) →
           </a>

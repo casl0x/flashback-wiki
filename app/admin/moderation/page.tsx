@@ -150,8 +150,8 @@ export default async function ModerationPage({ searchParams }: Props) {
               className={cn(
                 "rounded-full border px-3 py-1 text-[13px] font-semibold",
                 f.key === filtre
-                  ? "border-[#2F6FEB] bg-[#1A2233] text-[#ECECEE]"
-                  : "border-[#23262D] bg-[#15171B] text-[#9AA0AA] hover:text-[#ECECEE]",
+                  ? "border-[#7C3AED] bg-[#2B1A4D] text-[#F4EEFF]"
+                  : "border-[#3B2F4D] bg-[#1F172B] text-[#B9ABCF] hover:text-[#F4EEFF]",
               )}
             >
               {f.label}
@@ -184,7 +184,7 @@ export default async function ModerationPage({ searchParams }: Props) {
         <div className="flex flex-wrap items-start gap-5">
           <nav
             aria-label="File d’attente"
-            className="flex max-h-[70vh] min-w-0 flex-[1_1_280px] flex-col overflow-y-auto rounded-[10px] border border-[#23262D] lg:max-w-85"
+            className="flex max-h-[70vh] min-w-0 flex-[1_1_280px] flex-col overflow-y-auto rounded-[10px] border border-[#3B2F4D] lg:max-w-85"
           >
             {items.map((i) => {
               const on = i === selected;
@@ -194,10 +194,10 @@ export default async function ModerationPage({ searchParams }: Props) {
                   href={itemHref(i)}
                   aria-current={on ? "true" : undefined}
                   className={cn(
-                    "flex flex-col gap-0.5 border-b border-l-[3px] border-b-[#23262D] px-3.5 py-3 last:border-b-0",
+                    "flex flex-col gap-0.5 border-b border-l-[3px] border-b-[#3B2F4D] px-3.5 py-3 last:border-b-0",
                     on
-                      ? "border-l-[#2F6FEB] bg-[#1A2233]"
-                      : "border-l-transparent bg-[#15171B] hover:bg-[#1A1D23]",
+                      ? "border-l-[#7C3AED] bg-[#2B1A4D]"
+                      : "border-l-transparent bg-[#1F172B] hover:bg-[#251C33]",
                   )}
                 >
                   <span
@@ -208,11 +208,11 @@ export default async function ModerationPage({ searchParams }: Props) {
                   </span>
                   <span className="font-semibold">{i.title}</span>
                   {i.replied && (
-                    <span className="w-fit rounded-full bg-[#13213A] px-2 py-0.5 text-[11px] font-bold text-[#8AB4FF]">
+                    <span className="w-fit rounded-full bg-[#2B1A4D] px-2 py-0.5 text-[11px] font-bold text-[#CDB4FF]">
                       Réponse reçue
                     </span>
                   )}
-                  <span className="text-[12px] text-[#9AA0AA]">
+                  <span className="text-[12px] text-[#B9ABCF]">
                     par {i.author} · {ago(i.createdAt)}
                   </span>
                   <span
@@ -221,7 +221,7 @@ export default async function ModerationPage({ searchParams }: Props) {
                       i.claim
                         ? i.claim.userId === userId
                           ? { background: "#12301F", color: "#6EE7A0" }
-                          : { background: "#13213A", color: "#8AB4FF" }
+                          : { background: "#2B1A4D", color: "#CDB4FF" }
                         : { background: "#33210F", color: "#F6B26B" }
                     }
                   >

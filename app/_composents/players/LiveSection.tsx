@@ -25,7 +25,7 @@ export default function LiveSection({ lives }: { lives: LivePlayer[] }) {
         id="live-h"
         className={cn(
           anton.className,
-          "m-0 text-[22px] font-normal uppercase tracking-[0.02em] text-[#ECECEE] sm:text-[26px]",
+          "m-0 text-[22px] font-normal uppercase tracking-[0.02em] text-[#F4EEFF] sm:text-[26px]",
         )}
       >
         En live sur Flashback
@@ -37,9 +37,9 @@ export default function LiveSection({ lives }: { lives: LivePlayer[] }) {
             <Link
               key={player.id}
               href={`/joueurs/${player.id}`}
-              className="flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-[#E5484D]/40 bg-[#15171B] hover:border-[#E5484D]/70"
+              className="flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-[#E5484D]/40 bg-[#1F172B] hover:border-[#E5484D]/70"
             >
-              <div className="relative aspect-video w-full overflow-hidden bg-[#22252B]">
+              <div className="relative aspect-video w-full overflow-hidden bg-[#2A2038]">
                 {status.thumbnailUrl && (
                   <Image
                     src={status.thumbnailUrl}
@@ -59,10 +59,10 @@ export default function LiveSection({ lives }: { lives: LivePlayer[] }) {
                 </span>
               </div>
               <div className="flex min-w-0 flex-col gap-0.5 p-3">
-                <span className="truncate text-[14px] font-semibold text-[#ECECEE]">
+                <span className="truncate text-[14px] font-semibold text-[#F4EEFF]">
                   {player.pseudo}
                 </span>
-                <span className="truncate text-[12px] text-[#A3A8B3]">
+                <span className="truncate text-[12px] text-[#B9ABCF]">
                   {status.gameName ?? "En direct"}
                 </span>
               </div>

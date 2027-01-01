@@ -179,7 +179,7 @@ export function SectionPicker({
     );
   return (
     <ul
-      className="m-0 flex list-none flex-col gap-1 rounded-[10px] border border-[#23232E] bg-[#1E1E2A] p-2"
+      className="m-0 flex list-none flex-col gap-1 rounded-[10px] border border-[#2A2038] bg-[#2A2038] p-2"
       aria-label="Sections"
     >
       {choice.sections.map((s) => {
@@ -188,8 +188,8 @@ export function SectionPicker({
           <li key={s.nom} className="flex flex-wrap items-center justify-between gap-2">
             <label
               className={cn(
-                "flex min-w-40 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[14px] hover:bg-[#25263A]",
-                current ? "text-[#ECECEE]" : "text-[#9FA5AE]",
+                "flex min-w-40 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[14px] hover:bg-[#2A2038]",
+                current ? "text-[#F4EEFF]" : "text-[#B9ABCF]",
               )}
             >
               <input
@@ -202,7 +202,7 @@ export function SectionPicker({
                       : [...picks, { section: s.nom, grade: null }],
                   )
                 }
-                className="h-4 w-4 accent-[#2D70E9]"
+                className="h-4 w-4 accent-[#7C3AED]"
               />
               {s.nom}
             </label>
@@ -238,13 +238,13 @@ export function SectionPicker({
 }
 
 function Hint({ children }: { children: React.ReactNode }) {
-  return <p className="m-0 text-[13px] text-[#9FA5AE]">{children}</p>;
+  return <p className="m-0 text-[13px] text-[#B9ABCF]">{children}</p>;
 }
 
 /** Rappel sous les listes : ce qui manque se signale à la modération, pas dans un champ libre. */
 export function MissingHint() {
   return (
-    <p className="m-0 text-[12px] text-[#6E7380]">
+    <p className="m-0 text-[12px] text-[#9486AB]">
       Il manque quelque chose ? Dis-le dans ton message pour la modération.
     </p>
   );

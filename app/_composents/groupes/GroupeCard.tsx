@@ -19,7 +19,7 @@ export default function GroupeCard({
   groupe: Groupe;
   categorie?: string | null;
 }) {
-  const accent = groupe.color ?? "#2F6FEB";
+  const accent = groupe.color ?? "#7C3AED";
   const members = groupe.membersCount ?? 0;
 
   return (

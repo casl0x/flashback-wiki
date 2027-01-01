@@ -14,10 +14,10 @@ export const ETAT_BADGE: Record<
   { label: string; className: string }
 > = {
   MORT: { label: "✝ Mort·e", className: "border-[#E5484D] text-[#FF8A8E]" },
-  PARTI: { label: "Parti·e", className: "border-[#4A4E58] text-[#C4C7CF]" },
+  PARTI: { label: "Parti·e", className: "border-[#5E4E77] text-[#D6CBE6]" },
   DISPARU: { label: "Disparu·e", className: "border-[#B7791F] text-[#F6B26B]" },
-  PRISON: { label: "En prison", className: "border-[#3B5BA5] text-[#8AB4FF]" },
-  INACTIF: { label: "Inactif·ve", className: "border-[#5B5F86] text-[#B4B8E0]" },
+  PRISON: { label: "En prison", className: "border-[#7C3AED] text-[#CDB4FF]" },
+  INACTIF: { label: "Inactif·ve", className: "border-[#7A6A93] text-[#CDB4FF]" },
 };
 
 /** Texte sombre sur les couleurs claires, blanc sur les foncées. */
@@ -28,7 +28,7 @@ export function textOn(hex: string | null | undefined): string {
   if (!m) return "#FFFFFF";
   const [r, g, b] = m.slice(1).map((x) => parseInt(x, 16) / 255);
   const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return lum > 0.55 ? "#121212" : "#FFFFFF";
+  return lum > 0.55 ? "#130D1A" : "#FFFFFF";
 }
 
 const pill =
@@ -45,7 +45,7 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
   return (
     <section
       aria-label="En-tête du personnage"
-      className="relative h-95 overflow-hidden bg-[repeating-linear-gradient(135deg,#1A1C21_0px,#1A1C21_14px,#17191D_14px,#17191D_28px)] sm:h-200"
+      className="relative h-95 overflow-hidden bg-[repeating-linear-gradient(135deg,#251C33_0px,#251C33_14px,#17191D_14px,#17191D_28px)] sm:h-200"
     >
       {c.imageUrl && (
         <Image
@@ -58,14 +58,14 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
           className={cn("object-cover object-top", dead && "grayscale")}
         />
       )}
-      <div className="absolute inset-x-0 bottom-0 h-[70%] bg-linear-to-t from-[#0E0F12] from-10% to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-[70%] bg-linear-to-t from-[#130D1A] from-10% to-transparent" />
 
       <div className="absolute inset-x-0 bottom-0 ">
-        <div className="mx-auto max-w-295 px-4 pb-7 sm:px-5 sm:pb-9">
+        <div className="mx-auto max-w-320 px-4 pb-7 sm:px-5 sm:pb-9">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <BackLink
               href="/personnages"
-              className="inline-block text-[13px] text-[#A3A8B3] hover:text-[#ECECEE]"
+              className="inline-block text-[13px] text-[#B9ABCF] hover:text-[#F4EEFF]"
             >
               ← Retour
             </BackLink>
@@ -88,8 +88,8 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
                 href={groupeHref(step.groupe)}
                 className={pill}
                 style={{
-                  background: step.groupe.color ?? "#2F6FEB",
-                  color: textOn(step.groupe.color ?? "#2F6FEB"),
+                  background: step.groupe.color ?? "#7C3AED",
+                  color: textOn(step.groupe.color ?? "#7C3AED"),
                 }}
               >
                 {step.groupe.nom}
@@ -99,7 +99,7 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
               <span
                 className={cn(
                   pill,
-                  "border border-[#4A4E58] font-semibold text-[#D5D7DD]",
+                  "border border-[#5E4E77] font-semibold text-[#DFD6EC]",
                 )}
               >
                 {c.role === "civil" ? "Civil" : "Illégal"}
@@ -117,14 +117,14 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
           <h1
             className={cn(
               anton.className,
-              "m-0 text-[clamp(44px,9vw,112px)] uppercase leading-[0.95] tracking-[0.01em] text-[#ECECEE]",
+              "m-0 text-[clamp(44px,9vw,112px)] uppercase leading-[0.95] tracking-[0.01em] text-[#F4EEFF]",
             )}
           >
             {c.nom}
           </h1>
 
           {sides.length > 0 && (
-            <div className="mt-3 flex flex-col gap-1 text-[16px] text-[#C4C7CF] sm:text-[18px]">
+            <div className="mt-3 flex flex-col gap-1 text-[16px] text-[#D6CBE6] sm:text-[18px]">
               {sides.map(({ step, label }) => {
                 const detail = [step.grade ?? (step.sections.length ? step.sections.map((x) => x.nom).join(", ") : null), step.matricule]
                   .filter(Boolean)
@@ -132,7 +132,7 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
                 return (
                   <p key={step.key} className="m-0">
                     {sides.length > 1 && (
-                      <span className="mr-2 text-[12px] font-bold uppercase tracking-widest text-[#9AA0AA]">
+                      <span className="mr-2 text-[12px] font-bold uppercase tracking-widest text-[#B9ABCF]">
                         {label}
                       </span>
                     )}
@@ -140,17 +140,17 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
                     {detail && " — "}
                     <Link
                       href={groupeHref(step.groupe)}
-                      className="font-semibold text-[#ECECEE] hover:underline"
+                      className="font-semibold text-[#F4EEFF] hover:underline"
                     >
                       {step.groupe.nom}
                     </Link>
                     {step.groupe.statut && (
-                      <span className="ml-2 rounded border border-[#4A4E58] px-1.5 py-px text-[11px] font-bold uppercase tracking-wider text-[#D5D7DD]">
+                      <span className="ml-2 rounded border border-[#5E4E77] px-1.5 py-px text-[11px] font-bold uppercase tracking-wider text-[#DFD6EC]">
                         {GROUPE_STATUT_LABEL[step.groupe.statut]}
                       </span>
                     )}
                     {step.groupe.dissous && (
-                      <span className="ml-2 text-[13px] text-[#9AA0AA]">
+                      <span className="ml-2 text-[13px] text-[#B9ABCF]">
                         (dissous)
                       </span>
                     )}

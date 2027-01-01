@@ -112,7 +112,7 @@ export default async function AdminCharacters({ searchParams }: Props) {
 
       <nav
         aria-label="Pagination"
-        className="flex items-center justify-between gap-3 text-[13px] text-[#A3A8B3]"
+        className="flex items-center justify-between gap-3 text-[13px] text-[#B9ABCF]"
       >
         <span>
           {total === 0

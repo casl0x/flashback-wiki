@@ -39,7 +39,7 @@ type V = {
 const EMPTY: V = {
   id: "",
   label: "",
-  color: "#8AB4FF",
+  color: "#CDB4FF",
   description: "",
   imageUrl: null,
   dateDebut: "",
@@ -126,7 +126,7 @@ export default function VersionsManager({
       <div className="flex flex-wrap items-start gap-5">
         <nav
           aria-label="Versions"
-          className="flex min-w-0 flex-[1_1_260px] flex-col overflow-hidden rounded-[10px] border border-[#23262D] lg:max-w-[320px]"
+          className="flex min-w-0 flex-[1_1_260px] flex-col overflow-hidden rounded-[10px] border border-[#3B2F4D] lg:max-w-[320px]"
         >
           {order.map((id, i) => {
             const v = byId.get(id)!;
@@ -135,8 +135,8 @@ export default function VersionsManager({
               <div
                 key={id}
                 className={cn(
-                  "flex items-center gap-2 border-b border-[#23262D] px-2 py-2.5 last:border-b-0",
-                  on ? "bg-[#1A2233]" : "bg-[#15171B]",
+                  "flex items-center gap-2 border-b border-[#3B2F4D] px-2 py-2.5 last:border-b-0",
+                  on ? "bg-[#2B1A4D]" : "bg-[#1F172B]",
                 )}
               >
                 <span className="flex flex-none flex-col">
@@ -145,7 +145,7 @@ export default function VersionsManager({
                     aria-label={`Monter ${v.id}`}
                     disabled={i === 0 || pending}
                     onClick={() => move(i, i - 1)}
-                    className="flex h-4 w-7 items-center justify-center text-[#9AA0AA] hover:text-white disabled:opacity-30"
+                    className="flex h-4 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
                   </button>
@@ -154,7 +154,7 @@ export default function VersionsManager({
                     aria-label={`Descendre ${v.id}`}
                     disabled={i === order.length - 1 || pending}
                     onClick={() => move(i, i + 1)}
-                    className="flex h-4 w-7 items-center justify-center text-[#9AA0AA] hover:text-white disabled:opacity-30"
+                    className="flex h-4 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
                   </button>
@@ -175,7 +175,7 @@ export default function VersionsManager({
                   </span>
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate font-semibold">{v.label}</span>
-                    <span className="text-[12px] text-[#9AA0AA]">
+                    <span className="text-[12px] text-[#B9ABCF]">
                       {v.count} persos
                     </span>
                   </span>
@@ -189,7 +189,7 @@ export default function VersionsManager({
             );
           })}
           {isNew && (
-            <div className="border-t border-[#23262D] bg-[#1A2233] px-3 py-3 font-semibold">
+            <div className="border-t border-[#3B2F4D] bg-[#2B1A4D] px-3 py-3 font-semibold">
               Nouvelle version…
             </div>
           )}
@@ -230,13 +230,13 @@ export default function VersionsManager({
                   required
                 />
               </Field>
-              <label className="flex min-h-10 items-center justify-between gap-3 self-end rounded-lg border border-[#3A3E47] bg-[#0B0C0F] px-3 text-[13px] font-semibold text-[#C4C7CF] sm:col-span-2">
+              <label className="flex min-h-10 items-center justify-between gap-3 self-end rounded-lg border border-[#4D3F63] bg-[#0B0710] px-3 text-[13px] font-semibold text-[#D6CBE6] sm:col-span-2">
                 Version en cours
                 <input
                   type="checkbox"
                   checked={f.enCours}
                   onChange={(e) => setF({ ...f, enCours: e.target.checked })}
-                  className="h-5 w-5 accent-[#2F6FEB]"
+                  className="h-5 w-5 accent-[#7C3AED]"
                 />
               </label>
               <Field label="Début">
@@ -268,7 +268,7 @@ export default function VersionsManager({
                     aria-label="Choisir la couleur"
                     value={f.color}
                     onChange={(e) => setF({ ...f, color: e.target.value })}
-                    className="h-10 w-12 flex-none cursor-pointer rounded-lg border border-[#3A3E47] bg-transparent p-1"
+                    className="h-10 w-12 flex-none cursor-pointer rounded-lg border border-[#4D3F63] bg-transparent p-1"
                   />
                   <TextInput
                     value={f.color}
@@ -301,7 +301,7 @@ export default function VersionsManager({
           </Panel>
 
           <Panel legend="Aperçu de la bande sur l’accueil">
-            <div className="relative h-40 overflow-hidden rounded-[10px] bg-[#1A1C21]">
+            <div className="relative h-40 overflow-hidden rounded-[10px] bg-[#251C33]">
               {f.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -310,7 +310,7 @@ export default function VersionsManager({
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               )}
-              <span className="absolute inset-0 bg-linear-to-t from-[#0E0F12] to-transparent" />
+              <span className="absolute inset-0 bg-linear-to-t from-[#130D1A] to-transparent" />
               <span
                 className="absolute inset-x-0 bottom-0 h-1"
                 style={{ background: f.color }}

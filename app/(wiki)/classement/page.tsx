@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 const TIERS = [
   { key: "legend", label: "Légende", color: "#F6C453" },
   { key: "expert", label: "Expert", color: "#34D399" },
-  { key: "contributor", label: "Contributeur", color: "#9D93F5" },
+  { key: "contributor", label: "Contributeur", color: "#CDB4FF" },
   { key: "first-step", label: "Débutant", color: "#F59E0B" },
 ] as const;
 
@@ -36,7 +36,7 @@ function tierOf(points: number) {
 
 const PODIUM = {
   1: { ring: "from-[#F6C453] to-[#E8590C]", box: "border-[#5A4716] bg-[#1C170B] text-[#F6C453]", h: "pt-20" },
-  2: { ring: "from-[#C9CCD3] to-[#6E7380]", box: "border-[#3A3E47] bg-[#16181C] text-[#D5D7DD]", h: "pt-14" },
+  2: { ring: "from-[#D6CBE6] to-[#9486AB]", box: "border-[#4D3F63] bg-[#1F172B] text-[#DFD6EC]", h: "pt-14" },
   3: { ring: "from-[#D08A4E] to-[#7A4A22]", box: "border-[#4A3320] bg-[#1A1410] text-[#D08A4E]", h: "pt-8" },
 } as const;
 
@@ -49,7 +49,7 @@ function Avatar({
 }) {
   return (
     <span
-      className="flex flex-none items-center justify-center overflow-hidden rounded-full bg-[#22252B]"
+      className="flex flex-none items-center justify-center overflow-hidden rounded-full bg-[#2A2038]"
       style={{ width: size, height: size }}
     >
       {e.avatarUrl ? (
@@ -62,7 +62,7 @@ function Avatar({
           className="h-full w-full object-cover"
         />
       ) : (
-        <User className="h-1/2 w-1/2 text-[#9AA0AA]" />
+        <User className="h-1/2 w-1/2 text-[#B9ABCF]" />
       )}
     </span>
   );
@@ -76,7 +76,7 @@ function TierTag({ e }: { e: LeaderboardEntry }) {
   return (
     <span
       className="text-[11px] font-bold uppercase tracking-widest"
-      style={{ color: tier?.color ?? "#A3A8B3" }}
+      style={{ color: tier?.color ?? "#B9ABCF" }}
       title={title && tier ? `Palier ${tier.label}` : undefined}
     >
       {title ?? tier?.label}
@@ -104,7 +104,7 @@ function PodiumSpot({ e }: { e: LeaderboardEntry }) {
       <span
         className={cn(
           anton.className,
-          "max-w-full truncate text-[clamp(20px,3.5vw,34px)] leading-none text-[#ECECEE] group-hover:underline",
+          "max-w-full truncate text-[clamp(20px,3.5vw,34px)] leading-none text-[#F4EEFF] group-hover:underline",
         )}
       >
         {e.pseudo}
@@ -121,7 +121,7 @@ function PodiumSpot({ e }: { e: LeaderboardEntry }) {
         <span className={cn(anton.className, "text-[clamp(26px,5vw,48px)] leading-none")}>
           {e.points}
         </span>
-        <span className="text-[12px] text-[#9AA0AA]">points</span>
+        <span className="text-[12px] text-[#B9ABCF]">points</span>
       </div>
     </Link>
   );
@@ -140,12 +140,12 @@ function Row({ e }: { e: LeaderboardEntry }) {
     <li>
       <Link
         href={profileHref(e.pseudo)}
-        className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-[#23262D] bg-[#15171B] px-3 py-3 hover:border-[#3A3E47] sm:gap-4 sm:px-4"
+        className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-[#3B2F4D] bg-[#1F172B] px-3 py-3 hover:border-[#4D3F63] sm:gap-4 sm:px-4"
         style={look ? { borderColor: look.border, background: look.background } : undefined}
       >
         {look?.shine && <span aria-hidden className="card-shine pointer-events-none absolute inset-0" />}
         <span
-          className="w-8 flex-none text-center text-[15px] font-bold text-[#9AA0AA]"
+          className="w-8 flex-none text-center text-[15px] font-bold text-[#B9ABCF]"
           style={look ? { color: look.accent } : undefined}
         >
           {e.rank}
@@ -154,7 +154,7 @@ function Row({ e }: { e: LeaderboardEntry }) {
           <Avatar e={e} size={frame ? 36 : 44} />
         </FramedAvatar>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex flex-wrap items-center gap-x-2 text-[16px] font-semibold text-[#ECECEE]">
+          <span className="flex flex-wrap items-center gap-x-2 text-[16px] font-semibold text-[#F4EEFF]">
             <span className="truncate">{e.pseudo}</span>
             {badges.map((b) => (
               <span key={b.key} title={`${b.label} – ${b.description}`} className="text-[14px]">
@@ -172,10 +172,10 @@ function Row({ e }: { e: LeaderboardEntry }) {
           )}
         </div>
         <div className="flex w-20 flex-none flex-col items-end">
-          <span className={cn(anton.className, "text-[24px] leading-none text-[#ECECEE]")}>
+          <span className={cn(anton.className, "text-[24px] leading-none text-[#F4EEFF]")}>
             {e.points}
           </span>
-          <span className="text-[12px] text-[#9AA0AA]">points</span>
+          <span className="text-[12px] text-[#B9ABCF]">points</span>
         </div>
       </Link>
     </li>
@@ -211,10 +211,10 @@ const RULES = [
 
 function RulesList() {
   return (
-    <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-[14px] text-[#C4C7CF]">
+    <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-[14px] text-[#D6CBE6]">
       {RULES.map(([title, text]) => (
         <li key={title}>
-          <strong className="font-semibold text-[#ECECEE]">{title} :</strong>{" "}
+          <strong className="font-semibold text-[#F4EEFF]">{title} :</strong>{" "}
           {text}
         </li>
       ))}
@@ -224,8 +224,8 @@ function RulesList() {
 
 /** Replié sur mobile, déplié dès md. */
 function HowItWorks() {
-  const box = "rounded-xl border border-[#23262D] bg-[#15171B] p-4";
-  const title = "text-[13px] font-semibold uppercase tracking-wide text-[#A3A8B3]";
+  const box = "rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-4";
+  const title = "text-[13px] font-semibold uppercase tracking-wide text-[#B9ABCF]";
   return (
     <section aria-label="Comment ça marche ?">
       <details className={cn(box, "group md:hidden")}>
@@ -263,7 +263,7 @@ function AdminCard({ a }: { a: SiteAdmin }) {
     <li>
       <Link
         href={profileHref(a.pseudo)}
-        className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-[#23262D] bg-[#15171B] px-3 py-3 hover:border-[#3A3E47]"
+        className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-[#3B2F4D] bg-[#1F172B] px-3 py-3 hover:border-[#4D3F63]"
         style={look ? { borderColor: look.border, background: look.background } : undefined}
       >
         {look?.shine && <span aria-hidden className="card-shine pointer-events-none absolute inset-0" />}
@@ -271,7 +271,7 @@ function AdminCard({ a }: { a: SiteAdmin }) {
           <Avatar e={a} size={frame ? 36 : 44} />
         </FramedAvatar>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex flex-wrap items-center gap-x-2 text-[16px] font-semibold text-[#ECECEE]">
+          <span className="flex flex-wrap items-center gap-x-2 text-[16px] font-semibold text-[#F4EEFF]">
             <span className="truncate">{a.pseudo}</span>
             {badges.map((b) => (
               <span key={b.key} title={`${b.label} – ${b.description}`} className="text-[14px]">
@@ -281,7 +281,7 @@ function AdminCard({ a }: { a: SiteAdmin }) {
           </span>
           <span
             className="text-[11px] font-bold uppercase tracking-widest"
-            style={{ color: title ? titleColor(a.badges) : (look?.accent ?? "#8AB4FF") }}
+            style={{ color: title ? titleColor(a.badges) : (look?.accent ?? "#CDB4FF") }}
           >
             {title ?? "Admin"}
           </span>
@@ -294,11 +294,11 @@ function AdminCard({ a }: { a: SiteAdmin }) {
 /** Pied de page : les admins, qui ne participent pas au classement. */
 function AdminsFooter({ admins }: { admins: SiteAdmin[] }) {
   return (
-    <footer className="flex flex-col gap-3 border-t border-[#23262D] pt-6">
-      <h2 className="m-0 text-[13px] font-semibold uppercase tracking-wide text-[#A3A8B3]">
+    <footer className="flex flex-col gap-3 border-t border-[#3B2F4D] pt-6">
+      <h2 className="m-0 text-[13px] font-semibold uppercase tracking-wide text-[#B9ABCF]">
         Les admins du site
       </h2>
-      <p className="m-0 text-[14px] text-[#9AA0AA]">
+      <p className="m-0 text-[14px] text-[#B9ABCF]">
         Ils gèrent le wiki et ne sont pas classés, pour que le classement reste
         équitable.
       </p>
@@ -321,7 +321,7 @@ export default async function ClassementPage() {
   const rest = entries.slice(3);
 
   return (
-    <div className="min-h-full bg-[#0E0F12] text-[15px] leading-normal text-[#ECECEE]">
+    <div className="min-h-full bg-[#130D1A] text-[15px] leading-normal text-[#F4EEFF]">
       <main className="mx-auto flex max-w-225 flex-col gap-8 px-4 py-10 sm:px-5">
         <header className="flex flex-col gap-2">
           <h1
@@ -332,7 +332,7 @@ export default async function ClassementPage() {
           >
             Classement
           </h1>
-          <p className="m-0 text-[#A3A8B3]">
+          <p className="m-0 text-[#B9ABCF]">
             Les membres qui font vivre le wiki, depuis le début.
           </p>
         </header>
@@ -340,7 +340,7 @@ export default async function ClassementPage() {
         <HowItWorks />
 
         {entries.length === 0 ? (
-          <p className="rounded-[10px] border border-dashed border-[#3A3E47] px-5 py-10 text-center text-[#9AA0AA]">
+          <p className="rounded-[10px] border border-dashed border-[#4D3F63] px-5 py-10 text-center text-[#B9ABCF]">
             Personne n&apos;est encore classé. Propose un ajout sur une fiche
             pour ouvrir le bal !
           </p>

@@ -28,7 +28,7 @@ export function AnnouncementCard({
   const pillLabel = step ? `Étape ${i} sur ${data.steps.length}` : kind.label;
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-2xl border border-[#2F333B] bg-[#15171B] shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
+    <div className="flex flex-col overflow-hidden rounded-2xl border border-[#3B2F4D] bg-[#1F172B] shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
       <div
         key={i}
         className="flex min-h-80 flex-col items-center gap-3.5 px-6 pb-2 pt-8 text-center announce-rise"
@@ -52,13 +52,13 @@ export function AnnouncementCard({
         <h2
           className={cn(
             anton.className,
-            "m-0 text-balance text-[28px] uppercase leading-[1.05] tracking-[0.02em] text-[#ECECEE]",
+            "m-0 text-balance text-[28px] uppercase leading-[1.05] tracking-[0.02em] text-[#F4EEFF]",
           )}
         >
           {step ? step.title : data.title}
         </h2>
         <div className="max-h-[38vh] w-full max-w-[38ch] overflow-y-auto">
-          <p className="m-0 whitespace-pre-wrap text-left text-[14.5px] leading-relaxed text-[#C4C7CF]">
+          <p className="m-0 whitespace-pre-wrap text-left text-[14.5px] leading-relaxed text-[#D6CBE6]">
             <MentionText text={step ? step.text : data.intro} links />
           </p>
         </div>
@@ -77,7 +77,7 @@ export function AnnouncementCard({
                 onClick={() => setIndex(n)}
                 className={cn(
                   "h-2 rounded-full p-0 transition-all",
-                  n === i ? "w-6 bg-[#2F6FEB]" : "w-2 bg-[#2F333B] hover:bg-[#4A4E58]",
+                  n === i ? "w-6 bg-[#7C3AED]" : "w-2 bg-[#3B2F4D] hover:bg-[#5E4E77]",
                 )}
               />
             ))}
@@ -88,7 +88,7 @@ export function AnnouncementCard({
             <button
               type="button"
               onClick={() => setIndex(i - 1)}
-              className="min-h-11 rounded-[10px] border border-[#2F333B] px-5 text-[14px] font-semibold text-[#C4C7CF] hover:border-[#4A4E58] hover:text-[#ECECEE]"
+              className="min-h-11 rounded-[10px] border border-[#3B2F4D] px-5 text-[14px] font-semibold text-[#D6CBE6] hover:border-[#5E4E77] hover:text-[#F4EEFF]"
             >
               Retour
             </button>
@@ -97,7 +97,7 @@ export function AnnouncementCard({
             type="button"
             autoFocus
             onClick={() => (isLast ? onDone() : setIndex(i + 1))}
-            className="min-h-11 flex-1 rounded-[10px] bg-[#2F6FEB] px-4 text-[14px] font-bold text-white hover:bg-[#4A82F0]"
+            className="min-h-11 flex-1 rounded-[10px] bg-[#7C3AED] px-4 text-[14px] font-bold text-white hover:bg-[#8B5CF6]"
           >
             {isLast ? "J'ai compris" : "Suivant"}
           </button>

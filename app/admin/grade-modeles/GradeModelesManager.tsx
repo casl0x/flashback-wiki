@@ -30,11 +30,11 @@ type Modele = {
 // Mêmes couleurs par défaut que l'éditeur de groupe, du plus haut au plus bas.
 const GRADE_PALETTE = [
   "#E4B44A",
-  "#8AB4FF",
+  "#CDB4FF",
   "#6EE7A0",
   "#FF8A8E",
   "#C98BFF",
-  "#9AA0AA",
+  "#B9ABCF",
 ];
 
 let seq = 0;
@@ -48,7 +48,7 @@ function move<T>(list: T[], from: number, to: number): T[] {
 }
 
 const arrowBtn =
-  "flex h-4 w-7 items-center justify-center text-[#9AA0AA] hover:text-white disabled:opacity-30";
+  "flex h-4 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30";
 
 export default function GradeModelesManager({ initial }: { initial: Modele[] }) {
   const router = useRouter();
@@ -89,7 +89,7 @@ export default function GradeModelesManager({ initial }: { initial: Modele[] }) 
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
 
       {modeles.length === 0 && (
-        <p className="m-0 text-[13px] text-[#9AA0AA]">Aucun modèle.</p>
+        <p className="m-0 text-[13px] text-[#B9ABCF]">Aucun modèle.</p>
       )}
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
@@ -123,7 +123,7 @@ export default function GradeModelesManager({ initial }: { initial: Modele[] }) 
                   onClick={() =>
                     setModeles(modeles.filter((x) => x.key !== m.key))
                   }
-                  className="flex h-8 w-8 items-center justify-center rounded-md border border-[#2C3038] text-[#A3A8B3] hover:text-[#FF8A8E]"
+                  className="flex h-8 w-8 items-center justify-center rounded-md border border-[#3B2F4D] text-[#B9ABCF] hover:text-[#FF8A8E]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -157,14 +157,14 @@ export default function GradeModelesManager({ initial }: { initial: Modele[] }) 
               </div>
 
               {m.groupes.length > 0 && (
-                <p className="m-0 text-[12px] text-[#9AA0AA]">
+                <p className="m-0 text-[12px] text-[#B9ABCF]">
                   Groupes liés : {m.groupes.join(", ")}
                 </p>
               )}
 
               <div className="flex flex-col gap-2">
                 {m.grades.length === 0 && (
-                  <p className="m-0 text-[13px] text-[#9AA0AA]">Aucun grade.</p>
+                  <p className="m-0 text-[13px] text-[#B9ABCF]">Aucun grade.</p>
                 )}
                 {m.grades.map((g, gi) => {
                   const setGrades = (grades: Grade[]) =>
@@ -172,7 +172,7 @@ export default function GradeModelesManager({ initial }: { initial: Modele[] }) 
                   return (
                     <div
                       key={g.key}
-                      className="flex flex-wrap items-center gap-2 rounded-lg border border-[#23262D] bg-[#0B0C0F] p-2"
+                      className="flex flex-wrap items-center gap-2 rounded-lg border border-[#3B2F4D] bg-[#0B0710] p-2"
                     >
                       <span className="flex flex-none flex-col">
                         <button
@@ -210,7 +210,7 @@ export default function GradeModelesManager({ initial }: { initial: Modele[] }) 
                       <input
                         type="color"
                         aria-label={`Couleur de ${g.nom || "ce grade"}`}
-                        value={g.color || "#9AA0AA"}
+                        value={g.color || "#B9ABCF"}
                         onChange={(e) =>
                           setGrades(
                             m.grades.map((x) =>
@@ -218,7 +218,7 @@ export default function GradeModelesManager({ initial }: { initial: Modele[] }) 
                             ),
                           )
                         }
-                        className="h-9 w-10 flex-none cursor-pointer rounded-md border border-[#3A3E47] bg-transparent p-1"
+                        className="h-9 w-10 flex-none cursor-pointer rounded-md border border-[#4D3F63] bg-transparent p-1"
                       />
                       <button
                         type="button"
@@ -226,7 +226,7 @@ export default function GradeModelesManager({ initial }: { initial: Modele[] }) 
                         onClick={() =>
                           setGrades(m.grades.filter((x) => x.key !== g.key))
                         }
-                        className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-[#2C3038] text-[#A3A8B3] hover:text-[#FF8A8E]"
+                        className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-[#3B2F4D] text-[#B9ABCF] hover:text-[#FF8A8E]"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -274,7 +274,7 @@ export default function GradeModelesManager({ initial }: { initial: Modele[] }) 
         <Button disabled={!dirty || pending} onClick={() => setModeles(initial)}>
           Annuler
         </Button>
-        <span className="text-[12px] text-[#9AA0AA]">
+        <span className="text-[12px] text-[#B9ABCF]">
           Du plus haut au plus bas. Un modèle s’applique à un groupe depuis son
           éditeur ; les groupes liés (non dissous) suivent ensuite ses changements.
           Un grade retiré reste dans les groupes où des persos l’ont encore.

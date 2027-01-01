@@ -24,7 +24,7 @@ function CharacterLinks({ list }: { list: SoundCharacter[] }) {
   return list.map((c, i) => (
     <Fragment key={c.id}>
       {i > 0 && ", "}
-      <Link href={`/personnages/${c.id}`} className="hover:text-[#ECECEE] hover:underline">
+      <Link href={`/personnages/${c.id}`} className="hover:text-[#F4EEFF] hover:underline">
         {c.nom}
       </Link>
     </Fragment>
@@ -36,7 +36,7 @@ export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
   const [playing, setPlaying] = useState<string | null>(null);
 
   return (
-    <ol className="m-0 list-none overflow-hidden rounded-[10px] border border-[#23262D] bg-[#15171B] p-0">
+    <ol className="m-0 list-none overflow-hidden rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-0">
       {sounds.map((s) => {
         const style = PLATFORM_STYLE[s.platform];
         const embed = soundEmbed(s.url, s.platform);
@@ -49,8 +49,8 @@ export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
           <li
             key={s.id}
             className={cn(
-              "flex flex-col border-b border-[#23262D] last:border-b-0",
-              open ? "bg-[#1A1F2B]" : "bg-[#15171B]",
+              "flex flex-col border-b border-[#3B2F4D] last:border-b-0",
+              open ? "bg-[#2B1A4D]" : "bg-[#1F172B]",
             )}
           >
             <div className="flex items-center gap-3 px-3 py-2.5">
@@ -63,8 +63,8 @@ export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
                   className={cn(
                     "flex h-11 w-11 flex-none items-center justify-center rounded-full border transition-colors",
                     open
-                      ? "border-[#2F6FEB] bg-[#2F6FEB] text-white"
-                      : "border-[#3A3E47] bg-transparent text-[#ECECEE] hover:border-[#6E7380]",
+                      ? "border-[#7C3AED] bg-[#7C3AED] text-white"
+                      : "border-[#4D3F63] bg-transparent text-[#F4EEFF] hover:border-[#9486AB]",
                   )}
                 >
                   {open ? <Square className="h-3.5 w-3.5 fill-current" /> : <Play className="ml-0.5 h-4 w-4 fill-current" />}
@@ -75,7 +75,7 @@ export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Écouter ${s.titre} (nouvel onglet)`}
-                  className="flex h-11 w-11 flex-none items-center justify-center rounded-full border border-[#3A3E47] text-[#ECECEE] hover:border-[#6E7380]"
+                  className="flex h-11 w-11 flex-none items-center justify-center rounded-full border border-[#4D3F63] text-[#F4EEFF] hover:border-[#9486AB]"
                 >
                   <Play className="ml-0.5 h-4 w-4 fill-current" />
                 </a>
@@ -83,15 +83,15 @@ export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
 
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="flex items-center gap-2">
-                  <span className="truncate font-bold text-[#ECECEE]">{s.titre}</span>
+                  <span className="truncate font-bold text-[#F4EEFF]">{s.titre}</span>
                   {s.main && (
-                    <span className="flex-none rounded border border-[#8AB4FF]/50 px-1.5 text-[10px] font-extrabold tracking-wide text-[#8AB4FF]">
+                    <span className="flex-none rounded border border-[#CDB4FF]/50 px-1.5 text-[10px] font-extrabold tracking-wide text-[#CDB4FF]">
                       FEAT
                     </span>
                   )}
                 </span>
                 {(s.artiste || owners.length > 0 || feats.length > 0) && (
-                  <span className="text-[13px] wrap-break-word text-[#9AA0AA]">
+                  <span className="text-[13px] wrap-break-word text-[#B9ABCF]">
                     {s.artiste}
                     {s.artiste && (owners.length > 0 || feats.length > 0) && " · "}
                     {s.main && "Son de "}
@@ -127,7 +127,7 @@ export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
                   allow="autoplay; encrypted-media; clipboard-write; picture-in-picture"
                   allowFullScreen
                   className={cn(
-                    "block w-full rounded-lg border-0 bg-[#0B0C0F]",
+                    "block w-full rounded-lg border-0 bg-[#0B0710]",
                     embed.height === "video" && "aspect-video",
                   )}
                   style={embed.height === "video" ? undefined : { height: embed.height }}

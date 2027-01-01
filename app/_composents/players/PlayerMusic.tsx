@@ -9,7 +9,7 @@ export default function PlayerMusic({ tracks }: { tracks: MusicTrack[] }) {
     <section aria-labelledby="player-music-h" className="flex flex-col gap-3.5">
       <div className="flex items-baseline justify-between gap-3">
         <SectionTitle id="player-music-h">Musiques</SectionTitle>
-        <span className="text-[13px] text-[#9AA0AA]">
+        <span className="text-[13px] text-[#B9ABCF]">
           {tracks.length} son{tracks.length > 1 ? "s" : ""}
         </span>
       </div>

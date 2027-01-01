@@ -30,7 +30,7 @@ export type NotificationKind = {
 const TONE_STYLES: Record<NotificationTone, { color: string; bg: string }> = {
   success: { color: "#6EE7A0", bg: "#11281C" },
   error: { color: "#FF8A8E", bg: "#2A1416" },
-  info: { color: "#8AB4FF", bg: "#13213A" },
+  info: { color: "#CDB4FF", bg: "#2B1A4D" },
   warning: { color: "#F6B26B", bg: "#2A2113" },
   live: { color: "#C9A8FF", bg: "#1F1530" },
 };

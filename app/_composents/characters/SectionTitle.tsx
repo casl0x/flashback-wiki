@@ -9,7 +9,7 @@ export default function SectionTitle({ id, children, className }: Props) {
       id={id}
       className={cn(
         anton.className,
-        "m-0 text-[26px] font-normal uppercase tracking-[0.02em] text-[#ECECEE] sm:text-[30px]",
+        "m-0 text-[26px] font-normal uppercase tracking-[0.02em] text-[#F4EEFF] sm:text-[30px]",
         className,
       )}
     >

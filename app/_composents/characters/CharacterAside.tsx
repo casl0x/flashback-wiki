@@ -25,7 +25,7 @@ type Player = NonNullable<CharacterPageData["player"]>;
 export function PlayerPanel({ player }: { player: Player }) {
   const primaryPlatform = player.chaines[0]?.platform ?? null;
   const stream = primaryPlatform ? PLATFORM[primaryPlatform] : null;
-  const band = stream?.color ?? "#2F6FEB";
+  const band = stream?.color ?? "#7C3AED";
   const streamer = player.badges.includes("streamer");
   const otherBadges = player.badges.filter((b) => b !== "streamer");
   const links = [
@@ -42,13 +42,13 @@ export function PlayerPanel({ player }: { player: Player }) {
   return (
     <section
       aria-labelledby="player-h"
-      className="overflow-hidden rounded-[10px] border border-[#23262D] bg-[#15171B]"
+      className="overflow-hidden rounded-[10px] border border-[#3B2F4D] bg-[#1F172B]"
     >
       <div className="h-16" style={{ background: band }} />
       <div className="flex flex-col gap-3 px-5 pb-5">
         <span
           aria-hidden
-          className="relative -mt-7.5 flex h-15 w-15 items-center justify-center overflow-hidden rounded-full border-[3px] border-[#15171B] bg-[#2B2F37] font-bold text-[#ECECEE]"
+          className="relative -mt-7.5 flex h-15 w-15 items-center justify-center overflow-hidden rounded-full border-[3px] border-[#1F172B] bg-[#332845] font-bold text-[#F4EEFF]"
         >
           {player.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -62,17 +62,17 @@ export function PlayerPanel({ player }: { player: Player }) {
           )}
         </span>
         <div className="flex flex-col gap-0.5">
-          <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#A3A8B3]">
+          <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#B9ABCF]">
             Joué par
           </span>
           <Link
             href={`/joueurs/${player.id}`}
             id="player-h"
-            className="m-0 mt-0.5 text-[24px] font-bold text-[#ECECEE]"
+            className="m-0 mt-0.5 text-[24px] font-bold text-[#F4EEFF]"
           >
             {player.pseudo}
           </Link>
-          <p className="m-0 mt-0.5 text-[14px] text-[#A3A8B3]">
+          <p className="m-0 mt-0.5 text-[14px] text-[#B9ABCF]">
             {player.totalCharacters} personnage
             {player.totalCharacters > 1 ? "s" : ""}
             {streamer && (
@@ -97,7 +97,7 @@ export function PlayerPanel({ player }: { player: Player }) {
                   "inline-flex items-center rounded-md px-2 py-0.75 text-[13px] font-semibold",
                   i === 0 && stream
                     ? ""
-                    : "bg-[#22252B] text-[#ECECEE] hover:bg-[#2B2E35]",
+                    : "bg-[#2A2038] text-[#F4EEFF] hover:bg-[#332845]",
                 )}
                 style={
                   i === 0 && stream
@@ -121,7 +121,7 @@ export function OtherCharacters({ player }: { player: Player }) {
     <section aria-labelledby="others-h" className="flex flex-col gap-3">
       <h2
         id="others-h"
-        className="m-0 text-[12px] font-bold uppercase tracking-[0.12em] text-[#A3A8B3]"
+        className="m-0 text-[12px] font-bold uppercase tracking-[0.12em] text-[#B9ABCF]"
       >
         Autres personnages de {player.pseudo}
       </h2>
@@ -130,9 +130,9 @@ export function OtherCharacters({ player }: { player: Player }) {
           <Link
             key={o.id}
             href={`/personnages/${o.id}`}
-            className="flex flex-col overflow-hidden rounded-lg border border-[#23262D] bg-[#15171B] hover:border-[#3A3E47]"
+            className="flex flex-col overflow-hidden rounded-lg border border-[#3B2F4D] bg-[#1F172B] hover:border-[#4D3F63]"
           >
-            <span className="relative flex h-24 items-start justify-end bg-[#22252B] p-1.5">
+            <span className="relative flex h-24 items-start justify-end bg-[#2A2038] p-1.5">
               {o.imageUrl && (
                 <Image
                   src={cloudinaryUrl(o.imageUrl, "w_320,h_200,c_fill,g_face")}
@@ -148,7 +148,7 @@ export function OtherCharacters({ player }: { player: Player }) {
               )}
               {o.version && (
                 <span
-                  className="relative rounded-[3px] bg-[#0E0F12] px-1.5 py-0.5 text-[11px] font-bold"
+                  className="relative rounded-[3px] bg-[#130D1A] px-1.5 py-0.5 text-[11px] font-bold"
                   style={{ color: o.version.color }}
                 >
                   {o.version.id}
@@ -156,11 +156,11 @@ export function OtherCharacters({ player }: { player: Player }) {
               )}
             </span>
             <span className="flex flex-col px-2.5 py-2">
-              <span className="text-[13px] font-semibold leading-tight text-[#ECECEE]">
+              <span className="text-[13px] font-semibold leading-tight text-[#F4EEFF]">
                 {o.nom}
               </span>
               {o.job && (
-                <span className="text-[12px] text-[#A3A8B3]">{o.job}</span>
+                <span className="text-[12px] text-[#B9ABCF]">{o.job}</span>
               )}
             </span>
           </Link>

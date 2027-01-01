@@ -75,7 +75,7 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
   }
   const presence = [...perVersion.entries()]
     .sort(([a], [b]) => versionRank(b) - versionRank(a))
-    .map(([v, s]) => ({ id: v, color: color.get(v) ?? "#C4C7CF", count: s.size }));
+    .map(([v, s]) => ({ id: v, color: color.get(v) ?? "#D6CBE6", count: s.size }));
 
   const backHref = back && back.startsWith("/admin/") ? back : "/admin/groupes";
 
@@ -87,7 +87,7 @@ export default async function EditGroupePage({ params, searchParams }: Props) {
         id: g?.id ?? null,
         nom: g?.nom ?? "",
         slug: g?.slug ?? "",
-        color: g?.color ?? "#2F6FEB",
+        color: g?.color ?? "#7C3AED",
         description: g?.description ?? "",
         imageUrl: g?.imageUrl ?? null,
         photoUrl: photo,

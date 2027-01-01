@@ -22,24 +22,24 @@ export default async function CharactersPage() {
     .catch(() => []);
 
   return (
-    <main className="max-w-6xl mx-auto flex flex-col gap-6 px-4 py-8 lg:gap-9 lg:px-5 lg:py-12">
+    <main className="max-w-320 mx-auto flex flex-col gap-6 px-4 py-8 lg:gap-9 lg:px-5 lg:py-12">
       <div className="flex flex-row flex-wrap items-end justify-between gap-4">
         <header>
           <Link
             href="/explorer"
-            className="text-[12px] uppercase tracking-[0.3em] text-[#8D93A0] hover:text-white"
+            className="text-[12px] uppercase tracking-[0.3em] text-[#B9ABCF] hover:text-white"
           >
             ← Explorer
           </Link>
           <h1
             className={cn(
               anton.className,
-              "m-0 mt-4 text-[clamp(52px,9vw,88px)] font-normal uppercase leading-[0.95] text-[#ECECEE]",
+              "m-0 mt-4 text-[clamp(52px,9vw,88px)] font-normal uppercase leading-[0.95] text-[#F4EEFF]",
             )}
           >
             L&apos;univers
           </h1>
-          <p className="mt-3 text-[15px] text-[#8D93A0]">
+          <p className="mt-3 text-[15px] text-[#B9ABCF]">
             Toutes versions confondues
           </p>
         </header>

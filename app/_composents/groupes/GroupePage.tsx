@@ -29,7 +29,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 
 // Couleur de repli si un grade (ancien format) n'a pas encore de couleur propre.
-const FALLBACK_COLOR = "#9AA0AA";
+const FALLBACK_COLOR = "#B9ABCF";
 const NONE = "__none__";
 /** Valeur de `?v=` pour afficher toutes les versions à la fois. */
 const ALL = "toutes";
@@ -212,7 +212,7 @@ export default async function GroupePage({
     PARCOURS_TYPES.includes(g.type) ? loadActuels(g.id) : Promise.resolve([] as string[]),
   ]);
   const ficheOf = new Map(fiches.map((f) => [f.versionId, f]));
-  const accent = g.color ?? "#2F6FEB";
+  const accent = g.color ?? "#7C3AED";
   const accentText = readableAccent(accent);
   const description = splitDescription(g.description);
   // Le matricule n'existe que pour les services publics (les autres types l'ignorent).
@@ -231,7 +231,7 @@ export default async function GroupePage({
       periods.set(key, {
         id: key,
         label: m.version?.id ?? "Sans version",
-        color: m.version?.color ?? "#C4C7CF",
+        color: m.version?.color ?? "#D6CBE6",
         members: [],
       });
     }
@@ -356,7 +356,7 @@ export default async function GroupePage({
           key: NONE,
           label: g.grades.length ? "Sans grade" : "Membres",
           plain: g.grades.length === 0,
-          color: "#6E7380",
+          color: "#9486AB",
           people: onePerCharacter(
             periodMembers.filter(
               (m) => !m.gradeId || !g.grades.some((gr) => gr.id === m.gradeId),
@@ -400,7 +400,7 @@ export default async function GroupePage({
       ),
     );
     if (without.length) {
-      sectionRanks.push({ key: NONE, label: "Membres", plain: true, color: "#6E7380", people: without, section: "Sans section" });
+      sectionRanks.push({ key: NONE, label: "Membres", plain: true, color: "#9486AB", people: without, section: "Sans section" });
     }
   }
   const gradeName = new Map(g.grades.map((gr) => [gr.id, gr.nom]));
@@ -432,15 +432,15 @@ export default async function GroupePage({
         key={m.id}
         href={`/personnages/${m.character.id}`}
         className={cn(
-          "flex min-h-16 items-center gap-3 rounded-[10px] border border-l-[3px] border-[#23262D] px-3 py-2.5 hover:bg-[#1A1D23]",
-          faded ? cn("bg-[#131316] opacity-50 hover:opacity-80", HIDE_FORMER) : "bg-[#15171B]",
+          "flex min-h-16 items-center gap-3 rounded-[10px] border border-l-[3px] border-[#3B2F4D] px-3 py-2.5 hover:bg-[#251C33]",
+          faded ? cn("bg-[#1A1323] opacity-50 hover:opacity-80", HIDE_FORMER) : "bg-[#1F172B]",
         )}
         style={{ borderLeftColor: color }}
       >
         <span
           aria-hidden
           className={cn(
-            "relative flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-full bg-[#2B2E35] text-[15px] text-[#C4C7CF]",
+            "relative flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-full bg-[#332845] text-[15px] text-[#D6CBE6]",
             anton.className,
           )}
         >
@@ -478,27 +478,27 @@ export default async function GroupePage({
             )}
           </span>
           {showSections && !m.gradeId && sectionNamesOf(m.id).length > 0 && (
-            <span className="text-[12px] text-[#C4C7CF]">
+            <span className="text-[12px] text-[#D6CBE6]">
               {sectionNamesOf(m.id).join(" · ")}
             </span>
           )}
           {showGrade && m.gradeId && gradeName.get(m.gradeId) && (
-            <span className="text-[12px] text-[#C4C7CF]">
+            <span className="text-[12px] text-[#D6CBE6]">
               {gradeName.get(m.gradeId)}
             </span>
           )}
           {matricule && !shortMatricule && (
-            <span className="text-[12px] text-[#C4C7CF]">
+            <span className="text-[12px] text-[#D6CBE6]">
               {matricule}
             </span>
           )}
           {m.note?.trim() && (
-            <span className="text-[12px] italic leading-snug text-[#C4C7CF]">
+            <span className="text-[12px] italic leading-snug text-[#D6CBE6]">
               {m.note.trim()}
             </span>
           )}
           {m.character.player && (
-            <span className="text-[12px] text-[#9AA0AA]">
+            <span className="text-[12px] text-[#B9ABCF]">
               Joué par {m.character.player.pseudo}
             </span>
           )}
@@ -510,7 +510,7 @@ export default async function GroupePage({
   const renderRanks = (list: Rank[], showGrade: boolean, showSections = false) => (
     <>
       {list.length === 0 && (
-        <p className="m-0 text-[14px] text-[#9AA0AA]">Aucun membre sur cette version.</p>
+        <p className="m-0 text-[14px] text-[#B9ABCF]">Aucun membre sur cette version.</p>
       )}
       {list.map((r, idx) => {
         const allFormer = r.people.every(isFormer);
@@ -522,7 +522,7 @@ export default async function GroupePage({
           {r.section && r.section !== list[idx - 1]?.section && (
             <h3
               className={cn(
-                "m-0 mt-2 border-b border-[#23262D] pb-1.5 text-[18px] font-bold text-[#ECECEE]",
+                "m-0 mt-2 border-b border-[#3B2F4D] pb-1.5 text-[18px] font-bold text-[#F4EEFF]",
                 sectionAllFormer && HIDE_FORMER,
               )}
             >
@@ -540,7 +540,7 @@ export default async function GroupePage({
                         {r.label}
                       </span>
                       {r.note && (
-                        <span className="text-[12px] leading-snug text-[#C4C7CF]">{r.note}</span>
+                        <span className="text-[12px] leading-snug text-[#D6CBE6]">{r.note}</span>
                       )}
                       {/* Le compteur suit l'interrupteur « Anciens » : sans eux, on ne compte que les membres affichés. */}
                       {(() => {
@@ -548,11 +548,11 @@ export default async function GroupePage({
                         const active = r.people.filter((m) => !isFormer(m)).length;
                         const label = (n: number) => `${n} membre${n > 1 ? "s" : ""}`;
                         return active === total ? (
-                          <span className="text-[12px] text-[#9AA0AA]">{label(total)}</span>
+                          <span className="text-[12px] text-[#B9ABCF]">{label(total)}</span>
                         ) : (
                           <>
-                            <span className={cn("text-[12px] text-[#9AA0AA]", HIDE_FORMER)}>{label(total)}</span>
-                            <span className="hidden text-[12px] text-[#9AA0AA] group-data-[anciens=off]/m:inline">
+                            <span className={cn("text-[12px] text-[#B9ABCF]", HIDE_FORMER)}>{label(total)}</span>
+                            <span className="hidden text-[12px] text-[#B9ABCF] group-data-[anciens=off]/m:inline">
                               {label(active)}
                             </span>
                           </>
@@ -611,7 +611,7 @@ export default async function GroupePage({
           label: "Membres",
           content:
             membersCount === 0 ? (
-              <p className="m-0 text-[14px] text-[#9AA0AA]">
+              <p className="m-0 text-[14px] text-[#B9ABCF]">
                 {isAll ? "Aucun membre pour l’instant." : "Aucun membre sur cette version."}
               </p>
             ) : (
@@ -643,7 +643,7 @@ export default async function GroupePage({
           content: (
             <div className="flex flex-col gap-10">
               {loreBlocks.length === 0 && (
-                <p className="m-0 text-[14px] text-[#9AA0AA]">
+                <p className="m-0 text-[14px] text-[#B9ABCF]">
                   {isAll || !loreElsewhere
                     ? "Pas encore de lore pour ce groupe."
                     : `Pas de lore en ${current.label}.`}
@@ -660,7 +660,7 @@ export default async function GroupePage({
                     </h2>
                   )}
                   {b.histoire.trim() && (
-                    <p className="m-0 max-w-3xl whitespace-pre-wrap wrap-break-word text-[16px] leading-relaxed text-[#D5D7DD]">
+                    <p className="m-0 max-w-3xl whitespace-pre-wrap wrap-break-word text-[16px] leading-relaxed text-[#DFD6EC]">
                       <MentionText text={b.histoire.replace(/\r\n?/g, "\n")} />
                     </p>
                   )}
@@ -699,7 +699,7 @@ export default async function GroupePage({
   ];
 
   return (
-    <div className="min-h-full bg-[#0E0F12] text-[15px] leading-normal text-[#ECECEE]">
+    <div className="min-h-full bg-[#130D1A] text-[15px] leading-normal text-[#F4EEFF]">
       {/* Couverture : la photo d'équipe en grand bandeau si elle existe, avec le logo posé dessus.
           Sinon le logo flouté remplit le bandeau et se fond dans la page. */}
       <section className="relative overflow-hidden">
@@ -726,23 +726,23 @@ export default async function GroupePage({
           )}
           <div
             className={cn(
-              "absolute inset-0 bg-linear-to-b to-[#0E0F12]",
+              "absolute inset-0 bg-linear-to-b to-[#130D1A]",
               photo
-                ? "from-[#0E0F12]/45 via-[#0E0F12]/20 via-40%"
-                : "from-[#0E0F12]/30 via-[#0E0F12]/60",
+                ? "from-[#130D1A]/45 via-[#130D1A]/20 via-40%"
+                : "from-[#130D1A]/30 via-[#130D1A]/60",
             )}
           />
         </div>
         <div
           className={cn(
-            "relative mx-auto flex max-w-295 flex-col gap-6 px-4 pb-8 pt-6 sm:px-5 sm:pb-10",
+            "relative mx-auto flex max-w-320 flex-col gap-6 px-4 pb-8 pt-6 sm:px-5 sm:pb-10",
             photo && "min-h-90 justify-between sm:min-h-125",
           )}
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               href="/personnages?vue=groupes"
-              className="text-[13px] text-[#C4C7CF] hover:text-[#ECECEE]"
+              className="text-[13px] text-[#D6CBE6] hover:text-[#F4EEFF]"
             >
               ← Retour aux groupes
             </Link>
@@ -791,7 +791,7 @@ export default async function GroupePage({
             </span>
             )}
             <div className="min-w-0">
-              <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium uppercase tracking-[0.2em] text-[#C4C7CF] sm:text-[13px]">
+              <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium uppercase tracking-[0.2em] text-[#D6CBE6] sm:text-[13px]">
                 {kicker.join(" · ")}
                 {g.dissous && (
                   <span className="rounded bg-[#5A2A2D] px-2 py-0.5 text-[11px] font-bold tracking-[0.1em] text-[#FFD9DA]">
@@ -813,7 +813,7 @@ export default async function GroupePage({
         </div>
       </section>
 
-      <main className="mx-auto max-w-295 px-4 pb-16 pt-2 sm:px-5">
+      <main className="mx-auto max-w-320 px-4 pb-16 pt-2 sm:px-5">
         <GroupeTabs
           tabs={groupeTabs}
           versions={[

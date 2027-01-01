@@ -9,7 +9,7 @@ import { useState } from "react";
 const MIN = 5;
 
 const field =
-  "rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 py-2 text-[13px] text-[#ECECEE] outline-none focus:border-[#2F6FEB]";
+  "rounded-md border border-[#4D3F63] bg-[#130D1A] px-3 py-2 text-[13px] text-[#F4EEFF] outline-none focus:border-[#7C3AED]";
 
 export default function FeedbackButton() {
   const [open, setOpen] = useState(false);
@@ -71,8 +71,8 @@ export default function FeedbackButton() {
       className={cn(
         "flex-1 rounded-md border px-3 py-1.5 text-[13px] font-semibold",
         type === t
-          ? "border-[#2F6FEB] bg-[#2F6FEB]/15 text-[#ECECEE]"
-          : "border-[#3A3E47] text-[#C4C7CF] hover:border-[#6E7380]",
+          ? "border-[#7C3AED] bg-[#7C3AED]/15 text-[#F4EEFF]"
+          : "border-[#4D3F63] text-[#D6CBE6] hover:border-[#9486AB]",
       )}
     >
       {label}
@@ -101,15 +101,15 @@ export default function FeedbackButton() {
             aria-modal="true"
             aria-label="Report"
             onClick={(e) => e.stopPropagation()}
-            className="flex w-full max-w-md flex-col gap-3 rounded-xl border border-[#23262D] bg-[#15171B] p-4"
+            className="flex w-full max-w-md flex-col gap-3 rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-4"
           >
-            <p className="m-0 text-[14px] font-bold text-[#ECECEE]">Report</p>
+            <p className="m-0 text-[14px] font-bold text-[#F4EEFF]">Report</p>
             <div className="flex gap-2">
               {tab("bug", "🐛 Bug")}
               {tab("suggestion", "💡 Suggestion")}
             </div>
             <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#6E7380]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#9486AB]">
                 {type === "bug" ? "Où est le problème ?" : "Sujet de l'idée"}
               </span>
               <select
@@ -135,7 +135,7 @@ export default function FeedbackButton() {
               className={cn(field, "h-24 resize-none")}
             />
             {message.trim().length < MIN && (
-              <p className="m-0 text-[11px] text-[#6E7380]">
+              <p className="m-0 text-[11px] text-[#9486AB]">
                 Minimum {MIN} caractères ({message.trim().length}/{MIN}).
               </p>
             )}
@@ -159,7 +159,7 @@ export default function FeedbackButton() {
               autoComplete="off"
               className={field}
             />
-            <p className="m-0 -mt-1 text-[11px] text-[#6E7380]">
+            <p className="m-0 -mt-1 text-[11px] text-[#9486AB]">
               Utilisé uniquement pour te recontacter à propos de ce report.
             </p>
             {/* Honeypot : invisible pour les humains. */}
@@ -177,7 +177,7 @@ export default function FeedbackButton() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-md border border-[#3A3E47] px-3 py-1.5 text-[13px] font-semibold text-[#C4C7CF] hover:border-[#6E7380]"
+                className="rounded-md border border-[#4D3F63] px-3 py-1.5 text-[13px] font-semibold text-[#D6CBE6] hover:border-[#9486AB]"
               >
                 Annuler
               </button>
@@ -185,7 +185,7 @@ export default function FeedbackButton() {
                 type="button"
                 onClick={submit}
                 disabled={sending || !categorie || message.trim().length < MIN}
-                className="rounded-md bg-[#2F6FEB] px-3 py-1.5 text-[13px] font-bold text-white hover:bg-[#2860CF] disabled:opacity-50"
+                className="rounded-md bg-[#7C3AED] px-3 py-1.5 text-[13px] font-bold text-white hover:bg-[#6D28D9] disabled:opacity-50"
               >
                 {sending ? "…" : "Envoyer"}
               </button>

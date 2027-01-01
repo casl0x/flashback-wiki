@@ -25,13 +25,13 @@ export default function CharacterParcours({ steps, etatVie }: Props) {
       {both ? (
         <>
           <div className="flex flex-col gap-2">
-            <h3 className="m-0 text-[12px] font-bold uppercase tracking-[0.08em] text-[#9AA0AA]">
+            <h3 className="m-0 text-[12px] font-bold uppercase tracking-[0.08em] text-[#B9ABCF]">
               Métiers
             </h3>
             <StepList steps={jobs} etatVie={etatVie} />
           </div>
           <div className="flex flex-col gap-2">
-            <h3 className="m-0 text-[12px] font-bold uppercase tracking-[0.08em] text-[#9AA0AA]">
+            <h3 className="m-0 text-[12px] font-bold uppercase tracking-[0.08em] text-[#B9ABCF]">
               Groupes
             </h3>
             <StepList steps={groupes} etatVie={etatVie} />
@@ -47,7 +47,7 @@ export default function CharacterParcours({ steps, etatVie }: Props) {
 function StepList({ steps, etatVie }: Props) {
   const lastLabel = etatVie === "EN_VIE" ? "actuel" : "dernier";
   return (
-      <ol className="m-0 list-none rounded-[10px] border border-[#23262D] bg-[#15171B] px-4 py-4 sm:px-5">
+      <ol className="m-0 list-none rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] px-4 py-4 sm:px-5">
         {steps.map((s, i) => {
           const last = i === steps.length - 1;
           const detail = [
@@ -65,14 +65,14 @@ function StepList({ steps, etatVie }: Props) {
               {!last && (
                 <span
                   aria-hidden
-                  className="absolute bottom-0 left-5.25 top-6.5 w-0.5 bg-[#2C3038]"
+                  className="absolute bottom-0 left-5.25 top-6.5 w-0.5 bg-[#3B2F4D]"
                 />
               )}
               <span
                 className="flex h-6 w-11 flex-none items-center justify-center rounded text-[12px] font-bold"
                 style={{
-                  background: s.version?.color ?? "#3A3E47",
-                  color: textOn(s.version?.color ?? "#3A3E47"),
+                  background: s.version?.color ?? "#4D3F63",
+                  color: textOn(s.version?.color ?? "#4D3F63"),
                 }}
                 title={s.version?.label}
               >
@@ -83,22 +83,22 @@ function StepList({ steps, etatVie }: Props) {
                   <span
                     aria-hidden
                     className="h-2.5 w-2.5 rounded-[3px]"
-                    style={{ background: s.groupe.color ?? "#6E7380" }}
+                    style={{ background: s.groupe.color ?? "#9486AB" }}
                   />
                   <Link
                     href={groupeHref(s.groupe)}
-                    className="text-[16px] font-bold text-[#ECECEE] hover:underline"
+                    className="text-[16px] font-bold text-[#F4EEFF] hover:underline"
                   >
                     {s.groupe.nom}
                   </Link>
                   {!PARCOURS_TYPES.includes(s.groupe.type) && (
-                    <span className="rounded-full border border-[#2C3038] px-2 py-px text-[11px] font-semibold text-[#9AA0AA]">
+                    <span className="rounded-full border border-[#3B2F4D] px-2 py-px text-[11px] font-semibold text-[#B9ABCF]">
                       {(s.groupe.statut && GROUPE_STATUT_LABEL[s.groupe.statut]) ||
                         GROUPE_TYPE_META[s.groupe.type].label}
                     </span>
                   )}
                   {s.groupe.dissous && (
-                    <span className="text-[12px] text-[#9AA0AA]">
+                    <span className="text-[12px] text-[#B9ABCF]">
                       (dissous)
                     </span>
                   )}
@@ -109,7 +109,7 @@ function StepList({ steps, etatVie }: Props) {
                   )}
                 </span>
                 {detail && (
-                  <span className="text-[13px] text-[#9AA0AA]">{detail}</span>
+                  <span className="text-[13px] text-[#B9ABCF]">{detail}</span>
                 )}
                 {s.sections.length > 0 && (
                   <span className="mt-0.5 flex flex-wrap gap-1.5">
@@ -118,8 +118,8 @@ function StepList({ steps, etatVie }: Props) {
                         key={sc.nom}
                         className="rounded-full px-2 py-px text-[11px] font-bold"
                         style={{
-                          background: sc.color ?? "#3A3E47",
-                          color: textOn(sc.color ?? "#3A3E47"),
+                          background: sc.color ?? "#4D3F63",
+                          color: textOn(sc.color ?? "#4D3F63"),
                         }}
                       >
                         {sc.grade ? `${sc.nom} · ${sc.grade}` : sc.nom}

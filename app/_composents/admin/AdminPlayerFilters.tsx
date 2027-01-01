@@ -65,13 +65,13 @@ export default function AdminPlayerFilters({ resultCount }: { resultCount: numbe
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
         <div className="relative min-w-55 flex-1">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E7380]" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9486AB]" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Rechercher un joueur, un compte, un perso..."
             aria-label="Rechercher"
-            className="h-9 w-full rounded-lg border border-[#2C3038] bg-[#15171B] py-1 pl-9 pr-3 text-sm text-white placeholder:text-[#6E7380] focus:outline-none focus:ring-2 focus:ring-[#2F6FEB]/40"
+            className="h-9 w-full rounded-lg border border-[#3B2F4D] bg-[#1F172B] py-1 pl-9 pr-3 text-sm text-white placeholder:text-[#9486AB] focus:outline-none focus:ring-2 focus:ring-[#7C3AED]/40"
             suppressHydrationWarning
           />
         </div>
@@ -81,14 +81,14 @@ export default function AdminPlayerFilters({ resultCount }: { resultCount: numbe
           aria-expanded={showPanel}
           className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-sm font-medium transition-colors ${
             showPanel || active.length
-              ? "border-[#2F6FEB] bg-[#2F6FEB]/10 text-[#8AB4FF]"
-              : "border-[#2C3038] bg-[#15171B] text-[#C4C7CF] hover:bg-[#1F2228]"
+              ? "border-[#7C3AED] bg-[#7C3AED]/10 text-[#CDB4FF]"
+              : "border-[#3B2F4D] bg-[#1F172B] text-[#D6CBE6] hover:bg-[#2A2038]"
           }`}
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
           Filtres
           {active.length > 0 && (
-            <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[#2F6FEB] px-1 text-[10px] font-semibold text-white">
+            <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[#7C3AED] px-1 text-[10px] font-semibold text-white">
               {active.length}
             </span>
           )}
@@ -97,7 +97,7 @@ export default function AdminPlayerFilters({ resultCount }: { resultCount: numbe
           aria-label="Tri"
           value={sp.get("sort") || "a→z"}
           onChange={(e) => setParam("sort", e.target.value === "a→z" ? "" : e.target.value)}
-          className="h-9 rounded-lg border border-[#2C3038] bg-[#15171B] px-2 text-sm text-white"
+          className="h-9 rounded-lg border border-[#3B2F4D] bg-[#1F172B] px-2 text-sm text-white"
         >
           <option value="a→z">A → Z</option>
           <option value="z→a">Z → A</option>
@@ -107,10 +107,10 @@ export default function AdminPlayerFilters({ resultCount }: { resultCount: numbe
       </div>
 
       {showPanel && (
-        <div className="space-y-4 rounded-md border border-[#2C3038] p-4">
+        <div className="space-y-4 rounded-md border border-[#3B2F4D] p-4">
           {GROUPS.map((g) => (
             <div key={g.key}>
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#6E7380]">
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#9486AB]">
                 {g.title}
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -124,8 +124,8 @@ export default function AdminPlayerFilters({ resultCount }: { resultCount: numbe
                       onClick={() => setParam(g.key, selected ? "" : o.value)}
                       className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                         selected
-                          ? "border-[#2F6FEB] bg-[#2F6FEB]/10 text-[#8AB4FF]"
-                          : "border-[#2C3038] bg-[#15171B] text-[#C4C7CF] hover:bg-[#1F2228]"
+                          ? "border-[#7C3AED] bg-[#7C3AED]/10 text-[#CDB4FF]"
+                          : "border-[#3B2F4D] bg-[#1F172B] text-[#D6CBE6] hover:bg-[#2A2038]"
                       }`}
                     >
                       {o.label}
@@ -139,11 +139,11 @@ export default function AdminPlayerFilters({ resultCount }: { resultCount: numbe
       )}
 
       {active.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-[#23262D] px-3 py-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 border-t border-[#3B2F4D] px-3 py-2 text-xs">
           {active.map((a) => (
             <span
               key={a.key}
-              className="flex items-center gap-1 rounded-full border border-[#2F6FEB] bg-[#2F6FEB]/10 px-2 py-0.5 font-medium text-[#8AB4FF]"
+              className="flex items-center gap-1 rounded-full border border-[#7C3AED] bg-[#7C3AED]/10 px-2 py-0.5 font-medium text-[#CDB4FF]"
             >
               {a.label}
               <button type="button" onClick={() => setParam(a.key, "")} aria-label={`Retirer le filtre ${a.label}`}>
@@ -154,11 +154,11 @@ export default function AdminPlayerFilters({ resultCount }: { resultCount: numbe
           <button
             type="button"
             onClick={resetAll}
-            className="text-[#6E7380] underline-offset-2 hover:text-white hover:underline"
+            className="text-[#9486AB] underline-offset-2 hover:text-white hover:underline"
           >
             Tout effacer
           </button>
-          <span className="ml-auto text-[#6E7380]">
+          <span className="ml-auto text-[#9486AB]">
             {resultCount} résultat{resultCount !== 1 ? "s" : ""} sur cette page
           </span>
         </div>

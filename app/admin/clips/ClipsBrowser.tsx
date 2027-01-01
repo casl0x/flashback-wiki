@@ -132,7 +132,7 @@ export default function ClipsBrowser({ channels }: { channels: Channel[] }) {
             <Button type="button" onClick={() => setSelected([])}>
               Vider
             </Button>
-            <span className="text-[12px] text-[#9AA0AA]">{selected.length} sélectionnée(s)</span>
+            <span className="text-[12px] text-[#B9ABCF]">{selected.length} sélectionnée(s)</span>
           </div>
           <div className="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto">
             {shownChannels.length === 0 && <Empty>Aucune chaîne Twitch.</Empty>}
@@ -148,11 +148,11 @@ export default function ClipsBrowser({ channels }: { channels: Channel[] }) {
                     "rounded-full border px-3 py-1 text-[13px] font-semibold",
                     on
                       ? "border-[#9146FF] bg-[#9146FF]/20 text-white"
-                      : "border-[#3A3E47] text-[#C4C7CF] hover:border-[#9146FF]",
+                      : "border-[#4D3F63] text-[#D6CBE6] hover:border-[#9146FF]",
                   )}
                 >
                   {c.player}
-                  {c.player.toLowerCase() !== c.login && <span className="text-[#9AA0AA]"> · {c.login}</span>}
+                  {c.player.toLowerCase() !== c.login && <span className="text-[#B9ABCF]"> · {c.login}</span>}
                 </button>
               );
             })}
@@ -170,7 +170,7 @@ export default function ClipsBrowser({ channels }: { channels: Channel[] }) {
               aria-pressed={days === p.days}
               className={cn(
                 "rounded-lg border px-3 py-1.5 text-[13px] font-semibold",
-                days === p.days ? "border-[#2F6FEB] bg-[#1F2A44] text-white" : "border-[#3A3E47] text-[#C4C7CF]",
+                days === p.days ? "border-[#7C3AED] bg-[#34205C] text-white" : "border-[#4D3F63] text-[#D6CBE6]",
               )}
             >
               {p.label}
@@ -182,24 +182,24 @@ export default function ClipsBrowser({ channels }: { channels: Channel[] }) {
             aria-pressed={days === -1}
             className={cn(
               "rounded-lg border px-3 py-1.5 text-[13px] font-semibold",
-              days === -1 ? "border-[#2F6FEB] bg-[#1F2A44] text-white" : "border-[#3A3E47] text-[#C4C7CF]",
+              days === -1 ? "border-[#7C3AED] bg-[#34205C] text-white" : "border-[#4D3F63] text-[#D6CBE6]",
             )}
           >
             Dates précises
           </button>
           {days === -1 && (
             <>
-              <label className="flex items-center gap-1.5 text-[13px] text-[#A3A8B3]">
+              <label className="flex items-center gap-1.5 text-[13px] text-[#B9ABCF]">
                 Du
                 <TextInput type="date" value={dateFrom} max={dateTo || undefined} onChange={(e) => setDateFrom(e.target.value)} className="w-auto" />
               </label>
-              <label className="flex items-center gap-1.5 text-[13px] text-[#A3A8B3]">
+              <label className="flex items-center gap-1.5 text-[13px] text-[#B9ABCF]">
                 au
                 <TextInput type="date" value={dateTo} min={dateFrom || undefined} onChange={(e) => setDateTo(e.target.value)} className="w-auto" />
               </label>
             </>
           )}
-          <label className="ml-2 flex items-center gap-2 text-[13px] text-[#A3A8B3]">
+          <label className="ml-2 flex items-center gap-2 text-[13px] text-[#B9ABCF]">
             Profondeur
             <Select value={pages} onChange={(e) => setPages(Number(e.target.value))} className="w-auto">
               {[1, 2, 3, 5].map((n) => (
@@ -213,7 +213,7 @@ export default function ClipsBrowser({ channels }: { channels: Channel[] }) {
             {loading ? "Recherche…" : "Chercher les clips"}
           </Button>
         </div>
-        <p className="m-0 mt-2 text-[12px] text-[#9AA0AA]">
+        <p className="m-0 mt-2 text-[12px] text-[#B9ABCF]">
           Twitch renvoie les clips les plus vus de la période, par chaîne.
         </p>
       </Panel>
@@ -240,11 +240,11 @@ export default function ClipsBrowser({ channels }: { channels: Channel[] }) {
               value={maxDur}
               onChange={(e) => setMaxDur(e.target.value)}
             />
-            <label className="flex items-center gap-1.5 text-[13px] text-[#A3A8B3]">
+            <label className="flex items-center gap-1.5 text-[13px] text-[#B9ABCF]">
               Du
               <TextInput type="date" value={fromDay} onChange={(e) => setFromDay(e.target.value)} />
             </label>
-            <label className="flex items-center gap-1.5 text-[13px] text-[#A3A8B3]">
+            <label className="flex items-center gap-1.5 text-[13px] text-[#B9ABCF]">
               au
               <TextInput type="date" value={toDay} onChange={(e) => setToDay(e.target.value)} />
             </label>
@@ -267,7 +267,7 @@ export default function ClipsBrowser({ channels }: { channels: Channel[] }) {
           ) : (
             <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,28rem),1fr))] gap-5 p-0">
               {results.slice(0, 120).map((c) => (
-                <li key={c.id} className="flex flex-col overflow-hidden rounded-[10px] border border-[#23262D] bg-[#0F1013]">
+                <li key={c.id} className="flex flex-col overflow-hidden rounded-[10px] border border-[#3B2F4D] bg-[#1A1323]">
                   {playing === c.id ? (
                     <iframe
                       title={c.title}
@@ -288,10 +288,10 @@ export default function ClipsBrowser({ channels }: { channels: Channel[] }) {
                     <a href={c.url} target="_blank" rel="noopener noreferrer" className="line-clamp-2 font-semibold hover:underline">
                       {c.title}
                     </a>
-                    <span className="text-[12px] text-[#9AA0AA]">
+                    <span className="text-[12px] text-[#B9ABCF]">
                       <strong className="text-[#B28BFF]">{c.broadcaster_name}</strong> · {c.view_count.toLocaleString("fr-FR")} vues
                     </span>
-                    <span className="text-[12px] text-[#9AA0AA]">
+                    <span className="text-[12px] text-[#B9ABCF]">
                       {new Date(c.created_at).toLocaleDateString("fr-FR")} · par {c.creator_name}
                       {c.game && ` · ${c.game}`}
                     </span>
@@ -303,7 +303,7 @@ export default function ClipsBrowser({ channels }: { channels: Channel[] }) {
                         href={c.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-9 items-center rounded-md border border-[#3A3E47] px-3.5 text-[14px] font-bold text-[#C4C7CF] hover:text-white"
+                        className="inline-flex min-h-9 items-center rounded-md border border-[#4D3F63] px-3.5 text-[14px] font-bold text-[#D6CBE6] hover:text-white"
                       >
                         Ouvrir
                       </a>
@@ -314,7 +314,7 @@ export default function ClipsBrowser({ channels }: { channels: Channel[] }) {
             </ul>
           )}
           {results.length > 120 && (
-            <p className="m-0 mt-3 text-[12px] text-[#9AA0AA]">120 premiers affichés — affine les filtres.</p>
+            <p className="m-0 mt-3 text-[12px] text-[#B9ABCF]">120 premiers affichés — affine les filtres.</p>
           )}
         </Panel>
       )}

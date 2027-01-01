@@ -6,8 +6,8 @@ import { useState } from "react";
 const GameMap = dynamic(() => import("@/app/_composents/GameMap"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-100 bg-slate-900 rounded-lg animate-pulse flex items-center justify-center">
-      <span className="text-slate-500 text-sm">Chargement de la carte...</span>
+    <div className="w-full h-100 bg-elevated rounded-lg animate-pulse flex items-center justify-center">
+      <span className="text-text-muted text-sm">Chargement de la carte...</span>
     </div>
   ),
 });
@@ -97,12 +97,12 @@ export default function AdminLocationPicker({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-text-muted">
           Cliquez sur la carte pour placer la résidence de{" "}
           <span className="text-white font-medium">{characterName}</span>
         </p>
         {displayX != null && (
-          <span className="text-xs text-slate-500 font-mono">
+          <span className="text-xs text-text-muted font-mono">
             x: {displayX} / y: {displayY}
           </span>
         )}
@@ -137,7 +137,7 @@ export default function AdminLocationPicker({
           <button
             onClick={handleClear}
             disabled={saving}
-            className="px-4 py-2 bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-slate-300 text-sm rounded-lg transition-colors"
+            className="px-4 py-2 bg-elevated hover:bg-elevated disabled:opacity-50 text-text-muted text-sm rounded-lg transition-colors"
           >
             Supprimer la localisation
           </button>

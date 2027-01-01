@@ -24,7 +24,7 @@ export default function CharacterSounds({
           <SectionTitle id="sons-h">Sons</SectionTitle>
           {shortcut}
         </div>
-        <p className="m-0 text-[13px] text-[#9AA0AA]">Aucun son pour l&apos;instant.</p>
+        <p className="m-0 text-[13px] text-[#B9ABCF]">Aucun son pour l&apos;instant.</p>
       </section>
     );
 
@@ -33,7 +33,7 @@ export default function CharacterSounds({
       <div className="flex items-center justify-between gap-3">
         <SectionTitle id="sons-h">Sons</SectionTitle>
         <div className="flex items-center gap-3">
-          <span className="text-[13px] text-[#9AA0AA]">
+          <span className="text-[13px] text-[#B9ABCF]">
             {sounds.length} son{sounds.length > 1 ? "s" : ""}
           </span>
           {shortcut}

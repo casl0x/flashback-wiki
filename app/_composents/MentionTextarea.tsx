@@ -219,7 +219,7 @@ export function MentionTextarea({
             aria-label={t.title}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => wrap(t.marker)}
-            className="h-7 min-w-7 cursor-pointer rounded-md border border-[#3A3E47] bg-[#15171B] px-2 text-[13px] text-[#ECECEE] hover:bg-[#23262D]"
+            className="h-7 min-w-7 cursor-pointer rounded-md border border-[#4D3F63] bg-[#1F172B] px-2 text-[13px] text-[#F4EEFF] hover:bg-[#3B2F4D]"
           >
             {t.label}
           </button>
@@ -227,7 +227,7 @@ export function MentionTextarea({
         {blockTools && (
           <>
             {BLOCK_TOOLS.map((group, gi) => (
-              <span key={gi} className="ml-1 flex items-center gap-1 border-l border-[#2A2D35] pl-2">
+              <span key={gi} className="ml-1 flex items-center gap-1 border-l border-[#332845] pl-2">
                 {group.map((t) => (
                   <button
                     key={t.title}
@@ -242,7 +242,7 @@ export function MentionTextarea({
                           ? insertLink()
                           : insertRule()
                     }
-                    className="h-7 min-w-7 cursor-pointer rounded-md border border-[#3A3E47] bg-[#15171B] px-2 text-[12px] font-bold text-[#ECECEE] hover:bg-[#23262D]"
+                    className="h-7 min-w-7 cursor-pointer rounded-md border border-[#4D3F63] bg-[#1F172B] px-2 text-[12px] font-bold text-[#F4EEFF] hover:bg-[#3B2F4D]"
                   >
                     {t.label}
                   </button>
@@ -252,7 +252,7 @@ export function MentionTextarea({
           </>
         )}
         {!blockTools && (
-          <span className="ml-1 text-[11px] text-[#7C8190]">
+          <span className="ml-1 text-[11px] text-[#A598BC]">
             **gras** · *italique* · __souligné__ · ~~barré~~
           </span>
         )}
@@ -299,7 +299,7 @@ export function MentionTextarea({
         className={className}
       />
       {trigger && suggestions.length > 0 && (
-        <ul className="absolute left-0 top-full z-20 mt-1 max-h-60 w-72 overflow-auto rounded-lg border border-[#3A3E47] bg-[#14161B] py-1 shadow-lg">
+        <ul className="absolute left-0 top-full z-20 mt-1 max-h-60 w-72 overflow-auto rounded-lg border border-[#4D3F63] bg-[#1F172B] py-1 shadow-lg">
           {suggestions.map((c, i) => (
             <li key={c.key}>
               <button
@@ -309,14 +309,14 @@ export function MentionTextarea({
                   e.preventDefault();
                   pick(c);
                 }}
-                className={`flex w-full items-baseline gap-2 px-3 py-1.5 text-left text-[13px] text-[#ECECEE] ${
-                  i === active ? "bg-[#2A2D35]" : ""
+                className={`flex w-full items-baseline gap-2 px-3 py-1.5 text-left text-[13px] text-[#F4EEFF] ${
+                  i === active ? "bg-[#332845]" : ""
                 }`}
               >
                 <span>{c.nom}</span>
                 {c.hint && (
                   <span
-                    className={`text-[11px] ${c.groupe ? "rounded bg-[#23262D] px-1.5 font-bold uppercase tracking-wide text-[#8AB4FF]" : "text-[#9AA0AA]"}`}
+                    className={`text-[11px] ${c.groupe ? "rounded bg-[#3B2F4D] px-1.5 font-bold uppercase tracking-wide text-[#CDB4FF]" : "text-[#B9ABCF]"}`}
                   >
                     {c.hint}
                   </span>

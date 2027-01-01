@@ -60,7 +60,7 @@ export default function GroupeTabs({
 
   return (
     <div data-anciens={showFormer ? "on" : "off"} className="group/m flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-[#23262D]">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-[#3B2F4D]">
         <div role="tablist" aria-label="Rubriques" className="flex gap-6 sm:gap-8">
           {tabs.map((t) => (
             <button
@@ -80,8 +80,8 @@ export default function GroupeTabs({
               className={cn(
                 "-mb-px min-h-11 cursor-pointer border-b-2 text-[16px] font-bold transition-colors",
                 t === tab
-                  ? "text-[#ECECEE]"
-                  : "border-transparent text-[#8D93A0] hover:text-[#ECECEE]",
+                  ? "text-[#F4EEFF]"
+                  : "border-transparent text-[#B9ABCF] hover:text-[#F4EEFF]",
               )}
               style={t === tab ? { borderColor: accent } : undefined}
             >
@@ -93,7 +93,7 @@ export default function GroupeTabs({
         {versions.length > 1 && (
           <nav
             aria-label="Version affichée"
-            className="order-first flex w-full flex-wrap items-center gap-x-1 text-[14px] text-[#8D93A0] sm:order-none sm:w-auto"
+            className="order-first flex w-full flex-wrap items-center gap-x-1 text-[14px] text-[#B9ABCF] sm:order-none sm:w-auto"
           >
             <span className="mr-1">Version affichée :</span>
             {versions.map((v) => (
@@ -104,7 +104,7 @@ export default function GroupeTabs({
                 aria-current={v.id === currentVersion ? "page" : undefined}
                 className={cn(
                   "inline-flex min-h-11 items-center px-2",
-                  v.id === currentVersion ? "font-bold text-[#ECECEE]" : "hover:text-[#ECECEE]",
+                  v.id === currentVersion ? "font-bold text-[#F4EEFF]" : "hover:text-[#F4EEFF]",
                 )}
               >
                 {v.label}
@@ -127,8 +127,8 @@ export default function GroupeTabs({
                   className={cn(
                     "min-h-9 rounded-md border px-3.5 text-[13px] font-bold",
                     v === view
-                      ? "border-[#ECECEE] bg-[#ECECEE] text-[#0E0F12]"
-                      : "border-[#3A3E47] text-[#C4C7CF] hover:border-[#6E7380]",
+                      ? "border-[#F4EEFF] bg-[#F4EEFF] text-[#130D1A]"
+                      : "border-[#4D3F63] text-[#D6CBE6] hover:border-[#9486AB]",
                   )}
                 >
                   {v.label}
@@ -142,13 +142,13 @@ export default function GroupeTabs({
               role="switch"
               aria-checked={showFormer}
               onClick={() => setFormer({ version: currentVersion, on: !showFormer })}
-              className="ml-auto flex min-h-9 items-center gap-2 rounded-md border border-[#3A3E47] px-3 text-[13px] font-bold text-[#C4C7CF] hover:border-[#6E7380]"
+              className="ml-auto flex min-h-9 items-center gap-2 rounded-md border border-[#4D3F63] px-3 text-[13px] font-bold text-[#D6CBE6] hover:border-[#9486AB]"
             >
               <span
                 aria-hidden
                 className={cn(
                   "relative h-4.5 w-8 rounded-full transition-colors",
-                  showFormer ? "bg-[#2F6FEB]" : "bg-[#3A3E47]",
+                  showFormer ? "bg-[#7C3AED]" : "bg-[#4D3F63]",
                 )}
               >
                 <span

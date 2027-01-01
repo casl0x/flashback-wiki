@@ -12,7 +12,7 @@ export const CARD_GAP = 16;
 export const SPOUSE_GAP = 40;
 export const EXTENDED_GAP = 48;
 
-export const FAMILY_COLOR = "#6E8FD6";
+export const FAMILY_COLOR = "#A985F0";
 export const COUPLE_COLOR = "#E5649A";
 
 const FAMILY_STROKE = 2;

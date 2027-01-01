@@ -42,19 +42,19 @@ function Tile({
   color: string;
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-[10px] border border-[#23262D] bg-[#15171B] p-4">
+    <div className="flex flex-col gap-1 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-4">
       <span className="text-[12px] font-bold uppercase tracking-widest" style={{ color }}>
         {label}
       </span>
       <span className={cn(anton.className, "text-[32px] leading-[1.05] sm:text-[40px]")}>{value}</span>
-      {sub && <span className="text-[12px] text-[#9AA0AA]">{sub}</span>}
+      {sub && <span className="text-[12px] text-[#B9ABCF]">{sub}</span>}
     </div>
   );
 }
 
 function SectionTitle({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <h2 id={id} className="m-0 text-[13px] font-bold uppercase tracking-[0.12em] text-[#C4C7CF]">
+    <h2 id={id} className="m-0 text-[13px] font-bold uppercase tracking-[0.12em] text-[#D6CBE6]">
       {children}
     </h2>
   );
@@ -64,10 +64,10 @@ function SectionTitle({ id, children }: { id: string; children: React.ReactNode 
 function BarRow({ label, value, max, color }: { label: string; value: number; max: number; color: string }) {
   return (
     <div className="grid grid-cols-[minmax(90px,180px)_1fr_40px] items-center gap-3 text-[13px]">
-      <span className="truncate text-[#C4C7CF]" title={label}>
+      <span className="truncate text-[#D6CBE6]" title={label}>
         {label}
       </span>
-      <span className="h-2.5 overflow-hidden rounded-full bg-[#22252B]">
+      <span className="h-2.5 overflow-hidden rounded-full bg-[#2A2038]">
         <span
           className="block h-full rounded-full"
           style={{ width: `${max ? (value / max) * 100 : 0}%`, background: color }}
@@ -182,7 +182,7 @@ export default async function StatsTab() {
             label="Membres"
             value={total}
             sub={`+${new7} sur 7 j · +${new30} sur 30 j`}
-            color="#8AB4FF"
+            color="#CDB4FF"
           />
           <Tile label="Nouveaux (30 j)" value={new30} sub={trendLabel} color="#4ADE80" />
           <Tile
@@ -214,7 +214,7 @@ export default async function StatsTab() {
 
       <section aria-labelledby="stats-signups" className="flex flex-col gap-3">
         <SectionTitle id="stats-signups">Inscriptions par semaine</SectionTitle>
-        <div className="rounded-[10px] border border-[#23262D] bg-[#15171B] p-4">
+        <div className="rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-4">
           <ol className="m-0 flex h-40 list-none items-end gap-1.5 p-0" aria-label="Inscriptions sur 12 semaines">
             {weeks.map((w) => (
               <li
@@ -222,19 +222,19 @@ export default async function StatsTab() {
                 className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"
                 title={`Semaine du ${weekFmt.format(w.start)} : ${w.count} inscription${w.count > 1 ? "s" : ""}`}
               >
-                <span className="text-[11px] font-semibold tabular-nums text-[#C4C7CF]">{w.count}</span>
+                <span className="text-[11px] font-semibold tabular-nums text-[#D6CBE6]">{w.count}</span>
                 <span
-                  className="w-full rounded-t-[3px] bg-[#8AB4FF]"
+                  className="w-full rounded-t-[3px] bg-[#CDB4FF]"
                   style={{ height: `${(w.count / maxWeek) * 100}%`, minHeight: w.count ? 2 : 0 }}
                 />
               </li>
             ))}
           </ol>
-          <div className="mt-1.5 flex gap-1.5 border-t border-[#23262D] pt-1.5">
+          <div className="mt-1.5 flex gap-1.5 border-t border-[#3B2F4D] pt-1.5">
             {weeks.map((w) => (
               <span
                 key={w.start.toISOString()}
-                className="min-w-0 flex-1 truncate text-center text-[10px] text-[#6E7380]"
+                className="min-w-0 flex-1 truncate text-center text-[10px] text-[#9486AB]"
               >
                 {weekFmt.format(w.start)}
               </span>
@@ -246,7 +246,7 @@ export default async function StatsTab() {
       <section aria-labelledby="stats-contrib" className="flex flex-col gap-3">
         <SectionTitle id="stats-contrib">Contributions (30 derniers jours)</SectionTitle>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
-          <Tile label="Propositions" value={sent} sub={`${pending} en attente`} color="#8AB4FF" />
+          <Tile label="Propositions" value={sent} sub={`${pending} en attente`} color="#CDB4FF" />
           <Tile
             label="Taux d’acceptation"
             value={accepted + rejected ? `${pct(accepted, accepted + rejected)} %` : "—"}
@@ -255,12 +255,12 @@ export default async function StatsTab() {
           />
         </div>
         <div className="flex flex-wrap gap-3">
-          <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 rounded-[10px] border border-[#23262D] bg-[#15171B] p-4">
-            <h3 className="m-0 text-[12px] font-bold uppercase tracking-widest text-[#A3A8B3]">
+          <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-4">
+            <h3 className="m-0 text-[12px] font-bold uppercase tracking-widest text-[#B9ABCF]">
               Par type
             </h3>
             {kinds.length === 0 ? (
-              <p className="m-0 text-[13px] text-[#9AA0AA]">Aucune proposition.</p>
+              <p className="m-0 text-[13px] text-[#B9ABCF]">Aucune proposition.</p>
             ) : (
               kinds.map((k) => (
                 <BarRow
@@ -268,17 +268,17 @@ export default async function StatsTab() {
                   label={KIND_LABELS[k.kind] ?? k.kind}
                   value={k._count}
                   max={maxKind}
-                  color="#8AB4FF"
+                  color="#CDB4FF"
                 />
               ))
             )}
           </div>
-          <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 rounded-[10px] border border-[#23262D] bg-[#15171B] p-4">
-            <h3 className="m-0 text-[12px] font-bold uppercase tracking-widest text-[#A3A8B3]">
+          <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-4">
+            <h3 className="m-0 text-[12px] font-bold uppercase tracking-widest text-[#B9ABCF]">
               Motifs de refus les plus fréquents
             </h3>
             {rejectReasons.length === 0 ? (
-              <p className="m-0 text-[13px] text-[#9AA0AA]">Aucun refus avec motif.</p>
+              <p className="m-0 text-[13px] text-[#B9ABCF]">Aucun refus avec motif.</p>
             ) : (
               rejectReasons.map((r) => (
                 <BarRow

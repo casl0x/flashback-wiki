@@ -20,7 +20,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 
 const textareaCls =
-  "w-full rounded-lg border bg-[#0B0C0F] px-3 py-2.5 text-[14px] leading-relaxed text-[#ECECEE]";
+  "w-full rounded-lg border bg-[#0B0710] px-3 py-2.5 text-[14px] leading-relaxed text-[#F4EEFF]";
 
 export type QuickRow = {
   id: string;
@@ -117,7 +117,7 @@ export default function QuickEditPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby="quick-edit-title"
-        className="fixed right-0 top-0 z-50 flex h-dvh w-[min(420px,100vw)] flex-col gap-4 overflow-y-auto border-l border-[#23262D] bg-[#121418] p-5"
+        className="fixed right-0 top-0 z-50 flex h-dvh w-[min(420px,100vw)] flex-col gap-4 overflow-y-auto border-l border-[#3B2F4D] bg-[#1A1323] p-5"
       >
         <div className="flex items-center gap-3">
           {row.imageUrl ? (
@@ -128,7 +128,7 @@ export default function QuickEditPanel({
               className="h-12 w-12 flex-none rounded-full object-cover"
             />
           ) : (
-            <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-[#2B2E35] font-bold text-[#C4C7CF]">
+            <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-[#332845] font-bold text-[#D6CBE6]">
               {initials(row.nom)}
             </span>
           )}
@@ -136,13 +136,13 @@ export default function QuickEditPanel({
             <h2 id="quick-edit-title" className="m-0 truncate text-[18px] font-bold">
               {row.nom}
             </h2>
-            <span className="text-[12px] text-[#9AA0AA]">Édition rapide</span>
+            <span className="text-[12px] text-[#B9ABCF]">Édition rapide</span>
           </span>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-[#A3A8B3] hover:text-[#ECECEE]"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-[#B9ABCF] hover:text-[#F4EEFF]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -153,7 +153,7 @@ export default function QuickEditPanel({
         <Field label="Nom complet">
           <TextInput value={nom} onChange={(e) => setNom(e.target.value)} />
         </Field>
-        <div className="flex flex-col gap-1 text-[13px] font-semibold text-[#C4C7CF]">
+        <div className="flex flex-col gap-1 text-[13px] font-semibold text-[#D6CBE6]">
           Joueur
           <SearchSelect
             label="Joueur"
@@ -173,7 +173,7 @@ export default function QuickEditPanel({
           </Select>
         </Field>
 
-        <div className="flex flex-col gap-1 text-[13px] font-semibold text-[#C4C7CF]">
+        <div className="flex flex-col gap-1 text-[13px] font-semibold text-[#D6CBE6]">
           Image
           <ImageUpload
             label="image du perso"
@@ -183,7 +183,7 @@ export default function QuickEditPanel({
           />
         </div>
 
-        <div className="flex flex-col gap-1 text-[13px] font-semibold text-[#C4C7CF]">
+        <div className="flex flex-col gap-1 text-[13px] font-semibold text-[#D6CBE6]">
           Description
           {details ? (
             <MentionTextarea
@@ -191,21 +191,21 @@ export default function QuickEditPanel({
               onChange={(v) => setPart({ histoire: v })}
               characters={mentionChars}
               placeholder="Parcours, anecdotes… Tape @ pour lier un perso."
-              className={`${textareaCls} min-h-32 border-[#3A3E47] font-normal`}
+              className={`${textareaCls} min-h-32 border-[#4D3F63] font-normal`}
             />
           ) : (
-            <span className="text-[12px] font-normal text-[#9AA0AA]">Chargement…</span>
+            <span className="text-[12px] font-normal text-[#B9ABCF]">Chargement…</span>
           )}
         </div>
         {details && (etat === "PRISON" || parts.prison) && (
           <div className="flex flex-col gap-1">
-            <span className="text-[12px] font-semibold text-[#8AB4FF]">Motif de l&apos;incarcération</span>
+            <span className="text-[12px] font-semibold text-[#CDB4FF]">Motif de l&apos;incarcération</span>
             <MentionTextarea
               value={parts.prison}
               onChange={(v) => setPart({ prison: v })}
               characters={mentionChars}
               placeholder="Pourquoi le personnage est-il en prison ?"
-              className={`${textareaCls} min-h-20 border-[#2A3A5E]`}
+              className={`${textareaCls} min-h-20 border-[#4A2E80]`}
             />
           </div>
         )}
@@ -222,10 +222,10 @@ export default function QuickEditPanel({
           </div>
         )}
 
-        <div className="flex flex-col gap-1.5 rounded-lg border border-[#23262D] bg-[#15171B] p-3 text-[13px]">
-          <span className="font-semibold text-[#C4C7CF]">Versions</span>
+        <div className="flex flex-col gap-1.5 rounded-lg border border-[#3B2F4D] bg-[#1F172B] p-3 text-[13px]">
+          <span className="font-semibold text-[#D6CBE6]">Versions</span>
           <span className="flex flex-wrap gap-1">
-            {row.versions.length === 0 && <span className="text-[#6E7380]">—</span>}
+            {row.versions.length === 0 && <span className="text-[#9486AB]">—</span>}
             {row.versions.map((v) => (
               <VersionBadge key={v.id} v={v} />
             ))}
@@ -240,7 +240,7 @@ export default function QuickEditPanel({
             loading={!details}
             rows={(details?.memberships ?? []).filter(isParcours)}
           />
-          <span className="mt-1 text-[12px] text-[#9AA0AA]">
+          <span className="mt-1 text-[12px] text-[#B9ABCF]">
             Organisations, versions, relations et sons se modifient dans la fiche complète.
           </span>
         </div>
@@ -262,7 +262,7 @@ const isParcours = (m: QuickMembership) => PARCOURS_TYPES.includes(m.type as Gro
 
 function VersionBadge({ v }: { v: { id: string; color: string } }) {
   return (
-    <span className="rounded px-1.5 py-px text-[11px] font-bold text-[#121212]" style={{ background: v.color }}>
+    <span className="rounded px-1.5 py-px text-[11px] font-bold text-[#130D1A]" style={{ background: v.color }}>
       {v.id}
     </span>
   );
@@ -272,11 +272,11 @@ function VersionBadge({ v }: { v: { id: string; color: string } }) {
 function MembershipList({ title, rows, loading }: { title: string; rows: QuickMembership[]; loading: boolean }) {
   return (
     <>
-      <span className="mt-1 font-semibold text-[#C4C7CF]">{title}</span>
+      <span className="mt-1 font-semibold text-[#D6CBE6]">{title}</span>
       {loading ? (
-        <span className="text-[#6E7380]">Chargement…</span>
+        <span className="text-[#9486AB]">Chargement…</span>
       ) : rows.length === 0 ? (
-        <span className="text-[#6E7380]">—</span>
+        <span className="text-[#9486AB]">—</span>
       ) : (
         <ol className="m-0 flex list-none flex-col gap-1 p-0">
           {rows.map((m, i) => {
@@ -284,7 +284,7 @@ function MembershipList({ title, rows, loading }: { title: string; rows: QuickMe
             return (
               <li key={m.id} className="flex items-center gap-2">
                 {m.version ? <VersionBadge v={m.version} /> : <span className="w-[26px]" />}
-                <span className={current ? "text-[#ECECEE]" : "text-[#9AA0AA]"}>
+                <span className={current ? "text-[#F4EEFF]" : "text-[#B9ABCF]"}>
                   {m.grade ? `${m.grade} · ${m.groupe}` : m.groupe}
                 </span>
                 {current && <span className="text-[11px] font-semibold text-[#7FD49B]">actuel</span>}

@@ -89,10 +89,10 @@ export default async function AdminPlayers({ searchParams }: Props) {
       />
       <AdminPlayerFilters resultCount={rows.length} />
 
-      <div className="relative overflow-x-auto rounded-[10px] border border-[#23262D]">
+      <div className="relative overflow-x-auto rounded-[10px] border border-[#3B2F4D]">
         <table className="w-full min-w-180 border-collapse text-left">
           <thead>
-            <tr className="bg-[#1A1C21] text-[11px] uppercase tracking-widest text-[#A3A8B3]">
+            <tr className="bg-[#251C33] text-[11px] uppercase tracking-widest text-[#B9ABCF]">
               <th scope="col" className="px-3 py-2.5">
                 Pseudo
               </th>
@@ -121,7 +121,7 @@ export default async function AdminPlayers({ searchParams }: Props) {
               <tr>
                 <td
                   colSpan={7}
-                  className="bg-[#15171B] px-3 py-8 text-center text-[#9AA0AA]"
+                  className="bg-[#1F172B] px-3 py-8 text-center text-[#B9ABCF]"
                 >
                   Aucun joueur.
                 </td>
@@ -139,7 +139,7 @@ export default async function AdminPlayers({ searchParams }: Props) {
               return (
                 <tr
                   key={p.id}
-                  className="border-t border-[#23262D] bg-[#15171B] hover:bg-[#1A1D23]"
+                  className="border-t border-[#3B2F4D] bg-[#1F172B] hover:bg-[#251C33]"
                 >
                   <td className="px-3 py-2.5 font-semibold">
                     <Link
@@ -156,7 +156,7 @@ export default async function AdminPlayers({ searchParams }: Props) {
                       ) : (
                         <span
                           aria-hidden
-                          className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-[#2B2E35] text-[11px] font-bold text-[#C4C7CF]"
+                          className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-[#332845] text-[11px] font-bold text-[#D6CBE6]"
                         >
                           {initials(p.pseudo)}
                         </span>
@@ -164,7 +164,7 @@ export default async function AdminPlayers({ searchParams }: Props) {
                       {p.pseudo}
                     </Link>
                   </td>
-                  <td className="px-3 py-2.5 text-[#C4C7CF]">
+                  <td className="px-3 py-2.5 text-[#D6CBE6]">
                     {p._count.characters}
                   </td>
                   <td className="px-3 py-2.5">
@@ -175,25 +175,25 @@ export default async function AdminPlayers({ searchParams }: Props) {
                           style={
                             plat === "twitch"
                               ? { background: "#9146FF", color: "#fff" }
-                              : { background: "#53FC18", color: "#0E0F12" }
+                              : { background: "#53FC18", color: "#130D1A" }
                           }
                         >
                           {plat === "twitch" ? "Twitch" : "Kick"}
                         </span>
                         {extraChaines > 0 && (
-                          <span className="text-[11px] text-[#6E7380]">
+                          <span className="text-[11px] text-[#9486AB]">
                             +{extraChaines}
                           </span>
                         )}
                       </span>
                     ) : (
-                      <span className="text-[#6E7380]">—</span>
+                      <span className="text-[#9486AB]">—</span>
                     )}
                   </td>
                   <td className="px-3 py-2.5">
                     <span className="flex flex-wrap gap-1">
                       {p.badges.length === 0 && (
-                        <span className="text-[#6E7380]">—</span>
+                        <span className="text-[#9486AB]">—</span>
                       )}
                       {p.badges.map((b) => {
                         const cfg = BADGES_CONFIG.find((x) => x.key === b);
@@ -203,7 +203,7 @@ export default async function AdminPlayers({ searchParams }: Props) {
                             className="rounded-full border px-2 py-px text-[11px] font-semibold"
                             style={{
                               color: cfg?.color,
-                              borderColor: `${cfg?.color ?? "#3A3E47"}66`,
+                              borderColor: `${cfg?.color ?? "#4D3F63"}66`,
                             }}
                           >
                             {cfg?.label ?? b}
@@ -215,7 +215,7 @@ export default async function AdminPlayers({ searchParams }: Props) {
                   <td className="px-3 py-2.5">
                     <span className="flex flex-wrap gap-1">
                       {linkedReseaux.length === 0 && (
-                        <span className="text-[#6E7380]">—</span>
+                        <span className="text-[#9486AB]">—</span>
                       )}
                       {linkedReseaux.map((r) => (
                         <a
@@ -232,17 +232,17 @@ export default async function AdminPlayers({ searchParams }: Props) {
                       ))}
                     </span>
                   </td>
-                  <td className="px-3 py-2.5 text-[#C4C7CF]">
+                  <td className="px-3 py-2.5 text-[#D6CBE6]">
                     {p.userProfile ? (
                       (p.userProfile.pseudo ?? "Oui")
                     ) : (
-                      <span className="text-[#6E7380]">—</span>
+                      <span className="text-[#9486AB]">—</span>
                     )}
                   </td>
                   <td className="px-3 py-2.5 text-right">
                     <Link
                       href={editHref(p.id)}
-                      className="inline-flex min-h-8 items-center rounded-md border border-[#3A3E47] px-2.5 text-[13px] hover:bg-[#1F2228]"
+                      className="inline-flex min-h-8 items-center rounded-md border border-[#4D3F63] px-2.5 text-[13px] hover:bg-[#2A2038]"
                     >
                       Modifier
                     </Link>
@@ -256,7 +256,7 @@ export default async function AdminPlayers({ searchParams }: Props) {
 
       <nav
         aria-label="Pagination"
-        className="flex items-center justify-between text-[13px] text-[#A3A8B3]"
+        className="flex items-center justify-between text-[13px] text-[#B9ABCF]"
       >
         <span>
           Page {page} sur {pages}

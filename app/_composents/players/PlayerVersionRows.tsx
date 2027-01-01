@@ -16,19 +16,19 @@ export default function PlayerVersionRows({ rows }: { rows: PlayerVersionRow[] }
         <div key={row.key} className="flex flex-wrap items-start gap-4">
           <div
             className="flex flex-[0_0_120px] flex-col border-l-4 py-1 pl-3"
-            style={{ borderLeftColor: row.version?.color ?? "#6E7380" }}
+            style={{ borderLeftColor: row.version?.color ?? "#9486AB" }}
           >
             <span
               className={cn(anton.className, "text-[36px] leading-none")}
-              style={{ color: row.version?.color ?? "#9AA0AA" }}
+              style={{ color: row.version?.color ?? "#B9ABCF" }}
             >
               {row.version?.id ?? "—"}
             </span>
-            <span className="text-[12px] text-[#9AA0AA]">
+            <span className="text-[12px] text-[#B9ABCF]">
               {row.characters.length} perso{row.characters.length > 1 ? "s" : ""}
             </span>
             {!row.version && (
-              <span className="text-[12px] font-semibold uppercase tracking-wide text-[#6E7380]">
+              <span className="text-[12px] font-semibold uppercase tracking-wide text-[#9486AB]">
                 Sans version
               </span>
             )}
@@ -42,7 +42,7 @@ export default function PlayerVersionRows({ rows }: { rows: PlayerVersionRow[] }
                 <Link
                   key={c.id}
                   href={`/personnages/${c.id}`}
-                  className="relative flex h-50 flex-col justify-end overflow-hidden rounded-[10px] border border-[#23262D] bg-[#15171B] hover:border-[#3A3E47]"
+                  className="relative flex h-50 flex-col justify-end overflow-hidden rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] hover:border-[#4D3F63]"
                 >
                   {c.imageUrl && (
                     <Image
@@ -54,7 +54,7 @@ export default function PlayerVersionRows({ rows }: { rows: PlayerVersionRow[] }
                       className={cn("object-cover", dead && "grayscale")}
                     />
                   )}
-                  <div className="absolute inset-x-0 bottom-0 h-[70%] bg-linear-to-t from-[#0E0F12] from-10% to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 h-[70%] bg-linear-to-t from-[#130D1A] from-10% to-transparent" />
                   {etat && (
                     <span
                       className={cn(
@@ -66,11 +66,11 @@ export default function PlayerVersionRows({ rows }: { rows: PlayerVersionRow[] }
                     </span>
                   )}
                   <div className="relative flex flex-col px-3 pb-3">
-                    <span className="text-[16px] font-bold leading-tight text-[#ECECEE]">
+                    <span className="text-[16px] font-bold leading-tight text-[#F4EEFF]">
                       {c.nom}
                     </span>
                     {c.subtitle && (
-                      <span className="text-[13px] text-[#C4C7CF]">{c.subtitle}</span>
+                      <span className="text-[13px] text-[#D6CBE6]">{c.subtitle}</span>
                     )}
                   </div>
                 </Link>

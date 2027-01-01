@@ -43,12 +43,12 @@ export function Stat({ value, label }: { value: number; label: string }) {
       <span
         className={cn(
           anton.className,
-          "text-[32px] leading-none text-[#ECECEE]",
+          "text-[32px] leading-none text-[#F4EEFF]",
         )}
       >
         {value}
       </span>
-      <span className="text-[12px] uppercase tracking-widest text-[#A3A8B3]">
+      <span className="text-[12px] uppercase tracking-widest text-[#B9ABCF]">
         {label}
       </span>
     </div>
@@ -89,13 +89,13 @@ export function ProfileCharacters({
         <ProfileSectionTitle id="persos-h">Ses personnages</ProfileSectionTitle>
         <Link
           href={`/joueurs/${playerId}`}
-          className="text-[13px] font-semibold text-[#8AB4FF] hover:underline"
+          className="text-[13px] font-semibold text-[#CDB4FF] hover:underline"
         >
           Voir sa fiche joueur →
         </Link>
       </div>
       {characters.length === 0 ? (
-        <p className="text-[13px] text-[#9AA0AA]">
+        <p className="text-[13px] text-[#B9ABCF]">
           Aucun personnage lié pour l&apos;instant.
         </p>
       ) : (
@@ -108,7 +108,7 @@ export function ProfileCharacters({
               <Link
                 key={c.id}
                 href={`/personnages/${c.id}`}
-                className="relative flex h-50 flex-col justify-end overflow-hidden rounded-[10px] border border-[#23262D] bg-[#15171B] hover:border-[#3A3E47]"
+                className="relative flex h-50 flex-col justify-end overflow-hidden rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] hover:border-[#4D3F63]"
               >
                 {c.imageUrl && (
                   <Image
@@ -120,7 +120,7 @@ export function ProfileCharacters({
                     className={cn("object-cover", dead && "grayscale")}
                   />
                 )}
-                <div className="absolute inset-x-0 bottom-0 h-[70%] bg-linear-to-t from-[#0E0F12] from-10% to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 h-[70%] bg-linear-to-t from-[#130D1A] from-10% to-transparent" />
                 {etat && (
                   <span
                     className={cn(
@@ -133,14 +133,14 @@ export function ProfileCharacters({
                 )}
                 {c.version && (
                   <span
-                    className="absolute left-2 top-2 rounded bg-[#0E0F12]/80 px-1.5 py-0.5 text-[11px] font-bold"
+                    className="absolute left-2 top-2 rounded bg-[#130D1A]/80 px-1.5 py-0.5 text-[11px] font-bold"
                     style={{ color: c.version.color }}
                   >
                     {c.version.id}
                   </span>
                 )}
                 <div className="relative flex flex-col px-3 pb-3">
-                  <span className="text-[16px] font-bold leading-tight text-[#ECECEE]">
+                  <span className="text-[16px] font-bold leading-tight text-[#F4EEFF]">
                     {c.nom}
                   </span>
                 </div>

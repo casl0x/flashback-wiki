@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
 export const inputCls =
-  "min-h-10 w-full rounded-lg border border-[#3A3E47] bg-[#0B0C0F] px-3 text-[14px] text-[#ECECEE] placeholder:text-[#6E7380] focus:border-[#2F6FEB] focus:outline-none";
+  "min-h-10 w-full rounded-lg border border-[#4D3F63] bg-[#0B0710] px-3 text-[14px] text-[#F4EEFF] placeholder:text-[#9486AB] focus:border-[#7C3AED] focus:outline-none";
 
 export function PageHeader({
   title,
@@ -24,7 +24,7 @@ export function PageHeader({
         {back && (
           <Link
             href={back.href}
-            className="text-[13px] text-[#A3A8B3] hover:text-[#ECECEE]"
+            className="text-[13px] text-[#B9ABCF] hover:text-[#F4EEFF]"
           >
             ← {back.label}
           </Link>
@@ -32,12 +32,12 @@ export function PageHeader({
         <h1
           className={cn(
             anton.className,
-            "m-0 text-[32px] uppercase leading-tight text-[#ECECEE] sm:text-[40px]",
+            "m-0 text-[32px] uppercase leading-tight text-[#F4EEFF] sm:text-[40px]",
           )}
         >
           {title}
         </h1>
-        {meta && <div className="text-[12px] text-[#9AA0AA]">{meta}</div>}
+        {meta && <div className="text-[12px] text-[#B9ABCF]">{meta}</div>}
       </div>
       {actions && (
         <div className="flex flex-wrap items-center gap-2">{actions}</div>
@@ -60,14 +60,14 @@ export function Panel({
   return (
     <section
       className={cn(
-        "rounded-xl border border-[#23262D] bg-[#15171B] p-4 sm:p-4.5",
+        "rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-4 sm:p-4.5",
         className,
       )}
     >
       {(legend || aside) && (
         <div className="mb-3.5 flex items-center justify-between gap-3">
           {legend && (
-            <h2 className="m-0 text-[12px] font-bold uppercase tracking-[0.12em] text-[#A3A8B3]">
+            <h2 className="m-0 text-[12px] font-bold uppercase tracking-[0.12em] text-[#B9ABCF]">
               {legend}
             </h2>
           )}
@@ -93,14 +93,14 @@ export function Field({
   return (
     <label
       className={cn(
-        "flex min-w-0 flex-col gap-1 text-[13px] font-semibold text-[#C4C7CF]",
+        "flex min-w-0 flex-col gap-1 text-[13px] font-semibold text-[#D6CBE6]",
         className,
       )}
     >
       {label}
       {children}
       {hint && (
-        <span className="text-[12px] font-normal text-[#9AA0AA]">{hint}</span>
+        <span className="text-[12px] font-normal text-[#B9ABCF]">{hint}</span>
       )}
     </label>
   );
@@ -137,13 +137,13 @@ export function TextArea({ className, ...props }: ComponentProps<"textarea">) {
 type Variant = "primary" | "secondary" | "danger" | "ghost" | "success";
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-[#2F6FEB] text-white hover:bg-[#2A63D4] border border-transparent",
+    "bg-[#7C3AED] text-white hover:bg-[#6D28D9] border border-transparent",
   secondary:
-    "border border-[#3A3E47] bg-transparent text-[#ECECEE] hover:bg-[#1F2228]",
+    "border border-[#4D3F63] bg-transparent text-[#F4EEFF] hover:bg-[#2A2038]",
   danger:
     "border border-[#5A2A2E] bg-transparent text-[#FF8A8E] hover:bg-[#2A1416]",
   ghost:
-    "border border-transparent bg-transparent text-[#A3A8B3] hover:text-[#ECECEE]",
+    "border border-transparent bg-transparent text-[#B9ABCF] hover:text-[#F4EEFF]",
   success:
     "bg-[#1F8F55] text-white hover:bg-[#1A7A48] border border-transparent",
 };
@@ -192,7 +192,7 @@ export function LinkTabs({
   return (
     <nav
       aria-label="Onglets"
-      className="flex flex-wrap gap-2 border-b border-[#23262D] pb-3.5"
+      className="flex flex-wrap gap-2 border-b border-[#3B2F4D] pb-3.5"
     >
       {tabs.map((t) => (
         <Link
@@ -202,8 +202,8 @@ export function LinkTabs({
           className={cn(
             "inline-flex items-center gap-1 rounded-md border px-3.5 py-1 text-[14px] font-bold",
             t.active
-              ? "border-[#ECECEE] bg-[#ECECEE] text-[#0E0F12]"
-              : "border-[#3A3E47] text-[#C4C7CF] hover:border-[#6E7380]",
+              ? "border-[#F4EEFF] bg-[#F4EEFF] text-[#130D1A]"
+              : "border-[#4D3F63] text-[#D6CBE6] hover:border-[#9486AB]",
           )}
         >
           {t.label}
@@ -231,7 +231,7 @@ export function Tag({
         "inline-flex items-center rounded px-2 py-0.5 text-[11px] font-bold",
         className,
       )}
-      style={color ? { background: color, color: "#121212" } : undefined}
+      style={color ? { background: color, color: "#130D1A" } : undefined}
     >
       {children}
     </span>
@@ -240,7 +240,7 @@ export function Tag({
 
 export function Empty({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-[#3A3E47] p-8 text-center text-[14px] text-[#9AA0AA]">
+    <div className="rounded-xl border border-dashed border-[#4D3F63] p-8 text-center text-[14px] text-[#B9ABCF]">
       {children}
     </div>
   );
@@ -280,7 +280,7 @@ export const ETAT_LABELS = {
 export const ETAT_COLORS = {
   EN_VIE: "#6EE7A0",
   MORT: "#FF8A8E",
-  PARTI: "#C4C7CF",
+  PARTI: "#D6CBE6",
   DISPARU: "#F6B26B",
-  PRISON: "#8AB4FF",
+  PRISON: "#CDB4FF",
 } as const;

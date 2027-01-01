@@ -71,22 +71,22 @@ export function PollList({ refreshKey }: { refreshKey: number }) {
       <div className="flex flex-col gap-3">
         {error && <Notice tone="error">{error}</Notice>}
         {polls === null ? (
-          <p className="m-0 text-[13px] text-[#9AA0AA]">Chargement…</p>
+          <p className="m-0 text-[13px] text-[#B9ABCF]">Chargement…</p>
         ) : polls.length === 0 ? (
           <Empty>Aucun sondage pour l’instant.</Empty>
         ) : (
           polls.map((poll) => (
             <div
               key={poll.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#23262D] p-3"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#3B2F4D] p-3"
             >
               <div className="flex min-w-0 flex-col gap-1.5">
-                <span className="text-[14px] font-semibold text-[#ECECEE]">
+                <span className="text-[14px] font-semibold text-[#F4EEFF]">
                   {poll.question}
                 </span>
-                <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#9AA0AA]">
+                <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#B9ABCF]">
                   <Tag
-                    color={poll.active ? "#7FF0B0" : "#A3A8B3"}
+                    color={poll.active ? "#7FF0B0" : "#B9ABCF"}
                   >
                     {poll.active ? "Affiché sur l’accueil" : "Masqué"}
                   </Tag>

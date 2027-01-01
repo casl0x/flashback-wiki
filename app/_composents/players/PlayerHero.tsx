@@ -32,8 +32,8 @@ export default function PlayerHero({ p }: { p: PlayerPageData }) {
   const primaryPlatform =
     liveChannel?.platform ?? p.chaines[0]?.platform ?? null;
   const stream = primaryPlatform ? PLATFORM[primaryPlatform] : null;
-  const lineColor = isLive ? "#E5484D" : (stream?.color ?? "#3A3E47");
-  const ringColor = stream?.color ?? "#4A4E58";
+  const lineColor = isLive ? "#E5484D" : (stream?.color ?? "#4D3F63");
+  const ringColor = stream?.color ?? "#5E4E77";
   const streamerActive = !isLive && p.badges.includes("streamer");
   const badgesWithoutStreamer = p.badges.filter((b) => b !== "streamer");
 
@@ -54,7 +54,7 @@ export default function PlayerHero({ p }: { p: PlayerPageData }) {
     <>
       <section
         aria-label="Bannière du joueur"
-        className="relative h-55 overflow-hidden bg-[#15171B] sm:h-85"
+        className="relative h-55 overflow-hidden bg-[#1F172B] sm:h-85"
       >
         {isLive && status ? (
           <>
@@ -68,18 +68,18 @@ export default function PlayerHero({ p }: { p: PlayerPageData }) {
                 className="object-cover"
               />
             )}
-            <div className="absolute inset-0 bg-linear-to-t from-[#0E0F12] via-[#0E0F12]/40 to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-t from-[#130D1A] via-[#130D1A]/40 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 px-4 pb-6 sm:px-5">
               <div className="flex flex-col gap-1">
                 <span className="inline-flex w-fit items-center gap-1 rounded-full bg-[#E5484D] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
                   EN LIVE
                 </span>
-                <span className="text-[14px] font-semibold text-[#ECECEE]">
+                <span className="text-[14px] font-semibold text-[#F4EEFF]">
                   {stream ? `sur ${stream.label}` : "En direct"} ·{" "}
                   {status.viewerCount.toLocaleString("fr-FR")} spectateurs
                 </span>
                 {status.gameName && (
-                  <span className="text-[13px] text-[#C4C7CF]">
+                  <span className="text-[13px] text-[#D6CBE6]">
                     {status.gameName}
                   </span>
                 )}
@@ -91,7 +91,7 @@ export default function PlayerHero({ p }: { p: PlayerPageData }) {
                 className="inline-flex min-h-11 items-center rounded-md px-4 text-[14px] font-bold"
                 style={{
                   background: stream?.color ?? "#E5484D",
-                  color: "#0E0F12",
+                  color: "#130D1A",
                 }}
               >
                 Regarder sur {stream?.label ?? "la chaîne"} ↗
@@ -102,12 +102,12 @@ export default function PlayerHero({ p }: { p: PlayerPageData }) {
           <>
             <div className="flex h-full" aria-hidden>
               {p.bannerCharacters.length === 0 ? (
-                <div className="flex-1 bg-[repeating-linear-gradient(135deg,#1A1C21_0px,#1A1C21_14px,#17191D_14px,#17191D_28px)]" />
+                <div className="flex-1 bg-[repeating-linear-gradient(135deg,#251C33_0px,#251C33_14px,#17191D_14px,#17191D_28px)]" />
               ) : (
                 p.bannerCharacters.map((c) => (
                   <span
                     key={c.id}
-                    className="relative flex-1 overflow-hidden bg-[#22252B]"
+                    className="relative flex-1 overflow-hidden bg-[#2A2038]"
                   >
                     {c.imageUrl && (
                       <Image
@@ -127,7 +127,7 @@ export default function PlayerHero({ p }: { p: PlayerPageData }) {
                     )}
                     {c.version && (
                       <span
-                        className="absolute left-1 top-1 rounded-[3px] bg-[#0E0F12]/80 px-1.5 py-0.5 text-[11px] font-bold"
+                        className="absolute left-1 top-1 rounded-[3px] bg-[#130D1A]/80 px-1.5 py-0.5 text-[11px] font-bold"
                         style={{ color: c.version.color }}
                       >
                         {c.version.id}
@@ -137,7 +137,7 @@ export default function PlayerHero({ p }: { p: PlayerPageData }) {
                 ))
               )}
             </div>
-            <div className="absolute inset-x-0 bottom-0 h-[55%] bg-linear-to-t from-[#0E0F12] to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-[55%] bg-linear-to-t from-[#130D1A] to-transparent" />
           </>
         )}
         <div
@@ -146,10 +146,10 @@ export default function PlayerHero({ p }: { p: PlayerPageData }) {
         />
       </section>
 
-      <div className="mx-auto max-w-295 px-4 sm:px-5">
+      <div className="mx-auto max-w-320 px-4 sm:px-5">
         <div className="-mt-16 flex flex-col gap-3 sm:-mt-20">
           <span
-            className="relative flex h-33 w-33 flex-none items-center justify-center overflow-hidden rounded-full border-4 border-[#0E0F12] bg-[#2B2E35] text-[34px] font-bold text-[#ECECEE] ring-3"
+            className="relative flex h-33 w-33 flex-none items-center justify-center overflow-hidden rounded-full border-4 border-[#130D1A] bg-[#332845] text-[34px] font-bold text-[#F4EEFF] ring-3"
             style={{ "--tw-ring-color": ringColor } as CSSProperties}
           >
             {p.imageUrl || (isLive && status?.avatarUrl) ? (
@@ -183,7 +183,7 @@ export default function PlayerHero({ p }: { p: PlayerPageData }) {
           <h1
             className={cn(
               anton.className,
-              "m-0 text-[clamp(56px,10vw,92px)] uppercase leading-[0.95] text-[#ECECEE]",
+              "m-0 text-[clamp(56px,10vw,92px)] uppercase leading-[0.95] text-[#F4EEFF]",
             )}
           >
             {p.pseudo}
@@ -196,12 +196,12 @@ export default function PlayerHero({ p }: { p: PlayerPageData }) {
               <span
                 className={cn(
                   anton.className,
-                  "text-[36px] leading-none text-[#ECECEE]",
+                  "text-[36px] leading-none text-[#F4EEFF]",
                 )}
               >
                 {p.characterCount}
               </span>
-              <span className="text-[12px] uppercase tracking-widest text-[#9AA0AA]">
+              <span className="text-[12px] uppercase tracking-widest text-[#B9ABCF]">
                 Persos
               </span>
             </div>
@@ -209,12 +209,12 @@ export default function PlayerHero({ p }: { p: PlayerPageData }) {
               <span
                 className={cn(
                   anton.className,
-                  "text-[36px] leading-none text-[#ECECEE]",
+                  "text-[36px] leading-none text-[#F4EEFF]",
                 )}
               >
                 {p.versionCount}
               </span>
-              <span className="text-[12px] uppercase tracking-widest text-[#9AA0AA]">
+              <span className="text-[12px] uppercase tracking-widest text-[#B9ABCF]">
                 Versions
               </span>
             </div>
@@ -236,7 +236,7 @@ export default function PlayerHero({ p }: { p: PlayerPageData }) {
                     "inline-flex min-h-11 items-center rounded-md px-3.5 text-[14px] font-semibold",
                     i === 0 && l.color
                       ? ""
-                      : "bg-[#22252B] text-[#ECECEE] hover:bg-[#2B2E35]",
+                      : "bg-[#2A2038] text-[#F4EEFF] hover:bg-[#332845]",
                   )}
                   style={
                     i === 0 && l.color

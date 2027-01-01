@@ -12,19 +12,19 @@ export default function LorePreview({ text, color }: { text: string; color: stri
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="text-[12px] font-semibold text-[#9AA0AA] hover:text-white"
+        className="text-[12px] font-semibold text-[#B9ABCF] hover:text-white"
       >
         {open ? "▾ Masquer l’aperçu" : "▸ Afficher l’aperçu"}
       </button>
       {open && (
         <div
-          className="mt-1.5 rounded-lg border border-dashed border-[#3A3E47] bg-[#080808] p-4"
+          className="mt-1.5 rounded-lg border border-dashed border-[#4D3F63] bg-[#130D1A] p-4"
           style={{ "--c": color } as React.CSSProperties}
         >
           {text.trim() ? (
             <LoreText text={text} />
           ) : (
-            <p className="m-0 text-[13px] text-[#6E7380]">L’aperçu apparaît ici dès que tu écris.</p>
+            <p className="m-0 text-[13px] text-[#9486AB]">L’aperçu apparaît ici dès que tu écris.</p>
           )}
         </div>
       )}

@@ -104,7 +104,7 @@ export function suggestionKindLabel(s: {
   characterId: string | null;
   payload: unknown;
 }): { label: string; color: string } {
-  if (s.kind === "relation") return { label: "RELATION", color: "#8AB4FF" };
+  if (s.kind === "relation") return { label: "RELATION", color: "#CDB4FF" };
   if (s.kind === "sound") return { label: "MUSIQUE", color: "#E5A3F0" };
   if (s.kind === "lore")
     return isLoreEdit(s) ? { label: "MODIF. LORE", color: "#F6B26B" } : { label: "LORE", color: "#E63946" };
@@ -116,5 +116,5 @@ export function suggestionKindLabel(s: {
   }
   return s.characterId
     ? { label: "MODIFICATION", color: "#F6B26B" }
-    : { label: "NOUVEAU PERSO", color: "#8AB4FF" };
+    : { label: "NOUVEAU PERSO", color: "#CDB4FF" };
 }

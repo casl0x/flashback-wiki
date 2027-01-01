@@ -37,11 +37,11 @@ export function SuggestionThread({
             className={cn(
               "flex max-w-[92%] flex-col gap-0.5 rounded-lg px-3 py-2 text-[13px]",
               mine
-                ? "self-end bg-[#13213A] text-[#D5E3FF]"
-                : "self-start bg-[#22252B] text-[#ECECEE]",
+                ? "self-end bg-[#2B1A4D] text-[#E6DAFF]"
+                : "self-start bg-[#2A2038] text-[#F4EEFF]",
             )}
           >
-            <span className="text-[11px] font-bold text-[#9AA0AA]">
+            <span className="text-[11px] font-bold text-[#B9ABCF]">
               {who} · {new Date(m.createdAt).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
             </span>
             <span className="whitespace-pre-wrap break-words">

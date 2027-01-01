@@ -25,9 +25,9 @@ import { cn } from "@/lib/utils";
 import { CldUploadWidget } from "next-cloudinary";
 import { useEffect, useState } from "react";
 
-const LABEL = "text-[11px] font-bold uppercase tracking-widest text-[#8087BA]";
+const LABEL = "text-[11px] font-bold uppercase tracking-widest text-[#A598BC]";
 const TEXTAREA =
-  "min-h-20 w-full resize-y rounded-[10px] border border-[#23232E] bg-[#1E1E2A] px-3 py-2 text-[14px] text-[#ECECEE] outline-none focus:border-[#2D70E9]";
+  "min-h-20 w-full resize-y rounded-[10px] border border-[#2A2038] bg-[#2A2038] px-3 py-2 text-[14px] text-[#F4EEFF] outline-none focus:border-[#7C3AED]";
 const PILL =
   "rounded-full border px-3.5 py-1.5 text-[13px] transition-colors";
 
@@ -50,7 +50,7 @@ function Field({
         {label}
       </label>
       {children}
-      {hint && <span className="text-[12px] text-[#9FA5AE]">{hint}</span>}
+      {hint && <span className="text-[12px] text-[#B9ABCF]">{hint}</span>}
     </div>
   );
 }
@@ -80,7 +80,7 @@ function Shell({
         if (!o) onClose();
       }}
     >
-      <DialogContent className="max-h-[92vh] max-w-md overflow-y-auto border-border-mid bg-[#151316]">
+      <DialogContent className="max-h-[92vh] max-w-md overflow-y-auto border-border-mid bg-[#1A1323]">
         <DialogHeader>
           <DialogTitle className="text-[18px] font-semibold">{title}</DialogTitle>
         </DialogHeader>
@@ -173,7 +173,7 @@ function CharacterPicker({
 
   if (value) {
     return (
-      <div className="flex h-10 items-center justify-between rounded-[10px] border border-[#2D70E9] bg-[#18181C] px-3 text-[14px]">
+      <div className="flex h-10 items-center justify-between rounded-[10px] border border-[#7C3AED] bg-[#1F172B] px-3 text-[14px]">
         <span className="truncate font-semibold">{value.nom}</span>
         {!locked && (
           <button
@@ -183,7 +183,7 @@ function CharacterPicker({
               setQ("");
               setResults([]);
             }}
-            className="text-[13px] text-[#9FA5AE] underline"
+            className="text-[13px] text-[#B9ABCF] underline"
           >
             Changer
           </button>
@@ -203,19 +203,19 @@ function CharacterPicker({
         autoComplete="off"
       />
       {q.trim().length >= 2 && (
-        <ul className="m-0 flex max-h-44 list-none flex-col overflow-y-auto rounded-[10px] border border-[#2E3036] bg-[#18181C] p-1">
+        <ul className="m-0 flex max-h-44 list-none flex-col overflow-y-auto rounded-[10px] border border-[#332845] bg-[#1F172B] p-1">
           {shown.length === 0 && (
-            <li className="px-3 py-2 text-[13px] text-[#9FA5AE]">Aucun personnage trouvé.</li>
+            <li className="px-3 py-2 text-[13px] text-[#B9ABCF]">Aucun personnage trouvé.</li>
           )}
           {shown.map((r) => (
             <li key={r.id}>
               <button
                 type="button"
                 onClick={() => onChange({ id: r.id, nom: r.nom })}
-                className="flex w-full items-baseline justify-between gap-2 rounded-md px-3 py-1.5 text-left text-[14px] hover:bg-[#1A2332]"
+                className="flex w-full items-baseline justify-between gap-2 rounded-md px-3 py-1.5 text-left text-[14px] hover:bg-[#2B1A4D]"
               >
                 <span className="truncate font-semibold">{r.nom}</span>
-                {r.joueur && <span className="shrink-0 text-[12px] text-[#9FA5AE]">{r.joueur}</span>}
+                {r.joueur && <span className="shrink-0 text-[12px] text-[#B9ABCF]">{r.joueur}</span>}
               </button>
             </li>
           ))}
@@ -330,11 +330,11 @@ export function RelationDialog({
         </>
       )}
       {a && b && label.trim() && inverse.trim() && (
-        <div className="rounded-[10px] bg-[#18181C] px-3.5 py-2.5 text-[14px]">
-          <span className="text-[#9FA5AE]">Aperçu : </span>
-          {b.nom} <span className="text-[#8AB4FF]">est {label.trim().toLowerCase()} de</span> {a.nom}
-          <span className="text-[#6E7380]"> · </span>
-          {a.nom} <span className="text-[#8AB4FF]">est {inverse.trim().toLowerCase()} de</span> {b.nom}
+        <div className="rounded-[10px] bg-[#1F172B] px-3.5 py-2.5 text-[14px]">
+          <span className="text-[#B9ABCF]">Aperçu : </span>
+          {b.nom} <span className="text-[#CDB4FF]">est {label.trim().toLowerCase()} de</span> {a.nom}
+          <span className="text-[#9486AB]"> · </span>
+          {a.nom} <span className="text-[#CDB4FF]">est {inverse.trim().toLowerCase()} de</span> {b.nom}
         </div>
       )}
       <Field label="Note (facultatif)" htmlFor="rel-note">
@@ -398,14 +398,14 @@ export function SoundDialog({
             {others.map((o) => (
               <li
                 key={o.id}
-                className="flex items-center gap-1 rounded-full border border-[#2D70E9] bg-[#18181C] py-1 pr-1 pl-3 text-[13px] font-semibold"
+                className="flex items-center gap-1 rounded-full border border-[#7C3AED] bg-[#1F172B] py-1 pr-1 pl-3 text-[13px] font-semibold"
               >
                 {o.nom}
                 <button
                   type="button"
                   aria-label={`Retirer ${o.nom}`}
                   onClick={() => setOthers(others.filter((x) => x.id !== o.id))}
-                  className="flex h-6 w-6 items-center justify-center text-[#9FA5AE] hover:text-white"
+                  className="flex h-6 w-6 items-center justify-center text-[#B9ABCF] hover:text-white"
                 >
                   ×
                 </button>
@@ -479,10 +479,10 @@ function LogoPicker({
         <img
           src={cloudinaryUrl(shown, "w_112,h_112,c_fill")}
           alt="Aperçu du logo"
-          className="h-14 w-14 rounded-md border border-[#25262A] object-cover"
+          className="h-14 w-14 rounded-md border border-[#2A2038] object-cover"
         />
       ) : (
-        <div className="h-14 w-14 rounded-md border border-dashed border-[#3A3E47] bg-[#18181C]" />
+        <div className="h-14 w-14 rounded-md border border-dashed border-[#4D3F63] bg-[#1F172B]" />
       )}
       <CldUploadWidget
         uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET!}
@@ -498,14 +498,14 @@ function LogoPicker({
           <button
             type="button"
             onClick={() => open()}
-            className="rounded-md border border-[#3A3E47] px-3 py-1.5 text-[13px] font-bold text-[#ECECEE] hover:border-[#6E7380]"
+            className="rounded-md border border-[#4D3F63] px-3 py-1.5 text-[13px] font-bold text-[#F4EEFF] hover:border-[#9486AB]"
           >
             {imageUrl ? "Changer" : "Choisir une image"}
           </button>
         )}
       </CldUploadWidget>
       {imageUrl && (
-        <button type="button" onClick={() => setImageUrl(null)} className="text-[13px] text-[#9FA5AE] underline">
+        <button type="button" onClick={() => setImageUrl(null)} className="text-[13px] text-[#B9ABCF] underline">
           Retirer
         </button>
       )}
@@ -542,7 +542,7 @@ function TeamPhotoPicker({
             type="button"
             onClick={() => open()}
             aria-label={shown ? "Changer la photo d’équipe" : "Ajouter une photo d’équipe"}
-            className="relative flex aspect-[16/7] w-full items-center justify-center overflow-hidden rounded-[10px] border border-dashed border-[#3A3E47] bg-[#18181C] text-[13px] font-bold text-[#ECECEE] hover:border-[#6E7380]"
+            className="relative flex aspect-[16/7] w-full items-center justify-center overflow-hidden rounded-[10px] border border-dashed border-[#4D3F63] bg-[#1F172B] text-[13px] font-bold text-[#F4EEFF] hover:border-[#9486AB]"
           >
             {shown ? (
               <>
@@ -563,7 +563,7 @@ function TeamPhotoPicker({
         )}
       </CldUploadWidget>
       {photoUrl && (
-        <button type="button" onClick={() => onChange(null)} className="text-[13px] text-[#9FA5AE] underline">
+        <button type="button" onClick={() => onChange(null)} className="text-[13px] text-[#B9ABCF] underline">
           Retirer
         </button>
       )}
@@ -604,8 +604,8 @@ export function GroupeDialog({ onClose }: { onClose: () => void }) {
               className={cn(
                 PILL,
                 type === t
-                  ? "border-[#2D70E9] bg-[#1A2332] font-semibold text-[#ECECEE]"
-                  : "border-[#25262A] bg-[#16171B] text-[#9FA5AE] hover:border-[#3A3E47]",
+                  ? "border-[#7C3AED] bg-[#2B1A4D] font-semibold text-[#F4EEFF]"
+                  : "border-[#2A2038] bg-[#1F172B] text-[#B9ABCF] hover:border-[#4D3F63]",
               )}
             >
               {GROUPE_TYPE_META[t].label}
@@ -716,7 +716,7 @@ export function GroupeEditDialog({ groupe, onClose }: { groupe: GroupeEditTarget
           <div className="flex flex-col gap-2">
             {groupe.grades.map((g) => (
               <div key={g.id} className="flex flex-col gap-1">
-                <span className="text-[13px] font-semibold text-[#ECECEE]">{g.nom}</span>
+                <span className="text-[13px] font-semibold text-[#F4EEFF]">{g.nom}</span>
                 <Input
                   aria-label={`Explication de ${g.nom}`}
                   maxLength={120}
@@ -886,7 +886,7 @@ export function LoreDialog({ onClose, event }: { onClose: () => void; event?: Lo
                 type="button"
                 aria-label="Retirer ce clip"
                 onClick={() => setClips(clips.filter((x) => x.key !== c.key))}
-                className="flex h-8 w-8 flex-none items-center justify-center text-[#9FA5AE] hover:text-white"
+                className="flex h-8 w-8 flex-none items-center justify-center text-[#B9ABCF] hover:text-white"
               >
                 ×
               </button>
@@ -896,7 +896,7 @@ export function LoreDialog({ onClose, event }: { onClose: () => void; event?: Lo
             <button
               type="button"
               onClick={() => setClips([...clips, { key: Date.now(), url: "", titre: "" }])}
-              className="self-start rounded-md border border-[#3A3E47] px-3 py-1.5 text-[13px] font-bold text-[#ECECEE] hover:border-[#6E7380]"
+              className="self-start rounded-md border border-[#4D3F63] px-3 py-1.5 text-[13px] font-bold text-[#F4EEFF] hover:border-[#9486AB]"
             >
               + Ajouter un clip
             </button>
@@ -909,14 +909,14 @@ export function LoreDialog({ onClose, event }: { onClose: () => void; event?: Lo
             {characters.map((o) => (
               <li
                 key={o.id}
-                className="flex items-center gap-1 rounded-full border border-[#2D70E9] bg-[#18181C] py-1 pr-1 pl-3 text-[13px] font-semibold"
+                className="flex items-center gap-1 rounded-full border border-[#7C3AED] bg-[#1F172B] py-1 pr-1 pl-3 text-[13px] font-semibold"
               >
                 {o.nom}
                 <button
                   type="button"
                   aria-label={`Retirer ${o.nom}`}
                   onClick={() => setCharacters(characters.filter((x) => x.id !== o.id))}
-                  className="flex h-6 w-6 items-center justify-center text-[#9FA5AE] hover:text-white"
+                  className="flex h-6 w-6 items-center justify-center text-[#B9ABCF] hover:text-white"
                 >
                   ×
                 </button>
@@ -940,14 +940,14 @@ export function LoreDialog({ onClose, event }: { onClose: () => void; event?: Lo
             {groupes.map((g) => (
               <li
                 key={g}
-                className="flex items-center gap-1 rounded-full border border-[#9D93F5] bg-[#18181C] py-1 pr-1 pl-3 text-[13px] font-semibold"
+                className="flex items-center gap-1 rounded-full border border-[#CDB4FF] bg-[#1F172B] py-1 pr-1 pl-3 text-[13px] font-semibold"
               >
                 {g}
                 <button
                   type="button"
                   aria-label={`Retirer ${g}`}
                   onClick={() => setGroupes(groupes.filter((x) => x !== g))}
-                  className="flex h-6 w-6 items-center justify-center text-[#9FA5AE] hover:text-white"
+                  className="flex h-6 w-6 items-center justify-center text-[#B9ABCF] hover:text-white"
                 >
                   ×
                 </button>

@@ -10,7 +10,7 @@ export default function CharacterAvatar({ nom, imageUrl, size, className }: Prop
     <span
       aria-hidden
       className={cn(
-        "relative flex flex-none items-center justify-center overflow-hidden rounded-full bg-[#2B2E35] font-bold text-[#C4C7CF]",
+        "relative flex flex-none items-center justify-center overflow-hidden rounded-full bg-[#332845] font-bold text-[#D6CBE6]",
         className,
       )}
       style={{ width: size, height: size, fontSize: Math.round(size / 3.2) }}

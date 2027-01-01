@@ -187,7 +187,7 @@ export default function AnnouncementsManager() {
                   type="checkbox"
                   checked={resend}
                   onChange={(e) => setResend(e.target.checked)}
-                  className="accent-[#2F6FEB]"
+                  className="accent-[#7C3AED]"
                 />
                 La réafficher à tout le monde, même à ceux qui l&apos;ont déjà vue
               </label>

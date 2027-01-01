@@ -47,16 +47,16 @@ export default function MusicExplorer({ players }: { players: MusicPlayer[] }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Rechercher un titre, un artiste, un perso, un joueur…"
-          className="h-11 w-full rounded-lg border border-[#23262D] bg-[#15171B] px-3.5 text-[14px] text-[#ECECEE] placeholder:text-[#6E7380] focus:border-[#3A3E47] focus:outline-none"
+          className="h-11 w-full rounded-lg border border-[#3B2F4D] bg-[#1F172B] px-3.5 text-[14px] text-[#F4EEFF] placeholder:text-[#9486AB] focus:border-[#4D3F63] focus:outline-none"
         />
       </label>
 
-      <p className="m-0 text-[13px] text-[#9AA0AA]" aria-live="polite">
+      <p className="m-0 text-[13px] text-[#B9ABCF]" aria-live="polite">
         {total} son{total > 1 ? "s" : ""} · {results.length} joueur{results.length > 1 ? "s" : ""}
       </p>
 
       {results.length === 0 ? (
-        <p className="m-0 rounded-xl border border-dashed border-[#3A3E47] p-8 text-center text-[#9AA0AA]">
+        <p className="m-0 rounded-xl border border-dashed border-[#4D3F63] p-8 text-center text-[#B9ABCF]">
           Aucune musique ne correspond à « {query} ».
         </p>
       ) : (
@@ -70,7 +70,7 @@ export default function MusicExplorer({ players }: { players: MusicPlayer[] }) {
               <article
                 key={p.id}
                 className={cn(
-                  "flex flex-col gap-3 rounded-xl border border-[#23262D] bg-[#15171B] p-3",
+                  "flex flex-col gap-3 rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-3",
                   open && "sm:col-span-2 lg:col-span-3",
                 )}
               >
@@ -86,26 +86,26 @@ export default function MusicExplorer({ players }: { players: MusicPlayer[] }) {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={img} alt="" className="h-11 w-11 flex-none rounded-full object-cover" />
                     ) : (
-                      <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-[#23262D] text-[13px] font-bold">
+                      <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-[#3B2F4D] text-[13px] font-bold">
                         {initials(p.pseudo)}
                       </span>
                     )}
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate text-[15px] font-bold">{p.pseudo}</span>
-                      <span className="truncate text-[12px] text-[#9AA0AA]">
+                      <span className="truncate text-[12px] text-[#B9ABCF]">
                         {p.tracks.length} son{p.tracks.length > 1 ? "s" : ""} · {persos.join(", ")}
                       </span>
                     </span>
                     {!searching && (
                       <ChevronDown
-                        className={cn("h-4 w-4 flex-none text-[#9AA0AA] transition-transform", open && "rotate-180")}
+                        className={cn("h-4 w-4 flex-none text-[#B9ABCF] transition-transform", open && "rotate-180")}
                         aria-hidden
                       />
                     )}
                   </button>
                   <Link
                     href={`/joueurs/${p.id}`}
-                    className="flex min-h-11 flex-none items-center text-[12px] font-semibold text-[#8AB4FF] hover:underline"
+                    className="flex min-h-11 flex-none items-center text-[12px] font-semibold text-[#CDB4FF] hover:underline"
                   >
                     Fiche ↗
                   </Link>

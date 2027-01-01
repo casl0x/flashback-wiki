@@ -6,7 +6,7 @@ import { User } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-const RANK_COLOR = ["#F6C453", "#C9CCD3", "#D08A4E"] as const;
+const RANK_COLOR = ["#F6C453", "#D6CBE6", "#D08A4E"] as const;
 
 function Card({ e }: { e: LeaderboardEntry }) {
   const frame = frameOf(e.avatarFrame, e.badges);

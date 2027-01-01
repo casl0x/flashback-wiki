@@ -43,8 +43,8 @@ type FormValues = {
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
   live: { label: "Affiché en ce moment", cls: "bg-[#0F2218] text-[#7FF0B0]" },
-  upcoming: { label: "À venir", cls: "bg-[#13213A] text-[#8AB4FF]" },
-  past: { label: "Terminé", cls: "bg-[#22252B] text-[#9AA0AA]" },
+  upcoming: { label: "À venir", cls: "bg-[#2B1A4D] text-[#CDB4FF]" },
+  past: { label: "Terminé", cls: "bg-[#2A2038] text-[#B9ABCF]" },
   hidden: { label: "En cours, masqué", cls: "bg-[#2A2113] text-[#F6B26B]" },
 };
 
@@ -150,7 +150,7 @@ export default function EventsManager({ events, rewards }: { events: EventRow[];
       />
 
       {events.length === 0 ? (
-        <p className="text-[13px] text-[#9AA0AA]">Aucun événement pour l’instant.</p>
+        <p className="text-[13px] text-[#B9ABCF]">Aucun événement pour l’instant.</p>
       ) : (
         events.map((e) => (
           <EventCard
@@ -245,7 +245,7 @@ function EventForm({
         </Field>
       </div>
       <div className="flex flex-wrap items-center gap-3 pt-3">
-        <label className="flex items-center gap-2 text-[13px] text-[#C4C7CF]">
+        <label className="flex items-center gap-2 text-[13px] text-[#D6CBE6]">
           <input type="checkbox" checked={v.enabled} onChange={(e) => setV({ ...v, enabled: e.target.checked })} />
           Activé
         </label>
@@ -279,7 +279,7 @@ function EventCard({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const decor = DECOR_KINDS.find((d) => d.key === e.decor);
   const reward = rewards.find((r) => r.value === e.reward);
-  const status = e.enabled ? STATUS[e.status] : { label: "En pause", cls: "bg-[#22252B] text-[#9AA0AA]" };
+  const status = e.enabled ? STATUS[e.status] : { label: "En pause", cls: "bg-[#2A2038] text-[#B9ABCF]" };
 
   if (editing) {
     return (
@@ -299,7 +299,7 @@ function EventCard({
     <Panel
       legend={
         <span className="flex flex-wrap items-center gap-2 normal-case tracking-normal">
-          <span className="text-[15px] text-[#ECECEE]">
+          <span className="text-[15px] text-[#F4EEFF]">
             {decor?.icon} {e.name}
           </span>
           <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-bold", status.cls)}>{status.label}</span>
@@ -331,25 +331,25 @@ function EventCard({
       }
     >
       <dl className="m-0 grid gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-[auto_1fr]">
-        <dt className="text-[#9AA0AA]">Période</dt>
-        <dd className="m-0 text-[#ECECEE]">
+        <dt className="text-[#B9ABCF]">Période</dt>
+        <dd className="m-0 text-[#F4EEFF]">
           du {formatDay(e.startsAt)} au {formatDay(e.endsAt, true)}
         </dd>
-        <dt className="text-[#9AA0AA]">Décoration</dt>
-        <dd className="m-0 text-[#ECECEE]">{decor?.label ?? e.decor}</dd>
-        <dt className="text-[#9AA0AA]">Badge</dt>
-        <dd className="m-0 text-[#ECECEE]">
+        <dt className="text-[#B9ABCF]">Décoration</dt>
+        <dd className="m-0 text-[#F4EEFF]">{decor?.label ?? e.decor}</dd>
+        <dt className="text-[#B9ABCF]">Badge</dt>
+        <dd className="m-0 text-[#F4EEFF]">
           {reward ? (
             <>
               {reward.label}
-              {e.earnUntil && <span className="text-[#9AA0AA]"> · jusqu&apos;au {formatDay(e.earnUntil, true)}</span>}
+              {e.earnUntil && <span className="text-[#B9ABCF]"> · jusqu&apos;au {formatDay(e.earnUntil, true)}</span>}
             </>
           ) : (
             "Aucun"
           )}
         </dd>
-        <dt className="text-[#9AA0AA]">Bandeau</dt>
-        <dd className="m-0 text-[#ECECEE]">{e.bannerText || <span className="text-[#9AA0AA]">Aucun</span>}</dd>
+        <dt className="text-[#B9ABCF]">Bandeau</dt>
+        <dd className="m-0 text-[#F4EEFF]">{e.bannerText || <span className="text-[#B9ABCF]">Aucun</span>}</dd>
       </dl>
     </Panel>
   );

@@ -21,25 +21,25 @@ const ENTRIES = [
     title: "Univers",
     description: "Tous les personnages et groupes du serveur.",
     tags: ["Personnages", "Groupes"],
-    color: "#9D93F5",
+    color: "#CDB4FF",
   },
 ] as const;
 
 export default function ExplorerPage() {
   return (
-    <div className="bg-[#080808] text-[#ECECEE]">
-      <div className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-295 flex-col justify-center py-4">
+    <div className="bg-[#130D1A] text-[#F4EEFF]">
+      <div className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-320 flex-col justify-center py-4">
         {ENTRIES.map((e, i) => (
           <Link
             key={e.href}
             href={e.href}
             style={{ "--c": e.color } as React.CSSProperties}
-            className="group grid grid-cols-[44px_1fr] items-center gap-4 border-b border-[#1c1e24] px-5 py-8 transition-[background,padding] duration-200 last:border-b-0 hover:bg-[#0f1014] sm:grid-cols-[90px_1fr_auto] sm:gap-6 sm:px-11 sm:py-10 sm:hover:pl-14"
+            className="group grid grid-cols-[44px_1fr] items-center gap-4 border-b border-[#2A2038] px-5 py-8 transition-[background,padding] duration-200 last:border-b-0 hover:bg-[#1F172B] sm:grid-cols-[90px_1fr_auto] sm:gap-6 sm:px-11 sm:py-10 sm:hover:pl-14"
           >
             <span
               className={cn(
                 anton.className,
-                "text-[20px] tracking-[0.1em] text-[#8D93A0] transition-colors group-hover:text-(--c)",
+                "text-[20px] tracking-[0.1em] text-[#B9ABCF] transition-colors group-hover:text-(--c)",
               )}
             >
               {String(i + 1).padStart(2, "0")}
@@ -54,14 +54,14 @@ export default function ExplorerPage() {
                 {e.title}
               </h2>
               {/* Mobile : toujours visible. Écran large : révélée au survol. */}
-              <p className="mt-2.5 max-w-130 text-[14px] text-[#8D93A0] sm:max-h-0 sm:overflow-hidden sm:opacity-0 sm:transition-all sm:duration-300 sm:group-hover:max-h-16 sm:group-hover:opacity-100">
+              <p className="mt-2.5 max-w-130 text-[14px] text-[#B9ABCF] sm:max-h-0 sm:overflow-hidden sm:opacity-0 sm:transition-all sm:duration-300 sm:group-hover:max-h-16 sm:group-hover:opacity-100">
                 {e.description}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {e.tags.map((t) => (
                   <span
                     key={t}
-                    className="rounded-full border border-[#2a2d35] px-2.5 py-0.5 text-[11px] uppercase tracking-[0.12em] text-[#8D93A0]"
+                    className="rounded-full border border-[#332845] px-2.5 py-0.5 text-[11px] uppercase tracking-[0.12em] text-[#B9ABCF]"
                   >
                     {t}
                   </span>
@@ -70,7 +70,7 @@ export default function ExplorerPage() {
             </div>
             <span
               aria-hidden
-              className="hidden text-[34px] text-[#8D93A0] transition-all duration-200 group-hover:translate-x-2 group-hover:text-(--c) sm:block"
+              className="hidden text-[34px] text-[#B9ABCF] transition-all duration-200 group-hover:translate-x-2 group-hover:text-(--c) sm:block"
             >
               →
             </span>

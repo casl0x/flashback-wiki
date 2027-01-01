@@ -13,7 +13,7 @@ export default function SiteUpdateForm() {
   const [error, setError] = useState<string | null>(null);
   return (
     <form
-      className="flex flex-wrap items-end gap-2.5 rounded-[10px] border border-[#23262D] bg-[#15171B] p-3"
+      className="flex flex-wrap items-end gap-2.5 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-3"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
@@ -26,7 +26,7 @@ export default function SiteUpdateForm() {
         });
       }}
     >
-      <label className="flex flex-[1_1_220px] flex-col gap-1 text-[13px] font-semibold text-[#C4C7CF]">
+      <label className="flex flex-[1_1_220px] flex-col gap-1 text-[13px] font-semibold text-[#D6CBE6]">
         Nouvelle mise à jour du site
         <TextInput
           value={label}
@@ -34,7 +34,7 @@ export default function SiteUpdateForm() {
           placeholder="Ex. Nouvelle page groupe"
         />
       </label>
-      <label className="flex flex-[2_1_280px] flex-col gap-1 text-[13px] font-semibold text-[#C4C7CF]">
+      <label className="flex flex-[2_1_280px] flex-col gap-1 text-[13px] font-semibold text-[#D6CBE6]">
         Détail (optionnel)
         <TextInput value={detail} onChange={(e) => setDetail(e.target.value)} />
       </label>

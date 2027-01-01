@@ -74,10 +74,10 @@ export default function CharacterPage({
 
   return (
     <ProposalProvider characterId={c.id} initial={toProposalInitial(c)}>
-    <div className="min-h-full bg-[#0E0F12] text-[15px] leading-normal text-[#ECECEE]">
+    <div className="min-h-full bg-[#130D1A] text-[15px] leading-normal text-[#F4EEFF]">
       <CharacterHero c={c} />
 
-      <div className="mx-auto flex max-w-295 flex-wrap items-start gap-8 px-4 pb-16 pt-8 sm:px-5">
+      <div className="mx-auto flex max-w-320 flex-wrap items-start gap-8 px-4 pb-16 pt-8 sm:px-5">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-7">
           <ActeurSwitch acteurs={c.acteurs} />
 
@@ -109,7 +109,7 @@ export default function CharacterPage({
                 render: (
                   <ProposeEditButton
                     triggerLabel="propose-la"
-                    triggerClassName="font-semibold underline text-[#8AB4FF]"
+                    triggerClassName="font-semibold underline text-[#CDB4FF]"
                   />
                 ),
               }}
@@ -125,19 +125,19 @@ export default function CharacterPage({
             >
               <SectionTitle id="histoire-h">Histoire</SectionTitle>
               {histoire.trim() && (
-                <p className="m-0 whitespace-pre-wrap wrap-break-word text-[16px] leading-relaxed text-[#D5D7DD]">
+                <p className="m-0 whitespace-pre-wrap wrap-break-word text-[16px] leading-relaxed text-[#DFD6EC]">
                   <MentionText
                     text={histoire.replace(/\r\n?/g, "\n").replace(/\\n/g, "\n")}
                   />
                 </p>
               )}
               {prison && (
-                <aside className="mt-1 rounded-lg border border-[#2A3A5E] border-l-4 border-l-[#3B5BA5] bg-[#101725] px-4 py-3">
-                  <div className="mb-1 flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-[#8AB4FF]">
+                <aside className="mt-1 rounded-lg border border-[#4A2E80] border-l-4 border-l-[#7C3AED] bg-[#1D1430] px-4 py-3">
+                  <div className="mb-1 flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-[#CDB4FF]">
                     <Lock className="h-3.5 w-3.5" aria-hidden />
                     Motif de l’incarcération
                   </div>
-                  <p className="m-0 whitespace-pre-wrap wrap-break-word text-[15px] leading-relaxed text-[#D5DDEE]">
+                  <p className="m-0 whitespace-pre-wrap wrap-break-word text-[15px] leading-relaxed text-[#E6DAFF]">
                     <MentionText text={prison} />
                   </p>
                 </aside>
@@ -194,7 +194,7 @@ export default function CharacterPage({
         <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-5">
           {c.player && <PlayerPanel player={c.player} />}
           {c.player && <OtherCharacters player={c.player} />}
-          <div className="flex justify-center rounded-lg border border-dashed border-[#3A3E47] p-3">
+          <div className="flex justify-center rounded-lg border border-dashed border-[#4D3F63] p-3">
             <ProposeEditButton />
           </div>
         </aside>

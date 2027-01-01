@@ -288,8 +288,8 @@ function ProfilePageContent() {
 
   if (!isSignedIn) {
     return (
-      <div className="min-h-full bg-[#0E0F12] text-[15px] leading-normal text-[#ECECEE]">
-        <main className="mx-auto flex max-w-295 flex-col items-center gap-3 px-4 py-20 text-center sm:px-5">
+      <div className="min-h-full bg-[#130D1A] text-[15px] leading-normal text-[#F4EEFF]">
+        <main className="mx-auto flex max-w-320 flex-col items-center gap-3 px-4 py-20 text-center sm:px-5">
           <h1
             className={cn(
               anton.className,
@@ -298,12 +298,12 @@ function ProfilePageContent() {
           >
             Mon profil
           </h1>
-          <p className="text-[15px] text-[#9AA0AA]">
+          <p className="text-[15px] text-[#B9ABCF]">
             Connecte-toi pour voir tes statistiques et gérer ton compte.
           </p>
           <Link
             href="/sign-in?redirect_url=/profil"
-            className="mt-2 inline-flex min-h-11 items-center rounded-md bg-[#2F6FEB] px-5 text-[14px] font-bold text-white hover:bg-[#2F6FEB]/90"
+            className="mt-2 inline-flex min-h-11 items-center rounded-md bg-[#7C3AED] px-5 text-[14px] font-bold text-white hover:bg-[#7C3AED]/90"
           >
             Se connecter
           </Link>
@@ -316,18 +316,18 @@ function ProfilePageContent() {
   const isCreator = roles.length > 0;
 
   return (
-    <div className="min-h-full bg-[#0E0F12] text-[15px] leading-normal text-[#ECECEE]">
+    <div className="min-h-full bg-[#130D1A] text-[15px] leading-normal text-[#F4EEFF]">
       {/* Bannière */}
       <div
         className="h-35 w-full sm:h-50"
         style={{ background: bannerBackground(data?.bannerColor, isCreator) }}
       />
 
-      <main className="mx-auto flex max-w-295 flex-col gap-7 px-4 pb-14 sm:px-5">
+      <main className="mx-auto flex max-w-320 flex-col gap-7 px-4 pb-14 sm:px-5">
         {/* En-tête : identité */}
         <section className="-mt-14 flex flex-wrap items-end gap-4">
           <FramedAvatar frame={data ? frameOf(data.avatarFrame, data.badges) : null} ring={4} gap={null}>
-          <span className="flex h-22 w-22 flex-none items-center justify-center overflow-hidden rounded-full border-[5px] border-[#0E0F12] bg-[#22252B] sm:h-30 sm:w-30">
+          <span className="flex h-22 w-22 flex-none items-center justify-center overflow-hidden rounded-full border-[5px] border-[#130D1A] bg-[#2A2038] sm:h-30 sm:w-30">
             {loading ? null : data?.avatarUrl ? (
               <Image
                 src={data.avatarUrl}
@@ -338,15 +338,15 @@ function ProfilePageContent() {
                 className="h-full w-full object-cover"
               />
             ) : (
-              <User className="h-8 w-8 text-[#9AA0AA]" />
+              <User className="h-8 w-8 text-[#B9ABCF]" />
             )}
           </span>
           </FramedAvatar>
           <div className="flex min-w-0 flex-1 flex-col gap-2 pb-1">
             {loading ? (
               <div className="flex flex-col gap-2">
-                <div className="h-12 w-56 animate-pulse rounded bg-[#22252B]" />
-                <div className="h-5 w-32 animate-pulse rounded bg-[#22252B]" />
+                <div className="h-12 w-56 animate-pulse rounded bg-[#2A2038]" />
+                <div className="h-5 w-32 animate-pulse rounded bg-[#2A2038]" />
               </div>
             ) : (
               <>
@@ -393,7 +393,7 @@ function ProfilePageContent() {
         {!loading && data && (
           <>
             {/* Bandeau d'info */}
-            <div className="flex items-start gap-2.5 rounded-[10px] bg-[#13213A] px-3.5 py-3 text-[14px] text-[#CFE0FF]">
+            <div className="flex items-start gap-2.5 rounded-[10px] bg-[#2B1A4D] px-3.5 py-3 text-[14px] text-[#E6DAFF]">
               <Info className="mt-0.5 h-4 w-4 flex-none" aria-hidden />
               <p className="m-0">
                 C&apos;est ton profil. Les onglets avec un cadenas ne sont
@@ -407,7 +407,7 @@ function ProfilePageContent() {
             <div
               role="tablist"
               aria-label="Sections du profil"
-              className="flex gap-2 overflow-x-auto border-b border-[#23262D] pb-3.5"
+              className="flex gap-2 overflow-x-auto border-b border-[#3B2F4D] pb-3.5"
             >
               {TABS.map((t) => {
                 const active = tab === t.key;
@@ -421,8 +421,8 @@ function ProfilePageContent() {
                     className={cn(
                       "flex min-h-11 flex-none items-center gap-1.5 rounded-lg border px-4 text-[14px] font-bold whitespace-nowrap",
                       active
-                        ? "border-[#ECECEE] bg-[#ECECEE] text-[#0E0F12]"
-                        : "border-[#3A3E47] text-[#C4C7CF]",
+                        ? "border-[#F4EEFF] bg-[#F4EEFF] text-[#130D1A]"
+                        : "border-[#4D3F63] text-[#D6CBE6]",
                     )}
                   >
                     {t.label}
@@ -438,8 +438,8 @@ function ProfilePageContent() {
             {tab === "public" && (
               <div className="flex flex-col gap-7">
                 {data.profilePseudo && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#23262D] bg-[#15171B] px-4 py-3">
-                    <p className="m-0 text-[14px] text-[#C4C7CF]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] px-4 py-3">
+                    <p className="m-0 text-[14px] text-[#D6CBE6]">
                       {data.profilePublic
                         ? "Voici ce que les autres membres voient de toi."
                         : "Ton profil public est masqué : personne d'autre ne le voit."}
@@ -447,7 +447,7 @@ function ProfilePageContent() {
                     {data.profilePublic && (
                       <Link
                         href={profileHref(data.profilePseudo)}
-                        className="flex min-h-11 items-center gap-1.5 rounded-md border border-[#3A3E47] px-3.5 text-[14px] font-bold text-[#ECECEE] hover:border-[#6E7380]"
+                        className="flex min-h-11 items-center gap-1.5 rounded-md border border-[#4D3F63] px-3.5 text-[14px] font-bold text-[#F4EEFF] hover:border-[#9486AB]"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         Voir mon profil public
@@ -476,7 +476,7 @@ function ProfilePageContent() {
                     }
                   />
 
-                  <div className="flex min-w-65 flex-1 flex-col gap-3 rounded-xl border border-[#23262D] bg-[#15171B] p-5">
+                  <div className="flex min-w-65 flex-1 flex-col gap-3 rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-5">
                     <div className="flex flex-wrap gap-6">
                       <Stat
                         value={data.stats.accepted}
@@ -487,16 +487,16 @@ function ProfilePageContent() {
                     </div>
                     <Link
                       href="/classement"
-                      className="text-[13px] font-semibold text-[#8AB4FF] hover:underline"
+                      className="text-[13px] font-semibold text-[#CDB4FF] hover:underline"
                     >
                       Voir le classement →
                     </Link>
                     {!data.showStats && (
-                      <p className="m-0 text-[13px] text-[#9AA0AA]">
+                      <p className="m-0 text-[13px] text-[#B9ABCF]">
                         Masquées sur ton profil public.{" "}
                         <button
                           onClick={() => goToTab("compte")}
-                          className="font-semibold text-[#8AB4FF] hover:underline"
+                          className="font-semibold text-[#CDB4FF] hover:underline"
                         >
                           Modifier
                         </button>
@@ -539,19 +539,19 @@ function ProfilePageContent() {
                     {totalCreations > 0 && (
                       <PublishCreatorPostButton
                         onPublished={loadMe}
-                        className="flex min-h-11 items-center gap-1.5 rounded-md border border-[#3A3E47] px-3.5 text-[13px] font-semibold text-[#ECECEE] hover:border-[#6E7380]"
+                        className="flex min-h-11 items-center gap-1.5 rounded-md border border-[#4D3F63] px-3.5 text-[13px] font-semibold text-[#F4EEFF] hover:border-[#9486AB]"
                       />
                     )}
                   </div>
 
                   {totalCreations === 0 ? (
-                    <div className="flex flex-col items-center gap-3 rounded-[10px] border border-dashed border-[#3A3E47] px-5 py-8 text-center">
-                      <p className="m-0 text-[13px] text-[#9AA0AA]">
+                    <div className="flex flex-col items-center gap-3 rounded-[10px] border border-dashed border-[#4D3F63] px-5 py-8 text-center">
+                      <p className="m-0 text-[13px] text-[#B9ABCF]">
                         Aucune création pour l&apos;instant.
                       </p>
                       <PublishCreatorPostButton
                         onPublished={loadMe}
-                        className="flex min-h-11 items-center gap-1.5 rounded-md border border-[#3A3E47] px-3.5 text-[13px] font-semibold text-[#ECECEE] hover:border-[#6E7380]"
+                        className="flex min-h-11 items-center gap-1.5 rounded-md border border-[#4D3F63] px-3.5 text-[13px] font-semibold text-[#F4EEFF] hover:border-[#9486AB]"
                       />
                     </div>
                   ) : (
@@ -561,7 +561,7 @@ function ProfilePageContent() {
                         .map((post) => (
                           <div
                             key={post.id}
-                            className="group relative aspect-square overflow-hidden rounded-[10px] border border-[#23262D] bg-[#15171B]"
+                            className="group relative aspect-square overflow-hidden rounded-[10px] border border-[#3B2F4D] bg-[#1F172B]"
                           >
                             {post.imageUrl ? (
                               <Image
@@ -581,8 +581,8 @@ function ProfilePageContent() {
                                 rel="noopener noreferrer"
                                 className="flex h-full w-full flex-col items-center justify-center gap-1 px-1 text-center"
                               >
-                                <ExternalLink className="h-4 w-4 text-[#8AB4FF]" />
-                                <span className="text-[10px] text-[#9AA0AA]">
+                                <ExternalLink className="h-4 w-4 text-[#CDB4FF]" />
+                                <span className="text-[10px] text-[#B9ABCF]">
                                   {post.platform
                                     ? PLATFORM_LABELS[post.platform]
                                     : "Lien"}
@@ -625,14 +625,14 @@ function ProfilePageContent() {
                 >
                   Mes favoris
                 </h2>
-                <p className="m-0 text-[13px] text-[#9AA0AA]">
+                <p className="m-0 text-[13px] text-[#B9ABCF]">
                   {data.showFavorites
                     ? "Tes favoris sont visibles sur ton profil public."
                     : "Tes favoris sont privés."}{" "}
                   Tu peux changer ça dans l&apos;onglet Compte.
                 </p>
                 {data.favorites.length === 0 ? (
-                  <p className="rounded-[10px] border border-dashed border-[#3A3E47] px-5 py-8 text-center text-[13px] text-[#9AA0AA]">
+                  <p className="rounded-[10px] border border-dashed border-[#4D3F63] px-5 py-8 text-center text-[13px] text-[#B9ABCF]">
                     Aucun favori pour l&apos;instant. Utilise le bouton « Ajouter
                     aux favoris » sur la fiche d&apos;un joueur ou d&apos;un
                     personnage.
@@ -650,25 +650,25 @@ function ProfilePageContent() {
 
                 {data.pointEntries.length > 0 && (
                   <>
-                    <h2 className="m-0 mt-4 text-[18px] font-bold text-[#ECECEE]">
+                    <h2 className="m-0 mt-4 text-[18px] font-bold text-[#F4EEFF]">
                       Historique des points
                     </h2>
                     <ul className="m-0 flex list-none flex-col gap-2 p-0">
                       {data.pointEntries.map((e) => (
                         <li
                           key={e.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#23262D] bg-[#15171B] px-4 py-3"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] px-4 py-3"
                         >
-                          <span className="text-[14px] text-[#ECECEE]">
+                          <span className="text-[14px] text-[#F4EEFF]">
                             {e.reason}
                             {e.characterName && (
-                              <span className="text-[#9AA0AA]">
+                              <span className="text-[#B9ABCF]">
                                 {" "}
                                 · {e.characterName}
                               </span>
                             )}
                           </span>
-                          <span className="flex items-center gap-3 text-[13px] text-[#9AA0AA]">
+                          <span className="flex items-center gap-3 text-[13px] text-[#B9ABCF]">
                             {new Date(e.createdAt).toLocaleDateString("fr-FR")}
                             {e.points > 0 && (
                               <span className="font-bold text-[#6EE7A0]">
@@ -778,23 +778,23 @@ function AccountSection({
       <VisibilitySettings data={data} onSaved={onLinked} />
 
       {data.playerId && data.player ? null : data.pendingLinkRequest ? (
-        <div className="flex flex-col gap-2 rounded-xl border border-[#23262D] bg-[#15171B] p-5">
-          <p className="m-0 text-[14px] font-semibold text-[#ECECEE]">
+        <div className="flex flex-col gap-2 rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-5">
+          <p className="m-0 text-[14px] font-semibold text-[#F4EEFF]">
             Lier mon compte à ma fiche joueur
           </p>
           <span className="w-fit rounded-full bg-[#2A2113] px-2.5 py-1 text-[12px] font-bold text-[#F6B26B]">
             Demande en attente de validation
           </span>
-          <p className="m-0 text-[13px] text-[#9AA0AA]">
+          <p className="m-0 text-[13px] text-[#B9ABCF]">
             Fiche demandée : {data.pendingLinkRequest.playerPseudo}
           </p>
         </div>
       ) : (
-        <div className="flex flex-col gap-2.5 rounded-xl border border-[#23262D] bg-[#15171B] p-5">
-          <p className="m-0 text-[14px] font-semibold text-[#ECECEE]">
+        <div className="flex flex-col gap-2.5 rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-5">
+          <p className="m-0 text-[14px] font-semibold text-[#F4EEFF]">
             Lier mon compte à ma fiche joueur
           </p>
-          <p className="m-0 text-[13px] text-[#9AA0AA]">
+          <p className="m-0 text-[13px] text-[#B9ABCF]">
             Si tu joues sur Flashback, relie ton compte à ta fiche pour pouvoir
             la modifier et afficher le badge Joueur.
           </p>
@@ -804,7 +804,7 @@ function AccountSection({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Rechercher une fiche joueur…"
               aria-label="Rechercher une fiche joueur"
-              className="h-12 rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 text-[14px] text-[#ECECEE] placeholder-[#6E7380] outline-none focus:border-[#2F6FEB]"
+              className="h-12 rounded-md border border-[#4D3F63] bg-[#130D1A] px-3 text-[14px] text-[#F4EEFF] placeholder-[#9486AB] outline-none focus:border-[#7C3AED]"
             />
             {matches.length > 0 && (
               <ul className="m-0 flex list-none flex-col gap-1 p-0">
@@ -813,10 +813,10 @@ function AccountSection({
                     <button
                       onClick={() => handleRequest(p.id)}
                       disabled={linking}
-                      className="flex min-h-11 w-full items-center justify-between rounded-md border border-[#23262D] bg-[#0E0F12] px-3 text-[14px] text-[#ECECEE] hover:border-[#6E7380] disabled:opacity-50"
+                      className="flex min-h-11 w-full items-center justify-between rounded-md border border-[#3B2F4D] bg-[#130D1A] px-3 text-[14px] text-[#F4EEFF] hover:border-[#9486AB] disabled:opacity-50"
                     >
                       {p.pseudo}
-                      <span className="text-[12px] font-bold text-[#8AB4FF]">
+                      <span className="text-[12px] font-bold text-[#CDB4FF]">
                         Demander le lien
                       </span>
                     </button>
@@ -830,7 +830,7 @@ function AccountSection({
       )}
 
       <SignOutButton>
-        <button className="mt-2 flex min-h-11 w-fit items-center gap-1.5 rounded-md border border-[#3A3E47] px-3.5 text-[14px] font-bold text-[#C4C7CF] hover:border-[#6E7380] hover:text-[#ECECEE]">
+        <button className="mt-2 flex min-h-11 w-fit items-center gap-1.5 rounded-md border border-[#4D3F63] px-3.5 text-[14px] font-bold text-[#D6CBE6] hover:border-[#9486AB] hover:text-[#F4EEFF]">
           <LogOut className="h-3.5 w-3.5" />
           Se déconnecter
         </button>
@@ -919,7 +919,7 @@ function DeleteAccountCard({ data }: { data: MeData }) {
       <p className="m-0 text-[14px] font-semibold text-[#FF8A8E]">
         Supprimer mon compte
       </p>
-      <p className="m-0 text-[13px] text-[#9AA0AA]">
+      <p className="m-0 text-[13px] text-[#B9ABCF]">
         Supprime définitivement ton compte et tout ce qui y est lié. Cette
         action est irréversible.
       </p>
@@ -941,7 +941,7 @@ function DeleteAccountCard({ data }: { data: MeData }) {
             aria-modal="true"
             aria-labelledby="delete-account-h"
             onClick={(e) => e.stopPropagation()}
-            className="flex w-full max-w-md flex-col gap-4 rounded-xl border border-[#4A2327] bg-[#15171B] p-5"
+            className="flex w-full max-w-md flex-col gap-4 rounded-xl border border-[#4A2327] bg-[#1F172B] p-5"
           >
             <p
               id="delete-account-h"
@@ -949,9 +949,9 @@ function DeleteAccountCard({ data }: { data: MeData }) {
             >
               Supprimer définitivement ton compte ?
             </p>
-            <div className="flex flex-col gap-2 text-[13px] text-[#C4C7CF]">
+            <div className="flex flex-col gap-2 text-[13px] text-[#D6CBE6]">
               <p className="m-0">Seront supprimés pour toujours :</p>
-              <ul className="m-0 list-disc pl-5 text-[#9AA0AA]">
+              <ul className="m-0 list-disc pl-5 text-[#B9ABCF]">
                 {items.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
@@ -962,8 +962,8 @@ function DeleteAccountCard({ data }: { data: MeData }) {
                   : "Les personnages et le contenu du wiki sont conservés."}
               </p>
             </div>
-            <label className="flex flex-col gap-1.5 text-[13px] text-[#C4C7CF]">
-              Tape <strong className="text-[#ECECEE]">{DELETE_CONFIRM_WORD}</strong>{" "}
+            <label className="flex flex-col gap-1.5 text-[13px] text-[#D6CBE6]">
+              Tape <strong className="text-[#F4EEFF]">{DELETE_CONFIRM_WORD}</strong>{" "}
               pour confirmer
               <input
                 value={typed}
@@ -971,7 +971,7 @@ function DeleteAccountCard({ data }: { data: MeData }) {
                 autoFocus
                 autoComplete="off"
                 disabled={deleting}
-                className="h-11 rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 text-[14px] text-[#ECECEE] outline-none focus:border-[#E5484D]"
+                className="h-11 rounded-md border border-[#4D3F63] bg-[#130D1A] px-3 text-[14px] text-[#F4EEFF] outline-none focus:border-[#E5484D]"
               />
             </label>
             <div className="flex justify-end gap-2">
@@ -979,7 +979,7 @@ function DeleteAccountCard({ data }: { data: MeData }) {
                 type="button"
                 onClick={close}
                 disabled={deleting}
-                className="min-h-11 rounded-md border border-[#3A3E47] px-3.5 text-[14px] font-bold text-[#C4C7CF] hover:border-[#6E7380] disabled:opacity-50"
+                className="min-h-11 rounded-md border border-[#4D3F63] px-3.5 text-[14px] font-bold text-[#D6CBE6] hover:border-[#9486AB] disabled:opacity-50"
               >
                 Annuler
               </button>
@@ -1035,15 +1035,15 @@ function BioCard({
   }
 
   return (
-    <div className="flex min-w-65 flex-1 flex-col gap-2.5 rounded-xl border border-[#23262D] bg-[#15171B] p-5">
+    <div className="flex min-w-65 flex-1 flex-col gap-2.5 rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-5">
       <div className="flex items-center justify-between gap-2">
-        <p className="m-0 text-[12px] font-semibold uppercase tracking-wide text-[#A3A8B3]">
+        <p className="m-0 text-[12px] font-semibold uppercase tracking-wide text-[#B9ABCF]">
           Bio
         </p>
         {!editing && data.bio && (
           <button
             onClick={() => setEditing(true)}
-            className="text-[13px] font-semibold text-[#8AB4FF] hover:underline"
+            className="text-[13px] font-semibold text-[#CDB4FF] hover:underline"
           >
             Modifier
           </button>
@@ -1057,13 +1057,13 @@ function BioCard({
             maxLength={500}
             placeholder="Un mot sur toi…"
             aria-label="Bio"
-            className="h-28 resize-none rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 py-2 text-[15px] text-[#ECECEE] outline-none focus:border-[#2F6FEB]"
+            className="h-28 resize-none rounded-md border border-[#4D3F63] bg-[#130D1A] px-3 py-2 text-[15px] text-[#F4EEFF] outline-none focus:border-[#7C3AED]"
           />
           <div className="flex gap-2">
             <button
               onClick={handleSave}
               disabled={saving}
-              className="flex min-h-11 items-center gap-1.5 rounded-md bg-[#2F6FEB] px-4 text-[14px] font-bold text-white hover:bg-[#2F6FEB]/90 disabled:opacity-50"
+              className="flex min-h-11 items-center gap-1.5 rounded-md bg-[#7C3AED] px-4 text-[14px] font-bold text-white hover:bg-[#7C3AED]/90 disabled:opacity-50"
             >
               <Check className="h-3.5 w-3.5" />
               {saving ? "…" : "Enregistrer"}
@@ -1073,22 +1073,22 @@ function BioCard({
                 setBio(data.bio ?? "");
                 setEditing(false);
               }}
-              className="flex min-h-11 items-center rounded-md border border-[#3A3E47] px-3.5 text-[14px] font-bold text-[#C4C7CF] hover:border-[#6E7380]"
+              className="flex min-h-11 items-center rounded-md border border-[#4D3F63] px-3.5 text-[14px] font-bold text-[#D6CBE6] hover:border-[#9486AB]"
             >
               Annuler
             </button>
           </div>
         </>
       ) : data.bio ? (
-        <p className="m-0 whitespace-pre-wrap wrap-break-word text-[17px] text-[#D5D7DD]">
+        <p className="m-0 whitespace-pre-wrap wrap-break-word text-[17px] text-[#DFD6EC]">
           <MentionText text={data.bio} />
         </p>
       ) : (
-        <p className="m-0 text-[17px] text-[#9AA0AA]">
+        <p className="m-0 text-[17px] text-[#B9ABCF]">
           Pas encore de bio.{" "}
           <button
             onClick={() => setEditing(true)}
-            className="font-semibold text-[#8AB4FF] hover:underline"
+            className="font-semibold text-[#CDB4FF] hover:underline"
           >
             Ajouter
           </button>
@@ -1147,9 +1147,9 @@ function SocialLinksCard({
   }
 
   return (
-    <div className="flex min-w-65 flex-1 flex-col gap-2.5 rounded-xl border border-[#23262D] bg-[#15171B] p-5">
+    <div className="flex min-w-65 flex-1 flex-col gap-2.5 rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-5">
       <div className="flex items-center justify-between gap-2">
-        <p className="m-0 text-[12px] font-semibold uppercase tracking-wide text-[#A3A8B3]">
+        <p className="m-0 text-[12px] font-semibold uppercase tracking-wide text-[#B9ABCF]">
           Réseaux
         </p>
         {!editing && data.socialLinks.length > 0 && (
@@ -1158,7 +1158,7 @@ function SocialLinksCard({
               setLinks(data.socialLinks);
               setEditing(true);
             }}
-            className="text-[13px] font-semibold text-[#8AB4FF] hover:underline"
+            className="text-[13px] font-semibold text-[#CDB4FF] hover:underline"
           >
             Modifier
           </button>
@@ -1174,7 +1174,7 @@ function SocialLinksCard({
                   value={l.platform}
                   onChange={(e) => updateLink(i, { platform: e.target.value })}
                   aria-label="Plateforme"
-                  className="min-h-10 rounded-md border border-[#3A3E47] bg-[#0E0F12] px-2 text-[13px] text-[#ECECEE] outline-none focus:border-[#2F6FEB]"
+                  className="min-h-10 rounded-md border border-[#4D3F63] bg-[#130D1A] px-2 text-[13px] text-[#F4EEFF] outline-none focus:border-[#7C3AED]"
                 >
                   {PLATFORMS.map((p) => (
                     <option key={p} value={p}>
@@ -1187,12 +1187,12 @@ function SocialLinksCard({
                   onChange={(e) => updateLink(i, { url: e.target.value })}
                   placeholder="https://…"
                   aria-label="URL"
-                  className="min-h-10 flex-1 rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 text-[13px] text-[#ECECEE] outline-none focus:border-[#2F6FEB]"
+                  className="min-h-10 flex-1 rounded-md border border-[#4D3F63] bg-[#130D1A] px-3 text-[13px] text-[#F4EEFF] outline-none focus:border-[#7C3AED]"
                 />
                 <button
                   onClick={() => removeLink(i)}
                   aria-label="Retirer ce lien"
-                  className="flex h-10 w-10 flex-none items-center justify-center rounded-md border border-[#3A3E47] text-[#9AA0AA] hover:border-[#FF8A8E] hover:text-[#FF8A8E]"
+                  className="flex h-10 w-10 flex-none items-center justify-center rounded-md border border-[#4D3F63] text-[#B9ABCF] hover:border-[#FF8A8E] hover:text-[#FF8A8E]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -1201,7 +1201,7 @@ function SocialLinksCard({
           </div>
           <button
             onClick={addLink}
-            className="flex min-h-9 w-fit items-center gap-1.5 rounded-md border border-[#3A3E47] px-3 text-[13px] font-semibold text-[#C4C7CF] hover:border-[#6E7380]"
+            className="flex min-h-9 w-fit items-center gap-1.5 rounded-md border border-[#4D3F63] px-3 text-[13px] font-semibold text-[#D6CBE6] hover:border-[#9486AB]"
           >
             <Plus className="h-3.5 w-3.5" />
             Ajouter un lien
@@ -1210,7 +1210,7 @@ function SocialLinksCard({
             <button
               onClick={handleSave}
               disabled={saving}
-              className="flex min-h-11 items-center gap-1.5 rounded-md bg-[#2F6FEB] px-4 text-[14px] font-bold text-white hover:bg-[#2F6FEB]/90 disabled:opacity-50"
+              className="flex min-h-11 items-center gap-1.5 rounded-md bg-[#7C3AED] px-4 text-[14px] font-bold text-white hover:bg-[#7C3AED]/90 disabled:opacity-50"
             >
               <Check className="h-3.5 w-3.5" />
               {saving ? "…" : "Enregistrer"}
@@ -1220,7 +1220,7 @@ function SocialLinksCard({
                 setLinks(data.socialLinks);
                 setEditing(false);
               }}
-              className="flex min-h-11 items-center rounded-md border border-[#3A3E47] px-3.5 text-[14px] font-bold text-[#C4C7CF] hover:border-[#6E7380]"
+              className="flex min-h-11 items-center rounded-md border border-[#4D3F63] px-3.5 text-[14px] font-bold text-[#D6CBE6] hover:border-[#9486AB]"
             >
               Annuler
             </button>
@@ -1234,7 +1234,7 @@ function SocialLinksCard({
               href={l.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-8 items-center gap-1 rounded-md border border-[#3A3E47] px-2.5 text-[12px] font-semibold text-[#C4C7CF] hover:border-[#6E7380] hover:text-[#ECECEE]"
+              className="inline-flex min-h-8 items-center gap-1 rounded-md border border-[#4D3F63] px-2.5 text-[12px] font-semibold text-[#D6CBE6] hover:border-[#9486AB] hover:text-[#F4EEFF]"
             >
               {PLATFORM_LABELS[l.platform] ?? l.platform}
               <ExternalLink className="h-3 w-3" />
@@ -1242,14 +1242,14 @@ function SocialLinksCard({
           ))}
         </div>
       ) : (
-        <p className="m-0 text-[17px] text-[#9AA0AA]">
+        <p className="m-0 text-[17px] text-[#B9ABCF]">
           Aucun réseau ajouté.{" "}
           <button
             onClick={() => {
               setLinks([{ platform: PLATFORMS[0], url: "" }]);
               setEditing(true);
             }}
-            className="font-semibold text-[#8AB4FF] hover:underline"
+            className="font-semibold text-[#CDB4FF] hover:underline"
           >
             Ajouter
           </button>
@@ -1261,7 +1261,7 @@ function SocialLinksCard({
 
 const PLAYER_PLATFORM = {
   twitch: { label: "Twitch", bg: "#9146FF", fg: "#FFFFFF" },
-  kick: { label: "Kick", bg: "#53FC18", fg: "#0E0F12" },
+  kick: { label: "Kick", bg: "#53FC18", fg: "#130D1A" },
 };
 
 /** Fiche joueur liée au compte : le joueur l'édite directement, comme dans l'admin. */
@@ -1353,15 +1353,15 @@ function PlayerProfileCard({
   }
 
   return (
-    <div className="flex min-w-65 flex-1 flex-col gap-3.5 rounded-xl border border-[#23262D] bg-[#15171B] p-5">
+    <div className="flex min-w-65 flex-1 flex-col gap-3.5 rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-5">
       <div className="flex items-center justify-between gap-2">
-        <p className="m-0 text-[12px] font-semibold uppercase tracking-wide text-[#A3A8B3]">
+        <p className="m-0 text-[12px] font-semibold uppercase tracking-wide text-[#B9ABCF]">
           Ma fiche joueur
         </p>
         {!editing && (
           <button
             onClick={startEditing}
-            className="text-[13px] font-semibold text-[#8AB4FF] hover:underline"
+            className="text-[13px] font-semibold text-[#CDB4FF] hover:underline"
           >
             Modifier
           </button>
@@ -1370,7 +1370,7 @@ function PlayerProfileCard({
 
       {!editing ? (
         <div className="flex items-center gap-3">
-          <span className="relative flex h-14 w-14 flex-none items-center justify-center overflow-hidden rounded-full bg-[#2B2E35] text-[18px] font-bold">
+          <span className="relative flex h-14 w-14 flex-none items-center justify-center overflow-hidden rounded-full bg-[#332845] text-[18px] font-bold">
             {player.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -1383,10 +1383,10 @@ function PlayerProfileCard({
             )}
           </span>
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-[17px] font-bold text-[#ECECEE]">
+            <span className="truncate text-[17px] font-bold text-[#F4EEFF]">
               {player.pseudo}
             </span>
-            <span className="text-[13px] text-[#9AA0AA]">
+            <span className="text-[13px] text-[#B9ABCF]">
               {player.chaines.length} chaîne{player.chaines.length > 1 ? "s" : ""}
             </span>
           </div>
@@ -1403,16 +1403,16 @@ function PlayerProfileCard({
           />
 
           <label className="flex flex-col gap-1">
-            <span className="text-[12px] font-semibold text-[#C4C7CF]">Pseudo</span>
+            <span className="text-[12px] font-semibold text-[#D6CBE6]">Pseudo</span>
             <input
               value={f.pseudo}
               onChange={(e) => setF({ ...f, pseudo: e.target.value })}
-              className="min-h-10 rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 text-[14px] text-[#ECECEE] outline-none focus:border-[#2F6FEB]"
+              className="min-h-10 rounded-md border border-[#4D3F63] bg-[#130D1A] px-3 text-[14px] text-[#F4EEFF] outline-none focus:border-[#7C3AED]"
             />
           </label>
 
           <div className="flex flex-col gap-2">
-            <span className="text-[12px] font-semibold text-[#C4C7CF]">
+            <span className="text-[12px] font-semibold text-[#D6CBE6]">
               Chaînes de stream
             </span>
             {f.chaines.map((url, i) => {
@@ -1443,14 +1443,14 @@ function PlayerProfileCard({
                       })
                     }
                     placeholder="https://www.twitch.tv/pseudo"
-                    className="min-h-10 flex-1 rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 text-[13px] text-[#ECECEE] outline-none focus:border-[#2F6FEB]"
+                    className="min-h-10 flex-1 rounded-md border border-[#4D3F63] bg-[#130D1A] px-3 text-[13px] text-[#F4EEFF] outline-none focus:border-[#7C3AED]"
                   />
                   <button
                     onClick={() =>
                       setF({ ...f, chaines: f.chaines.filter((_, j) => j !== i) })
                     }
                     aria-label={`Retirer la chaîne ${i + 1}`}
-                    className="flex h-10 w-10 flex-none items-center justify-center rounded-md border border-[#3A3E47] text-[#9AA0AA] hover:border-[#FF8A8E] hover:text-[#FF8A8E]"
+                    className="flex h-10 w-10 flex-none items-center justify-center rounded-md border border-[#4D3F63] text-[#B9ABCF] hover:border-[#FF8A8E] hover:text-[#FF8A8E]"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -1459,7 +1459,7 @@ function PlayerProfileCard({
             })}
             <button
               onClick={() => setF({ ...f, chaines: [...f.chaines, ""] })}
-              className="flex min-h-9 w-fit items-center gap-1.5 rounded-md border border-[#3A3E47] px-3 text-[13px] font-semibold text-[#C4C7CF] hover:border-[#6E7380]"
+              className="flex min-h-9 w-fit items-center gap-1.5 rounded-md border border-[#4D3F63] px-3 text-[13px] font-semibold text-[#D6CBE6] hover:border-[#9486AB]"
             >
               <Plus className="h-3.5 w-3.5" />
               Ajouter une chaîne
@@ -1469,7 +1469,7 @@ function PlayerProfileCard({
                 key={url}
                 disabled={fetchingAvatar === url}
                 onClick={() => applyTwitchAvatar(url)}
-                className="flex min-h-9 w-fit items-center gap-1.5 rounded-md border border-[#3A3E47] px-3 text-[13px] font-semibold text-[#C4C7CF] hover:border-[#6E7380] disabled:opacity-50"
+                className="flex min-h-9 w-fit items-center gap-1.5 rounded-md border border-[#4D3F63] px-3 text-[13px] font-semibold text-[#D6CBE6] hover:border-[#9486AB] disabled:opacity-50"
               >
                 {fetchingAvatar === url
                   ? "…"
@@ -1481,7 +1481,7 @@ function PlayerProfileCard({
                 key={url}
                 disabled={fetchingAvatar === url}
                 onClick={() => applyKickAvatar(url)}
-                className="flex min-h-9 w-fit items-center gap-1.5 rounded-md border border-[#3A3E47] px-3 text-[13px] font-semibold text-[#C4C7CF] hover:border-[#6E7380] disabled:opacity-50"
+                className="flex min-h-9 w-fit items-center gap-1.5 rounded-md border border-[#4D3F63] px-3 text-[13px] font-semibold text-[#D6CBE6] hover:border-[#9486AB] disabled:opacity-50"
               >
                 {fetchingAvatar === url
                   ? "…"
@@ -1491,7 +1491,7 @@ function PlayerProfileCard({
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="text-[12px] font-semibold text-[#C4C7CF]">
+            <span className="text-[12px] font-semibold text-[#D6CBE6]">
               Réseaux du joueur
             </span>
             {Object.entries(f.reseaux).map(([key, url]) => {
@@ -1511,7 +1511,7 @@ function PlayerProfileCard({
                     onChange={(e) =>
                       setF({ ...f, reseaux: { ...f.reseaux, [key]: e.target.value } })
                     }
-                    className="min-h-10 flex-1 rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 text-[13px] text-[#ECECEE] outline-none focus:border-[#2F6FEB]"
+                    className="min-h-10 flex-1 rounded-md border border-[#4D3F63] bg-[#130D1A] px-3 text-[13px] text-[#F4EEFF] outline-none focus:border-[#7C3AED]"
                   />
                   <button
                     onClick={() => {
@@ -1520,7 +1520,7 @@ function PlayerProfileCard({
                       setF({ ...f, reseaux: next });
                     }}
                     aria-label={`Retirer ${opt?.label ?? key}`}
-                    className="flex h-10 w-10 flex-none items-center justify-center rounded-md border border-[#3A3E47] text-[#9AA0AA] hover:border-[#FF8A8E] hover:text-[#FF8A8E]"
+                    className="flex h-10 w-10 flex-none items-center justify-center rounded-md border border-[#4D3F63] text-[#B9ABCF] hover:border-[#FF8A8E] hover:text-[#FF8A8E]"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -1533,7 +1533,7 @@ function PlayerProfileCard({
                   value={newReseau}
                   onChange={(e) => setNewReseau(e.target.value)}
                   aria-label="Réseau à ajouter"
-                  className="min-h-9 rounded-md border border-[#3A3E47] bg-[#0E0F12] px-2 text-[13px] text-[#ECECEE] outline-none focus:border-[#2F6FEB]"
+                  className="min-h-9 rounded-md border border-[#4D3F63] bg-[#130D1A] px-2 text-[13px] text-[#F4EEFF] outline-none focus:border-[#7C3AED]"
                 >
                   <option value="">Choisir…</option>
                   {unusedReseaux.map((r) => (
@@ -1548,7 +1548,7 @@ function PlayerProfileCard({
                     setF({ ...f, reseaux: { ...f.reseaux, [newReseau]: "" } });
                     setNewReseau("");
                   }}
-                  className="flex min-h-9 items-center gap-1.5 rounded-md border border-[#3A3E47] px-3 text-[13px] font-semibold text-[#C4C7CF] hover:border-[#6E7380] disabled:opacity-50"
+                  className="flex min-h-9 items-center gap-1.5 rounded-md border border-[#4D3F63] px-3 text-[13px] font-semibold text-[#D6CBE6] hover:border-[#9486AB] disabled:opacity-50"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Ajouter un réseau
@@ -1561,7 +1561,7 @@ function PlayerProfileCard({
             <button
               onClick={handleSave}
               disabled={saving}
-              className="flex min-h-11 items-center gap-1.5 rounded-md bg-[#2F6FEB] px-4 text-[14px] font-bold text-white hover:bg-[#2F6FEB]/90 disabled:opacity-50"
+              className="flex min-h-11 items-center gap-1.5 rounded-md bg-[#7C3AED] px-4 text-[14px] font-bold text-white hover:bg-[#7C3AED]/90 disabled:opacity-50"
             >
               <Check className="h-3.5 w-3.5" />
               {saving ? "…" : "Enregistrer"}
@@ -1571,7 +1571,7 @@ function PlayerProfileCard({
                 setF(player);
                 setEditing(false);
               }}
-              className="flex min-h-11 items-center rounded-md border border-[#3A3E47] px-3.5 text-[14px] font-bold text-[#C4C7CF] hover:border-[#6E7380]"
+              className="flex min-h-11 items-center rounded-md border border-[#4D3F63] px-3.5 text-[14px] font-bold text-[#D6CBE6] hover:border-[#9486AB]"
             >
               Annuler
             </button>
@@ -1654,13 +1654,13 @@ function AvatarSettings({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#23262D] bg-[#15171B] p-5">
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-5">
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={saving}
         aria-label="Changer la photo de profil"
-        className="group relative flex h-14 w-14 flex-none items-center justify-center overflow-hidden rounded-full bg-[#22252B] disabled:opacity-50"
+        className="group relative flex h-14 w-14 flex-none items-center justify-center overflow-hidden rounded-full bg-[#2A2038] disabled:opacity-50"
       >
         {data.avatarUrl ? (
           <Image
@@ -1672,17 +1672,17 @@ function AvatarSettings({
             className="h-full w-full object-cover"
           />
         ) : (
-          <User className="h-6 w-6 text-[#9AA0AA]" />
+          <User className="h-6 w-6 text-[#B9ABCF]" />
         )}
         <span className="absolute inset-0 flex items-center justify-center bg-black/55 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
           <Camera className="h-5 w-5 text-white" />
         </span>
       </button>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[14px] font-semibold text-[#ECECEE]">
+        <span className="text-[14px] font-semibold text-[#F4EEFF]">
           {data.pseudo}
         </span>
-        <span className="text-[13px] text-[#9AA0AA]">
+        <span className="text-[13px] text-[#B9ABCF]">
           Connecté avec{" "}
           {(data.provider && PROVIDER_LABELS[data.provider]) || "e-mail"}
         </span>
@@ -1693,7 +1693,7 @@ function AvatarSettings({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={saving}
-          className="flex min-h-11 items-center gap-1.5 rounded-md border border-[#3A3E47] px-3.5 text-[14px] font-bold text-[#ECECEE] hover:border-[#6E7380] disabled:opacity-50"
+          className="flex min-h-11 items-center gap-1.5 rounded-md border border-[#4D3F63] px-3.5 text-[14px] font-bold text-[#F4EEFF] hover:border-[#9486AB] disabled:opacity-50"
         >
           <Camera className="h-3.5 w-3.5" />
           {saving ? "…" : "Changer la photo"}
@@ -1703,7 +1703,7 @@ function AvatarSettings({
             type="button"
             onClick={() => apply(null)}
             disabled={saving}
-            className="flex min-h-11 items-center rounded-md px-3 text-[14px] font-bold text-[#9AA0AA] hover:text-[#FF8A8E] disabled:opacity-50"
+            className="flex min-h-11 items-center rounded-md px-3 text-[14px] font-bold text-[#B9ABCF] hover:text-[#FF8A8E] disabled:opacity-50"
           >
             Retirer
           </button>
@@ -1722,7 +1722,7 @@ function AvatarSettings({
 
       <PseudoSettings data={data} onSaved={onSaved} />
 
-      <div className="flex w-full flex-wrap items-center gap-3 border-t border-[#23262D] pt-4">
+      <div className="flex w-full flex-wrap items-center gap-3 border-t border-[#3B2F4D] pt-4">
         <span
           aria-hidden
           className="h-10 w-10 flex-none rounded-lg"
@@ -1734,17 +1734,17 @@ function AvatarSettings({
           }}
         />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[14px] font-semibold text-[#ECECEE]">
+          <span className="text-[14px] font-semibold text-[#F4EEFF]">
             Couverture
           </span>
-          <span className="text-[13px] text-[#9AA0AA]">
+          <span className="text-[13px] text-[#B9ABCF]">
             Couleur affichée en haut de ton profil
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
           <label
             className={cn(
-              "flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border border-[#3A3E47] px-3.5 text-[14px] font-bold text-[#ECECEE] hover:border-[#6E7380]",
+              "flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border border-[#4D3F63] px-3.5 text-[14px] font-bold text-[#F4EEFF] hover:border-[#9486AB]",
               bannerSaving && "pointer-events-none opacity-50",
             )}
           >
@@ -1763,7 +1763,7 @@ function AvatarSettings({
               type="button"
               onClick={() => saveBanner(null)}
               disabled={bannerSaving}
-              className="flex min-h-11 items-center rounded-md px-3 text-[14px] font-bold text-[#9AA0AA] hover:text-[#FF8A8E] disabled:opacity-50"
+              className="flex min-h-11 items-center rounded-md px-3 text-[14px] font-bold text-[#B9ABCF] hover:text-[#FF8A8E] disabled:opacity-50"
             >
               Réinitialiser
             </button>
@@ -1817,12 +1817,12 @@ function PseudoSettings({
   }
 
   return (
-    <div className="flex w-full flex-wrap items-center gap-3 border-t border-[#23262D] pt-4">
+    <div className="flex w-full flex-wrap items-center gap-3 border-t border-[#3B2F4D] pt-4">
       <span
         aria-hidden
-        className="flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-[#22252B]"
+        className="flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-[#2A2038]"
       >
-        <User className="h-4 w-4 text-[#9AA0AA]" />
+        <User className="h-4 w-4 text-[#B9ABCF]" />
       </span>
       {editing ? (
         <form
@@ -1832,7 +1832,7 @@ function PseudoSettings({
             save();
           }}
         >
-          <label htmlFor="pseudo-input" className="text-[14px] font-semibold text-[#ECECEE]">
+          <label htmlFor="pseudo-input" className="text-[14px] font-semibold text-[#F4EEFF]">
             Pseudo
           </label>
           <div className="flex flex-wrap gap-2">
@@ -1848,12 +1848,12 @@ function PseudoSettings({
               disabled={saving}
               aria-invalid={!!error}
               aria-describedby={error ? "pseudo-error" : undefined}
-              className="min-h-11 min-w-0 flex-1 rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 text-[14px] text-[#ECECEE] outline-none focus:border-[#2F6FEB]"
+              className="min-h-11 min-w-0 flex-1 rounded-md border border-[#4D3F63] bg-[#130D1A] px-3 text-[14px] text-[#F4EEFF] outline-none focus:border-[#7C3AED]"
             />
             <button
               type="submit"
               disabled={saving || !value.trim()}
-              className="flex min-h-11 items-center gap-1.5 rounded-md bg-[#2F6FEB] px-3.5 text-[14px] font-bold text-white hover:bg-[#2F6FEB]/90 disabled:opacity-50"
+              className="flex min-h-11 items-center gap-1.5 rounded-md bg-[#7C3AED] px-3.5 text-[14px] font-bold text-white hover:bg-[#7C3AED]/90 disabled:opacity-50"
             >
               <Check className="h-3.5 w-3.5" />
               {saving ? "…" : "Enregistrer"}
@@ -1862,7 +1862,7 @@ function PseudoSettings({
               type="button"
               onClick={cancel}
               disabled={saving}
-              className="flex min-h-11 items-center rounded-md px-3 text-[14px] font-bold text-[#9AA0AA] hover:text-[#ECECEE] disabled:opacity-50"
+              className="flex min-h-11 items-center rounded-md px-3 text-[14px] font-bold text-[#B9ABCF] hover:text-[#F4EEFF] disabled:opacity-50"
             >
               Annuler
             </button>
@@ -1872,7 +1872,7 @@ function PseudoSettings({
               {error}
             </p>
           ) : (
-            <p className="m-0 text-[13px] text-[#9AA0AA]">
+            <p className="m-0 text-[13px] text-[#B9ABCF]">
               L&apos;adresse de ton profil public change avec ton pseudo.
             </p>
           )}
@@ -1880,8 +1880,8 @@ function PseudoSettings({
       ) : (
         <>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-[14px] font-semibold text-[#ECECEE]">Pseudo</span>
-            <span className="truncate text-[13px] text-[#9AA0AA]">
+            <span className="text-[14px] font-semibold text-[#F4EEFF]">Pseudo</span>
+            <span className="truncate text-[13px] text-[#B9ABCF]">
               {data.profilePseudo ?? "Pas encore choisi"}
             </span>
           </div>
@@ -1891,7 +1891,7 @@ function PseudoSettings({
               setValue(data.profilePseudo ?? data.pseudo);
               setEditing(true);
             }}
-            className="flex min-h-11 items-center gap-1.5 rounded-md border border-[#3A3E47] px-3.5 text-[14px] font-bold text-[#ECECEE] hover:border-[#6E7380]"
+            className="flex min-h-11 items-center gap-1.5 rounded-md border border-[#4D3F63] px-3.5 text-[14px] font-bold text-[#F4EEFF] hover:border-[#9486AB]"
           >
             <Pencil className="h-3.5 w-3.5" />
             Modifier
@@ -1942,8 +1942,8 @@ function VisibilitySettings({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-[#23262D] bg-[#15171B] p-5">
-      <p className="m-0 text-[14px] font-semibold text-[#ECECEE]">
+    <div className="flex flex-col gap-3 rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-5">
+      <p className="m-0 text-[14px] font-semibold text-[#F4EEFF]">
         Profil public
       </p>
       <label className="flex cursor-pointer items-start gap-2.5">
@@ -1954,13 +1954,13 @@ function VisibilitySettings({
           onChange={() =>
             save({ profilePublic: !profilePublic, showStats, showFavorites })
           }
-          className="mt-1 accent-[#2F6FEB]"
+          className="mt-1 accent-[#7C3AED]"
         />
         <span className="flex flex-col gap-0.5">
-          <span className="text-[14px] text-[#ECECEE]">
+          <span className="text-[14px] text-[#F4EEFF]">
             Rendre mon profil visible
           </span>
-          <span className="text-[13px] text-[#9AA0AA]">
+          <span className="text-[13px] text-[#B9ABCF]">
             Masqué, ta page n&apos;est plus accessible et tu n&apos;apparais
             plus dans les contributeurs des fiches.
           </span>
@@ -1979,13 +1979,13 @@ function VisibilitySettings({
           onChange={() =>
             save({ profilePublic, showStats: !showStats, showFavorites })
           }
-          className="mt-1 accent-[#2F6FEB]"
+          className="mt-1 accent-[#7C3AED]"
         />
         <span className="flex flex-col gap-0.5">
-          <span className="text-[14px] text-[#ECECEE]">
+          <span className="text-[14px] text-[#F4EEFF]">
             Afficher mes statistiques
           </span>
-          <span className="text-[13px] text-[#9AA0AA]">
+          <span className="text-[13px] text-[#B9ABCF]">
             Ajouts validés, points et nombre de créations.
           </span>
         </span>
@@ -2003,13 +2003,13 @@ function VisibilitySettings({
           onChange={() =>
             save({ profilePublic, showStats, showFavorites: !showFavorites })
           }
-          className="mt-1 accent-[#2F6FEB]"
+          className="mt-1 accent-[#7C3AED]"
         />
         <span className="flex flex-col gap-0.5">
-          <span className="text-[14px] text-[#ECECEE]">
+          <span className="text-[14px] text-[#F4EEFF]">
             Afficher mes favoris
           </span>
-          <span className="text-[13px] text-[#9AA0AA]">
+          <span className="text-[13px] text-[#B9ABCF]">
             Tes joueurs et personnages favoris, sur ton profil public.
           </span>
         </span>

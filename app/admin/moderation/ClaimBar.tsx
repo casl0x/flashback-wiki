@@ -35,14 +35,14 @@ export function ClaimBar({
   }
 
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-3 rounded-[10px] border border-[#23262D] bg-[#15171B] px-4 py-2.5">
+    <div className="mb-3 flex flex-wrap items-center gap-3 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] px-4 py-2.5">
       <span
         className="flex-none rounded-full px-2.5 py-0.5 text-[12px] font-bold"
         style={
           claim
             ? mine
               ? { background: "#12301F", color: "#6EE7A0" }
-              : { background: "#13213A", color: "#8AB4FF" }
+              : { background: "#2B1A4D", color: "#CDB4FF" }
             : { background: "#33210F", color: "#F6B26B" }
         }
       >
@@ -67,7 +67,7 @@ export function ClaimBar({
         </Button>
       )}
       {claim && !mine && (
-        <span className="text-[12px] text-[#9AA0AA]">
+        <span className="text-[12px] text-[#B9ABCF]">
           Lecture seule : seul {claim.name} peut traiter cet élément.
         </span>
       )}

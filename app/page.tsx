@@ -16,7 +16,7 @@ export default async function HomePage() {
   const totalVersions = versions.length;
 
   return (
-    <main className="max-w-6xl mx-auto flex flex-col gap-8 px-4 py-8 lg:gap-12 lg:px-5 lg:py-12">
+    <main className="max-w-320 mx-auto flex flex-col gap-8 px-4 py-8 lg:gap-12 lg:px-5 lg:py-12">
       <StaffPendingBanner />
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 flex items-center justify-center height-160px "></div>

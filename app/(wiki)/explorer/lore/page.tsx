@@ -28,12 +28,12 @@ export default async function LorePage({
   const versions = await withTwitchPreviews(await getLoreByVersion());
 
   return (
-    <div className="bg-[#080808] text-[#ECECEE]">
+    <div className="bg-[#130D1A] text-[#F4EEFF]">
       <div className="mx-auto max-w-245 px-5 pb-20">
         <header className="pt-10 pb-3 sm:pt-12">
           <Link
             href="/explorer"
-            className="text-[12px] uppercase tracking-[0.3em] text-[#8D93A0] hover:text-white"
+            className="text-[12px] uppercase tracking-[0.3em] text-[#B9ABCF] hover:text-white"
           >
             ← Explorer
           </Link>
@@ -49,7 +49,7 @@ export default async function LorePage({
             Lore
           </h1>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-            <p className="m-0 max-w-140 text-[15px] text-[#8D93A0]">
+            <p className="m-0 max-w-140 text-[15px] text-[#B9ABCF]">
               Les événements marquants du serveur, version par version, avec les clips à revoir.
             </p>
             <LoreProposeButton />
@@ -57,13 +57,13 @@ export default async function LorePage({
         </header>
 
         {versions.length === 0 ? (
-          <p className="mt-16 text-[#8D93A0]">
+          <p className="mt-16 text-[#B9ABCF]">
             Aucun événement pour l’instant.
             {isTeam && (
               <>
                 {" "}
                 Ajoute-en depuis{" "}
-                <Link href="/admin/lore" className="text-[#8AB4FF] hover:underline">
+                <Link href="/admin/lore" className="text-[#CDB4FF] hover:underline">
                   Admin → Lore
                 </Link>
                 .

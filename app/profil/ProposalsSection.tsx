@@ -256,11 +256,11 @@ export default function ProposalsSection({
       )}
 
       {draft && filter === "tous" && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-dashed border-[#3A3E47] px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-dashed border-[#4D3F63] px-4 py-3">
           <div className="flex items-center gap-2.5 text-[14px]">
-            <FilePenLine className="h-4 w-4 text-[#9AA0AA]" aria-hidden />
-            <span className="font-semibold text-[#ECECEE]">{draft.nom}</span>
-            <span className="text-[13px] text-[#9AA0AA]">
+            <FilePenLine className="h-4 w-4 text-[#B9ABCF]" aria-hidden />
+            <span className="font-semibold text-[#F4EEFF]">{draft.nom}</span>
+            <span className="text-[13px] text-[#B9ABCF]">
               nouveau personnage · brouillon
               {draft.savedAt ? ` enregistré ${since(draft.savedAt)}` : ""}
             </span>
@@ -269,14 +269,14 @@ export default function ProposalsSection({
             <button
               type="button"
               onClick={() => setWizard(true)}
-              className="min-h-9 rounded-md border border-[#2D70E9] bg-[#1A2332] px-3 text-[13px] font-bold text-[#ECECEE] hover:bg-[#1F2B44]"
+              className="min-h-9 rounded-md border border-[#7C3AED] bg-[#2B1A4D] px-3 text-[13px] font-bold text-[#F4EEFF] hover:bg-[#34205C]"
             >
               Reprendre
             </button>
             <button
               type="button"
               onClick={dropDraft}
-              className="min-h-9 rounded-md border border-[#3A3E47] px-3 text-[13px] text-[#9AA0AA] hover:text-[#ECECEE]"
+              className="min-h-9 rounded-md border border-[#4D3F63] px-3 text-[13px] text-[#B9ABCF] hover:text-[#F4EEFF]"
             >
               Supprimer
             </button>
@@ -286,12 +286,12 @@ export default function ProposalsSection({
       {wizard && <CreateCharacterDialog onClose={closeWizard} />}
 
       {suggestions.length === 0 && !draft ? (
-        <p className="rounded-[10px] border border-dashed border-[#3A3E47] px-5 py-8 text-center text-[13px] text-[#9AA0AA]">
+        <p className="rounded-[10px] border border-dashed border-[#4D3F63] px-5 py-8 text-center text-[13px] text-[#B9ABCF]">
           Aucune proposition envoyée pour l&apos;instant.
         </p>
       ) : shown.length === 0 ? (
         suggestions.length > 0 && (
-          <p className="rounded-[10px] border border-dashed border-[#3A3E47] px-5 py-6 text-center text-[13px] text-[#9AA0AA]">
+          <p className="rounded-[10px] border border-dashed border-[#4D3F63] px-5 py-6 text-center text-[13px] text-[#B9ABCF]">
             Aucune proposition ne correspond à ce filtre.
           </p>
         )
@@ -382,7 +382,7 @@ function SuggestionCard({
   }
 
   return (
-    <li className="rounded-[10px] border border-[#23262D] bg-[#15171B]">
+    <li className="rounded-[10px] border border-[#3B2F4D] bg-[#1F172B]">
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
         <button
           type="button"
@@ -391,10 +391,10 @@ function SuggestionCard({
           className="flex min-w-0 flex-1 items-center gap-2 text-left"
         >
           <ChevronDown
-            className={cn("h-4 w-4 shrink-0 text-[#6E7380] transition-transform", open && "rotate-180")}
+            className={cn("h-4 w-4 shrink-0 text-[#9486AB] transition-transform", open && "rotate-180")}
             aria-hidden
           />
-          <span className="flex flex-wrap items-baseline gap-x-2 text-[14px] font-semibold text-[#ECECEE]">
+          <span className="flex flex-wrap items-baseline gap-x-2 text-[14px] font-semibold text-[#F4EEFF]">
             {s.nom}
             <span className="text-[10px] font-bold tracking-widest" style={{ color: s.kindColor }}>
               {s.kindLabel}
@@ -406,14 +406,14 @@ function SuggestionCard({
           {s.status === "accepted" && s.characterId && (
             <Link
               href={`/personnages/${s.characterId}`}
-              className="text-[13px] text-[#8AB4FF] hover:underline"
+              className="text-[13px] text-[#CDB4FF] hover:underline"
             >
               voir la fiche ↗
             </Link>
           )}
-          <span className="text-[13px] text-[#9AA0AA]">{fmtDate(s.createdAt)}</span>
+          <span className="text-[13px] text-[#B9ABCF]">{fmtDate(s.createdAt)}</span>
           {waiting && (
-            <span className="rounded-full bg-[#13213A] px-2 py-0.5 text-[11px] font-bold text-[#8AB4FF]">
+            <span className="rounded-full bg-[#2B1A4D] px-2 py-0.5 text-[11px] font-bold text-[#CDB4FF]">
               Réponse attendue
             </span>
           )}
@@ -427,30 +427,30 @@ function SuggestionCard({
       </div>
 
       {open && (
-        <div className="flex flex-col gap-3 border-t border-[#23262D] px-4 py-3">
+        <div className="flex flex-col gap-3 border-t border-[#3B2F4D] px-4 py-3">
           {s.status === "pending" && <Timeline s={s} />}
 
           {s.lines.length > 0 && (
-            <ul className="m-0 flex list-none flex-col gap-1 rounded-lg bg-[#101216] px-3 py-2.5 p-0 text-[13px]">
+            <ul className="m-0 flex list-none flex-col gap-1 rounded-lg bg-[#1A1323] px-3 py-2.5 p-0 text-[13px]">
               {s.lines.map((l) => (
-                <li key={l.label} className="text-[#C4C7CF]">
-                  <span className="text-[#9AA0AA]">{l.label} : </span>
+                <li key={l.label} className="text-[#D6CBE6]">
+                  <span className="text-[#B9ABCF]">{l.label} : </span>
                   {l.before ? (
                     <>
-                      <span className="text-[#9AA0AA]">{l.before}</span>
-                      <span className="text-[#6E7380]"> → </span>
+                      <span className="text-[#B9ABCF]">{l.before}</span>
+                      <span className="text-[#9486AB]"> → </span>
                     </>
                   ) : (
-                    <span className="text-[#6E7380]">+ </span>
+                    <span className="text-[#9486AB]">+ </span>
                   )}
-                  <span className="break-words text-[#ECECEE]">{l.after}</span>
+                  <span className="break-words text-[#F4EEFF]">{l.after}</span>
                 </li>
               ))}
             </ul>
           )}
 
           {s.status === "rejected" && (s.rejectReason || s.moderatorMessage) && (
-            <div className="flex flex-col gap-0.5 text-[13px] text-[#C4C7CF]">
+            <div className="flex flex-col gap-0.5 text-[13px] text-[#D6CBE6]">
               {s.rejectReason && (
                 <span>
                   Motif : <span className="text-[#FF8A8E]">{s.rejectReason}</span>
@@ -474,7 +474,7 @@ function SuggestionCard({
                 type="button"
                 disabled={busy}
                 onClick={() => reuse(true)}
-                className="min-h-9 rounded-md border border-[#3A3E47] px-3 text-[13px] font-semibold text-[#ECECEE] hover:border-[#6E7380] disabled:opacity-50"
+                className="min-h-9 rounded-md border border-[#4D3F63] px-3 text-[13px] font-semibold text-[#F4EEFF] hover:border-[#9486AB] disabled:opacity-50"
               >
                 Modifier ma proposition
               </button>
@@ -493,7 +493,7 @@ function SuggestionCard({
                   <button
                     type="button"
                     onClick={() => setConfirm(false)}
-                    className="min-h-9 px-2 text-[13px] text-[#9AA0AA] hover:text-[#ECECEE]"
+                    className="min-h-9 px-2 text-[13px] text-[#B9ABCF] hover:text-[#F4EEFF]"
                   >
                     Annuler
                   </button>
@@ -502,7 +502,7 @@ function SuggestionCard({
                 <button
                   type="button"
                   onClick={() => setConfirm(true)}
-                  className="min-h-9 rounded-md border border-[#3A3E47] px-3 text-[13px] text-[#9AA0AA] hover:text-[#FF8A8E]"
+                  className="min-h-9 rounded-md border border-[#4D3F63] px-3 text-[13px] text-[#B9ABCF] hover:text-[#FF8A8E]"
                 >
                   Retirer
                 </button>
@@ -511,7 +511,7 @@ function SuggestionCard({
               <button
                 type="button"
                 onClick={() => reuse(false)}
-                className="min-h-9 rounded-md border border-[#2D70E9] bg-[#1A2332] px-3 text-[13px] font-bold text-[#ECECEE] hover:bg-[#1F2B44]"
+                className="min-h-9 rounded-md border border-[#7C3AED] bg-[#2B1A4D] px-3 text-[13px] font-bold text-[#F4EEFF] hover:bg-[#34205C]"
               >
                 Reproposer
               </button>
@@ -547,14 +547,14 @@ function Timeline({ s }: { s: ProfileSuggestion }) {
             aria-hidden
             className={cn(
               "mt-1 h-2 w-2 shrink-0 rounded-full",
-              st.done ? "bg-[#6EE7A0]" : "border border-[#6E7380]",
+              st.done ? "bg-[#6EE7A0]" : "border border-[#9486AB]",
             )}
           />
           <span className="flex flex-col">
-            <span className={st.done ? "font-semibold text-[#ECECEE]" : "text-[#9AA0AA]"}>
+            <span className={st.done ? "font-semibold text-[#F4EEFF]" : "text-[#B9ABCF]"}>
               {st.label}
             </span>
-            {st.sub && <span className="text-[#9AA0AA]">{st.sub}</span>}
+            {st.sub && <span className="text-[#B9ABCF]">{st.sub}</span>}
           </span>
         </li>
       ))}
@@ -599,18 +599,18 @@ function Conversation({ s, onSent }: { s: ProfileSuggestion; onSent: () => void 
             rows={3}
             aria-label="Ta réponse à la modération"
             placeholder="Ta réponse à la modération…"
-            className="resize-y rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 py-2 text-[14px] text-[#ECECEE] placeholder-[#6E7380] outline-none focus:border-[#2F6FEB]"
+            className="resize-y rounded-md border border-[#4D3F63] bg-[#130D1A] px-3 py-2 text-[14px] text-[#F4EEFF] placeholder-[#9486AB] outline-none focus:border-[#7C3AED]"
           />
           <button
             onClick={send}
             disabled={sending || !text.trim()}
-            className="min-h-11 w-fit rounded-md bg-[#2F6FEB] px-4 text-[14px] font-bold text-white hover:bg-[#4A82F0] disabled:opacity-50"
+            className="min-h-11 w-fit rounded-md bg-[#7C3AED] px-4 text-[14px] font-bold text-white hover:bg-[#8B5CF6] disabled:opacity-50"
           >
             {sending ? "Envoi…" : "Répondre"}
           </button>
         </div>
       ) : (
-        <p className="m-0 text-[12px] text-[#9AA0AA]">
+        <p className="m-0 text-[12px] text-[#B9ABCF]">
           Réponse envoyée, la modération reviendra vers toi.
         </p>
       )}

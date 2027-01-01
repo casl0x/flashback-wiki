@@ -127,9 +127,9 @@ function ToastCard({
     >
       <Icon className="mt-0.5 h-4.5 w-4.5 flex-none" style={{ color: style.color }} aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-semibold text-[#ECECEE]">{toast.title}</p>
+        <p className="text-[13px] font-semibold text-[#F4EEFF]">{toast.title}</p>
         {toast.text && (
-          <p className="mt-0.5 text-[12px] leading-snug text-[#C4C7CF]">
+          <p className="mt-0.5 text-[12px] leading-snug text-[#D6CBE6]">
             <MentionText text={toast.text} links />
           </p>
         )}
@@ -161,7 +161,7 @@ function ToastCard({
         type="button"
         onClick={onClose}
         aria-label="Fermer la notification"
-        className="flex-none text-[#9AA0AA] hover:text-[#ECECEE]"
+        className="flex-none text-[#B9ABCF] hover:text-[#F4EEFF]"
       >
         <X className="h-3.5 w-3.5" />
       </button>

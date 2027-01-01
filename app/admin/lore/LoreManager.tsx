@@ -80,7 +80,7 @@ export default function LoreManager({
   const mentionable = characters.map((c) => ({ id: c.value, nom: c.label }));
   const isText = f.kind === "TEXT";
   const groupeName = new Map(groupes.map((g) => [g.value, g.label]));
-  const color = versions.find((v) => v.id === versionId)?.color ?? "#8AB4FF";
+  const color = versions.find((v) => v.id === versionId)?.color ?? "#CDB4FF";
   // L'aperçu prend la couleur de la version choisie dans le formulaire.
   const formColor = versions.find((v) => v.id === f.versionId)?.color ?? color;
   const href = (v: string, id?: string) =>
@@ -163,8 +163,8 @@ export default function LoreManager({
             className={cn(
               "flex items-center gap-2 rounded-full border px-3 py-1 text-[13px] font-bold",
               v.id === versionId
-                ? "border-transparent text-[#0B0C0F]"
-                : "border-[#3A3E47] text-[#C4C7CF] hover:bg-[#1F2228]",
+                ? "border-transparent text-[#0B0710]"
+                : "border-[#4D3F63] text-[#D6CBE6] hover:bg-[#2A2038]",
             )}
             style={v.id === versionId ? { background: v.color } : undefined}
           >
@@ -177,10 +177,10 @@ export default function LoreManager({
       <div className="flex flex-wrap items-start gap-5">
         <nav
           aria-label="Événements"
-          className="flex min-w-0 flex-[1_1_260px] flex-col overflow-hidden rounded-[10px] border border-[#23262D] lg:max-w-[340px]"
+          className="flex min-w-0 flex-[1_1_260px] flex-col overflow-hidden rounded-[10px] border border-[#3B2F4D] lg:max-w-[340px]"
         >
           {order.length === 0 && !isNew && (
-            <p className="px-3 py-4 text-[13px] text-[#9AA0AA]">Aucun événement dans cette version.</p>
+            <p className="px-3 py-4 text-[13px] text-[#B9ABCF]">Aucun événement dans cette version.</p>
           )}
           {order.map((id, i) => {
             const e = byId.get(id)!;
@@ -189,8 +189,8 @@ export default function LoreManager({
               <div
                 key={id}
                 className={cn(
-                  "flex items-center gap-2 border-b border-[#23262D] px-2 py-2.5 last:border-b-0",
-                  on ? "bg-[#1A2233]" : "bg-[#15171B]",
+                  "flex items-center gap-2 border-b border-[#3B2F4D] px-2 py-2.5 last:border-b-0",
+                  on ? "bg-[#2B1A4D]" : "bg-[#1F172B]",
                 )}
               >
                 <span className="flex flex-none flex-col">
@@ -199,7 +199,7 @@ export default function LoreManager({
                     aria-label={`Monter ${e.titre}`}
                     disabled={i === 0 || pending}
                     onClick={() => move(i, i - 1)}
-                    className="flex h-4 w-7 items-center justify-center text-[#9AA0AA] hover:text-white disabled:opacity-30"
+                    className="flex h-4 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
                   </button>
@@ -208,7 +208,7 @@ export default function LoreManager({
                     aria-label={`Descendre ${e.titre}`}
                     disabled={i === order.length - 1 || pending}
                     onClick={() => move(i, i + 1)}
-                    className="flex h-4 w-7 items-center justify-center text-[#9AA0AA] hover:text-white disabled:opacity-30"
+                    className="flex h-4 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
                   </button>
@@ -218,16 +218,16 @@ export default function LoreManager({
                   aria-current={on ? "page" : undefined}
                   className="flex min-w-0 flex-1 items-center gap-2"
                 >
-                  <span className="w-5 flex-none text-center text-[12px] text-[#6E7380]">{i + 1}</span>
+                  <span className="w-5 flex-none text-center text-[12px] text-[#9486AB]">{i + 1}</span>
                   <span className="min-w-0 flex-1 truncate font-semibold">{e.titre}</span>
                   {e.kind === "TEXT" && (
-                    <span className="flex-none rounded-full border border-[#3A3E47] px-2 py-px text-[11px] font-bold text-[#C4C7CF]">
+                    <span className="flex-none rounded-full border border-[#4D3F63] px-2 py-px text-[11px] font-bold text-[#D6CBE6]">
                       Texte
                     </span>
                   )}
                   {e.major && (
                     <span
-                      className="flex-none rounded-full px-2 py-px text-[11px] font-bold text-[#0B0C0F]"
+                      className="flex-none rounded-full px-2 py-px text-[11px] font-bold text-[#0B0710]"
                       style={{ background: color }}
                     >
                       Majeur
@@ -238,7 +238,7 @@ export default function LoreManager({
             );
           })}
           {isNew && (
-            <div className="border-t border-[#23262D] bg-[#1A2233] px-3 py-3 font-semibold">
+            <div className="border-t border-[#3B2F4D] bg-[#2B1A4D] px-3 py-3 font-semibold">
               {selected === "new-text" ? "Nouveau texte…" : "Nouvel événement…"}
             </div>
           )}
@@ -261,7 +261,7 @@ export default function LoreManager({
                 />
               </Field>
               {isText ? (
-                <div className="flex flex-col gap-1 text-[13px] font-semibold text-[#C4C7CF] sm:col-span-2">
+                <div className="flex flex-col gap-1 text-[13px] font-semibold text-[#D6CBE6] sm:col-span-2">
                   Texte
                   <MentionTextarea
                     value={f.contenu}
@@ -269,12 +269,12 @@ export default function LoreManager({
                     characters={mentionable}
                     blockTools
                     placeholder="Écris le lore ici en Markdown. Ligne vide = nouveau paragraphe. Tape @ pour mentionner un personnage."
-                    className="min-h-64 w-full resize-y rounded-lg border border-[#3A3E47] bg-[#0B0C0F] px-3 py-2.5 text-[14px] font-normal leading-relaxed text-[#ECECEE] placeholder:text-[#6E7380] focus:border-[#2F6FEB] focus:outline-none"
+                    className="min-h-64 w-full resize-y rounded-lg border border-[#4D3F63] bg-[#0B0710] px-3 py-2.5 text-[14px] font-normal leading-relaxed text-[#F4EEFF] placeholder:text-[#9486AB] focus:border-[#7C3AED] focus:outline-none"
                   />
                   <LorePreview text={f.contenu} color={formColor} />
                 </div>
               ) : (
-                <div className="flex flex-col gap-1 text-[13px] font-semibold text-[#C4C7CF] sm:col-span-2">
+                <div className="flex flex-col gap-1 text-[13px] font-semibold text-[#D6CBE6] sm:col-span-2">
                   Résumé court
                   <MentionTextarea
                     value={f.resume}
@@ -282,7 +282,7 @@ export default function LoreManager({
                     characters={mentionable}
                     blockTools
                     placeholder="Deux ou trois phrases. Le Markdown est accepté ; tape @ pour mentionner un personnage."
-                    className="min-h-28 w-full resize-y rounded-lg border border-[#3A3E47] bg-[#0B0C0F] px-3 py-2.5 text-[14px] font-normal leading-relaxed text-[#ECECEE] placeholder:text-[#6E7380] focus:border-[#2F6FEB] focus:outline-none"
+                    className="min-h-28 w-full resize-y rounded-lg border border-[#4D3F63] bg-[#0B0710] px-3 py-2.5 text-[14px] font-normal leading-relaxed text-[#F4EEFF] placeholder:text-[#9486AB] focus:border-[#7C3AED] focus:outline-none"
                   />
                   <LorePreview text={f.resume} color={formColor} />
                 </div>
@@ -300,13 +300,13 @@ export default function LoreManager({
                 </Select>
               </Field>
               {!isText && (
-              <label className="flex min-h-10 items-center justify-between gap-3 self-end rounded-lg border border-[#3A3E47] bg-[#0B0C0F] px-3 text-[13px] font-semibold text-[#C4C7CF]">
+              <label className="flex min-h-10 items-center justify-between gap-3 self-end rounded-lg border border-[#4D3F63] bg-[#0B0710] px-3 text-[13px] font-semibold text-[#D6CBE6]">
                 Événement majeur
                 <input
                   type="checkbox"
                   checked={f.major}
                   onChange={(e) => setF({ ...f, major: e.target.checked })}
-                  className="h-5 w-5 accent-[#2F6FEB]"
+                  className="h-5 w-5 accent-[#7C3AED]"
                 />
               </label>
               )}
@@ -317,7 +317,7 @@ export default function LoreManager({
           <Panel legend="Clips">
             <div className="flex flex-col gap-3">
               {f.clips.length === 0 && (
-                <p className="text-[13px] text-[#9AA0AA]">
+                <p className="text-[13px] text-[#B9ABCF]">
                   Aucun clip. YouTube et Twitch (clips) sont lus sur la page ; les autres liens s’ouvrent dans un nouvel onglet.
                 </p>
               )}
@@ -329,7 +329,7 @@ export default function LoreManager({
                       aria-label="Monter le clip"
                       disabled={i === 0}
                       onClick={() => moveClip(i, i - 1)}
-                      className="flex h-4 w-7 items-center justify-center text-[#9AA0AA] hover:text-white disabled:opacity-30"
+                      className="flex h-4 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
                     >
                       <ArrowUp className="h-3.5 w-3.5" />
                     </button>
@@ -338,7 +338,7 @@ export default function LoreManager({
                       aria-label="Descendre le clip"
                       disabled={i === f.clips.length - 1}
                       onClick={() => moveClip(i, i + 1)}
-                      className="flex h-4 w-7 items-center justify-center text-[#9AA0AA] hover:text-white disabled:opacity-30"
+                      className="flex h-4 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
                     >
                       <ArrowDown className="h-3.5 w-3.5" />
                     </button>
@@ -361,7 +361,7 @@ export default function LoreManager({
                     type="button"
                     aria-label="Retirer le clip"
                     onClick={() => setF({ ...f, clips: f.clips.filter((_, j) => j !== i) })}
-                    className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-[#3A3E47] text-[#9AA0AA] hover:border-[#5A2A2E] hover:text-[#FF8A8E]"
+                    className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-[#4D3F63] text-[#B9ABCF] hover:border-[#5A2A2E] hover:text-[#FF8A8E]"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -446,14 +446,14 @@ function Picker({
           {ids.map((id) => (
             <span
               key={id}
-              className="flex items-center gap-1.5 rounded-full border border-[#3A3E47] bg-[#15171B] py-0.5 pl-2.5 pr-1 text-[13px]"
+              className="flex items-center gap-1.5 rounded-full border border-[#4D3F63] bg-[#1F172B] py-0.5 pl-2.5 pr-1 text-[13px]"
             >
               {names.get(id) ?? id}
               <button
                 type="button"
                 aria-label={`Retirer ${names.get(id) ?? id}`}
                 onClick={() => onRemove(id)}
-                className="flex h-5 w-5 items-center justify-center rounded-full text-[#9AA0AA] hover:text-white"
+                className="flex h-5 w-5 items-center justify-center rounded-full text-[#B9ABCF] hover:text-white"
               >
                 ×
               </button>

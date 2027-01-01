@@ -88,7 +88,7 @@ export default function LoreSlider({
           aria-label="Version précédente"
           disabled={cur === 0}
           onClick={() => go(cur - 1)}
-          className="absolute top-23 left-2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#3A3E47] bg-[#0a0a0c]/85 text-white hover:border-white disabled:opacity-30 md:flex"
+          className="absolute top-23 left-2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#4D3F63] bg-[#0B0710]/85 text-white hover:border-white disabled:opacity-30 md:flex"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -97,7 +97,7 @@ export default function LoreSlider({
           aria-label="Version suivante"
           disabled={cur === versions.length - 1}
           onClick={() => go(cur + 1)}
-          className="absolute top-23 right-2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#3A3E47] bg-[#0a0a0c]/85 text-white hover:border-white disabled:opacity-30 md:flex"
+          className="absolute top-23 right-2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#4D3F63] bg-[#0B0710]/85 text-white hover:border-white disabled:opacity-30 md:flex"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
@@ -126,7 +126,7 @@ export default function LoreSlider({
                   "relative h-47.5 w-[min(78vw,340px)] flex-none snap-start overflow-hidden rounded-[14px] border bg-[#111] p-0 text-left transition-[opacity,transform,box-shadow,border-color] duration-200 hover:opacity-100",
                   on
                     ? "border-(--c) opacity-100 shadow-[0_0_0_1px_var(--c),0_10px_30px_color-mix(in_srgb,var(--c)_22%,transparent)]"
-                    : "scale-[0.97] border-[#23262D] opacity-55",
+                    : "scale-[0.97] border-[#3B2F4D] opacity-55",
                 )}
               >
                 <span
@@ -142,7 +142,7 @@ export default function LoreSlider({
                     className="absolute inset-0 h-full w-full object-cover"
                   />
                 )}
-                <span className="absolute inset-0 bg-linear-to-t from-[#0a0a0c] from-8% to-transparent to-70%" aria-hidden />
+                <span className="absolute inset-0 bg-linear-to-t from-[#0B0710] from-8% to-transparent to-70%" aria-hidden />
                 <span className="absolute inset-x-0 bottom-0 h-1 bg-(--c)" aria-hidden />
                 {v.enCours && (
                   <span className="absolute top-3 right-3 rounded-full bg-[#11281C] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#6EE7A0]">
@@ -155,8 +155,8 @@ export default function LoreSlider({
                   >
                     {v.id}
                   </span>
-                  <span className="mt-1 text-[15px] font-extrabold text-[#ECECEE]">{v.label}</span>
-                  <span className="mt-1 text-[12px] tracking-[0.06em] text-[#8D93A0]">{v.count}</span>
+                  <span className="mt-1 text-[15px] font-extrabold text-[#F4EEFF]">{v.label}</span>
+                  <span className="mt-1 text-[12px] tracking-[0.06em] text-[#B9ABCF]">{v.count}</span>
                 </span>
               </button>
             );
@@ -172,7 +172,7 @@ export default function LoreSlider({
               onClick={() => go(i)}
               className={cn(
                 "h-[7px] rounded-full transition-all duration-200",
-                i === cur ? "w-5.5 bg-(--c)" : "w-[7px] bg-[#2a2d35]",
+                i === cur ? "w-5.5 bg-(--c)" : "w-[7px] bg-[#332845]",
               )}
             />
           ))}

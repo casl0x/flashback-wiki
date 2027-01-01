@@ -63,7 +63,7 @@ export default function ProposeMenu({ className }: { className?: string }) {
         <Menu.Trigger
           className={
             className ??
-            "flex min-h-11 items-center gap-1.5 rounded-md border border-[#2D70E9] bg-[#1A2332] px-3.5 text-[14px] font-bold text-[#ECECEE] hover:bg-[#1F2B44]"
+            "flex min-h-11 items-center gap-1.5 rounded-md border border-[#7C3AED] bg-[#2B1A4D] px-3.5 text-[14px] font-bold text-[#F4EEFF] hover:bg-[#34205C]"
           }
         >
           <Plus className="h-3.5 w-3.5" aria-hidden />
@@ -72,21 +72,21 @@ export default function ProposeMenu({ className }: { className?: string }) {
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner align="end" sideOffset={6} className="z-50">
-            <Menu.Popup className="w-72 rounded-xl border border-[#2E3036] bg-[#151316] p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.55)] outline-none">
+            <Menu.Popup className="w-72 rounded-xl border border-[#332845] bg-[#1A1323] p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.55)] outline-none">
               {ITEMS.map((it) => (
                 <Menu.Item
                   key={it.kind}
                   onClick={() => choose(it.kind)}
-                  className="flex cursor-pointer flex-col gap-0.5 rounded-lg px-3 py-2 text-left outline-none data-highlighted:bg-[#1A2332]"
+                  className="flex cursor-pointer flex-col gap-0.5 rounded-lg px-3 py-2 text-left outline-none data-highlighted:bg-[#2B1A4D]"
                 >
-                  <span className="text-[14px] font-bold text-[#ECECEE]">{it.title}</span>
-                  <span className="text-[12px] text-[#9FA5AE]">{it.text}</span>
+                  <span className="text-[14px] font-bold text-[#F4EEFF]">{it.title}</span>
+                  <span className="text-[12px] text-[#B9ABCF]">{it.text}</span>
                 </Menu.Item>
               ))}
-              <div className="mt-1 border-t border-[#25262A] pt-1">
+              <div className="mt-1 border-t border-[#2A2038] pt-1">
                 <Menu.LinkItem
                   render={<Link href="/profil#propositions" />}
-                  className="block rounded-lg px-3 py-2 text-[13px] text-[#8AB4FF] outline-none data-highlighted:bg-[#1A2332]"
+                  className="block rounded-lg px-3 py-2 text-[13px] text-[#CDB4FF] outline-none data-highlighted:bg-[#2B1A4D]"
                 >
                   Voir mes propositions →
                 </Menu.LinkItem>

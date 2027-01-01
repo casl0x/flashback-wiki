@@ -20,7 +20,7 @@ export default function ClipRow({ clips, color }: { clips: LoreClip[]; color: st
         ))}
       </div>
       {clips.length > 1 && (
-        <p className="mt-0.5 text-[11px] uppercase tracking-[0.1em] text-[#6E7380]">
+        <p className="mt-0.5 text-[11px] uppercase tracking-[0.1em] text-[#9486AB]">
           {clips.length} clips · fais défiler →
         </p>
       )}
@@ -43,7 +43,7 @@ function ClipCard({ clip, index }: { clip: LoreClip; index: number }) {
         : null;
 
   return (
-    <div className="w-[min(85vw,28rem)] flex-none snap-start overflow-hidden rounded-[10px] border border-[#2a2d35] bg-black transition-colors hover:border-(--c)">
+    <div className="w-[min(85vw,28rem)] flex-none snap-start overflow-hidden rounded-[10px] border border-[#332845] bg-black transition-colors hover:border-(--c)">
       <div className="relative aspect-video">
         {playing && src ? (
           <iframe
@@ -58,7 +58,7 @@ function ClipCard({ clip, index }: { clip: LoreClip; index: number }) {
             type="button"
             onClick={() => (canEmbed ? setPlaying(true) : window.open(clip.url, "_blank", "noopener,noreferrer"))}
             aria-label={canEmbed ? `Lire : ${label}` : `Ouvrir : ${label}`}
-            className="group absolute inset-0 flex items-center justify-center bg-[repeating-linear-gradient(135deg,#15171c_0_10px,#101216_10px_20px)]"
+            className="group absolute inset-0 flex items-center justify-center bg-[repeating-linear-gradient(135deg,#15171c_0_10px,#1A1323_10px_20px)]"
           >
             {clip.thumbnail && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -74,7 +74,7 @@ function ClipCard({ clip, index }: { clip: LoreClip; index: number }) {
           </button>
         )}
       </div>
-      <div className="flex items-center justify-between gap-2 px-3 py-2 text-[13px] text-[#8D93A0]">
+      <div className="flex items-center justify-between gap-2 px-3 py-2 text-[13px] text-[#B9ABCF]">
         <b className="min-w-0 truncate font-semibold text-white">{label}</b>
         <a
           href={clip.url}

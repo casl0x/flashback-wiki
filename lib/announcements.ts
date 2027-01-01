@@ -9,7 +9,7 @@ export const ANNOUNCEMENT_KINDS: Record<
   AnnouncementKind,
   { label: string; icon: string; color: string }
 > = {
-  news: { label: "Nouveauté", icon: "⚡", color: "#8AB4FF" },
+  news: { label: "Nouveauté", icon: "⚡", color: "#CDB4FF" },
   info: { label: "Information", icon: "💬", color: "#7FD4F0" },
   event: { label: "Événement", icon: "🎉", color: "#C9A8FF" },
   maintenance: { label: "Maintenance", icon: "🔧", color: "#F6B26B" },

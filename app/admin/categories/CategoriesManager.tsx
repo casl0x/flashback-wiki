@@ -59,19 +59,19 @@ export default function CategoriesManager({
       <Panel
         legend={title}
         aside={
-          <span className="text-[12px] text-[#9AA0AA]">Dans l’ordre d’affichage</span>
+          <span className="text-[12px] text-[#B9ABCF]">Dans l’ordre d’affichage</span>
         }
       >
         <div className="flex flex-col gap-2">
           {rows.length === 0 && (
-            <p className="m-0 text-[13px] text-[#9AA0AA]">
+            <p className="m-0 text-[13px] text-[#B9ABCF]">
               Aucune catégorie. Les groupes sont listés dans « Autres ».
             </p>
           )}
           {rows.map((c, i) => (
             <div
               key={c.key}
-              className="flex items-center gap-2 rounded-lg border border-[#23262D] bg-[#0B0C0F] p-2"
+              className="flex items-center gap-2 rounded-lg border border-[#3B2F4D] bg-[#0B0710] p-2"
             >
               <span className="flex flex-none flex-col">
                 <button
@@ -79,7 +79,7 @@ export default function CategoriesManager({
                   aria-label={`Monter ${c.nom || "cette catégorie"}`}
                   disabled={i === 0}
                   onClick={() => move(i, i - 1)}
-                  className="flex h-4 w-7 items-center justify-center text-[#9AA0AA] hover:text-white disabled:opacity-30"
+                  className="flex h-4 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
                 >
                   <ArrowUp className="h-3.5 w-3.5" />
                 </button>
@@ -88,7 +88,7 @@ export default function CategoriesManager({
                   aria-label={`Descendre ${c.nom || "cette catégorie"}`}
                   disabled={i === rows.length - 1}
                   onClick={() => move(i, i + 1)}
-                  className="flex h-4 w-7 items-center justify-center text-[#9AA0AA] hover:text-white disabled:opacity-30"
+                  className="flex h-4 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
                 >
                   <ArrowDown className="h-3.5 w-3.5" />
                 </button>
@@ -106,7 +106,7 @@ export default function CategoriesManager({
                 }
                 className="min-w-0 flex-1"
               />
-              <span className="w-20 flex-none text-[12px] text-[#9AA0AA]">
+              <span className="w-20 flex-none text-[12px] text-[#B9ABCF]">
                 {c.groupes
                   ? `${c.groupes} groupe${c.groupes > 1 ? "s" : ""}`
                   : ""}
@@ -115,7 +115,7 @@ export default function CategoriesManager({
                 type="button"
                 aria-label={`Retirer ${c.nom || "cette catégorie"}`}
                 onClick={() => setRows(rows.filter((x) => x.key !== c.key))}
-                className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-[#2C3038] text-[#A3A8B3] hover:text-[#FF8A8E]"
+                className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-[#3B2F4D] text-[#B9ABCF] hover:text-[#FF8A8E]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -143,7 +143,7 @@ export default function CategoriesManager({
               Annuler
             </Button>
           </div>
-          <span className="text-[12px] text-[#9AA0AA]">
+          <span className="text-[12px] text-[#B9ABCF]">
             Retirer une catégorie place ses groupes dans « Autres ».
           </span>
         </div>

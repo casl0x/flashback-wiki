@@ -65,7 +65,7 @@ function render(text: string, links: boolean, depth = 0): React.ReactNode[] {
       );
     } else if (bold !== undefined) {
       nodes.push(
-        <strong key={key} className="font-bold text-[#ECECEE]">
+        <strong key={key} className="font-bold text-[#F4EEFF]">
           {render(bold, links, depth + 1)}
         </strong>,
       );

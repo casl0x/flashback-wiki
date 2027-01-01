@@ -28,7 +28,7 @@ export function InlineNotice({
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className="flex items-start gap-3 rounded-[10px] border p-3.5 text-[13px] leading-snug text-[#D5D7DD]"
+      className="flex items-start gap-3 rounded-[10px] border p-3.5 text-[13px] leading-snug text-[#DFD6EC]"
       style={{ background: style.bg, borderColor: `${style.color}40` }}
     >
       <Icon className="mt-0.5 h-4 w-4 flex-none" style={{ color: style.color }} aria-hidden />

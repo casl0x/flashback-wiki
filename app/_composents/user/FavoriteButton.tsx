@@ -52,7 +52,7 @@ export function FavoriteButton({
     "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition-colors",
     active
       ? "border-[#E5484D] bg-[#2A1416] text-[#FF8A8E]"
-      : "border-[#3A3E47] bg-[#0E0F12]/70 text-[#C4C7CF] hover:border-[#FF8A8E] hover:text-[#FF8A8E]",
+      : "border-[#4D3F63] bg-[#130D1A]/70 text-[#D6CBE6] hover:border-[#FF8A8E] hover:text-[#FF8A8E]",
     className,
   );
 

@@ -35,20 +35,20 @@ const CARD_STYLE: Record<
   TreeCardKind,
   { border: string; bg: string; pillBg: string; pillText: string; dashed?: boolean }
 > = {
-  self: { border: "#2F6FEB", bg: "#1C2840", pillBg: "#2F6FEB", pillText: "#FFFFFF" },
-  famille: { border: "#2C3038", bg: "#1A1C21", pillBg: "#13213A", pillText: "#8AB4FF" },
-  couple: { border: COUPLE_COLOR, bg: "#1A1C21", pillBg: "#2A1220", pillText: "#F39BC0" },
-  marie: { border: FAMILY_COLOR, bg: "#1A1C21", pillBg: "#13213A", pillText: "#8AB4FF" },
+  self: { border: "#7C3AED", bg: "#34205C", pillBg: "#7C3AED", pillText: "#FFFFFF" },
+  famille: { border: "#3B2F4D", bg: "#251C33", pillBg: "#2B1A4D", pillText: "#CDB4FF" },
+  couple: { border: COUPLE_COLOR, bg: "#251C33", pillBg: "#2A1220", pillText: "#F39BC0" },
+  marie: { border: FAMILY_COLOR, bg: "#251C33", pillBg: "#2B1A4D", pillText: "#CDB4FF" },
   elargie: {
-    border: "#4A4E58",
-    bg: "#16181C",
-    pillBg: "#1F2228",
-    pillText: "#A3A8B3",
+    border: "#5E4E77",
+    bg: "#1F172B",
+    pillBg: "#2A2038",
+    pillText: "#B9ABCF",
     dashed: true,
   },
 };
 
-const GREY = "#9AA0AA";
+const GREY = "#B9ABCF";
 const FOE = /\b(ennemi|ennemie|rival|rivale)/i;
 const FRIEND = /\b(ami|amie|amis|amies)\b/i;
 
@@ -75,7 +75,7 @@ function listLabelColor(kind: RelationKind, label: string): string {
     case "autre":
       return otherColor(label);
     default:
-      return "#8AB4FF";
+      return "#CDB4FF";
   }
 }
 
@@ -83,7 +83,7 @@ function listLabelColor(kind: RelationKind, label: string): string {
 
 function GroupTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-[#9AA0AA]">
+    <h3 className="m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-[#B9ABCF]">
       {children}
     </h3>
   );
@@ -96,12 +96,12 @@ function Pill({ r, dashed }: { r: LinkedCharacter; dashed?: boolean }) {
     <Link
       href={personHref(r.id)}
       className={cn(
-        "inline-flex max-w-full items-center gap-2 rounded-full border bg-[#1A1C21] py-1 pl-1 pr-3 text-[13px] hover:bg-[#1F2228]",
-        dashed ? "border-dashed border-[#4A4E58]" : "border-solid border-[#2C3038]",
+        "inline-flex max-w-full items-center gap-2 rounded-full border bg-[#251C33] py-1 pl-1 pr-3 text-[13px] hover:bg-[#2A2038]",
+        dashed ? "border-dashed border-[#5E4E77]" : "border-solid border-[#3B2F4D]",
       )}
     >
       <CharacterAvatar nom={r.nom} imageUrl={r.imageUrl} size={24} />
-      <span className="truncate font-semibold text-[#ECECEE]">{r.nom}</span>
+      <span className="truncate font-semibold text-[#F4EEFF]">{r.nom}</span>
       <span className="flex-none text-[12px] font-bold" style={{ color }}>
         {r.label}
       </span>
@@ -158,12 +158,12 @@ function Legend({ tree }: { tree: FamilyTree }) {
     {
       label: "Parent / enfant",
       show: tree.cards.some((k) => k.kind === "famille"),
-      swatch: <span className="inline-block w-7 border-t-2 border-solid border-[#6E8FD6]" />,
+      swatch: <span className="inline-block w-7 border-t-2 border-solid border-[#A985F0]" />,
     },
     {
       label: "Mariés",
       show: tree.badges.some((b) => b.symbol === "∞"),
-      swatch: <span className="inline-block h-1 w-7 border-y-2 border-solid border-[#6E8FD6]" />,
+      swatch: <span className="inline-block h-1 w-7 border-y-2 border-solid border-[#A985F0]" />,
     },
     {
       label: "En couple",
@@ -173,12 +173,12 @@ function Legend({ tree }: { tree: FamilyTree }) {
     {
       label: "Famille élargie (sans trait)",
       show: tree.cards.some((k) => k.kind === "elargie"),
-      swatch: <span className="inline-block size-3.5 rounded-[3px] border border-dashed border-[#4A4E58]" />,
+      swatch: <span className="inline-block size-3.5 rounded-[3px] border border-dashed border-[#5E4E77]" />,
     },
   ].filter((i) => i.show);
 
   return (
-    <div className="flex flex-wrap gap-x-4 gap-y-2 text-[13px] text-[#C4C7CF]">
+    <div className="flex flex-wrap gap-x-4 gap-y-2 text-[13px] text-[#D6CBE6]">
       {items.map((i) => (
         <span key={i.label} className="inline-flex items-center gap-2">
           <span aria-hidden className="inline-flex">
@@ -210,7 +210,7 @@ function TreeCardButton({
       aria-label={card.sentence}
       aria-pressed={selected}
       className={cn(
-        "absolute flex flex-col items-center gap-1 rounded-xl border-2 px-1.5 pt-2.5 text-center outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#8AB4FF]",
+        "absolute flex flex-col items-center gap-1 rounded-xl border-2 px-1.5 pt-2.5 text-center outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#CDB4FF]",
         s.dashed ? "border-dashed" : "border-solid",
       )}
       style={{
@@ -219,7 +219,7 @@ function TreeCardButton({
         width: CARD_W,
         height: CARD_H,
         background: s.bg,
-        borderColor: selected ? "#ECECEE" : s.border,
+        borderColor: selected ? "#F4EEFF" : s.border,
         boxShadow: selected ? "0 0 0 3px rgba(236,236,238,0.18)" : undefined,
       }}
     >
@@ -230,11 +230,11 @@ function TreeCardButton({
         {pill}
       </span>
       <CharacterAvatar nom={card.nom} imageUrl={card.imageUrl} size={36} />
-      <span className="line-clamp-2 text-[12px] font-bold leading-tight text-[#ECECEE]">
+      <span className="line-clamp-2 text-[12px] font-bold leading-tight text-[#F4EEFF]">
         {card.nom}
       </span>
       {card.joueur && (
-        <span className="max-w-full truncate text-[11px] leading-tight text-[#9AA0AA]">
+        <span className="max-w-full truncate text-[11px] leading-tight text-[#B9ABCF]">
           {card.joueur}
         </span>
       )}
@@ -258,10 +258,10 @@ function TreeView({
     <div className="hidden flex-col gap-4 sm:flex">
       <Legend tree={tree} />
 
-      <div className="flex overflow-hidden rounded-xl border border-[#23262D] bg-[#121418]">
+      <div className="flex overflow-hidden rounded-xl border border-[#3B2F4D] bg-[#1A1323]">
         {/* Noms des rangées */}
         <div
-          className="relative w-[150px] flex-none border-r border-[#23262D]"
+          className="relative w-[150px] flex-none border-r border-[#3B2F4D]"
           style={{ height: tree.height }}
         >
           {tree.bands.map((b) => (
@@ -269,17 +269,17 @@ function TreeView({
               key={b.key}
               className={cn(
                 "absolute inset-x-0 flex flex-col justify-center gap-0.5 px-4",
-                b.current && "bg-[#151B28]",
+                b.current && "bg-[#231839]",
               )}
               style={{ top: b.top, height: ROW_H }}
             >
               <span
                 className="text-[11px] font-bold uppercase tracking-[0.12em]"
-                style={{ color: b.current ? "#8AB4FF" : GREY }}
+                style={{ color: b.current ? "#CDB4FF" : GREY }}
               >
                 {b.label}
               </span>
-              <span className="text-[12px] text-[#6E7380]">{b.hint}</span>
+              <span className="text-[12px] text-[#9486AB]">{b.hint}</span>
             </div>
           ))}
         </div>
@@ -294,7 +294,7 @@ function TreeView({
               <div
                 key={b.key}
                 aria-hidden
-                className={cn("absolute inset-x-0", b.current && "bg-[#151B28]")}
+                className={cn("absolute inset-x-0", b.current && "bg-[#231839]")}
                 style={{ top: b.top, height: ROW_H }}
               />
             ))}
@@ -316,7 +316,7 @@ function TreeView({
                   key={i}
                   aria-hidden
                   title={b.title}
-                  className="absolute flex size-[22px] items-center justify-center rounded-full border bg-[#121418] text-[12px] font-bold leading-none"
+                  className="absolute flex size-[22px] items-center justify-center rounded-full border bg-[#1A1323] text-[12px] font-bold leading-none"
                   style={{
                     left: b.x - 11,
                     top: b.y - 11,
@@ -342,14 +342,14 @@ function TreeView({
 
       <div
         role="status"
-        className="flex items-start gap-2.5 rounded-lg bg-[#13213A] px-3.5 py-2.5 text-[14px] text-[#CFE0FF]"
+        className="flex items-start gap-2.5 rounded-lg bg-[#2B1A4D] px-3.5 py-2.5 text-[14px] text-[#E6DAFF]"
       >
         <Info aria-hidden className="mt-0.5 size-4 flex-none" />
         <span className="min-w-0 flex-1">{selected.sentence}</span>
         {selected.kind !== "self" && (
           <Link
             href={personHref(selected.id)}
-            className="flex-none font-semibold text-[#8AB4FF] underline-offset-2 hover:underline"
+            className="flex-none font-semibold text-[#CDB4FF] underline-offset-2 hover:underline"
           >
             Voir la fiche →
           </Link>
@@ -367,14 +367,14 @@ function ListCard({ r }: { r: LinkedCharacter }) {
   return (
     <Link
       href={personHref(r.id)}
-      className="flex min-h-15 items-center gap-3 rounded-[10px] border border-[#2C3038] bg-[#1A1C21] px-3 py-2 hover:bg-[#1F2228]"
+      className="flex min-h-15 items-center gap-3 rounded-[10px] border border-[#3B2F4D] bg-[#251C33] px-3 py-2 hover:bg-[#2A2038]"
     >
       <CharacterAvatar nom={r.nom} imageUrl={r.imageUrl} size={40} />
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-[14px] font-semibold leading-tight text-[#ECECEE]">
+        <span className="truncate text-[14px] font-semibold leading-tight text-[#F4EEFF]">
           {r.nom}
         </span>
-        <span className="truncate text-[12px] text-[#9AA0AA]">
+        <span className="truncate text-[12px] text-[#B9ABCF]">
           <span className="font-bold" style={{ color: listLabelColor(r.kind, r.label) }}>
             {r.label}
           </span>
@@ -443,12 +443,12 @@ function MobileView({
             key={b.key}
             className={cn(
               "flex flex-col gap-2 rounded-xl border p-3",
-              b.current ? "border-[#22385E] bg-[#151B28]" : "border-[#23262D] bg-[#121418]",
+              b.current ? "border-[#4A2E80] bg-[#231839]" : "border-[#3B2F4D] bg-[#1A1323]",
             )}
           >
             <span
               className="text-[11px] font-bold uppercase tracking-[0.12em]"
-              style={{ color: b.current ? "#8AB4FF" : GREY }}
+              style={{ color: b.current ? "#CDB4FF" : GREY }}
             >
               {b.label}
             </span>
@@ -464,11 +464,11 @@ function MobileView({
                     <span className="flex min-w-0 flex-col">
                       <span
                         className="truncate text-[10px] font-bold leading-tight"
-                        style={{ color: s.pillText === "#FFFFFF" ? "#8AB4FF" : s.pillText }}
+                        style={{ color: s.pillText === "#FFFFFF" ? "#CDB4FF" : s.pillText }}
                       >
                         {label}
                       </span>
-                      <span className="truncate text-[12px] font-semibold leading-tight text-[#ECECEE]">
+                      <span className="truncate text-[12px] font-semibold leading-tight text-[#F4EEFF]">
                         {k.nom}
                       </span>
                     </span>
@@ -522,7 +522,7 @@ export default function CharacterRelations({ c }: { c: CharacterPageData }) {
           <SectionTitle id="rel-h">Relations</SectionTitle>
           {shortcut}
         </div>
-        <p className="m-0 text-[13px] text-[#9AA0AA]">Aucune relation pour l&apos;instant.</p>
+        <p className="m-0 text-[13px] text-[#B9ABCF]">Aucune relation pour l&apos;instant.</p>
       </section>
     );
 
@@ -552,8 +552,8 @@ export default function CharacterRelations({ c }: { c: CharacterPageData }) {
                   className={cn(
                     "rounded-full px-4 py-1.5 text-[13px] font-semibold",
                     active
-                      ? "bg-[#ECECEE] text-[#0E0F12]"
-                      : "border border-[#2C3038] text-[#C4C7CF] hover:bg-[#1A1C21]",
+                      ? "bg-[#F4EEFF] text-[#130D1A]"
+                      : "border border-[#3B2F4D] text-[#D6CBE6] hover:bg-[#251C33]",
                   )}
                 >
                   {v === "arbre" ? "Arbre" : "Liste"}

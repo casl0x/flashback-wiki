@@ -59,7 +59,7 @@ export function DiscordLink({ linked }: { linked: boolean }) {
       type="button"
       onClick={link}
       disabled={busy || !user}
-      className="w-fit rounded-md border border-[#3A3E47] px-2.5 py-1 text-[13px] font-semibold text-[#ECECEE] hover:border-[#6E7380] disabled:opacity-50"
+      className="w-fit rounded-md border border-[#4D3F63] px-2.5 py-1 text-[13px] font-semibold text-[#F4EEFF] hover:border-[#9486AB] disabled:opacity-50"
     >
       {busy ? "Redirection…" : "Relier mon compte Discord"}
     </button>

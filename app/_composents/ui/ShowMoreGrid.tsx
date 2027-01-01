@@ -24,7 +24,7 @@ export default function ShowMoreGrid({
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="min-h-11 self-start rounded-lg border border-[#3A3E47] px-4 text-[14px] font-bold text-[#C4C7CF] hover:border-[#6E7380] w-full"
+          className="min-h-11 self-start rounded-lg border border-[#4D3F63] px-4 text-[14px] font-bold text-[#D6CBE6] hover:border-[#9486AB] w-full"
         >
           {open ? "Voir moins" : `Voir plus (${hidden})`}
         </button>

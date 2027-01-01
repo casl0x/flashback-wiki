@@ -50,14 +50,14 @@ export default function BadgeButton({ userProfileId, clerkUserId, name, badges, 
       </Button>
       <dialog
         ref={dialog}
-        className="m-auto w-[min(92vw,460px)] rounded-xl border border-[#2C3038] bg-[#15171B] p-0 text-[#ECECEE] backdrop:bg-black/60"
+        className="m-auto w-[min(92vw,460px)] rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-0 text-[#F4EEFF] backdrop:bg-black/60"
       >
         <div className="flex flex-col gap-3.5 p-5">
           <h2 className="m-0 text-[17px] font-bold">Badges de {name}</h2>
           {badges.length === 0 ? (
-            <p className="m-0 text-[13px] text-[#9AA0AA]">
+            <p className="m-0 text-[13px] text-[#B9ABCF]">
               Aucun badge personnalisé pour l’instant.{" "}
-              <Link href="/admin/badges" className="font-semibold text-[#8AB4FF] hover:underline">
+              <Link href="/admin/badges" className="font-semibold text-[#CDB4FF] hover:underline">
                 En créer un →
               </Link>
             </p>

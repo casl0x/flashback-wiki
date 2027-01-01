@@ -175,7 +175,7 @@ export default function GroupesList({
 
   return (
     <>
-      <div role="tablist" aria-label="Type d’organisation" className="flex flex-wrap gap-1 border-b border-[#23262D]">
+      <div role="tablist" aria-label="Type d’organisation" className="flex flex-wrap gap-1 border-b border-[#3B2F4D]">
         {(["all", ...GROUPE_TYPES] as GroupeTypeFilter[]).map((t) => {
           const on = typeFilter === t;
           const n = t === "all" ? typeCounts.all : (typeCounts.by.get(t) ?? 0);
@@ -188,11 +188,11 @@ export default function GroupesList({
               onClick={() => onTypeChange(t)}
               className={cn(
                 "min-h-11 px-3.5 text-[14px] font-semibold",
-                on ? "text-white shadow-[inset_0_-2px_0_#2F6FEB]" : "text-[#A3A8B3] hover:text-[#ECECEE]",
+                on ? "text-white shadow-[inset_0_-2px_0_#7C3AED]" : "text-[#B9ABCF] hover:text-[#F4EEFF]",
               )}
             >
               {t === "all" ? "Toutes" : GROUPE_TYPE_META[t as GroupeType].plural}{" "}
-              <span className="text-[12px] text-[#8A909B]">{n}</span>
+              <span className="text-[12px] text-[#B9ABCF]">{n}</span>
             </button>
           );
         })}
@@ -220,13 +220,13 @@ export default function GroupesList({
         onTogglePanel={() => setShowPanel((s) => !s)}
         resultCount={filtered.length}
       />
-      <p className="m-0 text-[13px] text-[#9AA0AA]">
+      <p className="m-0 text-[13px] text-[#B9ABCF]">
         {filtered.length} organisation{filtered.length > 1 ? "s" : ""}
       </p>
-      <div className="relative overflow-x-auto rounded-[10px] border border-[#23262D]">
+      <div className="relative overflow-x-auto rounded-[10px] border border-[#3B2F4D]">
         <table className="w-full min-w-220 border-collapse text-left">
           <thead>
-            <tr className="bg-[#1A1C21] text-[11px] uppercase tracking-widest text-[#A3A8B3]">
+            <tr className="bg-[#251C33] text-[11px] uppercase tracking-widest text-[#B9ABCF]">
               {["Nom", "Type", "Catégorie", "Membres", "Versions", "Grades", "Modèle"].map(
                 (h) => (
                   <th key={h} scope="col" className="px-3 py-2.5">
@@ -244,7 +244,7 @@ export default function GroupesList({
               <tr>
                 <td
                   colSpan={8}
-                  className="bg-[#15171B] px-3 py-8 text-center text-[#9AA0AA]"
+                  className="bg-[#1F172B] px-3 py-8 text-center text-[#B9ABCF]"
                 >
                   Aucune organisation.
                 </td>
@@ -262,7 +262,7 @@ export default function GroupesList({
               return (
                 <tr
                   key={g.id}
-                  className="border-t border-[#23262D] bg-[#15171B] hover:bg-[#1A1D23]"
+                  className="border-t border-[#3B2F4D] bg-[#1F172B] hover:bg-[#251C33]"
                 >
                   <td className="px-3 py-2.5">
                     <Link
@@ -272,38 +272,38 @@ export default function GroupesList({
                       <span
                         aria-hidden
                         className="h-3 w-3 flex-none rounded-[3px]"
-                        style={{ background: g.color ?? "#6E7380" }}
+                        style={{ background: g.color ?? "#9486AB" }}
                       />
                       {g.nom}
                       {g.dissous && (
-                        <span className="text-[11px] font-normal uppercase tracking-wide text-[#9AA0AA]">
+                        <span className="text-[11px] font-normal uppercase tracking-wide text-[#B9ABCF]">
                           dissous
                         </span>
                       )}
                     </Link>
                   </td>
-                  <td className="px-3 py-2.5 text-[#C4C7CF]">
+                  <td className="px-3 py-2.5 text-[#D6CBE6]">
                     {GROUPE_TYPE_META[g.type].label}
                   </td>
-                  <td className="px-3 py-2.5 text-[#C4C7CF]">
-                    {categorie ?? <span className="text-[#6E7380]">—</span>}
+                  <td className="px-3 py-2.5 text-[#D6CBE6]">
+                    {categorie ?? <span className="text-[#9486AB]">—</span>}
                   </td>
-                  <td className="px-3 py-2.5 text-[#C4C7CF]">{g.members}</td>
-                  <td className="px-3 py-2.5 text-[#C4C7CF]">
+                  <td className="px-3 py-2.5 text-[#D6CBE6]">{g.members}</td>
+                  <td className="px-3 py-2.5 text-[#D6CBE6]">
                     {g.versionIds.join(", ") || (
-                      <span className="text-[#6E7380]">—</span>
+                      <span className="text-[#9486AB]">—</span>
                     )}
                   </td>
-                  <td className="px-3 py-2.5 text-[#C4C7CF]">
-                    {g.grades || <span className="text-[#6E7380]">—</span>}
+                  <td className="px-3 py-2.5 text-[#D6CBE6]">
+                    {g.grades || <span className="text-[#9486AB]">—</span>}
                   </td>
-                  <td className="px-3 py-2.5 text-[#C4C7CF]">
-                    {g.modele ?? <span className="text-[#6E7380]">—</span>}
+                  <td className="px-3 py-2.5 text-[#D6CBE6]">
+                    {g.modele ?? <span className="text-[#9486AB]">—</span>}
                   </td>
                   <td className="px-3 py-2.5 text-right">
                     <Link
                       href={editHref(g.id)}
-                      className="inline-flex min-h-8 items-center rounded-md border border-[#3A3E47] px-2.5 text-[13px] hover:bg-[#1F2228]"
+                      className="inline-flex min-h-8 items-center rounded-md border border-[#4D3F63] px-2.5 text-[13px] hover:bg-[#2A2038]"
                     >
                       Modifier
                     </Link>

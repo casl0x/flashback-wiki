@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export function FramedAvatar({
   frame,
   ring = 3,
-  gap = "#15171B",
+  gap = "#1F172B",
   className,
   children,
 }: {

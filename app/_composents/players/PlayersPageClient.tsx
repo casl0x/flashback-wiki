@@ -111,12 +111,12 @@ export default function PlayersPageClient({
         <h1
           className={cn(
             anton.className,
-            "m-0 text-[clamp(48px,10vw,80px)] uppercase leading-[0.95] text-[#ECECEE]",
+            "m-0 text-[clamp(48px,10vw,80px)] uppercase leading-[0.95] text-[#F4EEFF]",
           )}
         >
           Joueurs
         </h1>
-        <p className="mt-2 text-[15px] text-[#A3A8B3]">
+        <p className="mt-2 text-[15px] text-[#B9ABCF]">
           {streamerCount} streamer{streamerCount > 1 ? "s" : ""}
           {lives.length > 0 && (
             <span className="text-[#FF8A8E]">
@@ -130,7 +130,7 @@ export default function PlayersPageClient({
       <div
         role="tablist"
         aria-label="Affichage des joueurs"
-        className="-mt-4 flex w-fit gap-1 rounded-lg border border-[#23262D] bg-[#15171B] p-1"
+        className="-mt-4 flex w-fit gap-1 rounded-lg border border-[#3B2F4D] bg-[#1F172B] p-1"
       >
         {(
           [
@@ -147,8 +147,8 @@ export default function PlayersPageClient({
             className={cn(
               "min-h-9 rounded-md px-3.5 text-[13px] font-semibold",
               view === key
-                ? "bg-[#ECECEE] text-[#0E0F12]"
-                : "text-[#C4C7CF] hover:text-[#ECECEE]",
+                ? "bg-[#F4EEFF] text-[#130D1A]"
+                : "text-[#D6CBE6] hover:text-[#F4EEFF]",
             )}
           >
             {label}
@@ -164,7 +164,7 @@ export default function PlayersPageClient({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Rechercher un pseudo…"
-              className="h-11 w-full rounded-lg border border-[#23262D] bg-[#15171B] px-3.5 text-[14px] text-[#ECECEE] placeholder:text-[#6E7380] focus:border-[#3A3E47] focus:outline-none"
+              className="h-11 w-full rounded-lg border border-[#3B2F4D] bg-[#1F172B] px-3.5 text-[14px] text-[#F4EEFF] placeholder:text-[#9486AB] focus:border-[#4D3F63] focus:outline-none"
             />
           </label>
 
@@ -175,13 +175,13 @@ export default function PlayersPageClient({
             className={cn(
               "inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3.5 text-[14px] font-semibold",
               activeFilterCount > 0
-                ? "border-[#ECECEE] text-[#ECECEE]"
-                : "border-[#23262D] text-[#C4C7CF] hover:border-[#3A3E47]",
+                ? "border-[#F4EEFF] text-[#F4EEFF]"
+                : "border-[#3B2F4D] text-[#D6CBE6] hover:border-[#4D3F63]",
             )}
           >
             Filtres
             {activeFilterCount > 0 && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#ECECEE] px-1 text-[11px] font-bold text-[#0E0F12]">
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F4EEFF] px-1 text-[11px] font-bold text-[#130D1A]">
                 {activeFilterCount}
               </span>
             )}
@@ -192,7 +192,7 @@ export default function PlayersPageClient({
               value={sort}
               onChange={(e) => setSort(e.target.value as SortOrder)}
               aria-label="Trier les joueurs"
-              className="h-11 rounded-lg border border-[#23262D] bg-[#15171B] px-3 text-[14px] text-[#ECECEE] focus:border-[#3A3E47] focus:outline-none"
+              className="h-11 rounded-lg border border-[#3B2F4D] bg-[#1F172B] px-3 text-[14px] text-[#F4EEFF] focus:border-[#4D3F63] focus:outline-none"
             >
               <option value="az">A → Z</option>
               <option value="persos">Nombre de persos</option>
@@ -201,7 +201,7 @@ export default function PlayersPageClient({
         </div>
 
         {showFilters && (
-          <div className="flex flex-wrap gap-2 rounded-[10px] border border-[#23262D] bg-[#15171B] p-3.5">
+          <div className="flex flex-wrap gap-2 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-3.5">
             {(["twitch", "kick"] as const).map((p) => {
               const selected = platformFilter === p;
               const Icon = p === "kick" ? KickIcon : TwitchIcon;
@@ -214,8 +214,8 @@ export default function PlayersPageClient({
                   className={cn(
                     "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold capitalize",
                     selected
-                      ? "border-transparent text-[#0E0F12]"
-                      : "border-[#3A3E47] text-[#C4C7CF] hover:border-[#6E7380]",
+                      ? "border-transparent text-[#130D1A]"
+                      : "border-[#4D3F63] text-[#D6CBE6] hover:border-[#9486AB]",
                   )}
                   style={
                     selected ? { background: PLATFORM_RING[p] } : undefined
@@ -235,8 +235,8 @@ export default function PlayersPageClient({
                 className={cn(
                   "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold",
                   gtaOnly
-                    ? "border-transparent bg-[#ECECEE] text-[#0E0F12]"
-                    : "border-[#3A3E47] text-[#C4C7CF] hover:border-[#6E7380]",
+                    ? "border-transparent bg-[#F4EEFF] text-[#130D1A]"
+                    : "border-[#4D3F63] text-[#D6CBE6] hover:border-[#9486AB]",
                 )}
               >
                 Live sur GTA V
@@ -262,7 +262,7 @@ export default function PlayersPageClient({
             <button
               type="button"
               onClick={resetFilters}
-              className="text-[#6E7380] underline-offset-2 hover:text-[#ECECEE] hover:underline"
+              className="text-[#9486AB] underline-offset-2 hover:text-[#F4EEFF] hover:underline"
             >
               Tout effacer
             </button>
@@ -274,7 +274,7 @@ export default function PlayersPageClient({
         visibleLives.length > 0 ? (
           <LiveSection lives={visibleLives} />
         ) : (
-          <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-[#3A3E47] p-8 text-center text-[#9AA0AA]">
+          <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-[#4D3F63] p-8 text-center text-[#B9ABCF]">
             <p className="m-0">
               {!loaded
                 ? "Chargement des lives…"
@@ -286,7 +286,7 @@ export default function PlayersPageClient({
               <button
                 type="button"
                 onClick={() => setView("tous")}
-                className="inline-flex min-h-9 items-center rounded-full border border-[#3A3E47] px-3.5 text-[13px] font-semibold text-[#C4C7CF] hover:border-[#6E7380] hover:text-[#ECECEE]"
+                className="inline-flex min-h-9 items-center rounded-full border border-[#4D3F63] px-3.5 text-[13px] font-semibold text-[#D6CBE6] hover:border-[#9486AB] hover:text-[#F4EEFF]"
               >
                 Voir tous les joueurs
               </button>
@@ -296,7 +296,7 @@ export default function PlayersPageClient({
       ) : (
         <section aria-label="Tous les joueurs">
           {filtered.length === 0 ? (
-            <p className="m-0 rounded-xl border border-dashed border-[#3A3E47] p-8 text-center text-[#9AA0AA]">
+            <p className="m-0 rounded-xl border border-dashed border-[#4D3F63] p-8 text-center text-[#B9ABCF]">
               {query
                 ? `Aucun joueur ne correspond à "${query}".`
                 : "Aucun joueur pour l’instant."}
@@ -322,13 +322,13 @@ function FilterChip({
   onRemove: () => void;
 }) {
   return (
-    <span className="flex items-center gap-1 rounded-full border border-[#3A3E47] bg-[#1A1D23] px-2.5 py-1 text-[#C4C7CF]">
+    <span className="flex items-center gap-1 rounded-full border border-[#4D3F63] bg-[#251C33] px-2.5 py-1 text-[#D6CBE6]">
       {label}
       <button
         type="button"
         onClick={onRemove}
         aria-label={`Retirer le filtre ${label}`}
-        className="text-[#6E7380] hover:text-[#ECECEE]"
+        className="text-[#9486AB] hover:text-[#F4EEFF]"
       >
         ×
       </button>
@@ -340,7 +340,7 @@ function PlayerGridCard({ player }: { player: PlayerListItem }) {
   const primaryPlatform = player.chaines[0]?.platform ?? null;
   const ringColor = primaryPlatform
     ? PLATFORM_RING[primaryPlatform]
-    : "#3A3E47";
+    : "#4D3F63";
   const platforms = [
     ...new Set(
       player.chaines
@@ -352,11 +352,11 @@ function PlayerGridCard({ player }: { player: PlayerListItem }) {
   return (
     <Link
       href={`/joueurs/${player.id}`}
-      className="flex min-h-11 items-center gap-3 rounded-[10px] border border-[#23262D] bg-[#15171B] p-3.5 hover:border-[#3A3E47]"
+      className="flex min-h-11 items-center gap-3 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-3.5 hover:border-[#4D3F63]"
     >
       <span
         aria-hidden
-        className="relative flex h-12 w-12 flex-none items-center justify-center overflow-hidden rounded-full bg-[#2B2E35] text-[14px] font-bold text-[#ECECEE] ring-2"
+        className="relative flex h-12 w-12 flex-none items-center justify-center overflow-hidden rounded-full bg-[#332845] text-[14px] font-bold text-[#F4EEFF] ring-2"
         style={{ "--tw-ring-color": ringColor } as CSSProperties}
       >
         {player.imageUrl ? (
@@ -371,10 +371,10 @@ function PlayerGridCard({ player }: { player: PlayerListItem }) {
         )}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-[15px] font-semibold text-[#ECECEE]">
+        <span className="truncate text-[15px] font-semibold text-[#F4EEFF]">
           {player.pseudo}
         </span>
-        <span className="text-[13px] text-[#9AA0AA]">
+        <span className="text-[13px] text-[#B9ABCF]">
           {player.characterCount} perso{player.characterCount > 1 ? "s" : ""}
         </span>
       </span>

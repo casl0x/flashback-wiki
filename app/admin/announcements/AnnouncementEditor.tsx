@@ -59,7 +59,7 @@ export default function AnnouncementEditor({
                   style={
                     on
                       ? { color: kind.color, background: `${kind.color}1F`, borderColor: `${kind.color}66` }
-                      : { color: "var(--color-text-muted, #9AA0AA)", borderColor: "var(--color-border, #2F333B)" }
+                      : { color: "var(--color-text-muted, #B9ABCF)", borderColor: "var(--color-border, #3B2F4D)" }
                   }
                 >
                   <span aria-hidden>{kind.icon}</span>

@@ -91,7 +91,7 @@ function Inline({ text }: { text: string }) {
       nodes.push(
         <code
           key={`c${m.index}`}
-          className="rounded bg-[#16181d] px-1.5 py-0.5 font-mono text-[0.9em] text-[#ECECEE]"
+          className="rounded bg-[#1F172B] px-1.5 py-0.5 font-mono text-[0.9em] text-[#F4EEFF]"
         >
           {m[3]}
         </code>,
@@ -104,9 +104,9 @@ function Inline({ text }: { text: string }) {
 }
 
 const HEADING_CLS = {
-  1: "mt-3 text-[20px] font-bold leading-snug text-[#ECECEE]",
+  1: "mt-3 text-[20px] font-bold leading-snug text-[#F4EEFF]",
   2: "mt-2 text-[13px] font-bold uppercase tracking-[0.18em] text-(--c)",
-  3: "mt-1 text-[12px] font-bold uppercase tracking-[0.15em] text-[#8D93A0]",
+  3: "mt-1 text-[12px] font-bold uppercase tracking-[0.15em] text-[#B9ABCF]",
 } as const;
 
 /**
@@ -116,7 +116,7 @@ const HEADING_CLS = {
  */
 export default function LoreText({ text }: { text: string }) {
   return (
-    <div className="flex flex-col gap-3 text-[15px] leading-relaxed text-[#B7BBC6]">
+    <div className="flex flex-col gap-3 text-[15px] leading-relaxed text-[#D6CBE6]">
       {parse(text).map((b, i) => {
         switch (b.type) {
           case "h": {
@@ -149,13 +149,13 @@ export default function LoreText({ text }: { text: string }) {
             return (
               <blockquote
                 key={i}
-                className="m-0 whitespace-pre-line border-l-2 border-(--c) pl-4 italic text-[#9DA2AE]"
+                className="m-0 whitespace-pre-line border-l-2 border-(--c) pl-4 italic text-[#B9ABCF]"
               >
                 <Inline text={b.text} />
               </blockquote>
             );
           case "hr":
-            return <hr key={i} className="m-0 my-1 border-0 border-t border-[#2a2d35]" />;
+            return <hr key={i} className="m-0 my-1 border-0 border-t border-[#332845]" />;
           default:
             return (
               <p key={i} className="m-0 whitespace-pre-line">

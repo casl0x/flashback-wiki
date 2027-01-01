@@ -59,7 +59,7 @@ export function LifeStateIcon({ etat }: { etat: string }) {
     <span
       title={cfg.description}
       className={cn(
-        "shrink-0 rounded border bg-[#0B0C0F]/85 px-2 py-0.5 text-[11px] font-bold uppercase leading-none tracking-[0.06em]",
+        "shrink-0 rounded border bg-[#0B0710]/85 px-2 py-0.5 text-[11px] font-bold uppercase leading-none tracking-[0.06em]",
         badge.className,
       )}
     >

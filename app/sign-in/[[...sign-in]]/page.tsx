@@ -8,7 +8,7 @@ export default function SignInPage() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#0a0a0a",
+        background: "#0B0710",
       }}
     >
       <SignIn />

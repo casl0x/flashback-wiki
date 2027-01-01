@@ -29,7 +29,7 @@ export default function AdminSidebar({
       {sections.map((s, si) => (
         <div key={si} className="flex flex-col gap-0.5">
           {s.title && (
-            <span className="px-2.5 pb-1 pt-3.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#80858F]">
+            <span className="px-2.5 pb-1 pt-3.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#A598BC]">
               {s.title}
             </span>
           )}
@@ -44,7 +44,7 @@ export default function AdminSidebar({
                 aria-current={on ? "page" : undefined}
                 className={cn(
                   "flex min-h-10 items-center justify-between gap-2 rounded-lg px-2.5 text-[14px] font-semibold",
-                  on ? "bg-[#1F2A44] text-white" : "text-[#C4C7CF] hover:bg-[#1A1C21] hover:text-white",
+                  on ? "bg-[#34205C] text-white" : "text-[#D6CBE6] hover:bg-[#251C33] hover:text-white",
                 )}
               >
                 <span>{i.label}</span>
@@ -64,15 +64,15 @@ export default function AdminSidebar({
   return (
     <>
       {/* Barre mobile */}
-      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#23262D] bg-[#121418] px-3 lg:hidden">
-        <Link href="/admin" className={cn(anton.className, "text-[18px] tracking-[0.04em] text-[#ECECEE]")}>
-          FLASHBACK <span className="text-[#2F6FEB]">ADMIN</span>
+      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#3B2F4D] bg-[#1A1323] px-3 lg:hidden">
+        <Link href="/admin" className={cn(anton.className, "text-[18px] tracking-[0.04em] text-[#F4EEFF]")}>
+          FLASHBACK <span className="text-[#7C3AED]">ADMIN</span>
         </Link>
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Ouvrir le menu"
-          className="flex h-11 w-11 items-center justify-center rounded-lg text-[#ECECEE]"
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-[#F4EEFF]"
         >
           <Menu className="h-5 w-5" />
         </button>
@@ -82,19 +82,19 @@ export default function AdminSidebar({
 
       <aside
         className={cn(
-          "fixed left-0 top-0 z-50 flex h-dvh w-[250px] flex-col gap-5 overflow-y-auto border-r border-[#23262D] bg-[#121418] px-3.5 py-5 transition-transform lg:sticky lg:translate-x-0",
+          "fixed left-0 top-0 z-50 flex h-dvh w-[250px] flex-col gap-5 overflow-y-auto border-r border-[#3B2F4D] bg-[#1A1323] px-3.5 py-5 transition-transform lg:sticky lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
         <div className="flex items-center justify-between px-2">
-          <Link href="/admin" className={cn(anton.className, "text-[20px] tracking-[0.04em] text-[#ECECEE]")}>
-            FLASHBACK <span className="text-[#2F6FEB]">ADMIN</span>
+          <Link href="/admin" className={cn(anton.className, "text-[20px] tracking-[0.04em] text-[#F4EEFF]")}>
+            FLASHBACK <span className="text-[#7C3AED]">ADMIN</span>
           </Link>
           <button
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Fermer le menu"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#A3A8B3] lg:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#B9ABCF] lg:hidden"
           >
             <X className="h-4 w-4" />
           </button>
@@ -105,15 +105,15 @@ export default function AdminSidebar({
             setOpen(false);
             window.dispatchEvent(new Event(OPEN_ADMIN_SEARCH));
           }}
-          className="flex min-h-10 items-center gap-2 rounded-lg border border-[#2B2E35] bg-[#0B0C0F] px-2.5 text-left text-[13px] text-[#A3A8B3] hover:text-[#ECECEE]"
+          className="flex min-h-10 items-center gap-2 rounded-lg border border-[#332845] bg-[#0B0710] px-2.5 text-left text-[13px] text-[#B9ABCF] hover:text-[#F4EEFF]"
         >
           <Search className="h-3.5 w-3.5" aria-hidden />
           <span className="flex-1">Rechercher…</span>
-          <kbd className="rounded border border-[#2B2E35] px-1.5 font-sans text-[11px]">⌘K</kbd>
+          <kbd className="rounded border border-[#332845] px-1.5 font-sans text-[11px]">⌘K</kbd>
         </button>
         {nav}
         <div className="mt-auto flex flex-col gap-2.5 px-2">
-          <Link href="/" className="text-[13px] text-[#A3A8B3] hover:text-[#ECECEE]">
+          <Link href="/" className="text-[13px] text-[#B9ABCF] hover:text-[#F4EEFF]">
             ← Retour au site
           </Link>
           {admin && (
@@ -122,13 +122,13 @@ export default function AdminSidebar({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={admin.imageUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
               ) : (
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2B2E35] text-[11px] font-bold">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#332845] text-[11px] font-bold">
                   {admin.name.slice(0, 2).toUpperCase()}
                 </span>
               )}
               <span className="flex flex-col">
-                <span className="font-semibold text-[#ECECEE]">{admin.name}</span>
-                <span className="text-[12px] text-[#9AA0AA]">
+                <span className="font-semibold text-[#F4EEFF]">{admin.name}</span>
+                <span className="text-[12px] text-[#B9ABCF]">
                   {admin.level === "admin" ? "Admin" : "Éditeur"}
                 </span>
               </span>

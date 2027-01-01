@@ -46,7 +46,7 @@ function OrderButtons({
         aria-label={`Monter ${label}`}
         disabled={index === 0}
         onClick={() => onMove(index - 1)}
-        className="flex h-4 w-6 items-center justify-center text-[#9AA0AA] hover:text-white disabled:opacity-30"
+        className="flex h-4 w-6 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
       >
         <ArrowUp className="h-3 w-3" />
       </button>
@@ -55,7 +55,7 @@ function OrderButtons({
         aria-label={`Descendre ${label}`}
         disabled={index === length - 1}
         onClick={() => onMove(index + 1)}
-        className="flex h-4 w-6 items-center justify-center text-[#9AA0AA] hover:text-white disabled:opacity-30"
+        className="flex h-4 w-6 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
       >
         <ArrowDown className="h-3 w-3" />
       </button>
@@ -69,7 +69,7 @@ function RemoveButton({ label, onClick }: { label: string; onClick: () => void }
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-[#2C3038] text-[#A3A8B3] hover:border-[#5A2A2E] hover:text-[#FF8A8E]"
+      className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-[#3B2F4D] text-[#B9ABCF] hover:border-[#5A2A2E] hover:text-[#FF8A8E]"
     >
       <X className="h-4 w-4" />
     </button>
@@ -115,7 +115,7 @@ export default function OwnCharacterEditor({
           setF(initial);
           setEditing(true);
         }}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-[#3A3E47] px-3.5 py-2 text-[13px] font-semibold text-[#C4C7CF] hover:border-[#6E7380] hover:text-[#ECECEE]"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-[#4D3F63] px-3.5 py-2 text-[13px] font-semibold text-[#D6CBE6] hover:border-[#9486AB] hover:text-[#F4EEFF]"
       >
         <Pencil className="h-3.5 w-3.5" />
         Modifier ma présentation
@@ -124,8 +124,8 @@ export default function OwnCharacterEditor({
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-[10px] border border-[#23262D] bg-[#15171B] p-4">
-      <p className="m-0 text-[13px] text-[#9AA0AA]">
+    <section className="flex flex-col gap-4 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-4">
+      <p className="m-0 text-[13px] text-[#B9ABCF]">
         Description, image, rediffusions et sons — modifiables en direct.
         Groupes, versions et relations passent toujours par « Proposer une
         modification ».
@@ -141,7 +141,7 @@ export default function OwnCharacterEditor({
       />
 
       <label className="flex flex-col gap-1">
-        <span className="text-[12px] font-semibold text-[#C4C7CF]">Histoire</span>
+        <span className="text-[12px] font-semibold text-[#D6CBE6]">Histoire</span>
         <MentionTextarea
           value={splitDescription(f.description).histoire}
           onChange={(v) =>
@@ -152,12 +152,12 @@ export default function OwnCharacterEditor({
           }
           characters={[]}
           placeholder="Parcours, anecdotes…"
-          className="min-h-32 w-full rounded-lg border border-[#3A3E47] bg-[#0B0C0F] px-3 py-2.5 text-[14px] leading-relaxed text-[#ECECEE]"
+          className="min-h-32 w-full rounded-lg border border-[#4D3F63] bg-[#0B0710] px-3 py-2.5 text-[14px] leading-relaxed text-[#F4EEFF]"
         />
       </label>
 
       <label className="flex flex-col gap-1">
-        <span className="text-[12px] font-semibold text-[#8AB4FF]">Motif de l’incarcération (si le personnage est en prison)</span>
+        <span className="text-[12px] font-semibold text-[#CDB4FF]">Motif de l’incarcération (si le personnage est en prison)</span>
         <MentionTextarea
           value={splitDescription(f.description).prison}
           onChange={(v) =>
@@ -168,7 +168,7 @@ export default function OwnCharacterEditor({
           }
           characters={[]}
           placeholder="Affiché à la fin de l'Histoire"
-          className="min-h-20 w-full rounded-lg border border-[#2A3A5E] bg-[#0B0C0F] px-3 py-2.5 text-[14px] leading-relaxed text-[#ECECEE]"
+          className="min-h-20 w-full rounded-lg border border-[#4A2E80] bg-[#0B0710] px-3 py-2.5 text-[14px] leading-relaxed text-[#F4EEFF]"
         />
       </label>
 
@@ -184,18 +184,18 @@ export default function OwnCharacterEditor({
           }
           characters={[]}
           placeholder="Affichée à la fin de l'Histoire"
-          className="min-h-20 w-full rounded-lg border border-[#5A2A2D] bg-[#0B0C0F] px-3 py-2.5 text-[14px] leading-relaxed text-[#ECECEE]"
+          className="min-h-20 w-full rounded-lg border border-[#5A2A2D] bg-[#0B0710] px-3 py-2.5 text-[14px] leading-relaxed text-[#F4EEFF]"
         />
       </label>
 
       <div className="flex flex-col gap-2">
-        <span className="text-[12px] font-semibold text-[#C4C7CF]">
+        <span className="text-[12px] font-semibold text-[#D6CBE6]">
           Rediffusions (dans l&apos;ordre de visionnage)
         </span>
         {f.lienReddifs.map((r, i) => (
           <div
             key={i}
-            className="flex flex-wrap items-center gap-2 rounded-lg border border-[#23262D] bg-[#0B0C0F] p-2"
+            className="flex flex-wrap items-center gap-2 rounded-lg border border-[#3B2F4D] bg-[#0B0710] p-2"
           >
             <OrderButtons
               index={i}
@@ -216,7 +216,7 @@ export default function OwnCharacterEditor({
                 })
               }
               placeholder="https://www.youtube.com/playlist?list=…"
-              className="min-w-50 flex-[2_1_240px] min-h-9 rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 text-[13px] text-[#ECECEE] outline-none focus:border-[#2F6FEB]"
+              className="min-w-50 flex-[2_1_240px] min-h-9 rounded-md border border-[#4D3F63] bg-[#130D1A] px-3 text-[13px] text-[#F4EEFF] outline-none focus:border-[#7C3AED]"
             />
             <input
               aria-label={`Titre du lien ${i + 1}`}
@@ -230,7 +230,7 @@ export default function OwnCharacterEditor({
                 })
               }
               placeholder={`Titre (facultatif, ex. « Partie ${i + 1} »)`}
-              className="min-w-35 flex-[1_1_180px] min-h-9 rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 text-[13px] text-[#ECECEE] outline-none focus:border-[#2F6FEB]"
+              className="min-w-35 flex-[1_1_180px] min-h-9 rounded-md border border-[#4D3F63] bg-[#130D1A] px-3 text-[13px] text-[#F4EEFF] outline-none focus:border-[#7C3AED]"
             />
             <RemoveButton
               label={`Retirer le lien ${i + 1}`}
@@ -245,7 +245,7 @@ export default function OwnCharacterEditor({
           onClick={() =>
             setF({ ...f, lienReddifs: [...f.lienReddifs, { url: "", titre: null }] })
           }
-          className="flex min-h-9 w-fit items-center gap-1.5 rounded-md border border-[#3A3E47] px-3 text-[13px] font-semibold text-[#C4C7CF] hover:border-[#6E7380]"
+          className="flex min-h-9 w-fit items-center gap-1.5 rounded-md border border-[#4D3F63] px-3 text-[13px] font-semibold text-[#D6CBE6] hover:border-[#9486AB]"
         >
           <Plus className="h-3.5 w-3.5" />
           Ajouter un lien de rediffusion
@@ -253,13 +253,13 @@ export default function OwnCharacterEditor({
       </div>
 
       <div className="flex flex-col gap-2">
-        <span className="text-[12px] font-semibold text-[#C4C7CF]">Sons du perso</span>
+        <span className="text-[12px] font-semibold text-[#D6CBE6]">Sons du perso</span>
         {f.sounds.map((s, i) => {
           const pf = PLATFORM_STYLE[detectSoundPlatform(s.url)];
           return (
             <div
               key={i}
-              className="flex flex-wrap items-center gap-2 rounded-lg border border-[#23262D] bg-[#0B0C0F] p-2"
+              className="flex flex-wrap items-center gap-2 rounded-lg border border-[#3B2F4D] bg-[#0B0710] p-2"
             >
               <OrderButtons
                 index={i}
@@ -280,7 +280,7 @@ export default function OwnCharacterEditor({
                     ),
                   })
                 }
-                className="min-w-50 flex-[2_1_240px] min-h-9 rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 text-[13px] text-[#ECECEE] outline-none focus:border-[#2F6FEB]"
+                className="min-w-50 flex-[2_1_240px] min-h-9 rounded-md border border-[#4D3F63] bg-[#130D1A] px-3 text-[13px] text-[#F4EEFF] outline-none focus:border-[#7C3AED]"
               />
               <input
                 aria-label="Titre"
@@ -294,7 +294,7 @@ export default function OwnCharacterEditor({
                     ),
                   })
                 }
-                className="min-w-35 flex-[1_1_160px] min-h-9 rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 text-[13px] text-[#ECECEE] outline-none focus:border-[#2F6FEB]"
+                className="min-w-35 flex-[1_1_160px] min-h-9 rounded-md border border-[#4D3F63] bg-[#130D1A] px-3 text-[13px] text-[#F4EEFF] outline-none focus:border-[#7C3AED]"
               />
               <input
                 aria-label="Artiste"
@@ -308,7 +308,7 @@ export default function OwnCharacterEditor({
                     ),
                   })
                 }
-                className="min-w-30 flex-[1_1_140px] min-h-9 rounded-md border border-[#3A3E47] bg-[#0E0F12] px-3 text-[13px] text-[#ECECEE] outline-none focus:border-[#2F6FEB]"
+                className="min-w-30 flex-[1_1_140px] min-h-9 rounded-md border border-[#4D3F63] bg-[#130D1A] px-3 text-[13px] text-[#F4EEFF] outline-none focus:border-[#7C3AED]"
               />
               {s.url && (
                 <span
@@ -333,7 +333,7 @@ export default function OwnCharacterEditor({
               sounds: [...f.sounds, { titre: "", artiste: null, url: "" }],
             })
           }
-          className="flex min-h-9 w-fit items-center gap-1.5 rounded-md border border-[#3A3E47] px-3 text-[13px] font-semibold text-[#C4C7CF] hover:border-[#6E7380]"
+          className="flex min-h-9 w-fit items-center gap-1.5 rounded-md border border-[#4D3F63] px-3 text-[13px] font-semibold text-[#D6CBE6] hover:border-[#9486AB]"
         >
           <Plus className="h-3.5 w-3.5" />
           Ajouter un son
@@ -345,7 +345,7 @@ export default function OwnCharacterEditor({
           type="button"
           onClick={save}
           disabled={pending}
-          className="flex min-h-11 items-center gap-1.5 rounded-md bg-[#2F6FEB] px-4 text-[14px] font-bold text-white hover:bg-[#2F6FEB]/90 disabled:opacity-50"
+          className="flex min-h-11 items-center gap-1.5 rounded-md bg-[#7C3AED] px-4 text-[14px] font-bold text-white hover:bg-[#7C3AED]/90 disabled:opacity-50"
         >
           <Check className="h-3.5 w-3.5" />
           {pending ? "…" : "Enregistrer"}
@@ -356,7 +356,7 @@ export default function OwnCharacterEditor({
             setF(initial);
             setEditing(false);
           }}
-          className="flex min-h-11 items-center rounded-md border border-[#3A3E47] px-3.5 text-[14px] font-bold text-[#C4C7CF] hover:border-[#6E7380]"
+          className="flex min-h-11 items-center rounded-md border border-[#4D3F63] px-3.5 text-[14px] font-bold text-[#D6CBE6] hover:border-[#9486AB]"
         >
           Annuler
         </button>

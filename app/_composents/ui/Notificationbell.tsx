@@ -118,22 +118,22 @@ export default function NotificationBell() {
         <div
           role="dialog"
           aria-label="Notifications"
-          className="absolute right-0 top-12 z-50 w-[min(380px,calc(100vw-24px))] overflow-hidden rounded-xl border border-[#23262D] bg-[#15171B] shadow-2xl"
+          className="absolute right-0 top-12 z-50 w-[min(380px,calc(100vw-24px))] overflow-hidden rounded-xl border border-[#3B2F4D] bg-[#1F172B] shadow-2xl"
         >
-          <div className="flex items-center justify-between border-b border-[#23262D] px-4 py-3">
-            <span className="text-sm font-semibold text-[#ECECEE]">Notifications</span>
+          <div className="flex items-center justify-between border-b border-[#3B2F4D] px-4 py-3">
+            <span className="text-sm font-semibold text-[#F4EEFF]">Notifications</span>
             {unread > 0 && (
               <button
                 type="button"
                 onClick={() => markRead()}
-                className="text-[12px] font-semibold text-[#8AB4FF] hover:underline"
+                className="text-[12px] font-semibold text-[#CDB4FF] hover:underline"
               >
                 Tout marquer comme lu
               </button>
             )}
           </div>
           {items.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-[#9AA0AA]">
+            <p className="px-4 py-8 text-center text-sm text-[#B9ABCF]">
               Aucune notification pour l’instant.
             </p>
           ) : (
@@ -143,7 +143,7 @@ export default function NotificationBell() {
                 const style = toneStyle(kind.tone);
                 const Icon = kind.icon;
                 return (
-                  <li key={n.id} className="border-b border-[#23262D] last:border-b-0">
+                  <li key={n.id} className="border-b border-[#3B2F4D] last:border-b-0">
                     <button
                       type="button"
                       onClick={() => handleItemClick(n)}
@@ -158,12 +158,12 @@ export default function NotificationBell() {
                         aria-hidden
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="text-[13px] leading-snug text-[#ECECEE]"><MentionText text={n.message} links /></p>
-                        <p className="mt-1 text-[11px] text-[#9AA0AA]">{ago(n.createdAt)}</p>
+                        <p className="text-[13px] leading-snug text-[#F4EEFF]"><MentionText text={n.message} links /></p>
+                        <p className="mt-1 text-[11px] text-[#B9ABCF]">{ago(n.createdAt)}</p>
                       </div>
                       {!n.read && (
                         <span
-                          className="mt-1.5 h-2 w-2 flex-none rounded-full bg-[#2F6FEB]"
+                          className="mt-1.5 h-2 w-2 flex-none rounded-full bg-[#7C3AED]"
                           aria-label="non lu"
                         />
                       )}
@@ -176,7 +176,7 @@ export default function NotificationBell() {
           <Link
             href="/profil?tab=notifications"
             onClick={() => setOpen(false)}
-            className="block border-t border-[#23262D] px-4 py-2.5 text-center text-[12px] font-semibold text-[#8AB4FF] hover:underline"
+            className="block border-t border-[#3B2F4D] px-4 py-2.5 text-center text-[12px] font-semibold text-[#CDB4FF] hover:underline"
           >
             Voir toutes les notifications
           </Link>

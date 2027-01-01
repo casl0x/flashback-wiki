@@ -5,12 +5,12 @@ import PlayerVersionRows from "./PlayerVersionRows";
 
 export default function PlayerPage({ p }: { p: PlayerPageData }) {
   return (
-    <div className="min-h-full bg-[#0E0F12] text-[15px] leading-normal text-[#ECECEE]">
+    <div className="min-h-full bg-[#130D1A] text-[15px] leading-normal text-[#F4EEFF]">
       <PlayerHero p={p} />
 
-      <main className="mx-auto flex max-w-295 flex-col gap-8 px-4 pb-16 pt-8 sm:px-5">
+      <main className="mx-auto flex max-w-320 flex-col gap-8 px-4 pb-16 pt-8 sm:px-5">
         {p.rows.length === 0 ? (
-          <p className="m-0 rounded-xl border border-dashed border-[#3A3E47] p-8 text-center text-[#9AA0AA]">
+          <p className="m-0 rounded-xl border border-dashed border-[#4D3F63] p-8 text-center text-[#B9ABCF]">
             Ce joueur n’a pas encore de personnage.
           </p>
         ) : (

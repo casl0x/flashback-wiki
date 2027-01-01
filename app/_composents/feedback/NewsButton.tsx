@@ -53,7 +53,7 @@ export default function NewsButton() {
           {newest > seen && (
             <span
               aria-hidden
-              className="absolute right-1 top-1.5 h-2 w-2 rounded-full bg-[#2F6FEB]"
+              className="absolute right-1 top-1.5 h-2 w-2 rounded-full bg-[#7C3AED]"
             />
           )}
         </button>

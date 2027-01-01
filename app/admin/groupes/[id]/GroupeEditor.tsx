@@ -93,11 +93,11 @@ type Modele = {
 // Libre à l'admin de les changer : rien n'impose une hiérarchie "militaire" type.
 const GRADE_PALETTE = [
   "#E4B44A",
-  "#8AB4FF",
+  "#CDB4FF",
   "#6EE7A0",
   "#FF8A8E",
   "#C98BFF",
-  "#9AA0AA",
+  "#B9ABCF",
 ];
 
 let seq = 0;
@@ -387,7 +387,7 @@ export default function GroupeEditor({
       />
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
 
-      <div role="tablist" aria-label="Sections de l’organisation" className="flex flex-wrap gap-1 border-b border-[#23262D]">
+      <div role="tablist" aria-label="Sections de l’organisation" className="flex flex-wrap gap-1 border-b border-[#3B2F4D]">
         {(
           [
             { key: "general", label: "Général" },
@@ -403,7 +403,7 @@ export default function GroupeEditor({
             onClick={() => setTab(t.key)}
             className={cn(
               "min-h-11 px-3.5 text-[14px] font-semibold",
-              tab === t.key ? "text-white shadow-[inset_0_-2px_0_#2F6FEB]" : "text-[#A3A8B3] hover:text-[#ECECEE]",
+              tab === t.key ? "text-white shadow-[inset_0_-2px_0_#7C3AED]" : "text-[#B9ABCF] hover:text-[#F4EEFF]",
             )}
           >
             {t.label}
@@ -437,7 +437,7 @@ export default function GroupeEditor({
               </Field>
               <Field label="Slug">
                 <span className="flex items-center">
-                  <span className="flex min-h-10 items-center rounded-l-lg border border-r-0 border-[#3A3E47] bg-[#1A1C21] px-2.5 text-[13px] font-normal text-[#9AA0AA]">
+                  <span className="flex min-h-10 items-center rounded-l-lg border border-r-0 border-[#4D3F63] bg-[#251C33] px-2.5 text-[13px] font-normal text-[#B9ABCF]">
                     {GROUPE_TYPE_META[f.type].base}/
                   </span>
                   <TextInput
@@ -546,7 +546,7 @@ export default function GroupeEditor({
                 </Field>
               )}
               {perVersion ? (
-                <p className="m-0 text-[12px] text-[#9AA0AA] sm:col-span-2">
+                <p className="m-0 text-[12px] text-[#B9ABCF] sm:col-span-2">
                   L’état « dissous » se règle version par version, dans
                   l’onglet « Versions ».
                   {f.dissous && (
@@ -556,7 +556,7 @@ export default function GroupeEditor({
                   )}
                 </p>
               ) : (
-                <label className="flex items-center gap-2 text-[13px] font-semibold text-[#C4C7CF] sm:col-span-2">
+                <label className="flex items-center gap-2 text-[13px] font-semibold text-[#D6CBE6] sm:col-span-2">
                   <input
                     type="checkbox"
                     checked={f.dissous}
@@ -592,7 +592,7 @@ export default function GroupeEditor({
                     aria-label="Choisir la couleur"
                     value={f.color}
                     onChange={(e) => setF({ ...f, color: e.target.value })}
-                    className="h-10 w-12 flex-none cursor-pointer rounded-lg border border-[#3A3E47] bg-transparent p-1"
+                    className="h-10 w-12 flex-none cursor-pointer rounded-lg border border-[#4D3F63] bg-transparent p-1"
                   />
                   <TextInput
                     value={f.color}
@@ -604,21 +604,21 @@ export default function GroupeEditor({
               </Field>
               {presence.length > 0 && (
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
-                  <span className="text-[13px] font-semibold text-[#C4C7CF]">
+                  <span className="text-[13px] font-semibold text-[#D6CBE6]">
                     Présent sur
                   </span>
                   <span className="flex flex-wrap gap-1.5">
                     {presence.map((p) => (
                       <span
                         key={p.id}
-                        className="inline-flex min-h-8 items-center rounded-full px-3 text-[13px] font-bold text-[#121212]"
+                        className="inline-flex min-h-8 items-center rounded-full px-3 text-[13px] font-bold text-[#130D1A]"
                         style={{ background: p.color }}
                       >
                         {p.id} · {p.count}
                       </span>
                     ))}
                   </span>
-                  <span className="text-[12px] text-[#9AA0AA]">
+                  <span className="text-[12px] text-[#B9ABCF]">
                     Calculé automatiquement à partir des persos du groupe.
                   </span>
                 </div>
@@ -631,14 +631,14 @@ export default function GroupeEditor({
           <Panel
             legend="Grades"
             aside={
-              <span className="text-[12px] text-[#9AA0AA]">
+              <span className="text-[12px] text-[#B9ABCF]">
                 Du plus haut au plus bas
               </span>
             }
           >
             <div className="flex flex-col gap-2">
               {modelesFor.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-[#2C3038] p-2">
+                <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-[#3B2F4D] p-2">
                   <Select
                     aria-label="Modèle de grades"
                     value={modeleId}
@@ -665,7 +665,7 @@ export default function GroupeEditor({
                       Délier
                     </Button>
                   )}
-                  <span className="w-full text-[12px] text-[#9AA0AA]">
+                  <span className="w-full text-[12px] text-[#B9ABCF]">
                     {linkedModele
                       ? `Lié à « ${linkedModele.nom} » : ses changements (ajout, renommage, suppression, ordre) se répercutent sur ces grades. Les grades ajoutés ici restent propres au groupe.`
                       : "Ajoute les grades qui manquent, sans en retirer, et lie le groupe au modèle pour qu’il suive ses changements."}
@@ -673,14 +673,14 @@ export default function GroupeEditor({
                 </div>
               )}
               {f.grades.length === 0 && (
-                <p className="m-0 text-[13px] text-[#9AA0AA]">
+                <p className="m-0 text-[13px] text-[#B9ABCF]">
                   Aucun grade. Les membres seront listés sans hiérarchie.
                 </p>
               )}
               {f.grades.map((g, i) => (
                 <div
                   key={g.key}
-                  className="flex flex-wrap items-center gap-2 rounded-lg border border-[#23262D] bg-[#0B0C0F] p-2"
+                  className="flex flex-wrap items-center gap-2 rounded-lg border border-[#3B2F4D] bg-[#0B0710] p-2"
                 >
                   <span className="flex flex-none flex-col">
                     <button
@@ -688,7 +688,7 @@ export default function GroupeEditor({
                       aria-label={`Monter ${g.nom || "ce grade"}`}
                       disabled={i === 0}
                       onClick={() => moveGrade(i, i - 1)}
-                      className="flex h-4 w-7 items-center justify-center text-[#9AA0AA] hover:text-white disabled:opacity-30"
+                      className="flex h-4 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
                     >
                       <ArrowUp className="h-3.5 w-3.5" />
                     </button>
@@ -697,7 +697,7 @@ export default function GroupeEditor({
                       aria-label={`Descendre ${g.nom || "ce grade"}`}
                       disabled={i === f.grades.length - 1}
                       onClick={() => moveGrade(i, i + 1)}
-                      className="flex h-4 w-7 items-center justify-center text-[#9AA0AA] hover:text-white disabled:opacity-30"
+                      className="flex h-4 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
                     >
                       <ArrowDown className="h-3.5 w-3.5" />
                     </button>
@@ -719,7 +719,7 @@ export default function GroupeEditor({
                     <input
                       type="color"
                       aria-label={`Couleur de ${g.nom || "ce grade"}`}
-                      value={g.color || "#9AA0AA"}
+                      value={g.color || "#B9ABCF"}
                       onChange={(e) =>
                         setGrades(
                           f.grades.map((x) =>
@@ -729,7 +729,7 @@ export default function GroupeEditor({
                           ),
                         )
                       }
-                      className="h-9 w-10 cursor-pointer rounded-md border border-[#3A3E47] bg-transparent p-1"
+                      className="h-9 w-10 cursor-pointer rounded-md border border-[#4D3F63] bg-transparent p-1"
                     />
                     <TextInput
                       aria-label={`Couleur de ${g.nom || "ce grade"} (hex)`}
@@ -743,11 +743,11 @@ export default function GroupeEditor({
                           ),
                         )
                       }
-                      placeholder="#9AA0AA"
+                      placeholder="#B9ABCF"
                       className="w-24 flex-none font-mono"
                     />
                   </span>
-                  <span className="w-22 flex-none text-[12px] text-[#9AA0AA]">
+                  <span className="w-22 flex-none text-[12px] text-[#B9ABCF]">
                     {g.members
                       ? `${g.members} membre${g.members > 1 ? "s" : ""}`
                       : ""}
@@ -758,7 +758,7 @@ export default function GroupeEditor({
                     onClick={() =>
                       setGrades(f.grades.filter((x) => x.key !== g.key))
                     }
-                    className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-[#2C3038] text-[#A3A8B3] hover:text-[#FF8A8E]"
+                    className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-[#3B2F4D] text-[#B9ABCF] hover:text-[#FF8A8E]"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -796,7 +796,7 @@ export default function GroupeEditor({
               >
                 + Ajouter un grade
               </Button>
-              <span className="text-[12px] text-[#9AA0AA]">
+              <span className="text-[12px] text-[#B9ABCF]">
                 L’ordre range la hiérarchie sur la page du groupe. Retirer un
                 grade laisse ses membres sans grade.
               </span>
@@ -808,11 +808,11 @@ export default function GroupeEditor({
           {tab === "hierarchie" && f.type === "SERVICE_PUBLIC" && f.sections !== null && (
             <Panel
               legend="Sections"
-              aside={<span className="text-[12px] text-[#9AA0AA]">DOA, Crime, K-9…</span>}
+              aside={<span className="text-[12px] text-[#B9ABCF]">DOA, Crime, K-9…</span>}
             >
               <div className="flex flex-col gap-2">
                 {sectionModeles.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-[#2C3038] p-2">
+                  <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-[#3B2F4D] p-2">
                     <Select
                       aria-label="Modèle de sections"
                       value={sModeleId}
@@ -839,7 +839,7 @@ export default function GroupeEditor({
                         Délier
                       </Button>
                     )}
-                    <span className="w-full text-[12px] text-[#9AA0AA]">
+                    <span className="w-full text-[12px] text-[#B9ABCF]">
                       {linkedSectionModele
                         ? `Lié à « ${linkedSectionModele.nom} » : ses changements (ajout, renommage, suppression, ordre, grades de section) se répercutent sur ces sections. Les sections et grades ajoutés ici restent propres au service.`
                         : "Ajoute les sections et grades qui manquent, sans en retirer, et lie le service au modèle pour qu’il suive ses changements."}
@@ -847,14 +847,14 @@ export default function GroupeEditor({
                   </div>
                 )}
                 {sections.length === 0 && (
-                  <p className="m-0 text-[13px] text-[#9AA0AA]">
+                  <p className="m-0 text-[13px] text-[#B9ABCF]">
                     Aucune section. La page du service n’affiche que les grades.
                   </p>
                 )}
                 {sections.map((g, i) => (
                   <div
                     key={g.key}
-                    className="flex flex-wrap items-center gap-2 rounded-lg border border-[#23262D] bg-[#0B0C0F] p-2"
+                    className="flex flex-wrap items-center gap-2 rounded-lg border border-[#3B2F4D] bg-[#0B0710] p-2"
                   >
                     <span className="flex flex-none flex-col">
                       <button
@@ -862,7 +862,7 @@ export default function GroupeEditor({
                         aria-label={`Monter ${g.nom || "cette section"}`}
                         disabled={i === 0}
                         onClick={() => moveSection(i, i - 1)}
-                        className="flex h-4 w-7 items-center justify-center text-[#9AA0AA] hover:text-white disabled:opacity-30"
+                        className="flex h-4 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
                       </button>
@@ -871,7 +871,7 @@ export default function GroupeEditor({
                         aria-label={`Descendre ${g.nom || "cette section"}`}
                         disabled={i === sections.length - 1}
                         onClick={() => moveSection(i, i + 1)}
-                        className="flex h-4 w-7 items-center justify-center text-[#9AA0AA] hover:text-white disabled:opacity-30"
+                        className="flex h-4 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
                       </button>
@@ -888,20 +888,20 @@ export default function GroupeEditor({
                     <input
                       type="color"
                       aria-label={`Couleur de ${g.nom || "cette section"}`}
-                      value={g.color || "#9AA0AA"}
+                      value={g.color || "#B9ABCF"}
                       onChange={(e) =>
                         setSections(sections.map((x) => (x.key === g.key ? { ...x, color: e.target.value } : x)))
                       }
-                      className="h-9 w-10 flex-none cursor-pointer rounded-md border border-[#3A3E47] bg-transparent p-1"
+                      className="h-9 w-10 flex-none cursor-pointer rounded-md border border-[#4D3F63] bg-transparent p-1"
                     />
-                    <span className="w-22 flex-none text-[12px] text-[#9AA0AA]">
+                    <span className="w-22 flex-none text-[12px] text-[#B9ABCF]">
                       {g.members ? `${g.members} membre${g.members > 1 ? "s" : ""}` : ""}
                     </span>
                     <button
                       type="button"
                       aria-label={`Retirer ${g.nom || "cette section"}`}
                       onClick={() => setSections(sections.filter((x) => x.key !== g.key))}
-                      className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-[#2C3038] text-[#A3A8B3] hover:text-[#FF8A8E]"
+                      className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-[#3B2F4D] text-[#B9ABCF] hover:text-[#FF8A8E]"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -929,7 +929,7 @@ export default function GroupeEditor({
                 >
                   + Ajouter une section
                 </Button>
-                <span className="text-[12px] text-[#9AA0AA]">
+                <span className="text-[12px] text-[#B9ABCF]">
                   Un membre peut avoir plusieurs sections (choisies sur la fiche du perso). La page publique propose
                   un bouton pour basculer entre sections et grades.
                 </span>
@@ -983,7 +983,7 @@ export default function GroupeEditor({
             <Panel
               legend="Par version"
               aside={
-                <span className="text-[12px] text-[#9AA0AA]">
+                <span className="text-[12px] text-[#B9ABCF]">
                   Description et dissolution propres à chaque version
                 </span>
               }
@@ -1003,7 +1003,7 @@ export default function GroupeEditor({
                           "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold",
                           on
                             ? "border-transparent text-white"
-                            : "border-[#3A3E47] bg-[#15171B] text-[#C4C7CF] hover:bg-[#1F2228]",
+                            : "border-[#4D3F63] bg-[#1F172B] text-[#D6CBE6] hover:bg-[#2A2038]",
                         )}
                         style={on ? { backgroundColor: v.color } : undefined}
                       >
@@ -1018,7 +1018,7 @@ export default function GroupeEditor({
                           <span
                             title="Fiche renseignée"
                             aria-label="renseignée"
-                            className="h-2 w-2 rounded-full bg-[#8AB4FF]"
+                            className="h-2 w-2 rounded-full bg-[#CDB4FF]"
                           />
                         ) : null}
                       </button>
@@ -1038,7 +1038,7 @@ export default function GroupeEditor({
                     className={`${inputCls} min-h-24 resize-y py-2.5 font-normal leading-relaxed`}
                   />
                 </Field>
-                <label className="flex items-center gap-2 text-[13px] font-semibold text-[#C4C7CF]">
+                <label className="flex items-center gap-2 text-[13px] font-semibold text-[#D6CBE6]">
                   <input
                     type="checkbox"
                     checked={fiche.dissous}
@@ -1061,7 +1061,7 @@ export default function GroupeEditor({
                     />
                   </div>
                 )}
-                <p className="m-0 text-[12px] text-[#9AA0AA]">
+                <p className="m-0 text-[12px] text-[#B9ABCF]">
                   Le badge « Dissous » et les filtres suivent l’état de la
                   version la plus récente renseignée ici.
                 </p>
@@ -1069,7 +1069,7 @@ export default function GroupeEditor({
             </Panel>
           )}
 
-          <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-2.5 border-t border-[#23262D] bg-[#0B0C0F]/95 px-1 py-3 backdrop-blur">
+          <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-2.5 border-t border-[#3B2F4D] bg-[#0B0710]/95 px-1 py-3 backdrop-blur">
             {dirty && (
               <span className="text-[13px] font-semibold text-[#F0C766]">Modifications non enregistrées</span>
             )}
@@ -1101,7 +1101,7 @@ export default function GroupeEditor({
           {mergeOpen && f.id && (
             <Panel legend="Fusionner">
               <div className="flex flex-col gap-3">
-                <p className="m-0 text-[13px] text-[#C4C7CF]">
+                <p className="m-0 text-[13px] text-[#D6CBE6]">
                   Tous les membres de <strong>{initial.nom}</strong> passent
                   dans le groupe choisi (grades repris par nom), puis{" "}
                   {initial.nom} est supprimé.
@@ -1151,7 +1151,7 @@ export default function GroupeEditor({
           )}
           <Panel legend="Aperçu de l’en-tête">
             {/* Même composition que la page : photo en fond, logo devant ; sinon le logo flouté. */}
-            <div className="relative flex aspect-[16/9] items-end overflow-hidden rounded-[10px] bg-[#0E0F12] p-3.5">
+            <div className="relative flex aspect-[16/9] items-end overflow-hidden rounded-[10px] bg-[#130D1A] p-3.5">
               <span aria-hidden className="absolute inset-0" style={{ background: `${f.color}18` }}>
                 {(f.photoUrl || f.imageUrl) && (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -1167,7 +1167,7 @@ export default function GroupeEditor({
                     )}
                   />
                 )}
-                <span className="absolute inset-0 bg-linear-to-b from-[#0E0F12]/30 via-[#0E0F12]/30 to-[#0E0F12]" />
+                <span className="absolute inset-0 bg-linear-to-b from-[#130D1A]/30 via-[#130D1A]/30 to-[#130D1A]" />
               </span>
               <span className="relative flex min-w-0 items-end gap-3">
                 {(f.imageUrl || !f.photoUrl) && (

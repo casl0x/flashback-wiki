@@ -153,7 +153,7 @@ export default async function AdminUsers({ searchParams }: Props) {
             name="filtre"
             defaultValue={sp.filtre ?? ""}
             aria-label="Filtrer"
-            className="min-h-10 min-w-0 flex-1 rounded-lg border border-[#3A3E47] bg-[#0B0C0F] px-2.5 text-[#ECECEE] sm:flex-none"
+            className="min-h-10 min-w-0 flex-1 rounded-lg border border-[#4D3F63] bg-[#0B0710] px-2.5 text-[#F4EEFF] sm:flex-none"
           >
             <option value="">Tous</option>
             <option value="createurs">Créateurs</option>
@@ -162,7 +162,7 @@ export default async function AdminUsers({ searchParams }: Props) {
           </select>
           <button
             type="submit"
-            className="min-h-10 rounded-lg bg-[#22252B] px-4 font-bold hover:bg-[#2B2E35]"
+            className="min-h-10 rounded-lg bg-[#2A2038] px-4 font-bold hover:bg-[#332845]"
           >
             Filtrer
           </button>
@@ -170,7 +170,7 @@ export default async function AdminUsers({ searchParams }: Props) {
         {/* Mobile : une carte par membre au lieu du tableau large. */}
         <ul className="m-0 flex list-none flex-col gap-2.5 p-0 md:hidden">
           {rows.length === 0 && (
-            <li className="rounded-[10px] border border-[#23262D] bg-[#15171B] px-3 py-8 text-center text-[#9AA0AA]">
+            <li className="rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] px-3 py-8 text-center text-[#B9ABCF]">
               Aucun membre.
             </li>
           )}
@@ -179,7 +179,7 @@ export default async function AdminUsers({ searchParams }: Props) {
             return (
               <li
                 key={u.id}
-                className="flex flex-col gap-2.5 rounded-[10px] border border-[#23262D] bg-[#15171B] p-3.5"
+                className="flex flex-col gap-2.5 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-3.5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <span className="flex min-w-0 flex-col">
@@ -187,14 +187,14 @@ export default async function AdminUsers({ searchParams }: Props) {
                       <Link
                         href={profileHref(u.pseudo)}
                         target="_blank"
-                        className="truncate font-semibold hover:text-[#8AB4FF] hover:underline"
+                        className="truncate font-semibold hover:text-[#CDB4FF] hover:underline"
                       >
                         {u.pseudo}
                       </Link>
                     ) : (
                       <span className="truncate font-semibold">{name}</span>
                     )}
-                    <span className="text-[12px] text-[#9AA0AA]">
+                    <span className="text-[12px] text-[#B9ABCF]">
                       Inscrit le {shortDate(u.createdAt)}
                       {!(u.pseudo && u.profilePublic) &&
                         (u.pseudo ? " · profil masqué" : " · pas de profil public")}
@@ -204,7 +204,7 @@ export default async function AdminUsers({ searchParams }: Props) {
                     <span className="block text-[18px] font-bold leading-tight tabular-nums">
                       {u.totalPoints}
                     </span>
-                    <span className="text-[11px] text-[#9AA0AA]">
+                    <span className="text-[11px] text-[#B9ABCF]">
                       pts · {u.acceptedCount} ajout{u.acceptedCount > 1 ? "s" : ""}
                     </span>
                   </span>
@@ -228,7 +228,7 @@ export default async function AdminUsers({ searchParams }: Props) {
                       </span>
                     ))}
                     {u.badges.map((b) => (
-                      <span key={b} className="rounded-full bg-[#22252B] px-2 py-0.5 text-[#C4C7CF]">
+                      <span key={b} className="rounded-full bg-[#2A2038] px-2 py-0.5 text-[#D6CBE6]">
                         {b}
                       </span>
                     ))}
@@ -248,10 +248,10 @@ export default async function AdminUsers({ searchParams }: Props) {
             );
           })}
         </ul>
-        <div className="relative hidden overflow-x-auto rounded-[10px] border border-[#23262D] md:block">
+        <div className="relative hidden overflow-x-auto rounded-[10px] border border-[#3B2F4D] md:block">
           <table className="w-full min-w-190 border-collapse text-left">
             <thead>
-              <tr className="bg-[#1A1C21] text-[11px] uppercase tracking-widest text-[#A3A8B3]">
+              <tr className="bg-[#251C33] text-[11px] uppercase tracking-widest text-[#B9ABCF]">
                 <th scope="col" className="px-3 py-2.5">
                   Pseudo
                 </th>
@@ -283,7 +283,7 @@ export default async function AdminUsers({ searchParams }: Props) {
                 <tr>
                   <td
                     colSpan={8}
-                    className="bg-[#15171B] px-3 py-8 text-center text-[#9AA0AA]"
+                    className="bg-[#1F172B] px-3 py-8 text-center text-[#B9ABCF]"
                   >
                     Aucun membre.
                   </td>
@@ -292,7 +292,7 @@ export default async function AdminUsers({ searchParams }: Props) {
               {rows.map((u) => (
                 <tr
                   key={u.id}
-                  className="border-t border-[#23262D] bg-[#15171B]"
+                  className="border-t border-[#3B2F4D] bg-[#1F172B]"
                 >
                   <td className="px-3 py-2.5 font-semibold">
                     {u.pseudo && u.profilePublic ? (
@@ -300,26 +300,26 @@ export default async function AdminUsers({ searchParams }: Props) {
                         href={profileHref(u.pseudo)}
                         target="_blank"
                         title="Voir son profil public"
-                        className="hover:text-[#8AB4FF] hover:underline"
+                        className="hover:text-[#CDB4FF] hover:underline"
                       >
                         {u.pseudo}
                       </Link>
                     ) : (
                       <>
                         {u.pseudo ?? names.get(u.clerkUserId) ?? "Utilisateur"}
-                        <span className="ml-2 text-[11px] font-normal text-[#6E7380]">
+                        <span className="ml-2 text-[11px] font-normal text-[#9486AB]">
                           {u.pseudo ? "profil masqué" : "pas de profil public"}
                         </span>
                       </>
                     )}
                   </td>
-                  <td className="px-3 py-2.5 text-[#C4C7CF]">
+                  <td className="px-3 py-2.5 text-[#D6CBE6]">
                     {u.totalPoints}
                   </td>
-                  <td className="px-3 py-2.5 text-[#C4C7CF]">
+                  <td className="px-3 py-2.5 text-[#D6CBE6]">
                     {u.acceptedCount}
                   </td>
-                  <td className="px-3 py-2.5 text-[#9AA0AA]">
+                  <td className="px-3 py-2.5 text-[#B9ABCF]">
                     {u.badges.length ? u.badges.join(", ") : "—"}
                   </td>
                   <td className="px-3 py-2.5 text-[#F6B26B]">
@@ -328,7 +328,7 @@ export default async function AdminUsers({ searchParams }: Props) {
                         .map((r) => CREATOR_TYPE_LABELS[r.type] ?? r.type)
                         .join(", ")
                     ) : (
-                      <span className="text-[#6E7380]">—</span>
+                      <span className="text-[#9486AB]">—</span>
                     )}
                   </td>
                   <td className="px-3 py-2.5">
@@ -340,10 +340,10 @@ export default async function AdminUsers({ searchParams }: Props) {
                         {u.player.pseudo}
                       </Link>
                     ) : (
-                      <span className="text-[#6E7380]">—</span>
+                      <span className="text-[#9486AB]">—</span>
                     )}
                   </td>
-                  <td className="px-3 py-2.5 text-[#9AA0AA]">
+                  <td className="px-3 py-2.5 text-[#B9ABCF]">
                     {shortDate(u.createdAt)}
                   </td>
                   <td className="px-3 py-2.5">
@@ -369,7 +369,7 @@ export default async function AdminUsers({ searchParams }: Props) {
         </div>
         <nav
           aria-label="Pagination"
-          className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#A3A8B3]"
+          className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#B9ABCF]"
         >
           <span>
             {total} membre{total > 1 ? "s" : ""} · page {page} sur {pages}
@@ -391,7 +391,7 @@ export default async function AdminUsers({ searchParams }: Props) {
     const admins = adminsForCount;
     body = (
       <div className="flex flex-col gap-4">
-        <p className="m-0 rounded-[10px] border border-[#22385E] bg-[#13213A] px-4 py-3.5 text-[#CFE0FF]">
+        <p className="m-0 rounded-[10px] border border-[#4A2E80] bg-[#2B1A4D] px-4 py-3.5 text-[#E6DAFF]">
           Les admins et éditeurs sont les membres de l’organisation Clerk du
           wiki. Le rôle Admin de l’organisation donne tous les droits ; les
           autres membres sont éditeurs (accès limité). Pour en ajouter, en
@@ -403,11 +403,11 @@ export default async function AdminUsers({ searchParams }: Props) {
             NEXT_PUBLIC_CLERK_ADMIN_ORG_ID ou accès Clerk).
           </Empty>
         ) : (
-          <div className="overflow-hidden rounded-[10px] border border-[#23262D]">
+          <div className="overflow-hidden rounded-[10px] border border-[#3B2F4D]">
             {admins.map((a) => (
               <div
                 key={a.id}
-                className="flex items-center gap-3 border-b border-[#23262D] bg-[#15171B] p-3 last:border-b-0"
+                className="flex items-center gap-3 border-b border-[#3B2F4D] bg-[#1F172B] p-3 last:border-b-0"
               >
                 {a.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -417,14 +417,14 @@ export default async function AdminUsers({ searchParams }: Props) {
                     className="h-9 w-9 flex-none rounded-full object-cover"
                   />
                 ) : (
-                  <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-[#2B2E35] text-[11px] font-bold">
+                  <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-[#332845] text-[11px] font-bold">
                     {a.name.slice(0, 2).toUpperCase()}
                   </span>
                 )}
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-semibold">{a.username ?? a.name}</span>
-                  <span className="truncate text-[12px] text-[#9AA0AA]">{a.name}</span>
-                  <span className="text-[12px] text-[#6E7380]">
+                  <span className="truncate text-[12px] text-[#B9ABCF]">{a.name}</span>
+                  <span className="text-[12px] text-[#9486AB]">
                     Membre depuis le {shortDate(a.since)}
                   </span>
                 </span>
@@ -433,7 +433,7 @@ export default async function AdminUsers({ searchParams }: Props) {
                     Admin
                   </span>
                 ) : (
-                  <span className="flex-none rounded-full bg-[#13213A] px-2 py-px text-[11px] font-bold text-[#8AB4FF]">
+                  <span className="flex-none rounded-full bg-[#2B1A4D] px-2 py-px text-[11px] font-bold text-[#CDB4FF]">
                     Éditeur
                   </span>
                 )}
@@ -445,7 +445,7 @@ export default async function AdminUsers({ searchParams }: Props) {
           href="https://dashboard.clerk.com"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#2F6FEB] px-4 font-bold text-white hover:bg-[#2A63D4] sm:self-start"
+          className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#7C3AED] px-4 font-bold text-white hover:bg-[#6D28D9] sm:self-start"
         >
           Gérer les admins dans Clerk ↗
         </a>

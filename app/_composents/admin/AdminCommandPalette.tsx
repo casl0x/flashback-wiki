@@ -23,9 +23,9 @@ const HREF: Record<Hit["kind"], (id: string) => string> = {
 };
 
 const itemCls =
-  "flex min-h-10 cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-[14px] text-[#C4C7CF] data-[selected=true]:bg-[#1F2A44] data-[selected=true]:text-white";
+  "flex min-h-10 cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-[14px] text-[#D6CBE6] data-[selected=true]:bg-[#34205C] data-[selected=true]:text-white";
 const groupCls =
-  "[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-[#8A909B]";
+  "[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-[#B9ABCF]";
 
 /**
  * Palette de recherche de l'admin (⌘K / Ctrl+K) : pages de l'admin, créations rapides
@@ -89,16 +89,16 @@ export default function AdminCommandPalette({ level }: { level: AdminLevel | nul
       }}
       label="Rechercher dans l’admin"
       overlayClassName="fixed inset-0 z-[60] bg-black/60"
-      contentClassName="fixed left-1/2 top-[12vh] z-[61] w-[min(640px,calc(100vw-24px))] -translate-x-1/2 overflow-hidden rounded-xl border border-[#2B2E35] bg-[#121418] text-[#ECECEE] shadow-2xl"
+      contentClassName="fixed left-1/2 top-[12vh] z-[61] w-[min(640px,calc(100vw-24px))] -translate-x-1/2 overflow-hidden rounded-xl border border-[#332845] bg-[#1A1323] text-[#F4EEFF] shadow-2xl"
     >
       <Command.Input
         value={q}
         onValueChange={setQ}
         placeholder="Rechercher un personnage, un joueur, une organisation, une page…"
-        className="h-12 w-full border-b border-[#23262D] bg-transparent px-4 text-[15px] text-[#ECECEE] outline-none placeholder:text-[#8A909B]"
+        className="h-12 w-full border-b border-[#3B2F4D] bg-transparent px-4 text-[15px] text-[#F4EEFF] outline-none placeholder:text-[#B9ABCF]"
       />
       <Command.List className="max-h-[60vh] overflow-y-auto p-2">
-        <Command.Empty className="px-3 py-6 text-center text-[13px] text-[#9AA0AA]">Aucun résultat.</Command.Empty>
+        <Command.Empty className="px-3 py-6 text-center text-[13px] text-[#B9ABCF]">Aucun résultat.</Command.Empty>
         {kinds.map((k) => (
           <Command.Group key={k} heading={KIND_LABEL[k]} className={groupCls}>
             {shownHits
@@ -111,7 +111,7 @@ export default function AdminCommandPalette({ level }: { level: AdminLevel | nul
                   className={itemCls}
                 >
                   <span className="flex-1 truncate font-semibold">{h.label}</span>
-                  {h.sub && <span className="truncate text-[12px] text-[#9AA0AA]">{h.sub}</span>}
+                  {h.sub && <span className="truncate text-[12px] text-[#B9ABCF]">{h.sub}</span>}
                 </Command.Item>
               ))}
           </Command.Group>

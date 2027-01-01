@@ -5,7 +5,7 @@ import Link from "next/link";
 export default function Footer() {
   return (
     <footer className="mt-12 border-t border-border">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between lg:px-5">
+      <div className="mx-auto flex max-w-320 flex-col gap-3 px-4 py-6 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between lg:px-5">
         <p>
           {SITE_NAME} · wiki communautaire non officiel, sans lien avec l&apos;équipe
           de Flashback WL · par{" "}

@@ -46,10 +46,10 @@ function Panel({
       aria-selected={selected}
       onClick={onSelect}
       className={cn(
-        "flex min-w-0 cursor-pointer flex-col gap-3 rounded-xl border-2 p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D93F5] focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:gap-4 sm:p-6",
+        "flex min-w-0 cursor-pointer flex-col gap-3 rounded-xl border-2 p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CDB4FF] focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:gap-4 sm:p-6",
         selected
-          ? "border-[#9D93F5] bg-[#9D93F5]/10 text-[#9D93F5]"
-          : "border-border text-[#8D93A0] hover:border-[#3a3d47] hover:text-[#ECECEE]",
+          ? "border-[#CDB4FF] bg-[#CDB4FF]/10 text-[#CDB4FF]"
+          : "border-border text-[#B9ABCF] hover:border-[#4D3F63] hover:text-[#F4EEFF]",
       )}
     >
       <span className="flex w-full flex-col gap-1 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
@@ -69,7 +69,7 @@ function Panel({
         <span aria-hidden className="flex flex-none -space-x-2">
           {children}
         </span>
-        <span className="hidden text-[14px] text-[#8D93A0] md:block">
+        <span className="hidden text-[14px] text-[#B9ABCF] md:block">
           {description}
         </span>
       </span>
@@ -112,7 +112,7 @@ export default function UniversSwitch({
             ) : (
               <span
                 className="flex h-full w-full items-center justify-center"
-                style={getAvatarStyle(c.version?.color || "#64748b")}
+                style={getAvatarStyle(c.version?.color || "#7A6A93")}
               >
                 {getInitials(c.nom)}
               </span>
@@ -130,7 +130,7 @@ export default function UniversSwitch({
         {pickPreview(
           groupes.map((g) => ({ ...g, isLogo: !!g.imageUrl, imageUrl: g.imageUrl ?? g.photoUrl ?? null })),
         ).map((g) => {
-          const accent = g.color ?? "#2F6FEB";
+          const accent = g.color ?? "#7C3AED";
           return (
             <span
               key={g.id}

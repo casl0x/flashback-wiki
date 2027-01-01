@@ -42,7 +42,7 @@ export default function PointsButton({ userProfileId, name, characters }: Props)
       </Button>
       <dialog
         ref={dialog}
-        className="m-auto w-[min(92vw,460px)] rounded-xl border border-[#2C3038] bg-[#15171B] p-0 text-[#ECECEE] backdrop:bg-black/60"
+        className="m-auto w-[min(92vw,460px)] rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-0 text-[#F4EEFF] backdrop:bg-black/60"
       >
         <form
           className="flex flex-col gap-3.5 p-5"
@@ -72,7 +72,7 @@ export default function PointsButton({ userProfileId, name, characters }: Props)
                   setPoints(String(p.points));
                   setReason(p.reason);
                 }}
-                className="rounded-full border border-[#2C3038] px-3 py-1 text-xs font-medium hover:bg-[#1F2228]"
+                className="rounded-full border border-[#3B2F4D] px-3 py-1 text-xs font-medium hover:bg-[#2A2038]"
               >
                 {p.label}
               </button>

@@ -89,7 +89,7 @@ function Shell({
   return (
     <section
       aria-labelledby="det-h"
-      className="flex flex-col gap-4 rounded-xl border border-[#23262D] bg-[#15171B] p-4 sm:p-5"
+      className="flex flex-col gap-4 rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-4 sm:p-5"
     >
       <div className="flex flex-col gap-0.5">
         <span className="text-[12px] font-bold" style={{ color: kindColor }}>
@@ -98,7 +98,7 @@ function Shell({
         <h2 id="det-h" className="m-0 text-[22px] font-bold">
           {title}
         </h2>
-        <span className="text-[13px] text-[#9AA0AA]">{meta}</span>
+        <span className="text-[13px] text-[#B9ABCF]">{meta}</span>
       </div>
       {children}
     </section>
@@ -130,7 +130,7 @@ function RefusePanel({
           type="button"
           onClick={onCancel}
           aria-label="Annuler le refus"
-          className="flex h-9 w-9 items-center justify-center text-[#9AA0AA]"
+          className="flex h-9 w-9 items-center justify-center text-[#B9ABCF]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -157,7 +157,7 @@ function RefusePanel({
                   "min-h-8 rounded-full border px-3.5 text-[13px] font-semibold",
                   on
                     ? "border-[#FF8A8E] bg-[#3A1E21] text-[#FFC9CB]"
-                    : "border-[#3A3E47] text-[#C4C7CF]",
+                    : "border-[#4D3F63] text-[#D6CBE6]",
                 )}
               >
                 {k}
@@ -166,7 +166,7 @@ function RefusePanel({
           })}
         </div>
       )}
-      <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-[#C4C7CF]">
+      <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-[#D6CBE6]">
         Message envoyé à l’auteur en notification
         <TextArea
           rows={3}
@@ -224,7 +224,7 @@ export function SuggestionReview({
               <Link
                 href={`/personnages/${d.characterId}`}
                 target="_blank"
-                className="text-[#8AB4FF]"
+                className="text-[#CDB4FF]"
               >
                 voir la fiche ↗
               </Link>
@@ -234,10 +234,10 @@ export function SuggestionReview({
       }
     >
       {d.rows.length > 0 ? (
-        <div className="relative overflow-x-auto rounded-[10px] border border-[#23262D]">
+        <div className="relative overflow-x-auto rounded-[10px] border border-[#3B2F4D]">
           <table className="w-full min-w-120 border-collapse text-left">
             <thead>
-              <tr className="bg-[#1A1C21] text-[11px] uppercase tracking-widest text-[#A3A8B3]">
+              <tr className="bg-[#251C33] text-[11px] uppercase tracking-widest text-[#B9ABCF]">
                 <th scope="col" className="w-35 px-3 py-2">
                   Champ
                 </th>
@@ -253,11 +253,11 @@ export function SuggestionReview({
               {d.rows.map((r) => (
                 <tr
                   key={r.field}
-                  className="border-t border-[#23262D] align-top"
+                  className="border-t border-[#3B2F4D] align-top"
                 >
                   <th
                     scope="row"
-                    className="px-3 py-2.5 font-semibold text-[#C4C7CF]"
+                    className="px-3 py-2.5 font-semibold text-[#D6CBE6]"
                   >
                     {r.field}
                   </th>
@@ -273,14 +273,14 @@ export function SuggestionReview({
           </table>
         </div>
       ) : d.imageUrl || d.photoUrl ? null : (
-        <p className="m-0 text-[#9AA0AA]">
+        <p className="m-0 text-[#B9ABCF]">
           Aucun changement par rapport à la fiche actuelle.
         </p>
       )}
 
       {d.imageUrl && (
-        <div className="flex flex-col gap-2 rounded-lg bg-[#1A1C21] px-3.5 py-3">
-          <span className="text-[12px] font-bold text-[#A3A8B3]">
+        <div className="flex flex-col gap-2 rounded-lg bg-[#251C33] px-3.5 py-3">
+          <span className="text-[12px] font-bold text-[#B9ABCF]">
             Image proposée{d.currentImageUrl ? " (remplacera l’actuelle)" : ""}
           </span>
           <div className="flex flex-wrap gap-3">
@@ -299,15 +299,15 @@ export function SuggestionReview({
               className="h-40 w-30 rounded-md object-cover"
             />
           </div>
-          <span className="text-[12px] text-[#9AA0AA]">
+          <span className="text-[12px] text-[#B9ABCF]">
             Si la proposition est refusée, l’image est supprimée de Cloudinary.
           </span>
         </div>
       )}
 
       {d.photoUrl && (
-        <div className="flex flex-col gap-2 rounded-lg bg-[#1A1C21] px-3.5 py-3">
-          <span className="text-[12px] font-bold text-[#A3A8B3]">
+        <div className="flex flex-col gap-2 rounded-lg bg-[#251C33] px-3.5 py-3">
+          <span className="text-[12px] font-bold text-[#B9ABCF]">
             Photo d’équipe proposée{d.currentPhotoUrl ? " (remplacera l’actuelle)" : ""}
           </span>
           <div className="flex flex-wrap gap-3">
@@ -326,15 +326,15 @@ export function SuggestionReview({
               className="h-40 max-w-full rounded-md object-contain"
             />
           </div>
-          <span className="text-[12px] text-[#9AA0AA]">
+          <span className="text-[12px] text-[#B9ABCF]">
             En couverture de la page du groupe. Si la proposition est refusée, elle est supprimée de Cloudinary.
           </span>
         </div>
       )}
 
       {d.note && (
-        <div className="flex flex-col gap-1.5 rounded-lg bg-[#1A1C21] px-3.5 py-3">
-          <span className="text-[12px] font-bold text-[#A3A8B3]">
+        <div className="flex flex-col gap-1.5 rounded-lg bg-[#251C33] px-3.5 py-3">
+          <span className="text-[12px] font-bold text-[#B9ABCF]">
             Note de l’utilisateur
           </span>
           <span className="whitespace-pre-line">{d.note}</span>
@@ -342,18 +342,18 @@ export function SuggestionReview({
       )}
 
       {d.messages.length > 0 && (
-        <div className="flex flex-col gap-2 rounded-lg bg-[#1A1C21] px-3.5 py-3">
-          <span className="text-[12px] font-bold text-[#A3A8B3]">
+        <div className="flex flex-col gap-2 rounded-lg bg-[#251C33] px-3.5 py-3">
+          <span className="text-[12px] font-bold text-[#B9ABCF]">
             Conversation avec l’auteur
           </span>
           <SuggestionThread messages={d.messages} viewer="admin" authorName={d.author} />
-          <span className="text-[12px] text-[#9AA0AA]">
+          <span className="text-[12px] text-[#B9ABCF]">
             Effacée dès que la proposition est validée ou refusée.
           </span>
         </div>
       )}
 
-      <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-[#C4C7CF]">
+      <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-[#D6CBE6]">
         Message à l’auteur (optionnel)
         <TextArea
           rows={3}
@@ -403,18 +403,18 @@ export function SuggestionReview({
         >
           <MoreHorizontal className="h-5 w-5" />
         </Button>
-        <span className="ml-auto text-[12px] text-[#9AA0AA]">
+        <span className="ml-auto text-[12px] text-[#B9ABCF]">
           Après l’action : élément suivant
         </span>
         {menu && (
           <div
             role="menu"
-            className="absolute bottom-14 left-0 z-10 flex w-66 flex-col rounded-[10px] border border-[#2C3038] bg-[#1A1C21] p-1.5 shadow-[0_14px_30px_rgba(0,0,0,0.5)] sm:left-48"
+            className="absolute bottom-14 left-0 z-10 flex w-66 flex-col rounded-[10px] border border-[#3B2F4D] bg-[#251C33] p-1.5 shadow-[0_14px_30px_rgba(0,0,0,0.5)] sm:left-48"
           >
             <button
               type="button"
               role="menuitem"
-              className="min-h-10 rounded-md px-2.5 text-left hover:bg-[#22252B]"
+              className="min-h-10 rounded-md px-2.5 text-left hover:bg-[#2A2038]"
               onClick={() =>
                 run(() => acceptSuggestion(d.id, note), {
                   goTo: (r) => {
@@ -433,7 +433,7 @@ export function SuggestionReview({
             <button
               type="button"
               role="menuitem"
-              className="min-h-10 rounded-md px-2.5 text-left hover:bg-[#22252B]"
+              className="min-h-10 rounded-md px-2.5 text-left hover:bg-[#2A2038]"
               onClick={() => {
                 setMenu(false);
                 if (!note.trim()) {
@@ -493,7 +493,7 @@ export function CreationReview({
         <img
           src={cloudinaryUrl(d.imageUrl, "w_900,c_limit")}
           alt={d.caption ?? "Création"}
-          className="max-h-105 w-auto max-w-full self-start rounded-[10px] border border-[#23262D]"
+          className="max-h-105 w-auto max-w-full self-start rounded-[10px] border border-[#3B2F4D]"
         />
       )}
       {d.linkUrl && (
@@ -501,14 +501,14 @@ export function CreationReview({
           href={d.linkUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="self-start text-[#8AB4FF]"
+          className="self-start text-[#CDB4FF]"
         >
           {d.platform ? `${d.platform} · ` : ""}Ouvrir le lien ↗
         </a>
       )}
       {d.caption && <p className="m-0 whitespace-pre-line">{d.caption}</p>}
       {d.characters.length > 0 && (
-        <p className="m-0 text-[13px] text-[#9AA0AA]">
+        <p className="m-0 text-[13px] text-[#B9ABCF]">
           Persos tagués :{" "}
           {d.characters.map((c, i) => (
             <span key={c.id}>
@@ -516,7 +516,7 @@ export function CreationReview({
               <Link
                 href={`/personnages/${c.id}`}
                 target="_blank"
-                className="text-[#8AB4FF]"
+                className="text-[#CDB4FF]"
               >
                 {c.nom}
               </Link>
@@ -582,18 +582,18 @@ export function ReportReview({
         <img
           src={cloudinaryUrl(d.target.preview, "w_600,c_limit")}
           alt=""
-          className="max-h-80 w-auto max-w-full self-start rounded-[10px] border border-[#23262D]"
+          className="max-h-80 w-auto max-w-full self-start rounded-[10px] border border-[#3B2F4D]"
         />
       )}
       {d.reason ? (
-        <div className="flex flex-col gap-1.5 rounded-lg bg-[#1A1C21] px-3.5 py-3">
-          <span className="text-[12px] font-bold text-[#A3A8B3]">
+        <div className="flex flex-col gap-1.5 rounded-lg bg-[#251C33] px-3.5 py-3">
+          <span className="text-[12px] font-bold text-[#B9ABCF]">
             Motif du signalement
           </span>
           <span className="whitespace-pre-line">{d.reason}</span>
         </div>
       ) : (
-        <p className="m-0 text-[#9AA0AA]">Aucun motif fourni.</p>
+        <p className="m-0 text-[#B9ABCF]">Aucun motif fourni.</p>
       )}
       {!d.target.exists && (
         <Notice tone="ok">Ce contenu n’existe déjà plus.</Notice>
@@ -643,7 +643,7 @@ export function LinkRequestReview({
       <p className="m-0">
         Le compte <strong>{d.author}</strong> demande à être lié à la fiche
         joueur{" "}
-        <Link href={`/admin/players/${d.player.id}`} className="text-[#8AB4FF]">
+        <Link href={`/admin/players/${d.player.id}`} className="text-[#CDB4FF]">
           {d.player.pseudo}
         </Link>{" "}
         ({d.player.characters} persos).
@@ -655,8 +655,8 @@ export function LinkRequestReview({
         </Notice>
       )}
       {d.message && (
-        <div className="flex flex-col gap-1.5 rounded-lg bg-[#1A1C21] px-3.5 py-3">
-          <span className="text-[12px] font-bold text-[#A3A8B3]">
+        <div className="flex flex-col gap-1.5 rounded-lg bg-[#251C33] px-3.5 py-3">
+          <span className="text-[12px] font-bold text-[#B9ABCF]">
             Message de l’utilisateur
           </span>
           <span className="whitespace-pre-line">{d.message}</span>
