@@ -3,9 +3,15 @@
 /** Dossier Cloudinary dans lequel sont rangées toutes les images uploadées. */
 export const CLOUDINARY_FOLDER = "flashback-wiki";
 
+/**
+ * Compte Cloudinary des images. Nom public (présent dans chaque adresse d'image) : la valeur de repli
+ * garde les portraits visibles en local quand la variable n'est pas définie.
+ */
+export const CLOUDINARY_CLOUD = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dehdo9kmp";
+
 export function cloudinaryUrl(imageUrl: string, transform: string): string {
   if (/^https?:\/\//.test(imageUrl)) return imageUrl;
-  return `https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/${transform}/${imageUrl}`;
+  return `https://res.cloudinary.com/${CLOUDINARY_CLOUD}/image/upload/${transform}/${imageUrl}`;
 }
 
 export function initials(nom: string): string {

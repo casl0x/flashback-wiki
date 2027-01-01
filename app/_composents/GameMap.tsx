@@ -1,5 +1,6 @@
 "use client";
 
+import { CLOUDINARY_CLOUD } from "@/lib/cloudinary";
 import type { Map as LeafletMap, LeafletMouseEvent, Marker } from "leaflet";
 import { useCallback, useEffect, useRef } from "react";
 
@@ -22,7 +23,7 @@ type GameMapProps = {
 };
 
 const MAP_SIZE = 2048;
-const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+const cloudName = CLOUDINARY_CLOUD;
 
 function buildImgUrl(imageUrl: string | null | undefined, size: number) {
   if (!imageUrl) return null;

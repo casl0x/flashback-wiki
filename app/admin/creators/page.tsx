@@ -1,5 +1,6 @@
 "use client";
 
+import { CLOUDINARY_CLOUD } from "@/lib/cloudinary";
 import { PageHeader } from "@/app/_composents/admin/ui";
 import {
   ExternalLink,
@@ -111,7 +112,7 @@ export default function AdminCreatorsPage() {
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md border border-border bg-muted overflow-hidden">
                   {p.imageUrl ? (
                     <img
-                      src={`https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/w_56,h_56,c_fill/${p.imageUrl}`}
+                      src={`https://res.cloudinary.com/${CLOUDINARY_CLOUD}/image/upload/w_56,h_56,c_fill/${p.imageUrl}`}
                       alt=""
                       className="w-full h-full object-cover"
                     />

@@ -24,7 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { CldUploadWidget } from "next-cloudinary";
-import { CLOUDINARY_FOLDER } from "@/lib/cloudinary";
+import { CLOUDINARY_CLOUD, CLOUDINARY_FOLDER } from "@/lib/cloudinary";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -268,7 +268,7 @@ export function PublishCreatorPostButton({
                   <div className="flex items-center gap-2">
                     {form.imageUrl ? (
                       <img
-                        src={`https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/w_56,h_56,c_fill/${form.imageUrl}`}
+                        src={`https://res.cloudinary.com/${CLOUDINARY_CLOUD}/image/upload/w_56,h_56,c_fill/${form.imageUrl}`}
                         alt="aperçu"
                         className="h-14 w-14 rounded-md object-cover border border-border"
                       />

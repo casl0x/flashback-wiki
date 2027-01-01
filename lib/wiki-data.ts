@@ -225,6 +225,8 @@ export async function fetchWikiData(): Promise<WikiData> {
     };
   } catch (error) {
     console.error("Failed to load wiki data", error);
+    // En local, on montre l'erreur au lieu d'une page sans aucun perso.
+    if (process.env.NODE_ENV === "development") throw error;
     return emptyWikiData;
   }
 }

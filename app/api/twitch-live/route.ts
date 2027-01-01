@@ -26,6 +26,10 @@ type TwitchStream = {
 };
 
 export async function GET() {
+  // En local, sans les clés Twitch : personne n'est en live, et pas d'erreur.
+  if (process.env.NODE_ENV !== "production" && !(process.env.TWITCH_CLIENT_ID && process.env.TWITCH_CLIENT_SECRET)) {
+    return NextResponse.json([], { headers: { "Cache-Control": "no-store" } });
+  }
   try {
     const players = await prisma.player.findMany({
       where: { badges: { has: "streamer" } },
