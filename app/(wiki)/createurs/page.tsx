@@ -5,7 +5,8 @@ import { PublishCreatorPostButton } from "@/app/_composents/user/PublishCreatorP
 import { ReportButton } from "@/app/_composents/user/ReportButton";
 import { deleteCreatorPost, toggleCreatorPostLike } from "@/app/profil/actions";
 import { cloudinaryUrl } from "@/lib/cloudinary";
-import { anton } from "@/lib/fonts";
+import EmptyState from "@/app/_composents/EmptyState";
+import { btn, pick } from "@/app/_composents/v3/ui";
 import { tiktokVideoId, videoEmbed, youtubeThumbnail } from "@/lib/media-embed";
 import { cn, matchesSearch, profileHref } from "@/lib/utils";
 import { useUser } from "@clerk/nextjs";
@@ -44,9 +45,9 @@ const PLATFORM_LABELS: Record<string, string> = {
 };
 
 const TYPE_STYLE = {
-  ARTISTE: { label: "Fan art", color: "#E5A3F0" },
-  EDITEUR: { label: "Edit", color: "#CDB4FF" },
-  BESTOF: { label: "Best-of", color: "#FF6B6B" },
+  ARTISTE: { label: "Fan art" },
+  EDITEUR: { label: "Edit" },
+  BESTOF: { label: "Best-of" },
 } as const;
 
 // Les best-of ne sont plus proposés sur cette page : seuls les fan arts
@@ -54,7 +55,7 @@ const TYPE_STYLE = {
 const SHOWN_TYPES = ["ARTISTE", "EDITEUR"] as const;
 
 const TABS = [
-  { key: "TOUS" as const, label: "Tous" },
+  { key: "TOUS" as const, label: "Tout" },
   { key: "ARTISTE" as const, label: "Fan arts" },
   { key: "EDITEUR" as const, label: "Edits" },
 ];
@@ -153,98 +154,57 @@ export default function CreateursPage() {
   }
 
   return (
-    <div className="min-h-full bg-[#130D1A] text-[15px] leading-normal text-[#F4EEFF]">
-      <header className="mx-auto max-w-320 px-4 pt-10 pb-4 sm:px-5 sm:pt-14">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+    <>
+      <main className="wrap-v3 flex flex-col gap-7 pb-16 pt-10">
+        <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div>
-            <h1
-              className={cn(
-                anton.className,
-                "m-0 text-[clamp(48px,9vw,80px)] uppercase leading-[0.95]",
-              )}
-            >
-              Créations
-            </h1>
-            <p className="mt-3 max-w-2xl text-[16px] text-[#B9ABCF]">
-              Fan arts, edits et créations de la communauté autour des
-              personnages de Flashback.
-            </p>
+            <h1 className="display m-0 text-[clamp(56px,9vw,116px)]">Créateurs</h1>
+            <p className="m-0 mt-2 text-[17px] text-soft">Les fan arts et les edits de la communauté.</p>
           </div>
-          <div className="flex flex-none items-center gap-4">
-            <PublishCreatorPostButton
-              allowedTypes={[...SHOWN_TYPES]}
-              onPublished={load}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-[#7C3AED] px-4 text-[14px] font-bold text-white hover:bg-[#7C3AED]/90 transition-colors"
-            />
-          </div>
-        </div>
-      </header>
+          <PublishCreatorPostButton
+            allowedTypes={[...SHOWN_TYPES]}
+            onPublished={load}
+            className={cn(btn.violet, "cursor-pointer")}
+          />
+        </header>
 
-      <main className="mx-auto flex max-w-320 flex-col gap-6 px-4 pb-16 sm:px-5">
-        <div
-          role="tablist"
-          aria-label="Filtrer les créations"
-          className="flex flex-wrap gap-2"
-        >
-          {TABS.map((t) => {
-            const count =
-              t.key === "TOUS"
-                ? shown.length
-                : shown.filter((p) => p.type === t.key).length;
-            const on = tab === t.key;
-            return (
-              <button
-                key={t.key}
-                role="tab"
-                aria-selected={on}
-                onClick={() => setTab(t.key)}
-                className={cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-lg border px-3.5 text-[14px] font-semibold transition-colors",
-                  on
-                    ? "border-[#F4EEFF] bg-[#F4EEFF] text-[#130D1A]"
-                    : "border-[#4D3F63] text-[#D6CBE6] hover:border-[#9486AB]",
-                )}
-              >
-                {t.key !== "TOUS" && (
-                  <span
-                    aria-hidden
-                    className="h-2 w-2 flex-none rounded-full"
-                    style={{ background: TYPE_STYLE[t.key].color }}
-                  />
-                )}
-                {t.label}
-                <span
-                  className={cn(
-                    "rounded-full px-1.5 py-0.5 text-[11px] font-bold",
-                    on ? "bg-[#130D1A]/10" : "bg-[#3B2F4D]",
-                  )}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div role="tablist" aria-label="Filtrer les créations" className="flex flex-wrap gap-2">
+            {TABS.map((t) => {
+              const count = t.key === "TOUS" ? shown.length : shown.filter((p) => p.type === t.key).length;
+              const on = tab === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => setTab(t.key)}
+                  className={cn(pick(false), on && "bg-lilac text-ink hover:bg-lilac")}
                 >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
+                  {t.label}
+                  {!loading && <span className="font-medium">{count}</span>}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {loading ? (
-          <div className="columns-2 gap-3 sm:columns-2 lg:columns-3">
+          <div className="columns-2 gap-3 sm:gap-4 md:columns-3 lg:columns-4">
             {Array.from({ length: 9 }).map((_, i) => (
               <div
                 key={i}
-                className="mb-3 aspect-square animate-pulse rounded-xl border border-[#3B2F4D] bg-[#1F172B]"
+                className="mb-4 aspect-square animate-pulse rounded-md bg-panel"
               />
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#4D3F63] py-16 text-center text-[#B9ABCF]">
-            <p className="text-[14px]">
-              {query
-                ? `Aucune création ne correspond à "${query}".`
-                : "Aucune création dans cette catégorie pour l'instant."}
-            </p>
-          </div>
+          <EmptyState
+            message={query ? `Aucune création ne correspond à « ${query} ».` : "Aucune création ici pour l’instant."}
+          />
         ) : (
-          <div className="columns-2 gap-3 sm:columns-2 lg:columns-3">
+          <div className="columns-2 gap-3 sm:gap-4 md:columns-3 lg:columns-4">
             {filtered.map((post) => (
               <PostCard
                 key={post.id}
@@ -261,7 +221,7 @@ export default function CreateursPage() {
 
       {viewer && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-deep/95 p-4"
           onClick={closeViewer}
         >
           <div
@@ -276,7 +236,7 @@ export default function CreateursPage() {
             <button
               onClick={closeViewer}
               aria-label="Fermer la visionneuse"
-              className="absolute -top-11 right-0 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+              className="absolute -top-13 right-0 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-raise text-white hover:bg-white/20"
             >
               <X className="h-4 w-4" />
             </button>
@@ -326,16 +286,16 @@ export default function CreateursPage() {
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#1F172B] px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-panel px-5 py-4">
               <div className="flex min-w-0 flex-col gap-1">
                 {viewer.caption && (
-                  <p className="text-[14px] text-[#F4EEFF]">{viewer.caption}</p>
+                  <p className="m-0 text-[17px]">{viewer.caption}</p>
                 )}
-                <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#B9ABCF]">
+                <div className="flex flex-wrap items-center gap-2 text-[15px] text-soft">
                   <AuthorName
                     pseudo={viewer.creator.pseudo}
                     profilePseudo={viewer.creator.profilePseudo}
-                    className="font-semibold text-[#D6CBE6]"
+                    className="font-bold text-foreground"
                   />
                   {viewer.characters.length > 0 && (
                     <span>
@@ -345,7 +305,7 @@ export default function CreateursPage() {
                           {i > 0 && ", "}
                           <Link
                             href={`/personnages/${c.id}`}
-                            className="text-[#CDB4FF] hover:underline"
+                            className="text-lilac underline underline-offset-4 hover:text-white"
                           >
                             {c.nom}
                           </Link>
@@ -366,9 +326,9 @@ export default function CreateursPage() {
                     href={viewer.linkUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-11 items-center gap-1 text-[13px] font-semibold text-[#CDB4FF] hover:underline"
+                    className="flex min-h-11 items-center gap-1 font-semibold text-lilac underline underline-offset-4 hover:text-white"
                   >
-                    Ouvrir ↗
+                    Ouvrir
                   </a>
                 )}
               </div>
@@ -376,7 +336,7 @@ export default function CreateursPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -399,12 +359,12 @@ function PostCard({
   const alt = post.caption ?? `Création de ${post.creator.pseudo}`;
 
   return (
-    <div className="group relative mb-3 break-inside-avoid overflow-hidden rounded-xl border border-[#3B2F4D] bg-[#1F172B] transition-colors hover:border-[#4D3F63]">
+    <div className="group relative mb-3 break-inside-avoid overflow-hidden rounded-md bg-panel sm:mb-4">
       {isOwn ? (
         <button
           onClick={() => onDelete(post.id)}
           aria-label="Supprimer cette création"
-          className="absolute top-2 right-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
+          className="absolute top-2 right-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-ink text-white hover:bg-raise"
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>
@@ -414,7 +374,7 @@ function PostCard({
           targetId={post.id}
           label=""
           ariaLabel="Signaler cette création"
-          className="absolute top-2 right-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
+          className="absolute top-2 right-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-ink text-white hover:bg-raise"
         />
       )}
 
@@ -425,8 +385,7 @@ function PostCard({
         className="relative block w-full cursor-zoom-in"
       >
         <span
-          className="absolute left-2 top-2 z-10 rounded px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-[#130D1A]"
-          style={{ background: style.color }}
+          className="absolute left-3 top-3 z-10 rounded-sm bg-ink px-2.5 py-1.5 text-[14px] font-bold text-foreground"
         >
           {style.label}
         </span>
@@ -457,9 +416,9 @@ function PostCard({
               </span>
             )}
             {!(tiktok && !thumb) && (
-              <span className="absolute inset-0 flex items-center justify-center">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/85 text-[#130D1A]">
-                  <Play className="ml-0.5 h-4 w-4 fill-current" />
+              <span className="absolute bottom-3 right-3">
+                <span className="flex h-13 w-13 items-center justify-center rounded-full bg-ink text-white">
+                  <Play className="ml-0.5 h-5 w-5 fill-current" />
                 </span>
               </span>
             )}
@@ -467,20 +426,20 @@ function PostCard({
         )}
       </button>
 
-      <div className="flex flex-col gap-1.5 p-3">
+      <div className="flex flex-col gap-1.5 p-3.5">
         {post.caption && (
-          <p className="m-0 line-clamp-2 text-[13px] text-[#DFD6EC]">
+          <p className="m-0 line-clamp-2 text-[15px] leading-snug">
             {post.caption}
           </p>
         )}
         {post.characters.length > 0 && (
-          <div className="flex flex-wrap items-baseline gap-1 text-[12px] text-[#B9ABCF]">
+          <div className="flex flex-wrap items-baseline gap-x-1.5 text-[15px] text-soft">
             avec
             {post.characters.map((c) => (
               <Link
                 key={c.id}
                 href={`/personnages/${c.id}`}
-                className="text-[#CDB4FF] hover:underline"
+                className="text-lilac underline underline-offset-4 hover:text-white"
               >
                 {c.nom}
               </Link>
@@ -489,12 +448,12 @@ function PostCard({
         )}
         <div className="flex items-center justify-between gap-1.5">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#3B2F4D] bg-[#2A2038]">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-raise">
               {post.creator.avatarUrl ? (
                 <Image
                   src={post.creator.avatarUrl}
-                  width={20}
-                  height={20}
+                  width={28}
+                  height={28}
                   alt=""
                   unoptimized
                   className="h-full w-full object-cover"
@@ -506,7 +465,7 @@ function PostCard({
             <AuthorName
               pseudo={post.creator.pseudo}
               profilePseudo={post.creator.profilePseudo}
-              className="truncate text-[12px] font-semibold text-[#D6CBE6]"
+              className="truncate text-[16px] font-bold text-foreground"
             />
           </div>
           <LikeButton
@@ -581,12 +540,12 @@ function LikeButton({
       aria-pressed={liked}
       aria-label={liked ? "Retirer le like" : "Liker cette création"}
       className={cn(
-        "flex items-center gap-1 text-[12px] font-semibold transition-colors",
-        liked ? "text-[#FF6B81]" : "text-[#B9ABCF] hover:text-[#F4EEFF]",
+        "flex min-h-11 cursor-pointer items-center gap-1.5 text-[16px] font-bold transition-colors",
+        liked ? "text-[#FF7FA3]" : "text-foreground hover:text-[#FF7FA3]",
         className,
       )}
     >
-      <Heart className={cn("h-3.5 w-3.5", liked && "fill-current")} />
+      <Heart className={cn("h-5 w-5", liked && "fill-current")} />
       {count > 0 && count}
     </button>
   );

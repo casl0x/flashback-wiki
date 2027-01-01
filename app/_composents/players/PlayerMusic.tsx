@@ -6,14 +6,9 @@ import type { MusicTrack } from "@/lib/music";
 export default function PlayerMusic({ tracks }: { tracks: MusicTrack[] }) {
   if (tracks.length === 0) return null;
   return (
-    <section aria-labelledby="player-music-h" className="flex flex-col gap-3.5">
-      <div className="flex items-baseline justify-between gap-3">
-        <SectionTitle id="player-music-h">Musiques</SectionTitle>
-        <span className="text-[13px] text-[#B9ABCF]">
-          {tracks.length} son{tracks.length > 1 ? "s" : ""}
-        </span>
-      </div>
-      <SoundList sounds={tracks} />
+    <section aria-labelledby="player-music-h" className="flex min-w-0 flex-col gap-4">
+      <SectionTitle id="player-music-h">Ses sons</SectionTitle>
+      <SoundList sounds={tracks} limit={10} />
     </section>
   );
 }

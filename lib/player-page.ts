@@ -22,6 +22,8 @@ export type PlayerListItem = {
   badges: string[];
   imageUrl: string | null;
   characterCount: number;
+  /** Ses persos les plus récents (trois au plus), pour les vignettes de la liste. */
+  characters: { id: string; nom: string; imageUrl: string | null; color: string | null; etatVie: EtatVie }[];
 };
 
 async function loadPlayersList(): Promise<PlayerListItem[]> {
@@ -29,7 +31,18 @@ async function loadPlayersList(): Promise<PlayerListItem[]> {
   const players = await withDbRetry("Failed to load players list", () =>
     prisma.player.findMany({
       orderBy: { pseudo: "asc" },
-      include: { _count: { select: { characters: { where: visibleCharacter } } } },
+      include: {
+        characters: {
+          where: visibleCharacter,
+          select: {
+            id: true,
+            nom: true,
+            imageUrl: true,
+            etatVie: true,
+            versions: { select: { id: true, color: true } },
+          },
+        },
+      },
     }),
   );
 
@@ -39,11 +52,26 @@ async function loadPlayersList(): Promise<PlayerListItem[]> {
     chaines: p.chaines.map(toPlayerChannel),
     badges: p.badges,
     imageUrl: p.imageUrl,
-    characterCount: p._count.characters,
+    characterCount: p.characters.length,
+    characters: p.characters
+      .map((c) => {
+        const v = [...c.versions].sort((a, b) => versionRank(a.id) - versionRank(b.id)).at(-1);
+        return {
+          id: c.id,
+          nom: c.nom,
+          imageUrl: c.imageUrl,
+          color: v?.color ?? null,
+          etatVie: c.etatVie as EtatVie,
+          rank: versionRank(v?.id),
+        };
+      })
+      .sort((a, b) => b.rank - a.rank || Number(!!b.imageUrl) - Number(!!a.imageUrl) || a.nom.localeCompare(b.nom, "fr"))
+      .slice(0, 3)
+      .map(({ rank: _rank, ...c }) => c),
   }));
 }
 
-export const getPlayersList = unstable_cache(loadPlayersList, ["players-list"], {
+export const getPlayersList = unstable_cache(loadPlayersList, ["players-list-v3"], {
   revalidate: 300,
   tags: ["wiki-data"],
 });
@@ -148,7 +176,7 @@ async function loadPlayerPageUnsafe(id: string): Promise<PlayerPageData | null> 
         .at(-1);
       const subtitle = last
         ? last.grade
-          ? `${last.grade.nom} · ${last.groupe.nom}`
+          ? `${last.grade.nom}, ${last.groupe.nom}`
           : last.groupe.nom
         : null;
 
@@ -205,7 +233,7 @@ async function loadPlayerPageUnsafe(id: string): Promise<PlayerPageData | null> 
 
 // `cache` (React) : partagé entre generateMetadata et la page (une seule lecture par requête).
 export const getPlayerPage = cache(
-  unstable_cache(loadPlayerPage, ["player-page"], {
+  unstable_cache(loadPlayerPage, ["player-page-v3"], {
     revalidate: 300,
     tags: ["wiki-data"],
   }),

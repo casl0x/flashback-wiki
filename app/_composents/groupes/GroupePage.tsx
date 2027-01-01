@@ -160,7 +160,7 @@ const loadLore = unstable_cache(
       .filter((v) => v.events.length > 0);
     return withTwitchPreviews(versions);
   },
-  ["groupe-lore"],
+  ["groupe-lore-v3"],
   { revalidate: 300, tags: ["wiki-data"] },
 );
 

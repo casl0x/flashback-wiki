@@ -1,84 +1,70 @@
-import { ETAT_BADGE } from "@/app/_composents/characters/etat-badge";
 import SectionTitle from "@/app/_composents/characters/SectionTitle";
-import { anton } from "@/lib/fonts";
-import { cloudinaryUrl, type PlayerVersionRow } from "@/lib/player-page";
+import { ETAT_BADGE } from "@/app/_composents/characters/etat-badge";
+import { FALLBACK_COLOR } from "@/app/_composents/v3/ui";
+import { readable, textOn } from "@/lib/color";
+import { cloudinaryUrl, initials, type PlayerVersionRow } from "@/lib/player-page";
 import { cn } from "@/lib/utils";
-import Image from "next/image";
 import Link from "next/link";
 
+/** Persos du joueur, version par version, la plus récente d'abord. */
 export default function PlayerVersionRows({ rows }: { rows: PlayerVersionRow[] }) {
   if (rows.length === 0) return null;
 
   return (
-    <section aria-labelledby="persos-h" className="flex flex-col gap-6">
-      <SectionTitle id="persos-h">Ses personnages, version par version</SectionTitle>
-      {rows.map((row) => (
-        <div key={row.key} className="flex flex-wrap items-start gap-4">
+    <section aria-labelledby="persos-h" className="flex min-w-0 flex-col gap-6">
+      <SectionTitle id="persos-h">Ses personnages</SectionTitle>
+      {rows.map((row) => {
+        const color = row.version?.color ?? FALLBACK_COLOR;
+        return (
           <div
-            className="flex flex-[0_0_120px] flex-col border-l-4 py-1 pl-3"
-            style={{ borderLeftColor: row.version?.color ?? "#9486AB" }}
+            key={row.key}
+            className="grid grid-cols-1 gap-x-6 gap-y-3 border-t-[6px] pt-4 sm:grid-cols-[110px_minmax(0,1fr)]"
+            style={{ borderColor: color }}
           >
             <span
-              className={cn(anton.className, "text-[36px] leading-none")}
-              style={{ color: row.version?.color ?? "#B9ABCF" }}
+              className={cn("font-display leading-none", row.version ? "text-[46px]" : "text-[24px] uppercase")}
+              style={{ color: readable(color) }}
+              title={row.version?.label}
             >
-              {row.version?.id ?? "—"}
+              {row.version?.id ?? "Sans version"}
             </span>
-            <span className="text-[12px] text-[#B9ABCF]">
-              {row.characters.length} perso{row.characters.length > 1 ? "s" : ""}
-            </span>
-            {!row.version && (
-              <span className="text-[12px] font-semibold uppercase tracking-wide text-[#9486AB]">
-                Sans version
-              </span>
-            )}
-          </div>
-
-          <div className="grid min-w-0 flex-[999_1_400px] grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
-            {row.characters.map((c) => {
-              const dead = c.etatVie === "MORT";
-              const etat = c.etat !== "EN_VIE" ? ETAT_BADGE[c.etat] : null;
-              return (
+            <div className={cn("grid min-w-0 grid-cols-1 gap-3", row.characters.length > 1 && "xl:grid-cols-2")}>
+              {row.characters.map((c) => (
                 <Link
                   key={c.id}
                   href={`/personnages/${c.id}`}
-                  className="relative flex h-50 flex-col justify-end overflow-hidden rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] hover:border-[#4D3F63]"
+                  className="group flex min-h-36 min-w-0 items-stretch overflow-hidden rounded-md bg-panel text-foreground no-underline hover:bg-raise"
                 >
-                  {c.imageUrl && (
-                    <Image
-                      src={cloudinaryUrl(c.imageUrl, "w_400,h_500,c_fill,g_face")}
-                      alt=""
-                      fill
-                      unoptimized
-                      sizes="200px"
-                      className={cn("object-cover", dead && "grayscale")}
-                    />
-                  )}
-                  <div className="absolute inset-x-0 bottom-0 h-[70%] bg-linear-to-t from-[#130D1A] from-10% to-transparent" />
-                  {etat && (
-                    <span
-                      className={cn(
-                        "absolute right-2 top-2 rounded border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide",
-                        etat.className,
-                      )}
-                    >
-                      {etat.label}
-                    </span>
-                  )}
-                  <div className="relative flex flex-col px-3 pb-3">
-                    <span className="text-[16px] font-bold leading-tight text-[#F4EEFF]">
-                      {c.nom}
-                    </span>
-                    {c.subtitle && (
-                      <span className="text-[13px] text-[#D6CBE6]">{c.subtitle}</span>
+                  <span
+                    aria-hidden
+                    className="flex w-30 flex-none items-center justify-center overflow-hidden font-display text-[44px]"
+                    style={{ background: color, color: textOn(color) }}
+                  >
+                    {c.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={cloudinaryUrl(c.imageUrl, "w_280,h_340,c_fill,g_face,q_auto")}
+                        alt=""
+                        loading="lazy"
+                        className={cn("h-full w-full object-cover", c.etatVie === "MORT" && "grayscale")}
+                      />
+                    ) : (
+                      initials(c.nom)
                     )}
-                  </div>
+                  </span>
+                  <span className="flex min-w-0 flex-col justify-center gap-1 px-4 py-3">
+                    <strong className="display wrap-break-word text-[26px] group-hover:underline">{c.nom}</strong>
+                    {c.subtitle && <span className="text-[16px] text-soft">{c.subtitle}</span>}
+                    {c.etat !== "EN_VIE" && (
+                      <span className={cn("text-[15px] font-bold", ETAT_BADGE[c.etat].className)}>{ETAT_BADGE[c.etat].label}</span>
+                    )}
+                  </span>
                 </Link>
-              );
-            })}
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </section>
   );
 }

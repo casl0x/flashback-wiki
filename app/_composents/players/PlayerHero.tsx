@@ -1,256 +1,113 @@
 "use client";
 
 import { PlayerBadges } from "@/app/_composents/admin/PlayerBadges";
-import { textOn } from "@/lib/color";
 import { FavoriteButton } from "@/app/_composents/user/FavoriteButton";
-import { anton } from "@/lib/fonts";
-import {
-  cloudinaryUrl,
-  initials,
-  type PlayerPageData,
-} from "@/lib/player-page";
+import { Portrait, VersionTag, posterSize } from "@/app/_composents/v3/ui";
+import { cloudinaryUrl, type PlayerPageData } from "@/lib/player-page";
 import { RESEAUX_OPTIONS } from "@/lib/reseaux";
 import { cn } from "@/lib/utils";
-import Image from "next/image";
-import type { CSSProperties } from "react";
+import { versionRank } from "@/lib/version-rank";
+import { Play } from "lucide-react";
+import Link from "next/link";
 import { liveStatusFor, useLiveStatus } from "./useLiveStatus";
 
-const PLATFORM = {
-  twitch: { label: "Twitch", color: "#9146FF" },
-  kick: { label: "Kick", color: "#53FC18" },
-} as const;
+const PLATFORM = { twitch: "Twitch", kick: "Kick" } as const;
 
+const outline =
+  "inline-flex min-h-12 items-center rounded-md border-2 border-white px-5 text-[16px] font-bold text-white no-underline hover:bg-white hover:text-ink";
+
+/** En-tête de la fiche joueur : pseudo en affiche, et son live (ou son perso principal) à droite. */
 export default function PlayerHero({ p }: { p: PlayerPageData }) {
   const { twitch, kick } = useLiveStatus();
-  const channelStatuses = p.chaines.map((c) => ({
-    ...c,
-    status: liveStatusFor(c.platform, c.username, twitch, kick),
-  }));
-  const liveChannel = channelStatuses.find((c) => c.status?.isLive) ?? null;
-  const status = liveChannel?.status ?? null;
-  const isLive = !!status?.isLive;
-  const primaryPlatform =
-    liveChannel?.platform ?? p.chaines[0]?.platform ?? null;
-  const stream = primaryPlatform ? PLATFORM[primaryPlatform] : null;
-  const lineColor = isLive ? "#E5484D" : (stream?.color ?? "#4D3F63");
-  const ringColor = stream?.color ?? "#5E4E77";
-  const streamerActive = !isLive && p.badges.includes("streamer");
-  const badgesWithoutStreamer = p.badges.filter((b) => b !== "streamer");
-
+  const channel = p.chaines.find((c) => liveStatusFor(c.platform, c.username, twitch, kick)?.isLive) ?? null;
+  const status = channel ? liveStatusFor(channel.platform, channel.username, twitch, kick) : null;
+  const first = p.rows
+    .map((r) => r.version)
+    .filter((v) => v !== null)
+    .sort((a, b) => versionRank(a.id) - versionRank(b.id))[0];
   const links = [
-    ...p.chaines.map((c) => ({
-      href: c.url,
-      label: c.platform ? PLATFORM[c.platform].label : "Chaîne",
-      color: c.platform ? PLATFORM[c.platform].color : null,
-    })),
-    ...RESEAUX_OPTIONS.filter((r) => p.reseaux[r.key]).map((r) => ({
-      href: p.reseaux[r.key],
-      label: r.label,
-      color: null as string | null,
-    })),
+    ...p.chaines.map((c) => ({ href: c.url, label: c.platform ? PLATFORM[c.platform] : "Chaîne" })),
+    ...RESEAUX_OPTIONS.filter((r) => p.reseaux[r.key]).map((r) => ({ href: p.reseaux[r.key], label: r.label })),
   ];
+  const summary = [
+    `${p.characterCount} personnage${p.characterCount > 1 ? "s" : ""}`,
+    p.tracks.length > 0 && `${p.tracks.length} son${p.tracks.length > 1 ? "s" : ""}`,
+    first && `sur Flashback depuis la ${first.id}`,
+  ].filter(Boolean);
+  const cast = p.bannerCharacters.slice(0, 3);
 
   return (
-    <>
-      <section
-        aria-label="Bannière du joueur"
-        className="relative h-55 overflow-hidden bg-[#1F172B] sm:h-85"
-      >
-        {isLive && status ? (
-          <>
-            {status.thumbnailUrl && (
-              <Image
-                src={status.thumbnailUrl}
-                alt=""
-                fill
-                unoptimized
-                sizes="100vw"
-                className="object-cover"
-              />
-            )}
-            <div className="absolute inset-0 bg-linear-to-t from-[#130D1A] via-[#130D1A]/40 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 px-4 pb-6 sm:px-5">
-              <div className="flex flex-col gap-1">
-                <span className="inline-flex w-fit items-center gap-1 rounded-full bg-[#E5484D] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
-                  EN LIVE
-                </span>
-                <span className="text-[14px] font-semibold text-[#F4EEFF]">
-                  {stream ? `sur ${stream.label}` : "En direct"} ·{" "}
-                  {status.viewerCount.toLocaleString("fr-FR")} spectateurs
-                </span>
-                {status.gameName && (
-                  <span className="text-[13px] text-[#D6CBE6]">
-                    {status.gameName}
-                  </span>
-                )}
-              </div>
-              <a
-                href={liveChannel!.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center rounded-md px-4 text-[14px] font-bold"
-                style={{
-                  background: stream?.color ?? "#E5484D",
-                  color: "#130D1A",
-                }}
-              >
-                Regarder sur {stream?.label ?? "la chaîne"} ↗
-              </a>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="flex h-full" aria-hidden>
-              {p.bannerCharacters.length === 0 ? (
-                <div className="flex-1 bg-[repeating-linear-gradient(135deg,#251C33_0px,#251C33_14px,#17191D_14px,#17191D_28px)]" />
-              ) : (
-                p.bannerCharacters.map((c) => (
-                  <span
-                    key={c.id}
-                    className="relative flex-1 overflow-hidden bg-[#2A2038]"
-                  >
-                    {c.imageUrl && (
-                      <Image
-                        src={cloudinaryUrl(
-                          c.imageUrl,
-                          "w_400,h_700,c_fill,g_face",
-                        )}
-                        alt=""
-                        fill
-                        unoptimized
-                        sizes="200px"
-                        className={cn(
-                          "object-cover",
-                          c.etatVie === "MORT" && "grayscale",
-                        )}
-                      />
-                    )}
-                    {c.version && (
-                      <span
-                        className="absolute left-1 top-1 rounded-[3px] bg-[#130D1A]/80 px-1.5 py-0.5 text-[11px] font-bold"
-                        style={{ color: c.version.color }}
-                      >
-                        {c.version.id}
-                      </span>
-                    )}
-                  </span>
-                ))
-              )}
-            </div>
-            <div className="absolute inset-x-0 bottom-0 h-[55%] bg-linear-to-t from-[#130D1A] to-transparent" />
-          </>
-        )}
-        <div
-          className="absolute inset-x-0 bottom-0 h-1"
-          style={{ background: lineColor }}
-        />
-      </section>
-
-      <div className="mx-auto max-w-320 px-4 sm:px-5">
-        <div className="-mt-16 flex flex-col gap-3 sm:-mt-20">
-          <span
-            className="relative flex h-33 w-33 flex-none items-center justify-center overflow-hidden rounded-full border-4 border-[#130D1A] bg-[#332845] text-[34px] font-bold text-[#F4EEFF] ring-3"
-            style={{ "--tw-ring-color": ringColor } as CSSProperties}
-          >
-            {p.imageUrl || (isLive && status?.avatarUrl) ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={
-                  p.imageUrl
-                    ? cloudinaryUrl(p.imageUrl, "w_200,h_200,c_fill,g_face")
-                    : status!.avatarUrl!
-                }
-                alt=""
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <span aria-hidden>{initials(p.pseudo)}</span>
-            )}
-          </span>
-
-          {(isLive || streamerActive) && (
-            <p
-              className={cn(
-                "m-0 text-[14px] font-semibold",
-                isLive ? "text-[#FF8A8E]" : "text-[#6EE7A0]",
-              )}
-            >
-              <span aria-hidden>●</span>{" "}
-              {isLive ? "En live maintenant" : "Streameur actif"}
-            </p>
-          )}
-
-          <h1
-            className={cn(
-              anton.className,
-              "m-0 text-[clamp(56px,10vw,92px)] uppercase leading-[0.95] text-[#F4EEFF]",
-            )}
-          >
+    <section aria-label="En-tête du joueur" className="bg-violet text-white">
+      <div className="wrap-v3 grid grid-cols-1 items-center gap-x-12 gap-y-8 py-8 lg:min-h-118 lg:grid-cols-2 lg:py-10">
+        <div className="flex min-w-0 flex-col items-start gap-5">
+          {p.imageUrl && <Portrait nom={p.pseudo} imageUrl={p.imageUrl} size={84} round />}
+          <h1 className="poster-title m-0 max-w-full" style={posterSize(p.pseudo, 250, 0.4)}>
             {p.pseudo}
           </h1>
-
-          <FavoriteButton kind="PLAYER" targetId={p.id} className="w-fit" />
-
-          <div className="flex gap-7">
-            <div className="flex flex-col">
-              <span
-                className={cn(
-                  anton.className,
-                  "text-[36px] leading-none text-[#F4EEFF]",
-                )}
+          <p className="m-0 text-[18px] font-semibold sm:text-[20px]">{summary.join(", ")}</p>
+          {p.badges.length > 0 && <PlayerBadges badges={p.badges} size="md" />}
+          <div className="flex flex-wrap gap-2.5">
+            {links.map((l, i) => (
+              <a
+                key={l.href}
+                href={l.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(outline, i === 0 && "bg-white text-ink hover:bg-lilac")}
               >
-                {p.characterCount}
-              </span>
-              <span className="text-[12px] uppercase tracking-widest text-[#B9ABCF]">
-                Persos
-              </span>
-            </div>
-            <div className="flex flex-col">
-              <span
-                className={cn(
-                  anton.className,
-                  "text-[36px] leading-none text-[#F4EEFF]",
-                )}
-              >
-                {p.versionCount}
-              </span>
-              <span className="text-[12px] uppercase tracking-widest text-[#B9ABCF]">
-                Versions
-              </span>
-            </div>
+                {l.label}
+              </a>
+            ))}
+            <FavoriteButton kind="PLAYER" targetId={p.id} />
           </div>
-
-          {badgesWithoutStreamer.length > 0 && (
-            <PlayerBadges badges={badgesWithoutStreamer} size="md" />
-          )}
-
-          {links.length > 0 && (
-            <div className="flex flex-wrap gap-2 pb-2">
-              {links.map((l, i) => (
-                <a
-                  key={l.href}
-                  href={l.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={cn(
-                    "inline-flex min-h-11 items-center rounded-md px-3.5 text-[14px] font-semibold",
-                    i === 0 && l.color
-                      ? ""
-                      : "bg-[#2A2038] text-[#F4EEFF] hover:bg-[#332845]",
-                  )}
-                  style={
-                    i === 0 && l.color
-                      ? { background: l.color, color: textOn(l.color) }
-                      : undefined
-                  }
-                >
-                  {l.label}
-                </a>
-              ))}
-            </div>
-          )}
         </div>
+
+        {channel && status ? (
+          <a
+            href={channel.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Regarder le live de ${p.pseudo}`}
+            className="group relative block aspect-video w-full overflow-hidden rounded-md bg-ink"
+          >
+            {status.thumbnailUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={status.thumbnailUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            )}
+            <span className="absolute left-4 top-4 rounded-sm bg-live px-3.5 py-2 text-[16px] font-bold text-white">
+              Live, {status.viewerCount.toLocaleString("fr-FR")} spectateur{status.viewerCount > 1 ? "s" : ""}
+            </span>
+            {status.gameName && (
+              <span className="absolute bottom-4 left-4 max-w-[70%] truncate rounded-sm bg-ink px-3 py-2 text-[15px] font-semibold text-foreground">
+                {status.gameName}
+              </span>
+            )}
+            <span className="absolute bottom-4 right-4 flex h-16 w-16 items-center justify-center rounded-full bg-ink text-white transition-transform motion-safe:group-hover:scale-110">
+              <Play className="h-7 w-7 translate-x-0.5 fill-current" aria-hidden />
+            </span>
+          </a>
+        ) : cast.length > 0 ? (
+          <div className="flex h-64 gap-2.5 sm:h-98">
+            {cast.map((c) => (
+              <Link
+                key={c.id}
+                href={`/personnages/${c.id}`}
+                aria-label="Voir ce personnage"
+                className="relative min-w-0 flex-1 overflow-hidden rounded-md"
+                style={{ background: c.version?.color ?? "#CDB4FF" }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={cloudinaryUrl(c.imageUrl!, "w_640,h_800,c_fill,g_face,q_auto")}
+                  alt=""
+                  className={cn("absolute inset-0 h-full w-full object-cover object-top", c.etatVie === "MORT" && "grayscale")}
+                />
+                {c.version && <VersionTag id={c.version.id} color={c.version.color} className="absolute left-2.5 top-2.5" />}
+              </Link>
+            ))}
+          </div>
+        ) : null}
       </div>
-    </>
+    </section>
   );
 }

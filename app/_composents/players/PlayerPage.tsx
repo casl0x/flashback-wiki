@@ -1,23 +1,24 @@
+import EmptyState from "@/app/_composents/EmptyState";
 import type { PlayerPageData } from "@/lib/player-page";
-import PlayerMusic from "./PlayerMusic";
 import PlayerHero from "./PlayerHero";
+import PlayerMusic from "./PlayerMusic";
 import PlayerVersionRows from "./PlayerVersionRows";
 
 export default function PlayerPage({ p }: { p: PlayerPageData }) {
+  const music = p.tracks.length > 0;
   return (
-    <div className="min-h-full bg-[#130D1A] text-[15px] leading-normal text-[#F4EEFF]">
+    <>
       <PlayerHero p={p} />
-
-      <main className="mx-auto flex max-w-320 flex-col gap-8 px-4 pb-16 pt-8 sm:px-5">
+      <main
+        className={`wrap-v3 grid grid-cols-1 items-start gap-x-12 gap-y-14 pb-16 pt-12 ${music ? "lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" : ""}`}
+      >
         {p.rows.length === 0 ? (
-          <p className="m-0 rounded-xl border border-dashed border-[#4D3F63] p-8 text-center text-[#B9ABCF]">
-            Ce joueur n’a pas encore de personnage.
-          </p>
+          <EmptyState message="Ce joueur n’a pas encore de personnage." />
         ) : (
           <PlayerVersionRows rows={p.rows} />
         )}
         <PlayerMusic tracks={p.tracks} />
       </main>
-    </div>
+    </>
   );
 }

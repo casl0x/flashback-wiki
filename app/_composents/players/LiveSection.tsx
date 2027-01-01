@@ -1,8 +1,8 @@
-import { KickIcon, TwitchIcon } from "@/app/_composents/icons/PlatformIcons";
+import { FALLBACK_COLOR, Portrait } from "@/app/_composents/v3/ui";
+import { cloudinaryUrl } from "@/lib/cloudinary";
+import { textOn } from "@/lib/color";
 import type { PlayerListItem } from "@/lib/player-page";
-import { anton } from "@/lib/fonts";
-import { cn, type PlayerChannel } from "@/lib/utils";
-import Image from "next/image";
+import type { PlayerChannel } from "@/lib/utils";
 import Link from "next/link";
 import type { LiveStatus } from "./useLiveStatus";
 
@@ -12,64 +12,71 @@ export type LivePlayer = {
   status: LiveStatus;
 };
 
+const PLATFORM = { twitch: "Twitch", kick: "Kick" } as const;
+const viewers = (n: number) => `${n.toLocaleString("fr-FR")} spectateur${n > 1 ? "s" : ""}`;
+
+/** Lives en cours : le plus regardé en grand, les suivants à côté puis dessous. */
 export default function LiveSection({ lives }: { lives: LivePlayer[] }) {
   if (lives.length === 0) return null;
+  const [top, ...rest] = [...lives].sort((a, b) => b.status.viewerCount - a.status.viewerCount);
+  const main = top.player.characters[0];
+  const color = main?.color || FALLBACK_COLOR;
+  const image = top.status.thumbnailUrl ?? (main?.imageUrl ? cloudinaryUrl(main.imageUrl, "w_1200,h_700,c_fill,g_face,q_auto") : null);
 
-  const sorted = [...lives].sort(
-    (a, b) => b.status.viewerCount - a.status.viewerCount,
-  );
+  const row = ({ player, channel, status }: LivePlayer) => {
+    const c = player.characters[0];
+    return (
+      <Link
+        key={player.id}
+        href={`/joueurs/${player.id}`}
+        className="group flex min-h-28 min-w-0 items-stretch overflow-hidden rounded-md bg-panel text-foreground no-underline hover:bg-raise"
+      >
+        <Portrait
+          nom={c?.nom ?? player.pseudo}
+          imageUrl={c?.imageUrl ?? player.imageUrl}
+          color={c?.color}
+          size={120}
+          className="h-auto! rounded-none"
+        />
+        <span className="flex min-w-0 flex-col justify-center gap-0.5 px-4 py-3">
+          <strong className="display truncate text-[28px] group-hover:underline">{player.pseudo}</strong>
+          {c && <span className="truncate text-[15px]">joue {c.nom}</span>}
+          <span className="text-[15px] font-bold text-[#FF8A8E]">
+            {viewers(status.viewerCount)}
+            {channel.platform && ` sur ${PLATFORM[channel.platform]}`}
+          </span>
+        </span>
+      </Link>
+    );
+  };
 
   return (
-    <section aria-labelledby="live-h" className="flex flex-col gap-3.5">
-      <h2
-        id="live-h"
-        className={cn(
-          anton.className,
-          "m-0 text-[22px] font-normal uppercase tracking-[0.02em] text-[#F4EEFF] sm:text-[26px]",
-        )}
+    <section aria-label="En live maintenant" className="grid grid-cols-1 gap-4 lg:grid-cols-[1.5fr_1fr]">
+      <Link
+        href={`/joueurs/${top.player.id}`}
+        className={`group flex min-w-0 flex-col overflow-hidden rounded-md no-underline ${rest.length === 0 ? "lg:col-span-2" : ""}`}
+        style={{ background: color, color: textOn(color) }}
       >
-        En live sur Flashback
-      </h2>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3.5">
-        {sorted.map(({ player, channel, status }) => {
-          const PlatformIcon = channel.platform === "kick" ? KickIcon : TwitchIcon;
-          return (
-            <Link
-              key={player.id}
-              href={`/joueurs/${player.id}`}
-              className="flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-[#E5484D]/40 bg-[#1F172B] hover:border-[#E5484D]/70"
-            >
-              <div className="relative aspect-video w-full overflow-hidden bg-[#2A2038]">
-                {status.thumbnailUrl && (
-                  <Image
-                    src={status.thumbnailUrl}
-                    alt=""
-                    fill
-                    unoptimized
-                    sizes="(max-width: 640px) 100vw, 260px"
-                    className="object-cover"
-                  />
-                )}
-                <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#E5484D] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-                  EN LIVE
-                </span>
-                <span className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">
-                  <PlatformIcon className="h-3 w-3 flex-none" />
-                  {status.viewerCount.toLocaleString("fr-FR")}
-                </span>
-              </div>
-              <div className="flex min-w-0 flex-col gap-0.5 p-3">
-                <span className="truncate text-[14px] font-semibold text-[#F4EEFF]">
-                  {player.pseudo}
-                </span>
-                <span className="truncate text-[12px] text-[#B9ABCF]">
-                  {status.gameName ?? "En direct"}
-                </span>
-              </div>
-            </Link>
-          );
-        })}
-      </div>
+        <span className="relative block aspect-video w-full overflow-hidden lg:aspect-auto lg:min-h-80 lg:flex-1">
+          {image && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          )}
+          <span className="absolute left-4 top-4 rounded-sm bg-live px-3.5 py-2 text-[16px] font-bold text-white">
+            Live, {viewers(top.status.viewerCount)}
+          </span>
+        </span>
+        <span className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 px-5 py-4">
+          <strong className="display wrap-break-word text-[clamp(44px,6vw,84px)] group-hover:underline">{top.player.pseudo}</strong>
+          <span className="pb-1.5 text-[17px] font-semibold sm:text-[19px]">
+            {main ? `joue ${main.nom}` : (top.status.gameName ?? "En direct")}
+          </span>
+        </span>
+      </Link>
+      {rest.length > 0 && <div className="flex flex-col gap-3">{rest.slice(0, 4).map(row)}</div>}
+      {rest.length > 4 && (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-2 xl:grid-cols-3">{rest.slice(4).map(row)}</div>
+      )}
     </section>
   );
 }
