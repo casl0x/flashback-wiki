@@ -1,7 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import type { EtatAffiche } from "@/lib/etat-vie";
 
-const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
+const globalForPrisma = globalThis as unknown as { wikiPrisma: PrismaClient };
 
 /**
  * Pool de connexions par instance. Par défaut Prisma ouvre `num_cpus * 2 + 1`
@@ -25,9 +25,39 @@ function datasourceUrl(): string | undefined {
   }
 }
 
-export const prisma = globalForPrisma.prisma ?? new PrismaClient({ datasourceUrl: datasourceUrl() });
+/**
+ * En local seulement : après un `git pull`, le client Prisma généré peut être plus vieux que le schéma.
+ * Un modèle inconnu vaut alors `undefined` et `prisma.modele.findMany().catch(…)` plante avant le catch.
+ * Ici, il répond par une promesse rejetée : les lectures facultatives prennent leur valeur de repli, et
+ * le terminal dit quoi faire.
+ */
+function tolerateOldClient(client: PrismaClient): PrismaClient {
+  const warned = new Set<string>();
+  return new Proxy(client, {
+    get(target, key) {
+      const value = Reflect.get(target, key);
+      if (typeof value === "function") return value.bind(target);
+      if (value !== undefined || typeof key !== "string" || !/^[a-z]/.test(key) || key === "then" || key === "toJSON") {
+        return value;
+      }
+      if (!warned.has(key)) {
+        warned.add(key);
+        console.warn(`Client Prisma trop ancien (« ${key} » inconnu) : arrête le serveur, puis relance « npm run dev ».`);
+      }
+      const missing = () => Promise.reject(new Error(`Client Prisma trop ancien : « ${key} » inconnu.`));
+      return new Proxy({}, { get: () => missing });
+    },
+  });
+}
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+const createClient = () => {
+  const client = new PrismaClient({ datasourceUrl: datasourceUrl() });
+  return process.env.NODE_ENV === "development" ? tolerateOldClient(client) : client;
+};
+
+export const prisma = globalForPrisma.wikiPrisma ?? createClient();
+
+if (process.env.NODE_ENV !== "production") globalForPrisma.wikiPrisma = prisma;
 
 /**
  * Exécute une lecture en la retentant (pool saturé, Neon qui se réveille après
