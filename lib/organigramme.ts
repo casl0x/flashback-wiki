@@ -14,7 +14,14 @@ type Node = { id: string; nom: string; type: GroupeType };
 type Edge = { id: string; a: string; b: string };
 export type Band = { title: string; y: number; height: number };
 export type Placed = { x: number; y: number };
-export type Trait = { id: string; d: string; mx: number; my: number };
+export type Trait = {
+  id: string;
+  d: string;
+  mx: number;
+  my: number;
+  /** Point où le trait touche la carte du second groupe, et sa direction en degrés (flèche). */
+  tip: { x: number; y: number; angle: number };
+};
 
 export function layoutOrganigramme(nodes: Node[], edges: Edge[]) {
   const near = new Map<string, string[]>();
@@ -160,7 +167,12 @@ export function layoutOrganigramme(nodes: Node[], edges: Edge[]) {
     });
     const spot = [0.5, 0.42, 0.58, 0.35, 0.65, 0.3, 0.7].map(at).find(free) ?? at(0.5);
     labels.push(spot);
+    // Direction d'arrivée sur b : depuis a, ou depuis le creux de l'arc.
+    const from = bend ? c : a;
+    const [dx, dy] = [b.x - from.x, b.y - from.y];
+    const cut = Math.min(ORGA.nodeW / 2 / Math.abs(dx || 1e-6), ORGA.nodeH / 2 / Math.abs(dy || 1e-6));
     traits.push({
+      tip: { x: b.x - dx * cut, y: b.y - dy * cut, angle: (Math.atan2(dy, dx) * 180) / Math.PI },
       id: e.id,
       d: bend ? `M${a.x} ${a.y} Q${c.x} ${c.y} ${b.x} ${b.y}` : `M${a.x} ${a.y} L${b.x} ${b.y}`,
       mx: spot.x,

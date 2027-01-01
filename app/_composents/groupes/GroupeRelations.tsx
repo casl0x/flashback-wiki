@@ -9,6 +9,8 @@ import { useState } from "react";
 export type GroupeRelation = {
   id: string;
   type: LienType;
+  /** Libellé vu depuis ce groupe : « Protège » ou « Protégé par ». */
+  label: string;
   note: string | null;
   nom: string;
   href: string;
@@ -84,18 +86,18 @@ export default function GroupeRelations({
                   <span
                     aria-hidden
                     className="ml-10 h-6 border-l-[6px]"
-                    style={{ borderColor: meta.color, borderLeftStyle: meta.dashed ? "dashed" : "solid" }}
+                    style={{ borderColor: meta.color }}
                   />
                   <span
                     className="ml-4 self-start rounded-sm px-3 py-1 text-[15px] font-bold text-ink"
                     style={{ background: meta.color }}
                   >
-                    {meta.label}
+                    {r.label}
                   </span>
                   <span
                     aria-hidden
                     className="ml-10 h-6 border-l-[6px]"
-                    style={{ borderColor: meta.color, borderLeftStyle: meta.dashed ? "dashed" : "solid" }}
+                    style={{ borderColor: meta.color }}
                   />
                   <Link href={r.href} className="group flex flex-1 flex-col overflow-hidden rounded-md bg-panel text-foreground no-underline">
                     <span className="flex flex-col px-4.5 py-3" style={{ background: bg, color: textOn(bg) }}>

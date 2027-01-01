@@ -23,7 +23,7 @@ import GroupeRelations, { type GroupeRelation } from "./GroupeRelations";
 import GroupeTabs, { type GroupeTab } from "./GroupeTabs";
 import { FALLBACK_COLOR, posterSize } from "@/app/_composents/v3/ui";
 import BackLink from "@/app/_composents/ui/BackLink";
-import { LIEN_META } from "@/lib/groupe-lien-kinds";
+import { lienLabelFor } from "@/lib/groupe-lien-kinds";
 import { getGroupeLiens } from "@/lib/groupe-liens";
 import { getWikiData } from "@/lib/wiki-data";
 import { ChevronLeft } from "lucide-react";
@@ -580,6 +580,7 @@ export default async function GroupePage({
         {
           id: l.id,
           type: l.type,
+          label: lienLabelFor(l, g.id),
           note: l.note,
           nom: o.nom,
           href: groupeHref(o),
@@ -587,9 +588,9 @@ export default async function GroupePage({
           color: o.color,
           before: !prev
             ? null
-            : prev.type === l.type
+            : prev.type === l.type && lienLabelFor(prev, g.id) === lienLabelFor(l, g.id)
               ? `Déjà le cas en ${prev.versionId}`
-              : `En ${prev.versionId} : ${LIEN_META[prev.type].label.toLowerCase()}`,
+              : `En ${prev.versionId} : ${lienLabelFor(prev, g.id).toLowerCase()}`,
         },
       ];
     });

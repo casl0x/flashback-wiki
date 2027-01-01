@@ -12,7 +12,7 @@ async function loadLiens(): Promise<GroupeLienView[]> {
   );
 }
 
-export const getGroupeLiens = unstable_cache(loadLiens, ["groupe-liens"], {
+export const getGroupeLiens = unstable_cache(loadLiens, ["groupe-liens-v2"], {
   revalidate: 300,
   tags: ["wiki-data"],
 });

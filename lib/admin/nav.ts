@@ -33,7 +33,7 @@ export const ADMIN_NAV: NavGroup[] = [
       { href: "/admin/characters", label: "Personnages", section: "characters", keywords: "persos" },
       { href: "/admin/players", label: "Joueurs", section: "players" },
       { href: "/admin/groupes", label: "Organisations", section: "groupes", keywords: "groupes entreprises services publics associations membres" },
-      { href: "/admin/relations", label: "Liens entre groupes", section: "relations", keywords: "organigramme alliés conflit affaires enquête" },
+      { href: "/admin/relations", label: "Liens entre groupes", section: "relations", keywords: "organigramme alliés conflit protège fournit issu" },
       { href: "/admin/lore", label: "Lore", section: "lore", keywords: "frise événements" },
       { href: "/admin/versions", label: "Versions", section: "versions" },
       { href: "/admin/clips", label: "Clips Twitch", section: "clips" },

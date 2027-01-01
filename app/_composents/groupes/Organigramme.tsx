@@ -3,7 +3,7 @@
 import { FALLBACK_COLOR, btn, pick } from "@/app/_composents/v3/ui";
 import { readable, textOn } from "@/lib/color";
 import type { Groupe, Version } from "@/lib/db";
-import { LIEN_META, LIEN_TYPES, type GroupeLienView, type LienType } from "@/lib/groupe-lien-kinds";
+import { LIEN_META, LIEN_TYPES, lienMot, type GroupeLienView, type LienType } from "@/lib/groupe-lien-kinds";
 import { GROUPE_STATUT_LABEL, GROUPE_TYPE_META, groupeHref } from "@/lib/groupe-types";
 import { ORGA, layoutOrganigramme } from "@/lib/organigramme";
 import { cn } from "@/lib/utils";
@@ -27,7 +27,7 @@ function LienCard({ lien, a, b }: { lien: GroupeLienView; a: Groupe; b: Groupe }
         {meta.label}
       </span>
       <strong className="text-[18px] leading-snug">
-        {link(a)} et {link(b)}
+        {link(a)} {lienMot(lien.type)} {link(b)}
       </strong>
       {lien.note && <span className="text-text-secondary">{lien.note}</span>}
     </li>
@@ -132,15 +132,16 @@ export default function Organigramme({
                 {layout.traits.map((t) => {
                   const l = list.find((x) => x.id === t.id)!;
                   return (
-                    <path
-                      key={t.id}
-                      d={t.d}
-                      fill="none"
-                      stroke={LIEN_META[l.type].color}
-                      strokeWidth={5}
-                      strokeDasharray={LIEN_META[l.type].dashed ? "12 8" : undefined}
-                      opacity={shownIds.has(t.id) ? 1 : 0.15}
-                    />
+                    <g key={t.id} opacity={shownIds.has(t.id) ? 1 : 0.15}>
+                      <path d={t.d} fill="none" stroke={LIEN_META[l.type].color} strokeWidth={5} />
+                      {LIEN_META[l.type].sens && (
+                        <path
+                          d="M0 0 L-24 -13 L-24 13 Z"
+                          fill={LIEN_META[l.type].color}
+                          transform={`translate(${t.tip.x} ${t.tip.y}) rotate(${t.tip.angle})`}
+                        />
+                      )}
+                    </g>
                   );
                 })}
               </svg>
@@ -229,7 +230,7 @@ export default function Organigramme({
             </div>
           ) : (
             <p className="m-0 rounded-md bg-lilac px-5 py-3.5 text-[17px] font-semibold text-ink">
-              {"Clique sur un groupe pour voir ses alliés, ses conflits et ses affaires."}
+              {"Clique sur un groupe pour voir ses alliés, ses conflits et qui il protège ou fournit."}
             </p>
           )}
           <ul

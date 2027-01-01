@@ -4,7 +4,7 @@ import SearchSelect from "@/app/_composents/admin/SearchSelect";
 import { Button, Field, Notice, Panel, Select, Tag, TextArea } from "@/app/_composents/admin/ui";
 import { deleteLien, saveLien, type LienInput } from "@/lib/admin/actions/groupe-liens";
 import { textOn } from "@/lib/color";
-import { LIEN_META, LIEN_TYPES, isLienType } from "@/lib/groupe-lien-kinds";
+import { LIEN_META, LIEN_TYPES, isLienType, lienMot } from "@/lib/groupe-lien-kinds";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
@@ -34,6 +34,7 @@ export default function LiensManager({
 
   const nom = new Map(groupes.map((g) => [g.id, g.nom]));
   const options = groupes.map((g) => ({ value: g.id, label: g.nom }));
+  const sens = isLienType(f.type) ? LIEN_META[f.type].sens : undefined;
   const shown = liens.filter((l) => l.versionId === version);
 
   function reset(versionId = version) {
@@ -44,7 +45,8 @@ export default function LiensManager({
   function edit({ id, ...rest }: Lien) {
     setEditing(id);
     setConfirm(false);
-    setF(rest);
+    // Un type retiré depuis doit être choisi à nouveau.
+    setF({ ...rest, type: isLienType(rest.type) ? rest.type : "" });
     setMsg(null);
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
@@ -114,8 +116,9 @@ export default function LiensManager({
                     </span>
                     <span className="flex min-w-0 flex-[1_1_220px] flex-col">
                       <strong className="text-[16px]">
-                        {nom.get(l.groupeAId)} et {nom.get(l.groupeBId)}
+                        {nom.get(l.groupeAId)} {lienMot(l.type)} {nom.get(l.groupeBId)}
                       </strong>
+                      {!meta && <span className="text-[15px] text-[#F5B83D]">Ce type n&apos;existe plus : choisis-en un autre pour l&apos;afficher sur le site.</span>}
                       {l.note && <span className="text-[15px] text-soft">{l.note}</span>}
                     </span>
                     <Button onClick={() => edit(l)} aria-label={`Modifier le lien entre ${nom.get(l.groupeAId)} et ${nom.get(l.groupeBId)}`}>
@@ -150,6 +153,7 @@ export default function LiensManager({
               <div className="grid grid-cols-[1.4fr_1fr] gap-3">
                 <Field label="Type de lien">
                   <Select value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}>
+                    {!f.type && <option value="">Choisir</option>}
                     {LIEN_TYPES.map((t) => (
                       <option key={t} value={t}>
                         {LIEN_META[t].label}
@@ -177,11 +181,20 @@ export default function LiensManager({
                   placeholder="Chercher un groupe"
                 />
               </div>
+              {sens && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-deep p-3">
+                  <span className="min-w-0 flex-1 text-[16px]">
+                    <strong>{nom.get(f.groupeAId) ?? "Le premier groupe"}</strong> {sens.verbe}{" "}
+                    <strong>{nom.get(f.groupeBId) ?? "le second groupe"}</strong>
+                  </span>
+                  <Button onClick={() => setF({ ...f, groupeAId: f.groupeBId, groupeBId: f.groupeAId })}>Inverser</Button>
+                </div>
+              )}
               <Field label="Pourquoi, en une phrase">
                 <TextArea maxLength={200} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
               </Field>
               <div className="flex flex-wrap gap-2">
-                <Button type="submit" variant="primary" disabled={pending || !f.groupeAId || !f.groupeBId}>
+                <Button type="submit" variant="primary" disabled={pending || !f.groupeAId || !f.groupeBId || !f.type}>
                   {pending ? "Enregistrement…" : editing ? "Enregistrer" : "Ajouter le lien"}
                 </Button>
                 {editing && (
