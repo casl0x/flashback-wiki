@@ -67,7 +67,7 @@ export default function SectionGradesEditor({
       <button
         type="button"
         onClick={() => onChange([...grades, { key: newGradeKey(), id: null, nom: "", color: "" }])}
-        className="self-start text-[14px] font-semibold text-lilac underline underline-offset-4 hover:text-foreground"
+        className="self-start text-[14px] font-semibold text-lilac underline-offset-4 hover:underline focus-visible:underline hover:text-foreground"
       >
         + Ajouter un grade à cette section
       </button>

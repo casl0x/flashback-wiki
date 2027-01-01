@@ -191,7 +191,7 @@ export default function CharactersTable({
                 <td className="px-3 py-2">
                   <Link
                     href={editHref(r.id)}
-                    className="flex items-center gap-2.5 font-semibold text-foreground underline underline-offset-4 hover:text-foreground"
+                    className="flex items-center gap-2.5 font-semibold text-foreground underline-offset-4 hover:underline focus-visible:underline hover:text-foreground"
                   >
                     {r.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -237,7 +237,7 @@ export default function CharactersTable({
                   {r.player ? (
                     <Link
                       href={`/admin/players/${r.player.id}`}
-                      className="text-[#D6CBE6] underline underline-offset-4 hover:text-foreground"
+                      className="text-[#D6CBE6] underline-offset-4 hover:underline focus-visible:underline hover:text-foreground"
                     >
                       {r.player.pseudo}
                     </Link>

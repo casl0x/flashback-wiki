@@ -144,7 +144,7 @@ export default async function AdminPlayers({ searchParams }: Props) {
                   <td className="px-3 py-2.5 font-semibold">
                     <Link
                       href={editHref(p.id)}
-                      className="flex items-center gap-2.5 underline underline-offset-4 hover:text-foreground"
+                      className="flex items-center gap-2.5 underline-offset-4 hover:underline focus-visible:underline hover:text-foreground"
                     >
                       {p.imageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element

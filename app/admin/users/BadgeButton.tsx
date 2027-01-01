@@ -57,7 +57,7 @@ export default function BadgeButton({ userProfileId, clerkUserId, name, badges, 
           {badges.length === 0 ? (
             <p className="m-0 text-[14px] text-soft">
               Aucun badge personnalisé pour l’instant.{" "}
-              <Link href="/admin/badges" className="font-semibold text-lilac underline underline-offset-4 hover:text-foreground">
+              <Link href="/admin/badges" className="font-semibold text-lilac underline-offset-4 hover:underline focus-visible:underline hover:text-foreground">
                 En créer un
               </Link>
             </p>

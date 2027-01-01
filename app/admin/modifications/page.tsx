@@ -122,7 +122,7 @@ export default async function ModificationsPage({ searchParams }: Props) {
           {total} modification{total > 1 ? "s" : ""}
         </span>
         {filtered && (
-          <Link href="/admin/modifications" className="text-lilac underline underline-offset-4">
+          <Link href="/admin/modifications" className="text-lilac underline-offset-4 hover:underline focus-visible:underline">
             Tout réafficher
           </Link>
         )}

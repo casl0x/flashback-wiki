@@ -1,4 +1,4 @@
-import type { LoreEventView } from "@/lib/lore";
+import { loreStory, type LoreEventView } from "@/lib/lore";
 import { textOn } from "@/lib/color";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -25,20 +25,9 @@ export function LoreEventList({
       className={cn("m-0 ml-3 flex list-none flex-col gap-5 border-l-[6px] border-(--c) p-0 pl-6 sm:pl-8", className)}
       style={{ "--c": color } as React.CSSProperties}
     >
-      {events.map((e) =>
-        e.kind === "TEXT" ? (
-          <li key={e.id} className="rounded-md bg-panel p-5">
-            <h3 className="display m-0 mb-3 text-[28px]">{e.titre}</h3>
-            {e.contenu && (
-              <ExpandableText maxHeight={230}>
-                <LoreText text={e.contenu} />
-              </ExpandableText>
-            )}
-          </li>
-        ) : (
-          <EventCard key={e.id} event={e} color={color} versionId={versionId} />
-        ),
-      )}
+      {events.map((e) => (
+        <EventCard key={e.id} event={e} color={color} versionId={versionId} />
+      ))}
     </ol>
   );
 }
@@ -69,14 +58,14 @@ function EventCard({
           {e.titre}
         </h3>
         <div className="flex flex-col gap-4 p-5">
-          {e.resume.trim() && (
+          {loreStory(e) && (
             <ExpandableText maxHeight={150}>
-              <LoreText text={e.resume} />
+              <LoreText text={loreStory(e)} />
             </ExpandableText>
           )}
           <LoreTags event={e} />
           <ClipRow clips={e.clips} color={color} />
-          {versionId && (
+          {versionId && e.kind !== "TEXT" && (
             <div>
               <LoreProposeButton event={toEditTarget(e, versionId)} />
             </div>

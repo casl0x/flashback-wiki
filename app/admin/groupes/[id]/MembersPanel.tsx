@@ -353,7 +353,7 @@ export default function MembersPanel({
               {found.length > SHOWN && (
                 <p className="m-0 text-[15px] text-soft">{found.length - SHOWN} autres, précise la recherche.</p>
               )}
-              <Link href="/admin/characters/new" className="text-[16px] font-semibold text-lilac underline underline-offset-4">
+              <Link href="/admin/characters/new" className="text-[16px] font-semibold text-lilac underline-offset-4 hover:underline focus-visible:underline">
                 Créer un nouveau perso
               </Link>
             </div>

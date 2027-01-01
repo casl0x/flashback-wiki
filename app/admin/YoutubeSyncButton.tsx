@@ -100,7 +100,7 @@ function SoundList({ title, sounds }: { title: string; sounds: Sound[] }) {
         {sounds.map((s) => (
           <li key={s.id} className="text-soft">
             <span className="text-foreground">{s.titre}</span>, {s.perso},{" "}
-            <a href={s.url} target="_blank" rel="noreferrer" className="text-lilac underline underline-offset-4 hover:text-foreground">
+            <a href={s.url} target="_blank" rel="noreferrer" className="text-lilac underline-offset-4 hover:underline focus-visible:underline hover:text-foreground">
               lien
             </a>
           </li>

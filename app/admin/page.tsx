@@ -228,7 +228,7 @@ export default async function AdminDashboard() {
               );
             })}
           </ol>
-          <Link href="/admin/modifications" className="self-start text-[16px] font-semibold text-lilac underline underline-offset-4">
+          <Link href="/admin/modifications" className="self-start text-[16px] font-semibold text-lilac underline-offset-4 hover:underline focus-visible:underline">
             Toutes les modifications
           </Link>
 
@@ -241,7 +241,7 @@ export default async function AdminDashboard() {
                 <li key={t.path}>
                   <Link
                     href={t.path}
-                    className="text-foreground underline underline-offset-4 hover:text-foreground"
+                    className="text-foreground underline-offset-4 hover:underline focus-visible:underline hover:text-foreground"
                   >
                     {t.name}
                   </Link>

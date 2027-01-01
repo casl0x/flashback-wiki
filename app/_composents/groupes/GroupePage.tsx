@@ -636,7 +636,7 @@ export default async function GroupePage({
   );
   // « Leurs grands moments » : les événements du lore de la version, chacun ouvre la page Lore.
   const moments = loreBlocks.flatMap((b) =>
-    b.events.filter((e) => e.kind !== "TEXT").map((e) => ({ e, version: b.id, color: b.color })),
+    b.events.map((e) => ({ e, version: b.id, color: b.color })),
   );
   const longStory = plainText.length > (firstSentence?.length ?? 0) + 2;
 

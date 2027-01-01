@@ -293,9 +293,12 @@ export default function LoreStage({
                 ))}
               </p>
             )}
-            <div>
-              <LoreProposeButton event={toEditTarget(event, version.id)} />
-            </div>
+            {/* Les propositions modifient le résumé : un événement textuel se corrige dans l'admin. */}
+            {!isText && (
+              <div>
+                <LoreProposeButton event={toEditTarget(event, version.id)} />
+              </div>
+            )}
           </section>
         )}
         <section className="flex flex-col gap-5" style={{ "--c": readable(color) } as React.CSSProperties}>

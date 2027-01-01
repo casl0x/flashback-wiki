@@ -50,7 +50,7 @@ export default function ImageUpload({ value, onChange, label, hint, preview = "w
         )}
       </CldUploadWidget>
       {value && (
-        <button type="button" onClick={() => onChange(null)} className="self-start text-[14px] text-[#FF8A8E] underline underline-offset-4 hover:text-foreground">
+        <button type="button" onClick={() => onChange(null)} className="self-start text-[14px] text-[#FF8A8E] underline-offset-4 hover:underline focus-visible:underline hover:text-foreground">
           Retirer l’image
         </button>
       )}

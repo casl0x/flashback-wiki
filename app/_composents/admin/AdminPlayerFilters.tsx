@@ -154,7 +154,7 @@ export default function AdminPlayerFilters({ resultCount }: { resultCount: numbe
           <button
             type="button"
             onClick={resetAll}
-            className="text-[#9486AB] underline-offset-2 hover:text-white underline underline-offset-4 hover:text-foreground"
+            className="text-[#9486AB] hover:text-white underline-offset-4 hover:underline focus-visible:underline"
           >
             Tout effacer
           </button>

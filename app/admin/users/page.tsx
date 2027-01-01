@@ -187,7 +187,7 @@ export default async function AdminUsers({ searchParams }: Props) {
                       <Link
                         href={profileHref(u.pseudo)}
                         target="_blank"
-                        className="truncate font-semibold hover:text-lilac underline underline-offset-4 hover:text-foreground"
+                        className="truncate font-semibold hover:text-lilac underline-offset-4 hover:underline focus-visible:underline hover:text-foreground"
                       >
                         {u.pseudo}
                       </Link>
@@ -300,7 +300,7 @@ export default async function AdminUsers({ searchParams }: Props) {
                         href={profileHref(u.pseudo)}
                         target="_blank"
                         title="Voir son profil public"
-                        className="hover:text-lilac underline underline-offset-4 hover:text-foreground"
+                        className="hover:text-lilac underline-offset-4 hover:underline focus-visible:underline hover:text-foreground"
                       >
                         {u.pseudo}
                       </Link>
@@ -335,7 +335,7 @@ export default async function AdminUsers({ searchParams }: Props) {
                     {u.player ? (
                       <Link
                         href={`/admin/players/${u.player.id}`}
-                        className="text-[#C9A8FF] underline underline-offset-4 hover:text-foreground"
+                        className="text-[#C9A8FF] underline-offset-4 hover:underline focus-visible:underline hover:text-foreground"
                       >
                         {u.player.pseudo}
                       </Link>

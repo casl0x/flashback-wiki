@@ -92,7 +92,7 @@ export default function ChangeList({ changes }: { changes: Change[] }) {
                         </div>
                       ))}
                       {c.href && (
-                        <Link href={c.href} className="self-start text-[16px] font-semibold text-lilac underline underline-offset-4">
+                        <Link href={c.href} className="self-start text-[16px] font-semibold text-lilac underline-offset-4 hover:underline focus-visible:underline">
                           Voir sur le site
                         </Link>
                       )}

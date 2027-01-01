@@ -285,7 +285,7 @@ export default function ClipsBrowser({ channels }: { channels: Channel[] }) {
                     </button>
                   )}
                   <div className="flex flex-col gap-0.5 p-3">
-                    <a href={c.url} target="_blank" rel="noopener noreferrer" className="line-clamp-2 font-semibold underline underline-offset-4 hover:text-foreground">
+                    <a href={c.url} target="_blank" rel="noopener noreferrer" className="line-clamp-2 font-semibold underline-offset-4 hover:underline focus-visible:underline hover:text-foreground">
                       {c.title}
                     </a>
                     <span className="text-[14px] text-soft">

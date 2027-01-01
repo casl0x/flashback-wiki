@@ -293,3 +293,8 @@
   outline: 3px solid #fff;
   outline-offset: 2px;
 }
+
+/* Admin : les liens du pied de page ne se soulignent qu'au survol, comme ceux des pages d'admin. */
+body:has([data-admin]) footer a:not(:hover, :focus-visible) {
+  text-decoration-line: none;
+}

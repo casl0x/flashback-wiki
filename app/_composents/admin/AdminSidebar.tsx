@@ -130,7 +130,7 @@ export default function AdminSidebar({
                   {admin.name}
                   {admin.level === "editor" && <span className="font-normal">, éditeur</span>}
                 </span>
-                <Link href="/" className="text-[15px] text-[#DCCBFF] underline underline-offset-4 hover:text-white">
+                <Link href="/" className="text-[15px] text-[#DCCBFF] underline-offset-4 hover:underline focus-visible:underline hover:text-white">
                   Retour au site
                 </Link>
               </span>

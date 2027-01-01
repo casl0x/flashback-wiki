@@ -299,7 +299,6 @@ export default function LoreManager({
                   ))}
                 </Select>
               </Field>
-              {!isText && (
               <label className="flex min-h-10 items-center justify-between gap-3 self-end rounded-md border border-[#4D3F63] bg-[#0B0710] px-3 text-[14px] font-semibold text-[#D6CBE6]">
                 Événement majeur
                 <input
@@ -309,11 +308,9 @@ export default function LoreManager({
                   className="h-5 w-5 accent-violet"
                 />
               </label>
-              )}
             </div>
           </Panel>
 
-          {!isText && (<>
           <Panel legend="Clips">
             <div className="flex flex-col gap-3">
               {f.clips.length === 0 && (
@@ -396,11 +393,10 @@ export default function LoreManager({
               onRemove={(id) => setF({ ...f, groupeIds: f.groupeIds.filter((x) => x !== id) })}
             />
           </Panel>
-          </>)}
 
           <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" variant="primary" disabled={pending}>
-              {pending ? "…" : isNew ? (isText ? "Créer le texte" : "Créer l’événement") : "Enregistrer"}
+              {pending ? "…" : isNew ? (isText ? "Créer l’événement textuel" : "Créer l’événement") : "Enregistrer"}
             </Button>
             {!isNew && (
               <Button variant="danger" onClick={remove} disabled={pending}>

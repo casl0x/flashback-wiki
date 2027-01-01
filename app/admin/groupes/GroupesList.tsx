@@ -267,7 +267,7 @@ export default function GroupesList({
                   <td className="px-3 py-2.5">
                     <Link
                       href={editHref(g.id)}
-                      className="flex items-center gap-2 font-semibold underline underline-offset-4 hover:text-foreground"
+                      className="flex items-center gap-2 font-semibold underline-offset-4 hover:underline focus-visible:underline hover:text-foreground"
                     >
                       <span
                         aria-hidden

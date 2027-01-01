@@ -1175,7 +1175,7 @@ export default function CharacterEditor({
                               <button
                                 type="button"
                                 onClick={() => update({ featIds: [...s.featIds, d.id] })}
-                                className="font-semibold text-lilac underline"
+                                className="font-semibold text-lilac underline-offset-4 hover:underline focus-visible:underline"
                               >
                                 Le passer en feat
                               </button>
@@ -1212,7 +1212,7 @@ export default function CharacterEditor({
                       <span key={s.id} className="text-[14px] text-soft">
                         <span className="font-semibold text-foreground">{s.titre}</span>
                         {s.artiste && `, ${s.artiste}`},{" "}
-                        <Link href={`/admin/characters/${s.main.id}`} className="text-lilac underline underline-offset-4 hover:text-foreground">
+                        <Link href={`/admin/characters/${s.main.id}`} className="text-lilac underline-offset-4 hover:underline focus-visible:underline hover:text-foreground">
                           Fiche de {s.main.nom}
                         </Link>
                       </span>

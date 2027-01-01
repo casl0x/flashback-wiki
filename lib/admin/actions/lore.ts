@@ -57,17 +57,17 @@ export async function saveLoreEvent(
     const error = validate(input);
     if (error) return { ok: false, error };
 
-    // Un bloc de texte n'a ni résumé, ni clips, ni liens : seul son texte compte.
+    // Un événement textuel a un texte à la place du résumé ; clips, persos et groupes marchent pareil.
     const isText = input.kind === "TEXT";
-    const clips = isText ? [] : parseClipInputs(input.clips);
-    const characterIds = isText ? [] : uniq(input.characterIds);
-    const groupeIds = isText ? [] : uniq(input.groupeIds);
+    const clips = parseClipInputs(input.clips);
+    const characterIds = uniq(input.characterIds);
+    const groupeIds = uniq(input.groupeIds);
     const base = {
       kind: input.kind,
       titre: input.titre.trim(),
       resume: isText ? "" : input.resume.trim(),
       contenu: isText ? input.contenu.trim() : null,
-      major: isText ? false : input.major,
+      major: input.major,
       clips,
       versionId: input.versionId,
     };
