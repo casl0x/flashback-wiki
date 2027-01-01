@@ -1,39 +1,41 @@
+import { readable } from "@/lib/color";
+
 export const BADGES_CONFIG = [
   {
     key: "first-step",
     label: "Débutant",
     description: "10 points",
     icon: "⭐",
-    color: "#f59e0b",
-    bg: "rgba(245,158,11,0.12)",
-    border: "rgba(245,158,11,0.3)",
+    color: "#F2704F",
+    bg: "rgba(242,112,79,0.12)",
+    border: "rgba(242,112,79,0.3)",
   },
   {
     key: "contributor",
     label: "Contributeur",
     description: "50 points",
     icon: "🔷",
-    color: "#7F77DD",
-    bg: "rgba(127,119,221,0.12)",
-    border: "rgba(127,119,221,0.3)",
+    color: "#A996FF",
+    bg: "rgba(169,150,255,0.12)",
+    border: "rgba(169,150,255,0.3)",
   },
   {
     key: "expert",
     label: "Expert",
     description: "150 points",
     icon: "💎",
-    color: "#1d9e75",
-    bg: "rgba(29,158,117,0.12)",
-    border: "rgba(29,158,117,0.3)",
+    color: "#5CC08B",
+    bg: "rgba(92,192,139,0.12)",
+    border: "rgba(92,192,139,0.3)",
   },
   {
     key: "legend",
     label: "Légende",
     description: "300 points",
     icon: "👑",
-    color: "#e11d48",
-    bg: "rgba(225,29,72,0.12)",
-    border: "rgba(225,29,72,0.3)",
+    color: "#F5B83D",
+    bg: "rgba(245,184,61,0.12)",
+    border: "rgba(245,184,61,0.3)",
   },
   {
     key: "first-creation",
@@ -84,21 +86,17 @@ export const BADGES_CONFIG = [
 
 export type BadgeKey = (typeof BADGES_CONFIG)[number]["key"];
 
-const HEADER_CLS = "inline-flex items-center gap-1 rounded-full px-2.5 py-0.75 text-[12px] font-bold";
-const DEFAULT_CLS = "inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border";
+const HEADER_CLS = "inline-flex min-h-8 items-center gap-1.5 rounded-sm bg-ink px-2.5 text-[14px] font-bold";
+const DEFAULT_CLS = "inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-[14px] font-bold";
 
-/** `header` : même gabarit que les pastilles « Créateur » / « Contributeur » de l'en-tête de profil. */
+/** `header` : fond sombre, pour l'aplat de couleur de l'en-tête de profil. */
 export function BadgePill({ badgeKey, header = false }: { badgeKey: string; header?: boolean }) {
   const cfg = BADGES_CONFIG.find((b) => b.key === badgeKey);
   if (!cfg) return null;
   return (
     <span
       className={header ? HEADER_CLS : DEFAULT_CLS}
-      style={
-        header
-          ? { color: cfg.color, background: cfg.bg }
-          : { color: cfg.color, background: cfg.bg, borderColor: cfg.border }
-      }
+      style={header ? { color: cfg.color } : { color: cfg.color, background: cfg.bg }}
       title={cfg.description}
     >
       <span>{cfg.icon}</span>
@@ -120,8 +118,8 @@ export function CustomBadgePill({
       className={header ? HEADER_CLS : DEFAULT_CLS}
       style={
         header
-          ? { color: badge.color, background: `${badge.color}1F` }
-          : { color: badge.color, background: `${badge.color}1F`, borderColor: `${badge.color}4D` }
+          ? { color: readable(badge.color) }
+          : { color: readable(badge.color), background: `${badge.color}1F` }
       }
       title={badge.description ?? undefined}
     >

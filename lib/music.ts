@@ -2,6 +2,7 @@ import { visibleCharacter } from "@/lib/hidden-characters";
 import { prisma } from "@/lib/db";
 import { detectSoundPlatform, soundKey, type SoundPlatform } from "@/lib/media-embed";
 import { loadFeaturedSounds, loadSoundFeats, type FeaturedSound, type SoundCharacter, type SoundFeats } from "@/lib/sound-feats";
+import { versionRank } from "@/lib/version-rank";
 import { unstable_cache } from "next/cache";
 
 export type MusicTrack = {
@@ -135,7 +136,62 @@ async function loadMusicPlayers(): Promise<MusicPlayer[]> {
   }
 }
 
-export const getMusicPlayers = unstable_cache(loadMusicPlayers, ["music-players"], {
+/** Un son de la page Musiques, avec de quoi habiller la platine. */
+export type MusicItem = {
+  key: string;
+  titre: string;
+  artiste: string | null;
+  url: string;
+  platform: SoundPlatform;
+  characters: SoundCharacter[];
+  players: { id: string; pseudo: string }[];
+  /** Photo et couleur du premier perso lié. */
+  imageUrl: string | null;
+  color: string | null;
+};
+
+/** Tous les sons du wiki, un son commun à plusieurs joueurs n'apparaissant qu'une fois. */
+async function loadMusicItems(): Promise<MusicItem[]> {
+  const items = new Map<string, MusicItem>();
+  for (const p of await loadMusicPlayers()) {
+    for (const t of p.tracks) {
+      const { key } = soundKey(t.url);
+      const known = items.get(key);
+      const characters = [...(t.main ? [t.main] : t.characters), ...t.feats];
+      if (known) {
+        if (!known.players.some((x) => x.id === p.id)) known.players.push({ id: p.id, pseudo: p.pseudo });
+        for (const c of characters) if (!known.characters.some((x) => x.id === c.id)) known.characters.push(c);
+        continue;
+      }
+      items.set(key, {
+        key,
+        titre: t.titre,
+        artiste: t.artiste,
+        url: t.url,
+        platform: t.platform,
+        characters,
+        players: [{ id: p.id, pseudo: p.pseudo }],
+        imageUrl: null,
+        color: null,
+      });
+    }
+  }
+  const list = [...items.values()];
+  const faces = await prisma.character
+    .findMany({
+      where: { id: { in: list.flatMap((t) => t.characters.map((c) => c.id)) } },
+      select: { id: true, imageUrl: true, versions: { select: { id: true, color: true } } },
+    })
+    .catch(() => []);
+  const byId = new Map(faces.map((f) => [f.id, f]));
+  return list.map((t) => {
+    const face = byId.get(t.characters[0]?.id ?? "");
+    const version = face && [...face.versions].sort((a, b) => versionRank(a.id) - versionRank(b.id)).at(-1);
+    return { ...t, imageUrl: face?.imageUrl || null, color: version?.color ?? null };
+  });
+}
+
+export const getMusicItems = unstable_cache(loadMusicItems, ["music-items"], {
   revalidate: 300,
   tags: ["wiki-data"],
 });

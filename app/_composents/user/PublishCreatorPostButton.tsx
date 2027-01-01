@@ -213,7 +213,7 @@ export function PublishCreatorPostButton({
 
           {sent ? (
             <div className="py-6 text-center">
-              <p className="text-[13px] text-text-secondary">
+              <p className="text-[14px] text-text-secondary">
                 Merci ! Ta publication est en ligne sur la page.
               </p>
             </div>
@@ -247,7 +247,7 @@ export function PublishCreatorPostButton({
                         key={key}
                         type="button"
                         onClick={() => setType(key)}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[12px] font-medium border transition-colors ${
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[14px] font-medium border transition-colors ${
                           type === key
                             ? "border-accent/40 bg-accent/10 text-accent-light"
                             : "border-border bg-muted text-muted-foreground"
@@ -262,7 +262,7 @@ export function PublishCreatorPostButton({
 
               {type === "ARTISTE" ? (
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                  <label className="text-[14px] text-text-muted">
                     Image
                   </label>
                   <div className="flex items-center gap-2">
@@ -295,7 +295,7 @@ export function PublishCreatorPostButton({
                         <button
                           type="button"
                           onClick={() => openWidget()}
-                          className="text-[11px] border border-border-mid text-text-secondary px-3 py-1.5 rounded-md hover:bg-elevated transition-colors"
+                          className="text-[14px] border border-border-mid text-text-secondary px-3 py-1.5 rounded-md hover:bg-elevated transition-colors"
                         >
                           {form.imageUrl
                             ? "Changer l'image"
@@ -307,7 +307,7 @@ export function PublishCreatorPostButton({
                 </div>
               ) : type === "BESTOF" ? (
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                  <label className="text-[14px] text-text-muted">
                     Lien de la chaîne YouTube
                   </label>
                   <Input
@@ -322,7 +322,7 @@ export function PublishCreatorPostButton({
               ) : (
                 <>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                    <label className="text-[14px] text-text-muted">
                       Plateforme
                     </label>
                     <select
@@ -330,7 +330,7 @@ export function PublishCreatorPostButton({
                       onChange={(e) =>
                         setForm((p) => ({ ...p, platform: e.target.value }))
                       }
-                      className="rounded-md border border-border bg-input px-3 py-2 text-[13px] text-text-primary outline-none focus:border-accent"
+                      className="rounded-md border border-border bg-input px-3 py-2 text-[14px] text-text-primary outline-none focus:border-accent"
                     >
                       {PLATFORMS.map((p) => (
                         <option key={p} value={p}>
@@ -340,7 +340,7 @@ export function PublishCreatorPostButton({
                     </select>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                    <label className="text-[14px] text-text-muted">
                       Lien vers l&apos;edit
                     </label>
                     <Input
@@ -357,7 +357,7 @@ export function PublishCreatorPostButton({
 
               {type !== "BESTOF" && (
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                  <label className="text-[14px] text-text-muted">
                     Personnages liés (optionnel)
                   </label>
                   {form.characterIds.length > 0 && (
@@ -367,7 +367,7 @@ export function PublishCreatorPostButton({
                         return (
                           <span
                             key={id}
-                            className="flex items-center gap-1 text-[11px] text-text-secondary border border-border bg-elevated rounded-md pl-2 pr-1 py-0.5"
+                            className="flex items-center gap-1 text-[14px] text-text-secondary border border-border bg-elevated rounded-md pl-2 pr-1 py-0.5"
                           >
                             {c?.nom ?? id}
                             <button
@@ -394,11 +394,11 @@ export function PublishCreatorPostButton({
 
               {type !== "BESTOF" && (
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                  <label className="text-[14px] text-text-muted">
                     Description (optionnel)
                   </label>
                   <textarea
-                    className="h-16 resize-none rounded-md px-3 py-2 bg-input border border-border text-[13px]"
+                    className="h-16 resize-none rounded-md px-3 py-2 bg-input border border-border text-[14px]"
                     value={form.caption}
                     onChange={(e) =>
                       setForm((p) => ({ ...p, caption: e.target.value }))
@@ -413,7 +413,7 @@ export function PublishCreatorPostButton({
                   <button
                     type="button"
                     onClick={() => setRulesOpen((o) => !o)}
-                    className="flex items-center gap-1 text-[11px] font-medium text-text-muted hover:text-text-secondary transition-colors"
+                    className="flex items-center gap-1 text-[14px] font-medium text-text-muted hover:text-text-secondary transition-colors"
                   >
                     Règles de publication
                     <ChevronDown
@@ -425,7 +425,7 @@ export function PublishCreatorPostButton({
                       {CREATOR_RULES.map((rule, i) => (
                         <li
                           key={i}
-                          className="flex items-start gap-1.5 text-[11px] text-text-muted"
+                          className="flex items-start gap-1.5 text-[14px] text-text-muted"
                         >
                           <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-accent/50" />
                           {rule}
@@ -433,7 +433,7 @@ export function PublishCreatorPostButton({
                       ))}
                     </ul>
                   )}
-                  <label className="flex items-start gap-2 text-[11px] text-text-secondary">
+                  <label className="flex items-start gap-2 text-[14px] text-text-secondary">
                     <input
                       type="checkbox"
                       checked={acceptedRules}
@@ -445,7 +445,7 @@ export function PublishCreatorPostButton({
                 </div>
               )}
 
-              {error && <p className="text-[12px] text-red-400">{error}</p>}
+              {error && <p className="text-[14px] text-red-400">{error}</p>}
             </div>
           )}
 

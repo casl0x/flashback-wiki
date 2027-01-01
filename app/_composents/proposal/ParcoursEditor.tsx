@@ -162,7 +162,7 @@ function OrderButtons({
         aria-label={`Monter ${label}`}
         disabled={index === 0}
         onClick={() => onMove(index - 1)}
-        className="flex h-4.25 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
+        className="flex h-4.25 w-7 items-center justify-center text-soft hover:text-white disabled:opacity-30"
       >
         <ArrowUp className="h-3.5 w-3.5" />
       </button>
@@ -171,7 +171,7 @@ function OrderButtons({
         aria-label={`Descendre ${label}`}
         disabled={index === length - 1}
         onClick={() => onMove(index + 1)}
-        className="flex h-4.25 w-7 items-center justify-center text-[#B9ABCF] hover:text-white disabled:opacity-30"
+        className="flex h-4.25 w-7 items-center justify-center text-soft hover:text-white disabled:opacity-30"
       >
         <ArrowDown className="h-3.5 w-3.5" />
       </button>
@@ -182,7 +182,7 @@ function OrderButtons({
 function VersionBadge({ v }: { v: ExistingPassage["version"] }) {
   return (
     <span
-      className="flex h-6 w-11 flex-none items-center justify-center rounded text-[12px] font-bold"
+      className="flex h-6 w-11 flex-none items-center justify-center rounded text-[14px] font-bold"
       style={{ background: v?.color ?? "#4D3F63", color: textOn(v?.color ?? "#4D3F63") }}
       title={v?.label}
     >
@@ -235,7 +235,7 @@ export default function ParcoursEditor({
   return (
     <div className="flex flex-col gap-2">
       {rows.length === 0 && (
-        <p className="m-0 text-[13px] text-[#B9ABCF]">{metier ? "Aucun métier." : "Aucun groupe."}</p>
+        <p className="m-0 text-[14px] text-soft">{metier ? "Aucun métier." : "Aucun groupe."}</p>
       )}
 
       {rows.map((d, i) => {
@@ -254,16 +254,16 @@ export default function ParcoursEditor({
           return (
             <div
               key={d.key}
-              className="flex items-center gap-2 rounded-lg border border-[#3B2F4D] bg-[#0B0710] px-2 py-1.5"
+              className="flex items-center gap-2 rounded-md border border-line bg-[#0B0710] px-2 py-1.5"
             >
               {order}
               <VersionBadge v={e.version} />
               <span className="min-w-0 flex-1 truncate text-[14px] text-[#D6CBE6]">
-                <span className="font-semibold text-[#F4EEFF]">{e.groupe}</span>
-                {e.detail && <span className="text-[#B9ABCF]"> · {e.detail}</span>}
+                <span className="font-semibold text-foreground">{e.groupe}</span>
+                {e.detail && <span className="text-soft">, {e.detail}</span>}
               </span>
               {(last || e.actuel) && (
-                <span className="rounded-full bg-[#11281C] px-2 py-px text-[11px] font-bold text-[#6EE7A0]">
+                <span className="rounded-full bg-[#11281C] px-2 py-px text-[14px] font-bold text-[#6EE7A0]">
                   actuel
                 </span>
               )}
@@ -273,7 +273,7 @@ export default function ParcoursEditor({
         return (
           <div
             key={d.key}
-            className="flex flex-col gap-2 rounded-lg border border-[#7C3AED] bg-[#0B0710] p-2"
+            className="flex flex-col gap-2 rounded-md border border-violet bg-[#0B0710] p-2"
           >
             {/* Étage 1 : version, groupe ; « proposé » et retrait calés à droite. */}
             <div className="flex items-center gap-2">
@@ -309,14 +309,14 @@ export default function ParcoursEditor({
                   onChange={(nom) => update(d.key, { groupe: nom, grade: "", section: "" })}
                 />
               </div>
-              <span className="hidden rounded-full bg-[#2B1A4D] px-2 py-px text-[11px] font-bold text-[#CDB4FF] sm:inline">
-                {last ? "proposé · actuel" : "proposé"}
+              <span className="hidden rounded-full bg-[#2B1A4D] px-2 py-px text-[14px] font-bold text-lilac sm:inline">
+                {last ? "proposé, actuel" : "proposé"}
               </span>
               <button
                 type="button"
                 onClick={() => remove(d.key)}
                 aria-label={`Retirer ${d.groupe || (metier ? "ce métier" : "ce groupe")}`}
-                className="flex-none rounded p-1 text-[#B9ABCF] hover:text-[#F4EEFF]"
+                className="flex-none rounded p-1 text-soft hover:text-foreground"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -358,11 +358,11 @@ export default function ParcoursEditor({
       <button
         type="button"
         onClick={add}
-        className="self-start rounded-md border border-[#4D3F63] px-3 py-1.5 text-[13px] font-bold text-[#F4EEFF] hover:border-[#9486AB]"
+        className="self-start rounded-md border border-[#4D3F63] px-3 py-1.5 text-[14px] font-bold text-foreground hover:border-[#9486AB]"
       >
         {metier ? "+ Ajouter au parcours" : "+ Ajouter un groupe"}
       </button>
-      <span className="text-[12px] text-[#B9ABCF]">
+      <span className="text-[14px] text-soft">
         Les flèches règlent l’ordre (le dernier est l’actuel ; sur la fiche, les passages restent rangés par
         version). Choisis la version de chaque passage. Un passage sans version sur la fiche est complété ; une autre
         version ajoute un passage. Il manque un groupe ? Dis-le dans ton message pour la modération.

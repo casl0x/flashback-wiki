@@ -61,9 +61,9 @@ const EMPTY = {
 type Form = typeof EMPTY;
 
 const DRAFT_KEY = "proposal-draft:new";
-const LABEL = "text-[11px] font-bold uppercase tracking-widest text-[#A598BC]";
+const LABEL = "text-[14px] font-bold text-[#A598BC]";
 const TEXTAREA =
-  "min-h-20 w-full resize-y rounded-[10px] border border-[#2A2038] bg-[#2A2038] px-3 py-2 text-[14px] text-[#F4EEFF] outline-none focus:border-[#7C3AED]";
+  "min-h-20 w-full resize-y rounded-md border border-raise bg-raise px-3 py-2 text-[14px] text-foreground outline-none focus:border-violet";
 
 /** Liste des versions (vide = aucune). */
 function VersionSelect({
@@ -112,7 +112,7 @@ function Field({
         {label}
       </label>
       {children}
-      {hint && <span className="text-[12px] text-[#B9ABCF]">{hint}</span>}
+      {hint && <span className="text-[14px] text-soft">{hint}</span>}
     </div>
   );
 }
@@ -280,25 +280,25 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
           {/* Étapes */}
           <ol
             aria-label="Étapes"
-            className="m-0 flex list-none items-center gap-2 border-b border-[#2A2038] px-6 pb-4"
+            className="m-0 flex list-none items-center gap-2 border-b border-raise px-6 pb-4"
           >
             {STEPS.map((label, i) => (
               <li key={label} className="flex flex-1 items-center gap-2 last:flex-none">
                 <span
                   aria-current={i === step ? "step" : undefined}
                   className={cn(
-                    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold",
+                    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[14px] font-bold",
                     i < step && "bg-[#14532d] text-[#7FF0B0]",
                     i === step && "bg-accent text-white",
-                    i > step && "border border-[#4D3F63] text-[#B9ABCF]",
+                    i > step && "border border-[#4D3F63] text-soft",
                   )}
                 >
                   {i < step ? <Check className="h-3 w-3" aria-hidden /> : i + 1}
                 </span>
                 <span
                   className={cn(
-                    "hidden text-[13px] sm:inline",
-                    i === step ? "font-semibold text-[#F4EEFF]" : "text-[#B9ABCF]",
+                    "hidden text-[14px] sm:inline",
+                    i === step ? "font-semibold text-foreground" : "text-soft",
                   )}
                 >
                   {label}
@@ -407,7 +407,7 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
 
               {step === 1 && (
                 <>
-                  <p className="m-0 text-[13px] text-[#B9ABCF]">
+                  <p className="m-0 text-[14px] text-soft">
                     Rien n’est obligatoire ici. En cas de doute, un modérateur te posera la
                     question.
                   </p>
@@ -472,10 +472,10 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                         <img
                           src={cloudinaryUrl(imageUrl, "w_112,h_112,c_fill,g_face")}
                           alt="Aperçu"
-                          className="h-14 w-14 rounded-md border border-[#2A2038] object-cover"
+                          className="h-14 w-14 rounded-md border border-raise object-cover"
                         />
                       ) : (
-                        <div className="h-14 w-14 rounded-md border border-dashed border-[#4D3F63] bg-[#1F172B]" />
+                        <div className="h-14 w-14 rounded-md bg-panel bg-panel" />
                       )}
                       <CldUploadWidget
                         uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET!}
@@ -493,7 +493,7 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                           <button
                             type="button"
                             onClick={() => openWidget()}
-                            className="rounded-md border border-[#4D3F63] px-3 py-1.5 text-[13px] font-bold text-[#F4EEFF] hover:border-[#9486AB]"
+                            className="rounded-md border border-[#4D3F63] px-3 py-1.5 text-[14px] font-bold text-foreground hover:border-[#9486AB]"
                           >
                             {imageUrl ? "Changer l’image" : "Choisir une image"}
                           </button>
@@ -503,7 +503,7 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                         <button
                           type="button"
                           onClick={() => setImageUrl(null)}
-                          className="text-[13px] text-[#B9ABCF] underline"
+                          className="text-[14px] text-soft underline"
                         >
                           Retirer
                         </button>
@@ -515,17 +515,17 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
 
               {step === 2 && (
                 <div className="flex flex-col gap-3">
-                  <p className="m-0 text-[13px] text-[#B9ABCF]">
+                  <p className="m-0 text-[14px] text-soft">
                     Relis ta proposition. Elle sera vérifiée par un modérateur avant d’être publiée.
                   </p>
-                  <dl className="m-0 overflow-hidden rounded-[10px] border border-[#3B2F4D]">
+                  <dl className="m-0 overflow-hidden rounded-md border border-line">
                     {filled.map(([label, value]) => (
                       <div
                         key={label}
-                        className="grid grid-cols-[150px_1fr] gap-3 border-t border-[#3B2F4D] px-3 py-2 first:border-t-0"
+                        className="grid grid-cols-[150px_1fr] gap-3 border-t border-line px-3 py-2 first:border-t-0"
                       >
-                        <dt className="text-[13px] font-semibold text-[#D6CBE6]">{label}</dt>
-                        <dd className="m-0 whitespace-pre-line break-words text-[13px] text-[#7FF0B0]">
+                        <dt className="text-[14px] font-semibold text-[#D6CBE6]">{label}</dt>
+                        <dd className="m-0 whitespace-pre-line break-words text-[14px] text-[#7FF0B0]">
                           {value}
                         </dd>
                       </div>
@@ -538,55 +538,55 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
             {/* Aperçu en direct */}
             <aside
               aria-label="Aperçu"
-              className="hidden flex-col gap-3 border-l border-[#2A2038] bg-[#1A1323] p-5 md:flex"
+              className="hidden flex-col gap-3 border-l border-raise bg-[#1A1323] p-5 md:flex"
             >
               <span className={LABEL}>Aperçu de la fiche</span>
-              <div className="flex flex-col gap-3 rounded-[12px] border border-[#332845] bg-[#1A1323] p-4">
+              <div className="flex flex-col gap-3 rounded-md border border-[#332845] bg-[#1A1323] p-4">
                 <div className="flex items-center gap-3">
                   {imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={cloudinaryUrl(imageUrl, "w_104,h_104,c_fill,g_face")}
                       alt=""
-                      className="h-13 w-13 rounded-[10px] object-cover"
+                      className="h-13 w-13 rounded-md object-cover"
                     />
                   ) : (
-                    <div className="h-13 w-13 rounded-[10px] bg-[#3B2F4D]" />
+                    <div className="h-13 w-13 rounded-md bg-line" />
                   )}
                   <div className="min-w-0">
-                    <div className="truncate text-[15px] font-semibold text-[#F4EEFF]">
+                    <div className="truncate text-[15px] font-semibold text-foreground">
                       {form.nom || "Nom du personnage"}
                     </div>
-                    <div className="truncate text-[13px] text-[#B9ABCF]">
+                    <div className="truncate text-[14px] text-soft">
                       {[labelOf(ROLES, form.role), form.joueur && `joué par ${form.joueur}`]
                         .filter(Boolean)
-                        .join(" · ") || "—"}
+                        .join(", ") || "—"}
                     </div>
                   </div>
                 </div>
                 {[
                   ...passages.map((p): [string, string] => [
                     p.kind === "metier" ? "Métier" : "Groupe",
-                    [p.groupe, p.versionId].filter(Boolean).join(" · "),
+                    [p.groupe, p.versionId].filter(Boolean).join(", "),
                   ]),
                   ["État", labelOf(ETATS_VIE, form.etatVie)],
                   ["Version", form.versionId],
                 ]
                   .filter(([, v]) => v)
                   .map(([k, v], i) => (
-                    <div key={`${k}-${i}`} className="flex justify-between gap-3 border-t border-[#3B2F4D] pt-2 text-[13px]">
-                      <span className="text-[#B9ABCF]">{k}</span>
-                      <span className="text-right font-semibold text-[#F4EEFF]">{v}</span>
+                    <div key={`${k}-${i}`} className="flex justify-between gap-3 border-t border-line pt-2 text-[14px]">
+                      <span className="text-soft">{k}</span>
+                      <span className="text-right font-semibold text-foreground">{v}</span>
                     </div>
                   ))}
               </div>
-              <span className="text-[12px] text-[#B9ABCF]">
+              <span className="text-[14px] text-soft">
                 Ton brouillon est gardé automatiquement sur cet appareil.
               </span>
             </aside>
           </div>
 
-          <DialogFooter className="flex-row items-center justify-between border-t border-[#2A2038] px-6 py-4 sm:justify-between">
+          <DialogFooter className="flex-row items-center justify-between border-t border-raise px-6 py-4 sm:justify-between">
             <Button
               variant="outline"
               size="sm"

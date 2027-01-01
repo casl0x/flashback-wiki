@@ -1,8 +1,5 @@
 import MusicExplorer from "@/app/_composents/music/MusicExplorer";
-import SectionTitle from "@/app/_composents/characters/SectionTitle";
-import { anton } from "@/lib/fonts";
-import { cn } from "@/lib/utils";
-import { getMusicPlayers } from "@/lib/music";
+import { getMusicItems } from "@/lib/music";
 import type { Metadata } from "next";
 
 export const revalidate = 300;
@@ -17,118 +14,106 @@ const PLATFORMS = {
 } as const;
 
 export default async function MusiquesPage() {
-  const players = await getMusicPlayers();
+  const tracks = await getMusicItems();
   return (
-    <div className="min-h-full bg-[#130D1A] text-[15px] leading-normal text-[#F4EEFF]">
-      <header className="mx-auto max-w-320 px-4 pt-10 pb-4 sm:px-5 sm:pt-14">
-        <h1
-          className={cn(
-            anton.className,
-            "m-0 text-[clamp(48px,9vw,80px)] uppercase leading-[0.95]",
-          )}
-        >
-          Musiques
-        </h1>
-        <p className="mt-3 max-w-2xl text-[16px] text-[#B9ABCF]">
-          Les sons des joueurs, liés à leurs personnages. Retrouve aussi{" "}
-          <a href="#playlists" className="text-[#CDB4FF] hover:underline">
+    <main className="wrap-v3 flex flex-col gap-10 pb-16 pt-10">
+      <header className="flex flex-col gap-3">
+        <h1 className="display m-0 text-[clamp(52px,8vw,112px)]">Musiques</h1>
+        <p className="m-0 text-[17px] text-soft">
+          Les sons des joueurs, reliés à leurs personnages. Il y a aussi{" "}
+          <a href="#playlists" className="text-lilac underline underline-offset-4">
             les playlists complètes du serveur
           </a>
           .
         </p>
       </header>
 
-      <main className="mx-auto flex max-w-320 flex-col gap-6 px-4 pb-16 sm:px-5">
+      <MusicExplorer tracks={tracks} />
 
-        <MusicExplorer players={players} />
+      <section id="playlists" aria-labelledby="playlists-h" className="flex flex-col gap-4 scroll-mt-20">
+        <h2 id="playlists-h" className="h2-v3 m-0">Les playlists du serveur</h2>
 
-        <section id="playlists" aria-labelledby="playlists-h" className="flex flex-col gap-4 scroll-mt-20">
-          <SectionTitle id="playlists-h">
-            Les playlists du serveur
-          </SectionTitle>
-
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <PlaylistCard
-              platform="youtube"
-              title="Musiques des personnages du serveur"
-              openHref="https://www.youtube.com/playlist?list=PLDqUbGZOxflY"
-            >
-              <p className="m-0 text-[13px] text-[#B9ABCF]">
-                Régulièrement synchronisée avec les musiques présentes sur le wiki.
-              </p>
-              <div
-                className="relative w-full overflow-hidden rounded-[10px]"
-                style={{ paddingTop: "56.25%" }}
-              >
-                <iframe
-                  className="absolute inset-0 h-full w-full"
-                  src="https://www.youtube.com/embed/videoseries?list=PLDqUbGZOxflY"
-                  title="Playlist YouTube Flashback WL"
-                  loading="lazy"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                />
-              </div>
-            </PlaylistCard>
-
-            <PlaylistCard
-              platform="spotify"
-              title="Musiques des personnages du serveur"
-              openHref="https://open.spotify.com/playlist/4DAL8IjF0txGmEKKeCsUN3"
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <PlaylistCard
+            platform="youtube"
+            title="Musiques des personnages du serveur"
+            openHref="https://www.youtube.com/playlist?list=PLDqUbGZOxflY"
+          >
+            <p className="m-0 text-[14px] text-soft">
+              Régulièrement synchronisée avec les musiques présentes sur le wiki.
+            </p>
+            <div
+              className="relative w-full overflow-hidden rounded-md"
+              style={{ paddingTop: "56.25%" }}
             >
               <iframe
-                className="w-full rounded-[10px] border-0"
-                src="https://open.spotify.com/embed/playlist/4DAL8IjF0txGmEKKeCsUN3?utm_source=generator&theme=0"
-                height={352}
+                className="absolute inset-0 h-full w-full"
+                src="https://www.youtube.com/embed/videoseries?list=PLDqUbGZOxflY"
+                title="Playlist YouTube Flashback WL"
                 loading="lazy"
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                title="Playlist Spotify Flashback WL"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
               />
-            </PlaylistCard>
-          </div>
-        </section>
-      </main>
-    </div>
+            </div>
+          </PlaylistCard>
+
+          <PlaylistCard
+            platform="spotify"
+            title="Musiques des personnages du serveur"
+            openHref="https://open.spotify.com/playlist/4DAL8IjF0txGmEKKeCsUN3"
+          >
+            <iframe
+              className="w-full rounded-md border-0"
+              src="https://open.spotify.com/embed/playlist/4DAL8IjF0txGmEKKeCsUN3?utm_source=generator&theme=0"
+              height={352}
+              loading="lazy"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              title="Playlist Spotify Flashback WL"
+            />
+          </PlaylistCard>
+        </div>
+      </section>
+    </main>
   );
 }
 
 function PlaylistCard({
-  platform,
-  title,
-  openHref,
-  children,
+platform,
+title,
+openHref,
+children,
 }: {
-  platform: keyof typeof PLATFORMS;
-  title: string;
-  openHref: string;
-  children: React.ReactNode;
+platform: keyof typeof PLATFORMS;
+title: string;
+openHref: string;
+children: React.ReactNode;
 }) {
-  const style = PLATFORMS[platform];
-  return (
-    <div className="flex flex-col gap-3 rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span
-            className="rounded px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide"
-            style={{ background: style.bg, color: style.fg }}
-          >
-            {style.label}
-          </span>
-          <span className="text-[14px] font-semibold text-[#F4EEFF]">
-            {title}
-          </span>
-        </div>
-        <a
-          href={openHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex min-h-11 flex-none items-center text-[13px] font-semibold text-[#CDB4FF] hover:underline"
+const style = PLATFORMS[platform];
+return (
+  <div className="flex flex-col gap-3 rounded-md bg-panel p-4 sm:p-5">
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center gap-2">
+        <span
+          className="rounded px-2 py-0.5 text-[14px] font-extrabold"
+          style={{ background: style.bg, color: style.fg }}
         >
-          Ouvrir ↗
-        </a>
+          {style.label}
+        </span>
+        <span className="text-[14px] font-semibold text-foreground">
+          {title}
+        </span>
       </div>
-      {children}
+      <a
+        href={openHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex min-h-11 flex-none items-center text-[14px] font-semibold text-lilac hover:underline"
+      >
+        Ouvrir
+      </a>
     </div>
-  );
+    {children}
+  </div>
+);
 }

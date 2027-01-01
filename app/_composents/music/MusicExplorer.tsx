@@ -1,121 +1,154 @@
 "use client";
 
-import SectionTitle from "@/app/_composents/characters/SectionTitle";
-import SoundList from "@/app/_composents/characters/SoundList";
-import { cloudinaryUrl, initials } from "@/lib/cloudinary";
-import { soundKey } from "@/lib/media-embed";
-import type { MusicPlayer } from "@/lib/music";
+import { FilterSearch } from "@/app/_composents/v3/filters";
+import { btn, FALLBACK_COLOR, Portrait } from "@/app/_composents/v3/ui";
+import type { MusicItem } from "@/lib/music";
 import { cn, matchesSearch } from "@/lib/utils";
-import { ChevronDown } from "lucide-react";
-import Link from "next/link";
-import { useMemo, useState } from "react";
+import { Pause, Play, SkipForward } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Turntable } from "./Turntable";
+import { useMusicPlayer } from "./useMusicPlayer";
 
-/** Recherche (titre, artiste, personnage, pseudo) + une carte par joueur avec ses musiques. */
-export default function MusicExplorer({ players }: { players: MusicPlayer[] }) {
+const STEP = 48;
+const et = (names: string[]) =>
+  names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} et ${names.at(-1)}`;
+
+const credit = (t: MusicItem) =>
+  `${t.artiste || et(t.players.map((p) => p.pseudo))}${t.characters.length ? `, pour ${et(t.characters.map((c) => c.nom))}` : ""}`;
+
+/** La platine en haut, puis tous les sons du wiki avec une recherche. */
+export default function MusicExplorer({ tracks }: { tracks: MusicItem[] }) {
   const [query, setQuery] = useState("");
-  const [openId, setOpenId] = useState<string | null>(null);
-  const searching = query.trim() !== "";
+  const [limit, setLimit] = useState(STEP);
+  const [deckHidden, setDeckHidden] = useState(false);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const deckRef = useRef<HTMLDivElement>(null);
+  const player = useMusicPlayer(tracks, hostRef);
+  const { current, playing } = player;
 
   const results = useMemo(
     () =>
-      players
-        .map((p) => {
-          // Si le pseudo correspond, on garde toutes les musiques du joueur.
-          if (matchesSearch(p.pseudo, query)) return p;
-          const tracks = p.tracks.filter(
-            (t) =>
-              matchesSearch(t.titre, query) ||
-              matchesSearch(t.artiste, query) ||
-              [...t.characters, ...t.feats, ...(t.main ? [t.main] : [])].some((c) => matchesSearch(c.nom, query)),
-          );
-          return { ...p, tracks };
-        })
-        .filter((p) => p.tracks.length > 0),
-    [players, query],
+      tracks.filter(
+        (t) =>
+          matchesSearch(t.titre, query) ||
+          matchesSearch(t.artiste, query) ||
+          t.players.some((p) => matchesSearch(p.pseudo, query)) ||
+          t.characters.some((c) => matchesSearch(c.nom, query)),
+      ),
+    [tracks, query],
   );
-  // Un son partagé entre joueurs ne compte qu'une fois.
-  const total = new Set(results.flatMap((p) => p.tracks.map((t) => soundKey(t.url).key))).size;
+
+  useEffect(() => {
+    if (!deckRef.current) return;
+    const seen = new IntersectionObserver(([e]) => setDeckHidden(!e.isIntersecting), { rootMargin: "-80px 0px 0px" });
+    seen.observe(deckRef.current);
+    return () => seen.disconnect();
+  }, []);
+
+  if (!current)
+    return <p className="m-0 rounded-md bg-panel px-6 py-12 text-center text-[17px] text-soft">Aucun son sur le wiki pour l&apos;instant.</p>;
 
   return (
-    <section aria-labelledby="joueurs-h" className="flex flex-col gap-4">
-      <SectionTitle id="joueurs-h">Musiques des joueurs</SectionTitle>
+    <div className="flex flex-col gap-7">
+      <div ref={deckRef}>
+        <Turntable track={current} next={player.upNext} player={player} hostRef={hostRef} />
+      </div>
 
-      <label className="block">
-        <span className="sr-only">Rechercher une musique, un artiste, un personnage ou un joueur</span>
-        <input
-          type="search"
+      <div className="flex flex-col gap-3">
+        <FilterSearch
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Rechercher un titre, un artiste, un perso, un joueur…"
-          className="h-11 w-full rounded-lg border border-[#3B2F4D] bg-[#1F172B] px-3.5 text-[14px] text-[#F4EEFF] placeholder:text-[#9486AB] focus:border-[#4D3F63] focus:outline-none"
+          onValue={(v) => {
+            setQuery(v);
+            setLimit(STEP);
+          }}
+          placeholder="Un titre, un artiste, un perso, un joueur"
         />
-      </label>
-
-      <p className="m-0 text-[13px] text-[#B9ABCF]" aria-live="polite">
-        {total} son{total > 1 ? "s" : ""} · {results.length} joueur{results.length > 1 ? "s" : ""}
-      </p>
+        <p className="m-0 text-right text-[15px] text-soft" aria-live="polite">
+          {results.length} son{results.length > 1 ? "s" : ""}
+        </p>
+      </div>
 
       {results.length === 0 ? (
-        <p className="m-0 rounded-xl border border-dashed border-[#4D3F63] p-8 text-center text-[#B9ABCF]">
-          Aucune musique ne correspond à « {query} ».
+        <p className="m-0 rounded-md bg-panel px-6 py-12 text-center text-[17px] text-soft">
+          Aucun son ne correspond à « {query} ».
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {results.map((p) => {
-            const img = p.imageUrl ? cloudinaryUrl(p.imageUrl, "w_96,h_96,c_fill,g_face") : null;
-            // Pendant une recherche, tout est déplié ; sinon à la demande.
-            const open = searching || openId === p.id;
-            const persos = [...new Set(p.tracks.flatMap((t) => t.persos))];
+        <ul className="m-0 grid list-none gap-x-7 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          {results.slice(0, limit).map((t) => {
+            const on = t.key === current.key;
+            const live = on && playing;
             return (
-              <article
-                key={p.id}
-                className={cn(
-                  "flex flex-col gap-3 rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-3",
-                  open && "sm:col-span-2 lg:col-span-3",
-                )}
-              >
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setOpenId(openId === p.id ? null : p.id)}
-                    aria-expanded={open}
-                    disabled={searching}
-                    className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left"
-                  >
-                    {img ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={img} alt="" className="h-11 w-11 flex-none rounded-full object-cover" />
-                    ) : (
-                      <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-[#3B2F4D] text-[13px] font-bold">
-                        {initials(p.pseudo)}
-                      </span>
-                    )}
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-[15px] font-bold">{p.pseudo}</span>
-                      <span className="truncate text-[12px] text-[#B9ABCF]">
-                        {p.tracks.length} son{p.tracks.length > 1 ? "s" : ""} · {persos.join(", ")}
-                      </span>
-                    </span>
-                    {!searching && (
-                      <ChevronDown
-                        className={cn("h-4 w-4 flex-none text-[#B9ABCF] transition-transform", open && "rotate-180")}
-                        aria-hidden
-                      />
-                    )}
-                  </button>
-                  <Link
-                    href={`/joueurs/${p.id}`}
-                    className="flex min-h-11 flex-none items-center text-[12px] font-semibold text-[#CDB4FF] hover:underline"
-                  >
-                    Fiche ↗
-                  </Link>
-                </div>
-                {open && <SoundList sounds={p.tracks} />}
-              </article>
+              <li key={t.key} className="min-w-0 border-b border-line">
+                <button
+                  type="button"
+                  onClick={() => player.select(t)}
+                  aria-label={`${live ? "Mettre en pause" : "Écouter"} ${t.titre}`}
+                  aria-current={on || undefined}
+                  className={cn(
+                    "flex min-h-21 w-full cursor-pointer items-center gap-4 px-2.5 py-3 text-left transition-colors",
+                    on ? "bg-raise" : "hover:bg-panel",
+                  )}
+                >
+                  <Portrait
+                    nom={t.characters[0]?.nom ?? t.titre}
+                    imageUrl={t.imageUrl}
+                    color={t.color || FALLBACK_COLOR}
+                    size={60}
+                    round={on}
+                    className={cn("rounded-sm", on && "vinyl-mini rounded-full border-4 border-deep", live && "is-playing")}
+                  />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-[17px] font-bold">{t.titre}</span>
+                    <span className="truncate text-[15px] text-soft">{credit(t)}</span>
+                  </span>
+                  {live ? (
+                    <Pause className="h-5 w-5 flex-none fill-current text-lilac" aria-hidden />
+                  ) : (
+                    <Play className="h-5 w-5 flex-none fill-current text-lilac" aria-hidden />
+                  )}
+                </button>
+              </li>
             );
           })}
+        </ul>
+      )}
+      {results.length > limit && (
+        <button type="button" onClick={() => setLimit((l) => l + STEP)} className={cn(btn.quiet, "self-center")}>
+          Afficher plus
+        </button>
+      )}
+
+      {/* Platine hors de l'écran : les commandes restent sous la main. */}
+      {deckHidden && player.mounted && (
+        <div className="fixed inset-x-0 bottom-0 z-40 text-ink" style={{ background: current.color || FALLBACK_COLOR }}>
+          <div className="wrap-v3 flex min-h-18 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => deckRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })}
+              className="flex min-h-14 min-w-0 flex-1 cursor-pointer flex-col justify-center text-left"
+            >
+              <span className="max-w-full truncate text-[17px] font-bold">{current.titre}</span>
+              <span className="max-w-full truncate text-[15px]">{credit(current)}</span>
+            </button>
+            <button
+              type="button"
+              aria-label={playing ? "Pause" : "Lecture"}
+              onClick={player.toggle}
+              className="flex h-12 w-12 flex-none cursor-pointer items-center justify-center rounded-full bg-ink text-foreground"
+            >
+              {playing ? <Pause className="h-5 w-5 fill-current" aria-hidden /> : <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden />}
+            </button>
+            <button
+              type="button"
+              aria-label="Son suivant"
+              onClick={player.next}
+              className="flex h-12 w-12 flex-none cursor-pointer items-center justify-center"
+            >
+              <SkipForward className="h-6 w-6 fill-current" aria-hidden />
+            </button>
+          </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }

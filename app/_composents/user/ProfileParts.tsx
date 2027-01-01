@@ -1,9 +1,6 @@
 import { ETAT_BADGE } from "@/app/_composents/characters/etat-badge";
 import type { EtatAffiche } from "@/lib/etat-vie";
-import { cloudinaryUrl } from "@/lib/cloudinary";
-import { anton } from "@/lib/fonts";
-import { cn } from "@/lib/utils";
-import Image from "next/image";
+import { Poster } from "@/app/_composents/v3/ui";
 import Link from "next/link";
 
 // Morceaux communs à /profil (aperçu perso) et /profil/[pseudo] (profil public).
@@ -18,20 +15,10 @@ export type ProfileCharacter = {
   version: { id: string; color: string } | null;
 };
 
-export function ProfilePill({
-  bg,
-  color,
-  children,
-}: {
-  bg: string;
-  color: string;
-  children: React.ReactNode;
-}) {
+/** Étiquette sombre, posée sur l'aplat de couleur de l'en-tête. */
+export function ProfilePill({ children }: { children: React.ReactNode }) {
   return (
-    <span
-      className="rounded-full px-2.5 py-0.75 text-[12px] font-bold"
-      style={{ backgroundColor: bg, color }}
-    >
+    <span className="inline-flex min-h-8 items-center rounded-sm bg-ink px-2.5 text-[14px] font-bold text-foreground">
       {children}
     </span>
   );
@@ -39,37 +26,16 @@ export function ProfilePill({
 
 export function Stat({ value, label }: { value: number; label: string }) {
   return (
-    <div className="flex flex-col">
-      <span
-        className={cn(
-          anton.className,
-          "text-[32px] leading-none text-[#F4EEFF]",
-        )}
-      >
-        {value}
-      </span>
-      <span className="text-[12px] uppercase tracking-widest text-[#B9ABCF]">
-        {label}
-      </span>
+    <div className="flex flex-col gap-1">
+      <span className="display text-[40px]">{value.toLocaleString("fr-FR")}</span>
+      <span className="text-[15px] text-soft">{label}</span>
     </div>
   );
 }
 
-export function ProfileSectionTitle({
-  id,
-  children,
-}: {
-  id: string;
-  children: React.ReactNode;
-}) {
+export function ProfileSectionTitle({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <h2
-      id={id}
-      className={cn(
-        anton.className,
-        "m-0 text-[28px] uppercase tracking-[0.02em]",
-      )}
-    >
+    <h2 id={id} className="h2-v3 m-0">
       {children}
     </h2>
   );
@@ -89,62 +55,27 @@ export function ProfileCharacters({
         <ProfileSectionTitle id="persos-h">Ses personnages</ProfileSectionTitle>
         <Link
           href={`/joueurs/${playerId}`}
-          className="text-[13px] font-semibold text-[#CDB4FF] hover:underline"
+          className="text-[16px] font-semibold text-lilac underline underline-offset-4 hover:text-foreground"
         >
-          Voir sa fiche joueur →
+          Voir sa fiche joueur
         </Link>
       </div>
       {characters.length === 0 ? (
-        <p className="text-[13px] text-[#B9ABCF]">
-          Aucun personnage lié pour l&apos;instant.
-        </p>
+        <p className="m-0 text-soft">Aucun personnage lié pour l&apos;instant.</p>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(190px,46%),1fr))] gap-3.5">
           {characters.map((c) => {
-            const dead = c.etatVie === "MORT";
             const shown = c.etat ?? c.etatVie;
-            const etat = shown !== "EN_VIE" ? ETAT_BADGE[shown] : null;
             return (
-              <Link
+              <Poster
                 key={c.id}
                 href={`/personnages/${c.id}`}
-                className="relative flex h-50 flex-col justify-end overflow-hidden rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] hover:border-[#4D3F63]"
-              >
-                {c.imageUrl && (
-                  <Image
-                    src={cloudinaryUrl(c.imageUrl, "w_400,h_500,c_fill,g_face")}
-                    alt=""
-                    fill
-                    unoptimized
-                    sizes="200px"
-                    className={cn("object-cover", dead && "grayscale")}
-                  />
-                )}
-                <div className="absolute inset-x-0 bottom-0 h-[70%] bg-linear-to-t from-[#130D1A] from-10% to-transparent" />
-                {etat && (
-                  <span
-                    className={cn(
-                      "absolute right-2 top-2 rounded border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide",
-                      etat.className,
-                    )}
-                  >
-                    {etat.label}
-                  </span>
-                )}
-                {c.version && (
-                  <span
-                    className="absolute left-2 top-2 rounded bg-[#130D1A]/80 px-1.5 py-0.5 text-[11px] font-bold"
-                    style={{ color: c.version.color }}
-                  >
-                    {c.version.id}
-                  </span>
-                )}
-                <div className="relative flex flex-col px-3 pb-3">
-                  <span className="text-[16px] font-bold leading-tight text-[#F4EEFF]">
-                    {c.nom}
-                  </span>
-                </div>
-              </Link>
+                nom={c.nom}
+                imageUrl={c.imageUrl}
+                versions={c.version ? [c.version] : []}
+                gray={c.etatVie === "MORT"}
+                sub={shown !== "EN_VIE" ? ETAT_BADGE[shown].label : undefined}
+              />
             );
           })}
         </div>

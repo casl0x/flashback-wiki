@@ -32,20 +32,20 @@ type Props = {
   onSaved: () => void;
 };
 
-const subTitle = "m-0 text-[13px] font-semibold uppercase tracking-wide text-[#B9ABCF]";
+const subTitle = "m-0 text-[17px] font-bold text-foreground";
 
 function Preview({ url, frame }: { url: string | null; frame: AvatarFrame | null }) {
   const size = frame ? 40 : 50;
   return (
     <FramedAvatar frame={frame} ring={3} gap="#1A1323">
       <span
-        className="flex flex-none items-center justify-center overflow-hidden rounded-full bg-[#2A2038]"
+        className="flex flex-none items-center justify-center overflow-hidden rounded-full bg-raise"
         style={{ width: size, height: size }}
       >
         {url ? (
           <Image src={url} width={size} height={size} alt="" unoptimized className="h-full w-full object-cover" />
         ) : (
-          <User className="h-1/2 w-1/2 text-[#B9ABCF]" />
+          <User className="h-1/2 w-1/2 text-soft" />
         )}
       </span>
     </FramedAvatar>
@@ -114,20 +114,20 @@ export function CosmeticsSettings(props: Props) {
 
   const ownedBadges = BADGES_CONFIG.filter((b) => badges.includes(b.key));
   const optionCls =
-    "flex w-26 flex-col items-center gap-1.5 rounded-[10px] border px-1.5 py-2.5 text-center text-[12px] font-semibold disabled:cursor-not-allowed";
+    "flex w-26 flex-col items-center gap-1.5 rounded-md border px-1.5 py-2.5 text-center text-[14px] font-semibold disabled:cursor-not-allowed";
   const chipCls =
-    "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold disabled:cursor-not-allowed";
+    "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[14px] font-semibold disabled:cursor-not-allowed";
 
   return (
     <div
       className={cn(
-        "flex flex-col gap-5 rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-5",
+        "flex flex-col gap-5 rounded-md bg-panel p-5",
         saving && "opacity-90",
       )}
     >
       <div className="flex flex-col gap-0.5">
-        <span className="text-[14px] font-semibold text-[#F4EEFF]">Cosmétiques</span>
-        <span className="text-[13px] text-[#B9ABCF]">
+        <span className="text-[14px] font-semibold text-foreground">Cosmétiques</span>
+        <span className="text-[14px] text-soft">
           Débloqués avec tes points, tes créations et les événements. Visibles sur ton profil et
           dans le classement.
         </span>
@@ -143,7 +143,7 @@ export function CosmeticsSettings(props: Props) {
             aria-pressed={!frame}
             className={cn(
               optionCls,
-              !frame ? "border-[#F4EEFF] bg-[#251C33] text-[#F4EEFF]" : "border-[#3B2F4D] bg-[#1A1323] text-[#D6CBE6]",
+              !frame ? "border-foreground bg-[#251C33] text-foreground" : "border-line bg-[#1A1323] text-[#D6CBE6]",
             )}
           >
             <Preview url={props.avatarUrl} frame={null} />
@@ -163,8 +163,8 @@ export function CosmeticsSettings(props: Props) {
                 className={cn(
                   optionCls,
                   active
-                    ? "border-[#F6C453] bg-[#1C170B] text-[#F4EEFF]"
-                    : "border-[#3B2F4D] bg-[#1A1323] text-[#D6CBE6]",
+                    ? "border-[#F6C453] bg-[#1C170B] text-foreground"
+                    : "border-line bg-[#1A1323] text-[#D6CBE6]",
                   !unlocked && "opacity-45",
                 )}
               >
@@ -173,7 +173,7 @@ export function CosmeticsSettings(props: Props) {
                   {!unlocked && <Lock className="h-3 w-3" aria-label="Verrouillé" />}
                   {f.label}
                 </span>
-                <span className="text-[11px] font-medium text-[#B9ABCF]">{f.unlockHint}</span>
+                <span className="text-[14px] font-medium text-soft">{f.unlockHint}</span>
               </button>
             );
           })}
@@ -182,7 +182,7 @@ export function CosmeticsSettings(props: Props) {
 
       <div className="flex flex-col gap-2.5">
         <p className={subTitle}>Fond de carte du classement</p>
-        <p className="m-0 text-[13px] text-[#B9ABCF]">
+        <p className="m-0 text-[14px] text-soft">
           Sans choix, la carte se colore toute seule aux paliers Expert et Légende.
         </p>
         <div className="grid gap-2 sm:grid-cols-2">
@@ -204,8 +204,8 @@ export function CosmeticsSettings(props: Props) {
                 aria-pressed={active}
                 title={unlocked || !c ? undefined : `À débloquer : ${c.unlockHint}`}
                 className={cn(
-                  "group relative flex min-h-14 items-center gap-3 overflow-hidden rounded-xl border bg-[#1F172B] px-3 text-left disabled:cursor-not-allowed",
-                  active ? "ring-2 ring-[#F4EEFF] ring-offset-2 ring-offset-[#1F172B]" : "",
+                  "group relative flex min-h-14 items-center gap-3 overflow-hidden rounded-md border bg-panel px-3 text-left disabled:cursor-not-allowed",
+                  active ? "ring-2 ring-foreground ring-offset-2 ring-offset-panel" : "",
                   !unlocked && "opacity-45",
                 )}
                 style={{
@@ -216,17 +216,17 @@ export function CosmeticsSettings(props: Props) {
                 {look?.shine && <span aria-hidden className="card-shine pointer-events-none absolute inset-0" />}
                 <Preview url={props.avatarUrl} frame={null} />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-[14px] font-semibold text-[#F4EEFF]">{props.pseudo}</span>
+                  <span className="truncate text-[14px] font-semibold text-foreground">{props.pseudo}</span>
                   <span
-                    className="flex items-center gap-1 text-[12px] font-semibold"
+                    className="flex items-center gap-1 text-[14px] font-semibold"
                     style={{ color: look?.accent ?? "#B9ABCF" }}
                   >
                     {!unlocked && <Lock className="h-3 w-3" aria-label="Verrouillé" />}
                     {c?.label ?? "Par défaut"}
-                    {c && !unlocked && <span className="font-medium text-[#B9ABCF]">· {c.unlockHint}</span>}
+                    {c && !unlocked && <span className="font-medium text-soft">· {c.unlockHint}</span>}
                   </span>
                 </span>
-                {active && <Check className="h-4 w-4 flex-none text-[#F4EEFF]" />}
+                {active && <Check className="h-4 w-4 flex-none text-foreground" />}
               </button>
             );
           })}
@@ -235,7 +235,7 @@ export function CosmeticsSettings(props: Props) {
 
       <div className="flex flex-col gap-2.5">
         <p className={subTitle}>Titre</p>
-        <p className="m-0 text-[13px] text-[#B9ABCF]">Affiché sous ton pseudo et dans le classement.</p>
+        <p className="m-0 text-[14px] text-soft">Affiché sous ton pseudo et dans le classement.</p>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
@@ -244,7 +244,7 @@ export function CosmeticsSettings(props: Props) {
             aria-pressed={!title}
             className={cn(
               chipCls,
-              !title ? "border-[#F4EEFF] text-[#F4EEFF]" : "border-[#4D3F63] text-[#D6CBE6]",
+              !title ? "border-foreground text-foreground" : "border-[#4D3F63] text-[#D6CBE6]",
             )}
           >
             Aucun
@@ -269,7 +269,7 @@ export function CosmeticsSettings(props: Props) {
               >
                 {!unlocked && <Lock className="h-3 w-3" aria-label="Verrouillé" />}
                 {t.label}
-                {!unlocked && <span className="font-medium text-[#B9ABCF]">· {t.unlockHint}</span>}
+                {!unlocked && <span className="font-medium text-soft">· {t.unlockHint}</span>}
               </button>
             );
           })}
@@ -280,12 +280,12 @@ export function CosmeticsSettings(props: Props) {
         <p className={subTitle}>
           Badges en vitrine ({featured.length}/{MAX_FEATURED_BADGES})
         </p>
-        <p className="m-0 text-[13px] text-[#B9ABCF]">
+        <p className="m-0 text-[14px] text-soft">
           Choisis jusqu&apos;à {MAX_FEATURED_BADGES} badges à montrer en premier. Sans choix, le site
           montre ton badge le plus haut.
         </p>
         {ownedBadges.length === 0 ? (
-          <p className="m-0 text-[13px] text-[#B9ABCF]">
+          <p className="m-0 text-[14px] text-soft">
             Tu n&apos;as pas encore de badge : ta première proposition validée t&apos;en rapporte un.
           </p>
         ) : (

@@ -35,14 +35,14 @@ export function SuggestionThread({
           <li
             key={m.id}
             className={cn(
-              "flex max-w-[92%] flex-col gap-0.5 rounded-lg px-3 py-2 text-[13px]",
+              "flex max-w-[92%] flex-col gap-0.5 rounded-md px-3 py-2 text-[14px]",
               mine
                 ? "self-end bg-[#2B1A4D] text-[#E6DAFF]"
-                : "self-start bg-[#2A2038] text-[#F4EEFF]",
+                : "self-start bg-raise text-foreground",
             )}
           >
-            <span className="text-[11px] font-bold text-[#B9ABCF]">
-              {who} · {new Date(m.createdAt).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+            <span className="text-[14px] font-bold text-soft">
+              {who}, {new Date(m.createdAt).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
             </span>
             <span className="whitespace-pre-wrap break-words">
               <MentionText text={m.text} links />

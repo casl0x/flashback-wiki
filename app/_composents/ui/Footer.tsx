@@ -5,15 +5,15 @@ import Link from "next/link";
 export default function Footer() {
   return (
     <footer className="border-t border-line bg-ink">
-      <div className="wrap-v3 flex flex-col gap-4 py-7 text-[14px] text-soft sm:flex-row sm:items-center sm:justify-between ">
+      <div className="wrap-v3 flex flex-col gap-4 py-7 text-[14px] text-soft sm:flex-row sm:items-center sm:justify-between">
         <p>
-          {SITE_NAME} · wiki communautaire non officiel, sans lien avec l&apos;équipe
-          de Flashback WL · par{" "}
+          {SITE_NAME}, wiki communautaire non officiel, sans lien avec l&apos;équipe
+          de Flashback WL, par{" "}
           <a
             href={EDITOR_LINKTREE}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-text-secondary underline underline-offset-2 transition-colors hover:text-text-primary"
+            className="text-foreground underline underline-offset-4 hover:text-lilac"
           >
             {LEGAL_EDITOR}
           </a>

@@ -74,9 +74,9 @@ export function ReportButton({
             aria-modal="true"
             aria-label="Signaler ce contenu"
             onClick={(e) => e.stopPropagation()}
-            className="flex w-full max-w-sm flex-col gap-3 rounded-xl border border-[#3B2F4D] bg-[#1F172B] p-4"
+            className="flex w-full max-w-sm flex-col gap-3 rounded-md border border-line bg-panel p-4"
           >
-            <p className="m-0 text-[14px] font-bold text-[#F4EEFF]">
+            <p className="m-0 text-[14px] font-bold text-foreground">
               Signaler ce contenu
             </p>
             <textarea
@@ -84,13 +84,13 @@ export function ReportButton({
               onChange={(e) => setReason(e.target.value)}
               placeholder="Explique le problème (optionnel)"
               aria-label="Motif du signalement"
-              className="h-20 resize-none rounded-md border border-[#4D3F63] bg-[#130D1A] px-3 py-2 text-[13px] text-[#F4EEFF] outline-none focus:border-[#7C3AED]"
+              className="h-20 resize-none rounded-md border border-[#4D3F63] bg-ink px-3 py-2 text-[14px] text-foreground outline-none focus:border-violet"
             />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-md border border-[#4D3F63] px-3 py-1.5 text-[13px] font-semibold text-[#D6CBE6] hover:border-[#9486AB]"
+                className="rounded-md border border-[#4D3F63] px-3 py-1.5 text-[14px] font-semibold text-[#D6CBE6] hover:border-[#9486AB]"
               >
                 Annuler
               </button>
@@ -98,7 +98,7 @@ export function ReportButton({
                 type="button"
                 onClick={submit}
                 disabled={sending}
-                className="rounded-md bg-[#C8343A] px-3 py-1.5 text-[13px] font-bold text-white hover:bg-[#B02E33] disabled:opacity-50"
+                className="rounded-md bg-[#C8343A] px-3 py-1.5 text-[14px] font-bold text-white hover:bg-[#B02E33] disabled:opacity-50"
               >
                 {sending ? "…" : "Envoyer"}
               </button>

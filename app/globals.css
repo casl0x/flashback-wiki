@@ -230,3 +230,66 @@
 @media (prefers-reduced-motion: no-preference) {
   .group:hover .card-shine { transition: background-position 0.9s ease; background-position: 0 0; }
 }
+
+/* ── Platine de la page Musiques ── */
+.vinyl {
+  background: repeating-radial-gradient(circle at center, #0b0710 0 3px, #221931 3px 5px);
+}
+.vinyl,
+.vinyl-mini {
+  animation: vinyl-turn 3.6s linear infinite paused;
+}
+.vinyl[data-playing],
+.vinyl-mini.is-playing {
+  animation-play-state: running;
+}
+.vinyl-out {
+  animation: vinyl-out 0.6s ease-out;
+}
+@keyframes vinyl-turn {
+  to { transform: rotate(360deg); }
+}
+@keyframes vinyl-out {
+  from { transform: translateX(-52%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vinyl,
+  .vinyl-mini,
+  .vinyl-out { animation: none; }
+}
+.platine .barre {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  cursor: pointer;
+  border-radius: 4px;
+  background:
+    linear-gradient(var(--on), var(--on)) left center / var(--fill) 8px no-repeat,
+    linear-gradient(
+        color-mix(in srgb, var(--on) 30%, transparent),
+        color-mix(in srgb, var(--on) 30%, transparent)
+      )
+      center / 100% 8px no-repeat;
+}
+.platine .barre::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--on);
+}
+.platine .barre::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--on);
+}
+.platine .barre:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}

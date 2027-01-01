@@ -1,5 +1,5 @@
+import { btn } from "@/app/_composents/v3/ui";
 import { SUPPORT_URL } from "@/lib/legal";
-import { anton } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { Heart } from "lucide-react";
 import type { Metadata } from "next";
@@ -12,82 +12,62 @@ export const metadata: Metadata = {
 };
 
 const COSTS = [
-  "l'hébergement du site et sa base de données",
-  "le stockage des images",
-  "la gestion des comptes membres",
-  "le nom de domaine",
+  { label: "L'hébergement et la base de données", color: "#F5B83D" },
+  { label: "Le stockage des images", color: "#F2704F" },
+  { label: "Les comptes des membres", color: "#5CC08B" },
+  { label: "Le nom de domaine", color: "#4FB0DC" },
 ];
 
 export default function SoutenirPage() {
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-10 sm:px-5">
-      <header className="flex flex-col gap-3">
-        <p className="text-[11px] uppercase tracking-[0.22em] text-text-faint">
-          Soutenir le wiki
-        </p>
-        <h1
-          className={cn(
-            anton.className,
-            "text-[clamp(28px,5vw,44px)] uppercase leading-none text-text-primary",
-          )}
-        >
-          Un coup de pouce pour le wiki
-        </h1>
-        <p className="text-sm leading-relaxed text-text-secondary">
-          Le wiki est gratuit, sans publicité et maintenu bénévolement. Si tu veux
-          aider à le garder en ligne, tu peux faire un petit don, du montant de ton
-          choix. C&apos;est totalement facultatif et ne débloque rien sur le site : le
-          wiki reste le même pour tout le monde.
-        </p>
-      </header>
-
-      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
-        {SUPPORT_URL ? (
-          <>
+    <main className="bg-lilac text-ink">
+      <div className="wrap-v3 grid items-center gap-x-16 gap-y-12 py-12 lg:min-h-[640px] lg:grid-cols-[1.25fr_1fr] lg:py-16">
+        <div className="flex flex-col items-start gap-6">
+          <h1 className="display m-0 text-[clamp(52px,7.4vw,112px)]">Un coup de pouce pour le wiki</h1>
+          <p className="m-0 max-w-150 text-[19px] leading-relaxed">
+            Le wiki est gratuit, sans publicité et tenu par des bénévoles. Un don est facultatif, du
+            montant de ton choix, et ne débloque rien : le wiki reste le même pour tout le monde.
+          </p>
+          {SUPPORT_URL ? (
             <a
               href={SUPPORT_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex w-fit items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
+              className={cn(btn.ink, "min-h-14 px-6 text-[18px]")}
             >
-              <Heart className="size-4" aria-hidden />
+              <Heart className="size-5" aria-hidden />
               Soutenir sur Ko-fi
             </a>
-            <p className="text-xs text-text-muted">
-              Tu seras redirigé vers Ko-fi, qui gère le paiement (carte ou PayPal).
-              Pas besoin de créer un compte, et le wiki ne voit jamais tes
-              coordonnées bancaires.
-            </p>
-          </>
-        ) : (
-          <p className="text-sm text-text-secondary">
-            Les dons arrivent bientôt. Merci de ta patience !
+          ) : (
+            <p className="m-0 font-bold">Les dons arrivent bientôt. Merci de ta patience !</p>
+          )}
+          <p className="m-0 max-w-165 text-[16px] leading-relaxed">
+            Ko-fi gère le paiement, par carte ou PayPal, sans compte à créer. Le wiki ne voit jamais
+            tes coordonnées bancaires. Il est édité par un particulier, les dons ne donnent donc pas
+            droit à une réduction d&apos;impôt. Le détail est dans la{" "}
+            <Link href="/confidentialite" className="font-bold text-ink underline underline-offset-4">
+              politique de confidentialité
+            </Link>
+            .
           </p>
-        )}
+        </div>
+        <section aria-labelledby="couts" className="flex flex-col gap-3">
+          <h2 id="couts" className="display m-0 text-[40px]">
+            Ce que ça paie
+          </h2>
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
+            {COSTS.map((c) => (
+              <li
+                key={c.label}
+                className="rounded-md px-5 py-5 text-[18px] font-bold"
+                style={{ background: c.color }}
+              >
+                {c.label}
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
-
-      <section className="flex flex-col gap-3 border-t border-border pt-6 text-sm leading-relaxed text-text-secondary">
-        <h2 className="font-display text-lg font-bold text-text-primary">
-          À quoi sert l&apos;argent ?
-        </h2>
-        <p>Uniquement à couvrir les frais du site :</p>
-        <ul className="flex flex-col gap-1 [&_li]:ml-5 [&_li]:list-disc">
-          {COSTS.map((c) => (
-            <li key={c}>{c}</li>
-          ))}
-        </ul>
-        <p className="text-xs text-text-muted">
-          Le wiki est édité par un particulier, pas par une association : les dons ne
-          donnent pas droit à une réduction d&apos;impôt. Voir aussi la{" "}
-          <Link
-            href="/confidentialite"
-            className="text-accent-light underline underline-offset-2"
-          >
-            politique de confidentialité
-          </Link>
-          .
-        </p>
-      </section>
     </main>
   );
 }

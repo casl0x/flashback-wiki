@@ -117,8 +117,8 @@ export function NotificationsSection() {
                 type="button"
                 onClick={() => setFilter(f)}
                 className={cn(
-                  "rounded px-3 py-1 text-[12px] font-semibold",
-                  filter === f ? "bg-[#7C3AED] text-white" : "text-[#B9ABCF]",
+                  "rounded px-3 py-1 text-[14px] font-semibold",
+                  filter === f ? "bg-violet text-white" : "text-soft",
                 )}
               >
                 {f === "all" ? "Toutes" : "Non lues"}
@@ -129,7 +129,7 @@ export function NotificationsSection() {
             <button
               type="button"
               onClick={markAllRead}
-              className="text-[12px] font-semibold text-[#CDB4FF] hover:underline"
+              className="text-[14px] font-semibold text-lilac underline underline-offset-4 hover:text-foreground"
             >
               Tout marquer comme lu
             </button>
@@ -138,9 +138,9 @@ export function NotificationsSection() {
       </div>
 
       {!ready ? (
-        <p className="text-[13px] text-[#B9ABCF]">Chargement…</p>
+        <p className="text-[14px] text-soft">Chargement…</p>
       ) : items.length === 0 ? (
-        <p className="text-[13px] text-[#B9ABCF]">
+        <p className="text-[14px] text-soft">
           {filter === "unread"
             ? "Aucune notification non lue."
             : "Aucune notification."}
@@ -152,23 +152,23 @@ export function NotificationsSection() {
             const style = toneStyle(kind.tone);
             const Icon = kind.icon;
             const content = (
-              <div className="flex items-start gap-3 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] px-4 py-3">
+              <div className="flex items-start gap-3 rounded-md bg-panel px-4 py-3">
                 <Icon
                   className="mt-0.5 h-4 w-4 flex-none"
                   style={{ color: style.color }}
                   aria-hidden
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] leading-snug text-[#F4EEFF]">
+                  <p className="text-[14px] leading-snug text-foreground">
                     <MentionText text={n.message} links />
                   </p>
-                  <p className="mt-1 text-[11px] text-[#B9ABCF]">
+                  <p className="mt-1 text-[14px] text-soft">
                     {ago(n.createdAt)}
                   </p>
                 </div>
                 {!n.read && (
                   <span
-                    className="mt-1.5 h-2 w-2 flex-none rounded-full bg-[#7C3AED]"
+                    className="mt-1.5 h-2 w-2 flex-none rounded-full bg-violet"
                     aria-label="non lu"
                   />
                 )}
@@ -207,7 +207,7 @@ export function NotificationsSection() {
           type="button"
           onClick={loadMore}
           disabled={loadingMore}
-          className="self-start text-[13px] font-semibold text-[#CDB4FF] hover:underline disabled:opacity-50"
+          className="self-start text-[14px] font-semibold text-lilac underline underline-offset-4 hover:text-foreground disabled:opacity-50"
         >
           {loadingMore ? "…" : "Voir plus"}
         </button>

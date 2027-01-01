@@ -32,7 +32,7 @@ export function DiscordBanner() {
   }
 
   return (
-    <div className="flex items-start gap-3 rounded-[10px] border border-[#4D3F63] bg-[#231839] px-3.5 py-3 text-[14px] text-[#E6DAFF]">
+    <div className="flex items-start gap-3 rounded-md bg-panel px-5 py-4 text-[16px] text-foreground">
       <MessageCircle className="mt-0.5 h-4 w-4 flex-none" aria-hidden />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <p className="m-0">
@@ -46,7 +46,7 @@ export function DiscordBanner() {
               href={INVITE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-fit rounded-md border border-[#4D3F63] px-2.5 py-1 text-[13px] font-semibold text-[#F4EEFF] hover:border-[#9486AB]"
+              className="w-fit rounded-md border border-[#4D3F63] px-2.5 py-1 text-[14px] font-semibold text-foreground hover:border-[#9486AB]"
             >
               Rejoindre le serveur
             </a>
@@ -57,7 +57,7 @@ export function DiscordBanner() {
         type="button"
         onClick={dismiss}
         aria-label="Masquer"
-        className="flex-none rounded p-1 text-[#B9ABCF] hover:text-[#F4EEFF]"
+        className="flex-none rounded p-1 text-soft hover:text-foreground"
       >
         <X className="h-4 w-4" />
       </button>

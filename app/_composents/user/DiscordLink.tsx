@@ -30,7 +30,7 @@ export function DiscordLink({ linked }: { linked: boolean }) {
 
   if (linked) {
     return (
-      <span className="text-[13px] text-[#6EE7A0]">Discord relié ✓</span>
+      <span className="text-[14px] text-[#6EE7A0]">Discord relié ✓</span>
     );
   }
 
@@ -59,7 +59,7 @@ export function DiscordLink({ linked }: { linked: boolean }) {
       type="button"
       onClick={link}
       disabled={busy || !user}
-      className="w-fit rounded-md border border-[#4D3F63] px-2.5 py-1 text-[13px] font-semibold text-[#F4EEFF] hover:border-[#9486AB] disabled:opacity-50"
+      className="w-fit rounded-md border border-[#4D3F63] px-2.5 py-1 text-[14px] font-semibold text-foreground hover:border-[#9486AB] disabled:opacity-50"
     >
       {busy ? "Redirection…" : "Relier mon compte Discord"}
     </button>

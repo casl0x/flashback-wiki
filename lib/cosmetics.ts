@@ -26,21 +26,21 @@ export const AVATAR_FRAMES: AvatarFrame[] = [
     label: "Ambre",
     requires: "first-step",
     unlockHint: "10 points",
-    background: "#F59E0B",
+    background: "#F2704F",
   },
   {
     key: "contributor",
     label: "Violet",
     requires: "contributor",
     unlockHint: "50 points",
-    background: "linear-gradient(135deg, #B4ACFA, #7F77DD)",
+    background: "#A996FF",
   },
   {
     key: "expert",
     label: "Émeraude",
     requires: "expert",
     unlockHint: "150 points",
-    background: "linear-gradient(135deg, #34D399, #0E7A5A)",
+    background: "#5CC08B",
   },
   {
     key: "legend",
@@ -110,11 +110,11 @@ export function profileHeaderBadges(badges: string[], featured: string[] | null 
 
 /** Couleur du titre : celle du palier de points le plus haut (mêmes teintes que le classement). */
 export function titleColor(badges: string[]): string {
-  if (badges.includes("legend")) return "#F6C453";
-  if (badges.includes("expert")) return "#34D399";
-  if (badges.includes("contributor")) return "#9D93F5";
-  if (badges.includes("first-step")) return "#F59E0B";
-  return "#A3A8B3";
+  if (badges.includes("legend")) return "#F5B83D";
+  if (badges.includes("expert")) return "#5CC08B";
+  if (badges.includes("contributor")) return "#A996FF";
+  if (badges.includes("first-step")) return "#F2704F";
+  return "#B9ABCF";
 }
 
 // ─── Fond de carte du classement ─────────────────────────────────────────────
@@ -145,10 +145,10 @@ export type CardLook = {
   shine?: boolean;
 };
 
-const CARD_BG = "#15171B";
-const tint = (from: string, stop = 55) => `linear-gradient(90deg, ${from} 0%, ${CARD_BG} ${stop}%)`;
+const CARD_BG = "#1F172B";
+const tint = (from: string) => `linear-gradient(${from}, ${from}), ${CARD_BG}`;
 
-// Quelques flocons fixes, posés par-dessus le dégradé.
+// Quelques flocons fixes, posés par-dessus l'aplat.
 const SNOWFLAKES = [
   [8, 22], [17, 70], [29, 35], [41, 80], [53, 18], [64, 60], [76, 30], [88, 75], [95, 40],
 ]
@@ -156,11 +156,11 @@ const SNOWFLAKES = [
   .join(", ");
 
 const LOOKS: Record<string, (bannerColor: string) => CardLook> = {
-  profil: (c) => ({ border: `${c}66`, background: tint(`${c}33`, 60), accent: c }),
-  violet: () => ({ border: "#3D3670", background: tint("#1E1A3A", 60), accent: "#9D93F5" }),
-  emeraude: () => ({ border: "#1F5A46", background: tint("#132A22"), accent: "#34D399" }),
-  or: () => ({ border: "#5A4716", background: tint("#241C0B", 60), accent: "#F6C453", shine: true }),
-  neige: () => ({ border: "#2B4A66", background: `${SNOWFLAKES}, ${tint("#12263A", 70)}`, accent: "#BFDBFE" }),
+  profil: (c) => ({ border: `${c}66`, background: tint(`${c}33`), accent: c }),
+  violet: () => ({ border: "#3D3670", background: tint("#1E1A3A"), accent: "#A996FF" }),
+  emeraude: () => ({ border: "#1F5A46", background: tint("#132A22"), accent: "#5CC08B" }),
+  or: () => ({ border: "#5A4716", background: tint("#241C0B"), accent: "#F5B83D", shine: true }),
+  neige: () => ({ border: "#2B4A66", background: `${SNOWFLAKES}, ${tint("#12263A")}`, accent: "#BFDBFE" }),
 };
 
 /** Vrai si le fond est débloqué avec ces badges. */

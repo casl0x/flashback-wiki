@@ -12,7 +12,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { anton } from "@/lib/fonts";
 import type { SummaryLine } from "@/lib/suggestion-summary";
 import type { ParcoursPassage } from "@/lib/suggestion-kinds";
 import { cn, splitDescription } from "@/lib/utils";
@@ -229,7 +228,7 @@ export default function ProposalsSection({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2
           id="props-h"
-          className={cn(anton.className, "m-0 text-[28px] uppercase tracking-[0.02em]")}
+          className="h2-v3 m-0"
         >
           Mes propositions
         </h2>
@@ -256,12 +255,12 @@ export default function ProposalsSection({
       )}
 
       {draft && filter === "tous" && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-dashed border-[#4D3F63] px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-panel px-4 py-3">
           <div className="flex items-center gap-2.5 text-[14px]">
-            <FilePenLine className="h-4 w-4 text-[#B9ABCF]" aria-hidden />
-            <span className="font-semibold text-[#F4EEFF]">{draft.nom}</span>
-            <span className="text-[13px] text-[#B9ABCF]">
-              nouveau personnage · brouillon
+            <FilePenLine className="h-4 w-4 text-soft" aria-hidden />
+            <span className="font-semibold text-foreground">{draft.nom}</span>
+            <span className="text-[14px] text-soft">
+              nouveau personnage, brouillon
               {draft.savedAt ? ` enregistré ${since(draft.savedAt)}` : ""}
             </span>
           </div>
@@ -269,14 +268,14 @@ export default function ProposalsSection({
             <button
               type="button"
               onClick={() => setWizard(true)}
-              className="min-h-9 rounded-md border border-[#7C3AED] bg-[#2B1A4D] px-3 text-[13px] font-bold text-[#F4EEFF] hover:bg-[#34205C]"
+              className="min-h-9 rounded-md border border-violet bg-[#2B1A4D] px-3 text-[14px] font-bold text-foreground hover:bg-[#34205C]"
             >
               Reprendre
             </button>
             <button
               type="button"
               onClick={dropDraft}
-              className="min-h-9 rounded-md border border-[#4D3F63] px-3 text-[13px] text-[#B9ABCF] hover:text-[#F4EEFF]"
+              className="min-h-9 rounded-md bg-raise px-3 text-[14px] text-soft hover:text-foreground"
             >
               Supprimer
             </button>
@@ -286,12 +285,12 @@ export default function ProposalsSection({
       {wizard && <CreateCharacterDialog onClose={closeWizard} />}
 
       {suggestions.length === 0 && !draft ? (
-        <p className="rounded-[10px] border border-dashed border-[#4D3F63] px-5 py-8 text-center text-[13px] text-[#B9ABCF]">
+        <p className="rounded-md bg-panel px-5 py-8 text-center text-[14px] text-soft">
           Aucune proposition envoyée pour l&apos;instant.
         </p>
       ) : shown.length === 0 ? (
         suggestions.length > 0 && (
-          <p className="rounded-[10px] border border-dashed border-[#4D3F63] px-5 py-6 text-center text-[13px] text-[#B9ABCF]">
+          <p className="rounded-md bg-panel px-5 py-6 text-center text-[14px] text-soft">
             Aucune proposition ne correspond à ce filtre.
           </p>
         )
@@ -333,7 +332,7 @@ function SuggestionCard({
   const canEdit = s.kind === "character" && !!s.draft;
   const fields =
     s.kind === "character" && s.characterId
-      ? ` · ${s.lines.length} champ${s.lines.length > 1 ? "s" : ""}`
+      ? `, ${s.lines.length} champ${s.lines.length > 1 ? "s" : ""}`
       : "";
 
   async function withdraw(forEdit: boolean) {
@@ -382,7 +381,7 @@ function SuggestionCard({
   }
 
   return (
-    <li className="rounded-[10px] border border-[#3B2F4D] bg-[#1F172B]">
+    <li className="rounded-md bg-panel">
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
         <button
           type="button"
@@ -394,11 +393,11 @@ function SuggestionCard({
             className={cn("h-4 w-4 shrink-0 text-[#9486AB] transition-transform", open && "rotate-180")}
             aria-hidden
           />
-          <span className="flex flex-wrap items-baseline gap-x-2 text-[14px] font-semibold text-[#F4EEFF]">
+          <span className="flex flex-wrap items-baseline gap-x-2 text-[14px] font-semibold text-foreground">
             {s.nom}
-            <span className="text-[10px] font-bold tracking-widest" style={{ color: s.kindColor }}>
+            <span className="text-[14px] font-bold" style={{ color: s.kindColor }}>
               {s.kindLabel}
-              {fields.toUpperCase()}
+              {fields}
             </span>
           </span>
         </button>
@@ -406,19 +405,19 @@ function SuggestionCard({
           {s.status === "accepted" && s.characterId && (
             <Link
               href={`/personnages/${s.characterId}`}
-              className="text-[13px] text-[#CDB4FF] hover:underline"
+              className="text-[14px] text-lilac underline underline-offset-4 hover:text-foreground"
             >
-              voir la fiche ↗
+              voir la fiche
             </Link>
           )}
-          <span className="text-[13px] text-[#B9ABCF]">{fmtDate(s.createdAt)}</span>
+          <span className="text-[14px] text-soft">{fmtDate(s.createdAt)}</span>
           {waiting && (
-            <span className="rounded-full bg-[#2B1A4D] px-2 py-0.5 text-[11px] font-bold text-[#CDB4FF]">
+            <span className="rounded-full bg-[#2B1A4D] px-2 py-0.5 text-[14px] font-bold text-lilac">
               Réponse attendue
             </span>
           )}
           <span
-            className="rounded-full border px-2 py-0.5 text-[11px] font-bold"
+            className="rounded-full border px-2 py-0.5 text-[14px] font-bold"
             style={{ color: style.color, borderColor: `${style.color}60` }}
           >
             {style.label}
@@ -427,30 +426,30 @@ function SuggestionCard({
       </div>
 
       {open && (
-        <div className="flex flex-col gap-3 border-t border-[#3B2F4D] px-4 py-3">
+        <div className="flex flex-col gap-3 border-t border-line px-4 py-3">
           {s.status === "pending" && <Timeline s={s} />}
 
           {s.lines.length > 0 && (
-            <ul className="m-0 flex list-none flex-col gap-1 rounded-lg bg-[#1A1323] px-3 py-2.5 p-0 text-[13px]">
+            <ul className="m-0 flex list-none flex-col gap-1 rounded-md bg-[#1A1323] px-3 py-2.5 p-0 text-[14px]">
               {s.lines.map((l) => (
                 <li key={l.label} className="text-[#D6CBE6]">
-                  <span className="text-[#B9ABCF]">{l.label} : </span>
+                  <span className="text-soft">{l.label} : </span>
                   {l.before ? (
                     <>
-                      <span className="text-[#B9ABCF]">{l.before}</span>
-                      <span className="text-[#9486AB]"> → </span>
+                      <span className="text-soft">{l.before}</span>
+                      <span className="text-soft"> devient </span>
                     </>
                   ) : (
                     <span className="text-[#9486AB]">+ </span>
                   )}
-                  <span className="break-words text-[#F4EEFF]">{l.after}</span>
+                  <span className="break-words text-foreground">{l.after}</span>
                 </li>
               ))}
             </ul>
           )}
 
           {s.status === "rejected" && (s.rejectReason || s.moderatorMessage) && (
-            <div className="flex flex-col gap-0.5 text-[13px] text-[#D6CBE6]">
+            <div className="flex flex-col gap-0.5 text-[14px] text-[#D6CBE6]">
               {s.rejectReason && (
                 <span>
                   Motif : <span className="text-[#FF8A8E]">{s.rejectReason}</span>
@@ -474,7 +473,7 @@ function SuggestionCard({
                 type="button"
                 disabled={busy}
                 onClick={() => reuse(true)}
-                className="min-h-9 rounded-md border border-[#4D3F63] px-3 text-[13px] font-semibold text-[#F4EEFF] hover:border-[#9486AB] disabled:opacity-50"
+                className="min-h-9 rounded-md bg-raise px-3 text-[14px] font-semibold text-foreground hover:border-[#9486AB] disabled:opacity-50"
               >
                 Modifier ma proposition
               </button>
@@ -486,14 +485,14 @@ function SuggestionCard({
                     type="button"
                     disabled={busy}
                     onClick={() => withdraw(false)}
-                    className="min-h-9 rounded-md border border-[#FF8A8E60] px-3 text-[13px] font-semibold text-[#FF8A8E] disabled:opacity-50"
+                    className="min-h-9 rounded-md border border-[#FF8A8E60] px-3 text-[14px] font-semibold text-[#FF8A8E] disabled:opacity-50"
                   >
                     {busy ? "Retrait…" : "Confirmer le retrait"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirm(false)}
-                    className="min-h-9 px-2 text-[13px] text-[#B9ABCF] hover:text-[#F4EEFF]"
+                    className="min-h-9 px-2 text-[14px] text-soft hover:text-foreground"
                   >
                     Annuler
                   </button>
@@ -502,7 +501,7 @@ function SuggestionCard({
                 <button
                   type="button"
                   onClick={() => setConfirm(true)}
-                  className="min-h-9 rounded-md border border-[#4D3F63] px-3 text-[13px] text-[#B9ABCF] hover:text-[#FF8A8E]"
+                  className="min-h-9 rounded-md bg-raise px-3 text-[14px] text-soft hover:text-[#FF8A8E]"
                 >
                   Retirer
                 </button>
@@ -511,7 +510,7 @@ function SuggestionCard({
               <button
                 type="button"
                 onClick={() => reuse(false)}
-                className="min-h-9 rounded-md border border-[#7C3AED] bg-[#2B1A4D] px-3 text-[13px] font-bold text-[#F4EEFF] hover:bg-[#34205C]"
+                className="min-h-9 rounded-md border border-violet bg-[#2B1A4D] px-3 text-[14px] font-bold text-foreground hover:bg-[#34205C]"
               >
                 Reproposer
               </button>
@@ -533,7 +532,7 @@ function Timeline({ s }: { s: ProfileSuggestion }) {
   if (asked) {
     steps.push({
       label: "Question de la modération",
-      sub: `${fmtDate(asked.createdAt)} · ${fmtTime(asked.createdAt)}`,
+      sub: `${fmtDate(asked.createdAt)} à ${fmtTime(asked.createdAt)}`,
       done: true,
     });
   }
@@ -542,7 +541,7 @@ function Timeline({ s }: { s: ProfileSuggestion }) {
   return (
     <ol className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0" aria-label="Suivi">
       {steps.map((st) => (
-        <li key={st.label} className="flex items-start gap-2 text-[12px]">
+        <li key={st.label} className="flex items-start gap-2 text-[14px]">
           <span
             aria-hidden
             className={cn(
@@ -551,10 +550,10 @@ function Timeline({ s }: { s: ProfileSuggestion }) {
             )}
           />
           <span className="flex flex-col">
-            <span className={st.done ? "font-semibold text-[#F4EEFF]" : "text-[#B9ABCF]"}>
+            <span className={st.done ? "font-semibold text-foreground" : "text-soft"}>
               {st.label}
             </span>
-            {st.sub && <span className="text-[#B9ABCF]">{st.sub}</span>}
+            {st.sub && <span className="text-soft">{st.sub}</span>}
           </span>
         </li>
       ))}
@@ -599,18 +598,18 @@ function Conversation({ s, onSent }: { s: ProfileSuggestion; onSent: () => void 
             rows={3}
             aria-label="Ta réponse à la modération"
             placeholder="Ta réponse à la modération…"
-            className="resize-y rounded-md border border-[#4D3F63] bg-[#130D1A] px-3 py-2 text-[14px] text-[#F4EEFF] placeholder-[#9486AB] outline-none focus:border-[#7C3AED]"
+            className="resize-y rounded-md border border-[#4D3F63] bg-ink px-3 py-2 text-[14px] text-foreground placeholder-[#9486AB] outline-none focus:border-violet"
           />
           <button
             onClick={send}
             disabled={sending || !text.trim()}
-            className="min-h-11 w-fit rounded-md bg-[#7C3AED] px-4 text-[14px] font-bold text-white hover:bg-[#8B5CF6] disabled:opacity-50"
+            className="min-h-11 w-fit rounded-md bg-violet px-4 text-[14px] font-bold text-white hover:bg-[#8B5CF6] disabled:opacity-50"
           >
             {sending ? "Envoi…" : "Répondre"}
           </button>
         </div>
       ) : (
-        <p className="m-0 text-[12px] text-[#B9ABCF]">
+        <p className="m-0 text-[14px] text-soft">
           Réponse envoyée, la modération reviendra vers toi.
         </p>
       )}

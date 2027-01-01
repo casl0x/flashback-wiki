@@ -46,7 +46,23 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ClerkProvider>
+    <ClerkProvider
+      appearance={{
+        variables: {
+          colorPrimary: "#7C3AED",
+          colorBackground: "#1F172B",
+          colorForeground: "#F4EEFF",
+          colorMutedForeground: "#B9ABCF",
+          colorNeutral: "#F4EEFF",
+          colorInput: "#130D1A",
+          colorInputForeground: "#F4EEFF",
+          colorDanger: "#FF9AA0",
+          borderRadius: "6px",
+          fontFamily: "var(--font-serif), sans-serif",
+          fontSize: "16px",
+        },
+      }}
+    >
       <html
         lang="fr"
         className={

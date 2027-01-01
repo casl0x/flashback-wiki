@@ -1,21 +1,23 @@
+import { btn } from "@/app/_composents/v3/ui";
 import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background text-text-primary">
-      <p className="text-[11px] uppercase tracking-[0.22em] text-text-faint">
+    <main className="flex min-h-[calc(100svh-150px)] flex-col items-center justify-center gap-6 overflow-hidden bg-[#A996FF] px-4 py-12 text-ink">
+      <p aria-hidden className="display m-0 text-[clamp(190px,42vw,600px)] leading-[0.95]">
         404
       </p>
-      <h1 className="font-display text-2xl font-bold">Page introuvable</h1>
-      <p className="text-sm text-text-secondary">
-        Cette page n&apos;existe pas ou a été supprimée.
-      </p>
-      <Link
-        href="/"
-        className="mt-2 rounded-lg border border-border px-4 py-2 text-sm text-text-primary hover:bg-surface transition-colors"
-      >
-        Retour à l&apos;accueil
-      </Link>
-    </div>
+      <div className="flex flex-wrap items-center justify-center gap-4 rounded-md bg-ink p-5 text-foreground sm:-mt-28 sm:px-7">
+        <h1 className="display m-0 text-[32px]">Cette page a disparu</h1>
+        <div className="flex flex-wrap gap-2.5">
+          <Link href="/" className={btn.violet}>
+            Retour à l&apos;accueil
+          </Link>
+          <Link href="/personnages" className={btn.quiet}>
+            Chercher un perso
+          </Link>
+        </div>
+      </div>
+    </main>
   );
 }

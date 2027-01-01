@@ -254,7 +254,7 @@ function SuggestEditDialog({
       ) : (
         <button
           onClick={handleClick}
-          className="inline-flex items-center gap-1.5 text-[11px] text-text-muted hover:text-text-secondary px-2.5 py-1 rounded-lg border border-border hover:border-border-mid transition-colors"
+          className="inline-flex items-center gap-1.5 text-[14px] text-text-muted hover:text-text-secondary px-2.5 py-1 rounded-md border border-border hover:border-border-mid transition-colors"
         >
           {isEdit ? (
             <>
@@ -282,7 +282,7 @@ function SuggestEditDialog({
 
           {sent ? (
             <div className="py-6 text-center">
-              <p className="text-[13px] text-text-secondary">
+              <p className="text-[14px] text-text-secondary">
                 Merci ! Ta proposition a bien été envoyée.
               </p>
             </div>
@@ -290,7 +290,7 @@ function SuggestEditDialog({
             <div className="flex flex-col gap-3">
               {fields.map(({ label, key, placeholder, listId }) => (
                 <div key={key} className="flex flex-col gap-1">
-                  <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                  <label className="text-[14px] text-text-muted">
                     {label}
                   </label>
                   <Input
@@ -313,7 +313,7 @@ function SuggestEditDialog({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                  <label className="text-[14px] text-text-muted">
                     Rôle
                   </label>
                   <Select
@@ -338,7 +338,7 @@ function SuggestEditDialog({
                   </Select>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                  <label className="text-[14px] text-text-muted">
                     État de vie
                   </label>
                   <Select
@@ -365,7 +365,7 @@ function SuggestEditDialog({
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                <label className="text-[14px] text-text-muted">
                   Joueur
                 </label>
                 <Input
@@ -388,7 +388,7 @@ function SuggestEditDialog({
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                <label className="text-[14px] text-text-muted">
                   Version
                 </label>
                 <Select
@@ -414,7 +414,7 @@ function SuggestEditDialog({
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                <label className="text-[14px] text-text-muted">
                   {isEdit ? "Ajouter un lien de rediffusion" : "Lien de rediffusion"}
                 </label>
                 <Input
@@ -427,11 +427,11 @@ function SuggestEditDialog({
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                <label className="text-[14px] text-text-muted">
                   Description
                 </label>
                 <textarea
-                  className="h-16 resize-none rounded-md px-3 py-2 bg-input border border-border text-[13px]"
+                  className="h-16 resize-none rounded-md px-3 py-2 bg-input border border-border text-[14px]"
                   value={splitDescription(form.description).histoire}
                   onChange={(e) =>
                     setForm((p) => ({
@@ -452,11 +452,11 @@ function SuggestEditDialog({
 
               {(form.etatVie === "PRISON" || splitDescription(form.description).prison) && (
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                  <label className="text-[14px] text-text-muted">
                     Motif de l’incarcération
                   </label>
                   <textarea
-                    className="h-16 resize-none rounded-md px-3 py-2 bg-input border border-border text-[13px]"
+                    className="h-16 resize-none rounded-md px-3 py-2 bg-input border border-border text-[14px]"
                     value={splitDescription(form.description).prison}
                     onChange={(e) =>
                       setForm((p) => ({
@@ -473,11 +473,11 @@ function SuggestEditDialog({
 
               {(form.etatVie === "MORT" || splitDescription(form.description).mort) && (
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                  <label className="text-[14px] text-text-muted">
                     Cause de la mort
                   </label>
                   <textarea
-                    className="h-16 resize-none rounded-md px-3 py-2 bg-input border border-border text-[13px]"
+                    className="h-16 resize-none rounded-md px-3 py-2 bg-input border border-border text-[14px]"
                     value={splitDescription(form.description).mort}
                     onChange={(e) =>
                       setForm((p) => ({
@@ -493,11 +493,11 @@ function SuggestEditDialog({
               )}
 
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                <label className="text-[14px] text-text-muted">
                   Note (relations, localisation, etc — optionnel)
                 </label>
                 <textarea
-                  className="h-16 resize-none rounded-md px-3 py-2 bg-input border border-border text-[13px]"
+                  className="h-16 resize-none rounded-md px-3 py-2 bg-input border border-border text-[14px]"
                   value={form.note}
                   onChange={(e) =>
                     setForm((p) => ({ ...p, note: e.target.value }))
@@ -507,7 +507,7 @@ function SuggestEditDialog({
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] uppercase tracking-widest text-text-muted">
+                <label className="text-[14px] text-text-muted">
                   Image du personnage (optionnel)
                 </label>
                 <div className="flex items-center gap-2">
@@ -537,7 +537,7 @@ function SuggestEditDialog({
                       <button
                         type="button"
                         onClick={() => openWidget()}
-                        className="text-[11px] border border-border-mid text-text-secondary px-3 py-1.5 rounded-md hover:bg-elevated transition-colors"
+                        className="text-[14px] border border-border-mid text-text-secondary px-3 py-1.5 rounded-md hover:bg-elevated transition-colors"
                       >
                         {imageUrl ? "Changer l'image" : "Choisir une image"}
                       </button>
@@ -547,13 +547,13 @@ function SuggestEditDialog({
                     <button
                       type="button"
                       onClick={() => setImageUrl(null)}
-                      className="text-[11px] text-text-muted hover:underline"
+                      className="text-[14px] text-text-muted underline underline-offset-4 hover:text-foreground"
                     >
                       Retirer
                     </button>
                   )}
                 </div>
-                <p className="text-[11px] text-text-muted">
+                <p className="text-[14px] text-text-muted">
                   Elle sera vérifiée par un modérateur avant d'être publiée.
                 </p>
               </div>
