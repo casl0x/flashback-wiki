@@ -2,6 +2,7 @@
 
 import { useToast } from "@/app/_composents/toast/ToastProvider";
 import { toggleFavorite } from "@/app/profil/actions";
+import { btn } from "@/app/_composents/v3/ui";
 import { cn } from "@/lib/utils";
 import { useUser } from "@clerk/nextjs";
 import { Heart } from "lucide-react";
@@ -48,19 +49,13 @@ export function FavoriteButton({
     };
   }, [isLoaded, isSignedIn, kind, targetId]);
 
-  const base = cn(
-    "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition-colors",
-    active
-      ? "border-[#E5484D] bg-[#2A1416] text-[#FF8A8E]"
-      : "border-[#4D3F63] bg-[#130D1A]/70 text-[#D6CBE6] hover:border-[#FF8A8E] hover:text-[#FF8A8E]",
-    className,
-  );
+  const base = cn(btn.ink, "cursor-pointer", className);
 
   if (isLoaded && !isSignedIn) {
     return (
       <Link href="/sign-in" className={base} title="Connecte-toi pour ajouter des favoris">
-        <Heart className="h-4 w-4" />
-        Favori
+        <Heart className="h-5 w-5" />
+        Ajouter aux favoris
       </Link>
     );
   }
@@ -95,8 +90,8 @@ export function FavoriteButton({
       aria-pressed={active}
       className={base}
     >
-      <Heart className={cn("h-4 w-4", active && "fill-current")} />
-      {active ? "Favori" : "Ajouter aux favoris"}
+      <Heart className={cn("h-5 w-5", active && "fill-[#FF8A8E] text-[#FF8A8E]")} />
+      {active ? "Dans tes favoris" : "Ajouter aux favoris"}
     </button>
   );
 }

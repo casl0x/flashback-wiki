@@ -28,9 +28,9 @@ export default function ProposeShortcut({
         onClick={() =>
           isSignedIn ? setOpen(true) : router.push(`/sign-in?redirect_url=${pathname}`)
         }
-        className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1 text-[11px] text-text-muted transition-colors hover:border-border-mid hover:text-text-secondary"
+        className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md bg-panel px-4 text-[15px] font-semibold text-foreground transition-colors hover:bg-raise"
       >
-        <Plus className="h-3 w-3" aria-hidden />
+        <Plus className="h-4 w-4" aria-hidden />
         {label}
       </button>
       {open && <ProposalDialog kind={kind} character={character} onClose={() => setOpen(false)} />}

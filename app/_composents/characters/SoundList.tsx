@@ -32,12 +32,15 @@ function CharacterLinks({ list }: { list: SoundCharacter[] }) {
 }
 
 /** Liste de sons ; ▶ ouvre le lecteur de la plateforme sous la ligne (un à la fois par liste). */
-export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
+export default function SoundList({ sounds, limit }: { sounds: SoundListItem[]; limit?: number }) {
   const [playing, setPlaying] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
+  const shown = limit && !all ? sounds.slice(0, limit) : sounds;
 
   return (
-    <ol className="m-0 list-none overflow-hidden rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-0">
-      {sounds.map((s) => {
+    <>
+    <ol className="m-0 list-none p-0">
+      {shown.map((s) => {
         const style = PLATFORM_STYLE[s.platform];
         const embed = soundEmbed(s.url, s.platform);
         const characters = s.characters ?? [];
@@ -49,11 +52,11 @@ export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
           <li
             key={s.id}
             className={cn(
-              "flex flex-col border-b border-[#3B2F4D] last:border-b-0",
-              open ? "bg-[#2B1A4D]" : "bg-[#1F172B]",
+              "flex flex-col border-b border-line",
+              open && "rounded-md border-transparent bg-panel px-3",
             )}
           >
-            <div className="flex items-center gap-3 px-3 py-2.5">
+            <div className="flex items-center gap-3 py-3">
               {embed ? (
                 <button
                   type="button"
@@ -61,10 +64,8 @@ export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
                   aria-pressed={open}
                   aria-label={`${open ? "Fermer le lecteur de" : "Écouter"} ${s.titre}`}
                   className={cn(
-                    "flex h-11 w-11 flex-none items-center justify-center rounded-full border transition-colors",
-                    open
-                      ? "border-[#7C3AED] bg-[#7C3AED] text-white"
-                      : "border-[#4D3F63] bg-transparent text-[#F4EEFF] hover:border-[#9486AB]",
+                    "flex h-11 w-11 flex-none items-center justify-center cursor-pointer rounded-full transition-colors",
+                    open ? "bg-foreground text-ink" : "bg-violet text-white hover:bg-[#6D28D9]",
                   )}
                 >
                   {open ? <Square className="h-3.5 w-3.5 fill-current" /> : <Play className="ml-0.5 h-4 w-4 fill-current" />}
@@ -75,7 +76,7 @@ export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Écouter ${s.titre} (nouvel onglet)`}
-                  className="flex h-11 w-11 flex-none items-center justify-center rounded-full border border-[#4D3F63] text-[#F4EEFF] hover:border-[#9486AB]"
+                  className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-violet text-white hover:bg-[#6D28D9]"
                 >
                   <Play className="ml-0.5 h-4 w-4 fill-current" />
                 </a>
@@ -83,15 +84,15 @@ export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
 
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="flex items-center gap-2">
-                  <span className="truncate font-bold text-[#F4EEFF]">{s.titre}</span>
+                  <span className="line-clamp-2 text-[16px] font-bold leading-tight">{s.titre}</span>
                   {s.main && (
-                    <span className="flex-none rounded border border-[#CDB4FF]/50 px-1.5 text-[10px] font-extrabold tracking-wide text-[#CDB4FF]">
-                      FEAT
+                    <span className="flex-none rounded-sm bg-raise px-1.5 text-[13px] font-bold text-lilac">
+                      feat.
                     </span>
                   )}
                 </span>
                 {(s.artiste || owners.length > 0 || feats.length > 0) && (
-                  <span className="text-[13px] wrap-break-word text-[#B9ABCF]">
+                  <span className="text-[15px] wrap-break-word text-soft">
                     {s.artiste}
                     {s.artiste && (owners.length > 0 || feats.length > 0) && " · "}
                     {s.main && "Son de "}
@@ -111,15 +112,14 @@ export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Ouvrir ${s.titre} sur ${style.label}`}
-                className="flex-none rounded px-2 py-0.5 text-[11px] font-extrabold"
-                style={{ background: style.bg, color: style.fg }}
+                className="inline-flex min-h-9 flex-none items-center text-[14px] font-semibold text-soft underline underline-offset-4 hover:text-white"
               >
-                {style.label} ↗
+                {style.label}
               </a>
             </div>
 
             {open && embed && (
-              <div className="px-3 pb-3">
+              <div className="pb-3">
                 <iframe
                   src={embed.src}
                   title={`Lecteur ${style.label} : ${s.titre}`}
@@ -138,5 +138,15 @@ export default function SoundList({ sounds }: { sounds: SoundListItem[] }) {
         );
       })}
     </ol>
+    {shown.length < sounds.length && (
+      <button
+        type="button"
+        onClick={() => setAll(true)}
+        className="mt-3 min-h-11 cursor-pointer font-semibold text-lilac underline underline-offset-4 hover:text-white"
+      >
+        Voir les {sounds.length} sons
+      </button>
+    )}
+    </>
   );
 }

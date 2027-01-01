@@ -1,83 +1,44 @@
-import { FramedAvatar } from "@/app/_composents/user/FramedAvatar";
-import { frameOf } from "@/lib/cosmetics";
 import { getLeaderboard, type LeaderboardEntry } from "@/lib/public-profile";
-import { cn, profileHref } from "@/lib/utils";
-import { User } from "lucide-react";
-import Image from "next/image";
+import { profileHref } from "@/lib/utils";
 import Link from "next/link";
 
-const RANK_COLOR = ["#F6C453", "#D6CBE6", "#D08A4E"] as const;
-
-function Card({ e }: { e: LeaderboardEntry }) {
-  const frame = frameOf(e.avatarFrame, e.badges);
-  return (
-    <Link
-      href={profileHref(e.pseudo)}
-      className="flex items-center gap-3 rounded-lg border border-border bg-card p-3 hover:border-border-mid"
-    >
-      <span
-        className="w-8 flex-none text-center text-4xl font-bold leading-none"
-        style={{ color: RANK_COLOR[e.rank - 1] }}
-      >
-        {e.rank}
-      </span>
-      <FramedAvatar frame={frame} ring={3} gap="hsl(var(--card))">
-        <span
-          className={cn(
-            "flex flex-none items-center justify-center overflow-hidden rounded-full bg-muted",
-            frame ? "h-9.5 w-9.5" : "h-12 w-12",
-          )}
-        >
-          {e.avatarUrl ? (
-            <Image
-              src={e.avatarUrl}
-              width={48}
-              height={48}
-              alt=""
-              unoptimized
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <User className="h-5 w-5 text-muted-foreground" />
-          )}
-        </span>
-      </FramedAvatar>
-      <span className="flex min-w-0 flex-col">
-        <span className="truncate font-bold">{e.pseudo}</span>
-        <span className="text-sm text-muted-foreground">{e.points} points</span>
-      </span>
-    </Link>
-  );
-}
-
-/** Podium du classement pour l'accueil. N'affiche rien s'il est vide ou indisponible. */
+/** Les quatre premiers du classement, en barres. N'affiche rien s'il est vide ou indisponible. */
 export default async function TopContributors() {
   let top: LeaderboardEntry[] = [];
   try {
-    top = (await getLeaderboard()).slice(0, 3);
+    top = (await getLeaderboard()).slice(0, 4);
   } catch {
     return null;
   }
   if (top.length === 0) return null;
+  const max = Math.max(...top.map((e) => e.points), 1);
 
   return (
-    <section className="flex flex-col gap-2 p-4 lg:p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-3xl uppercase font-sans">Top contributeurs</h2>
-        <Link
-          href="/classement"
-          className={cn(
-            "text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline",
-          )}
-        >
-          Voir le classement →
-        </Link>
-      </div>
-      <div className="grid gap-3.5 sm:grid-cols-3">
+    <div className="flex min-w-0 flex-col gap-3">
+      <h2 className="h2-v3">Merci à eux</h2>
+      <ol className="m-0 flex list-none flex-col p-0">
         {top.map((e) => (
-          <Card key={e.pseudo} e={e} />
+          <li key={e.pseudo}>
+            <Link
+              href={profileHref(e.pseudo)}
+              className="flex min-h-12 items-center gap-3.5 rounded-md text-foreground no-underline hover:bg-panel"
+            >
+              <span className="w-7 flex-none font-display text-[30px] leading-none text-lilac">{e.rank}</span>
+              <strong className="w-24 flex-none truncate">{e.pseudo}</strong>
+              <span aria-hidden className="h-3.5 min-w-0 flex-1 rounded-[2px] bg-raise">
+                <span
+                  className="block h-3.5 rounded-[2px] bg-lilac"
+                  style={{ width: `${Math.max(3, Math.round((e.points / max) * 100))}%` }}
+                />
+              </span>
+              <span className="w-18 flex-none text-right text-[15px]">{e.points} pts</span>
+            </Link>
+          </li>
         ))}
-      </div>
-    </section>
+      </ol>
+      <Link href="/classement" className="self-start py-2 font-semibold text-lilac underline underline-offset-4 hover:text-white">
+        Voir le classement
+      </Link>
+    </div>
   );
 }

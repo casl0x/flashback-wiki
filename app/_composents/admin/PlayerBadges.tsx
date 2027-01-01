@@ -22,7 +22,7 @@ export const BADGES_CONFIG: BadgeConfig[] = [
     label: "Streamer actif",
     description: "Ce joueur stream un personnage présent sur le serveur.",
     icon: Tv,
-    color: "#a855f7",
+    color: "#CDB4FF",
     bg: "rgba(168,85,247,0.12)",
   },
   {
@@ -30,7 +30,7 @@ export const BADGES_CONFIG: BadgeConfig[] = [
     label: "Musicien",
     description: "Ce joueur fait de la musique (que ce soit en rp ou non).",
     icon: Music,
-    color: "#ec4899",
+    color: "#FF9CC9",
     bg: "rgba(236,72,153,0.12)",
   },
   {
@@ -39,7 +39,7 @@ export const BADGES_CONFIG: BadgeConfig[] = [
     description:
       "Ce joueur fait partie de l'équipe d'admin du serveur.",
     icon: Star,
-    color: "#f59e0b",
+    color: "#F5B83D",
     bg: "rgba(245,158,11,0.12)",
   },
   {
@@ -47,7 +47,7 @@ export const BADGES_CONFIG: BadgeConfig[] = [
     label: "Pilier",
     description: "Ce joueur est présent sur le serveur depuis la V1.",
     icon: Trophy,
-    color: "#22c55e",
+    color: "#5CC08B",
     bg: "rgba(34,197,94,0.12)",
   },
   {
@@ -55,7 +55,7 @@ export const BADGES_CONFIG: BadgeConfig[] = [
     label: "Dev",
     description: "Ce joueur fait partie de l'équipe de développement du serveur.",
     icon: Code,
-    color: "#06b6d4",
+    color: "#4FB0DC",
     bg: "rgba(6,182,212,0.12)",
   },
 ];
@@ -82,18 +82,14 @@ export function PlayerBadges({
             <Tooltip key={b}>
               <TooltipTrigger>
                 <span
-                  style={{
-                    color: cfg.color,
-                    backgroundColor: cfg.bg,
-                    border: `1px solid ${cfg.color}40`,
-                  }}
-                  className={`inline-flex items-center gap-1 rounded-full font-medium cursor-default ${
+                  style={{ color: cfg.color }}
+                  className={`inline-flex cursor-default items-center gap-1.5 rounded-sm bg-ink font-bold ${
                     size === "sm"
-                      ? "text-[10px] px-1.5 py-0.5"
-                      : "text-[11px] px-2 py-0.5"
+                      ? "px-1.5 py-1 text-[12px]"
+                      : "px-2.5 py-1.5 text-[14px]"
                   }`}
                 >
-                  <Icon className={size === "sm" ? "w-2.5 h-2.5" : "w-3 h-3"} />
+                  <Icon className={size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4"} />
                   {size === "md" && <span>{cfg.label}</span>}
                 </span>
               </TooltipTrigger>

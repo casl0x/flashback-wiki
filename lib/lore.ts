@@ -98,7 +98,7 @@ export type LoreEventView = {
   contenu: string | null;
   major: boolean;
   clips: LoreClip[];
-  characters: { id: string; nom: string; href: string }[];
+  characters: { id: string; nom: string; href: string; imageUrl: string | null }[];
   groupes: { id: string; nom: string; href: string }[];
 };
 
@@ -136,7 +136,7 @@ export async function getLoreByVersion(): Promise<LoreVersionView[]> {
             clips: true,
             characters: {
               where: { character: { ...visibleCharacter } },
-              select: { character: { select: { id: true, nom: true } } },
+              select: { character: { select: { id: true, nom: true, imageUrl: true } } },
             },
             groupes: {
               select: { groupe: { select: { id: true, nom: true, slug: true, type: true } } },
@@ -167,7 +167,7 @@ export async function getLoreByVersion(): Promise<LoreVersionView[]> {
         characters: e.characters
           .map((c) => c.character)
           .sort((a, b) => a.nom.localeCompare(b.nom, "fr"))
-          .map((c) => ({ id: c.id, nom: c.nom, href: `/personnages/${c.id}` })),
+          .map((c) => ({ id: c.id, nom: c.nom, imageUrl: c.imageUrl, href: `/personnages/${c.id}` })),
         groupes: e.groupes
           .map((g) => g.groupe)
           .sort((a, b) => a.nom.localeCompare(b.nom, "fr"))

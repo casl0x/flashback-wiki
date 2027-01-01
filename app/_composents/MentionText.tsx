@@ -27,7 +27,7 @@ const URL_SOURCE = String.raw`https?:\/\/[^\s<>()\[\]]+`;
 const TOKEN_WITH_LINKS = new RegExp(`${TOKEN.source}|(${URL_SOURCE})`, "g");
 
 function UrlLink({ url }: { url: string }) {
-  const cls = "text-accent hover:underline font-medium break-all";
+  const cls = "font-semibold text-lilac underline underline-offset-4 hover:text-white break-all";
   // Lien vers le wiki lui-même : navigation interne, même onglet.
   if (url === SITE_URL || url.startsWith(`${SITE_URL}/`)) {
     return (
@@ -58,7 +58,7 @@ function render(text: string, links: boolean, depth = 0): React.ReactNode[] {
         <Link
           key={key}
           href={id.startsWith("g:") ? `/groupes/${id.slice(2)}` : `/personnages/${id}`}
-          className="text-accent hover:underline font-medium"
+          className="font-semibold text-lilac underline underline-offset-4 hover:text-white"
         >
           {nom}
         </Link>,

@@ -6,7 +6,7 @@ import { Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-/** « Proposer une modification » sur la page d'un groupe : ouvre le formulaire (connexion requise). */
+/** « Modifier la fiche » sur la page d'un groupe : ouvre le formulaire (connexion requise). */
 export default function ProposeGroupeEditButton({ groupe }: { groupe: GroupeEditTarget }) {
   const { isSignedIn } = useUser();
   const router = useRouter();
@@ -26,10 +26,10 @@ export default function ProposeGroupeEditButton({ groupe }: { groupe: GroupeEdit
       <button
         type="button"
         onClick={onClick}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1 text-[12px] text-text-muted transition-colors hover:border-border-mid hover:text-text-secondary"
+        className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-md bg-ink px-5 text-[16px] font-bold text-foreground hover:bg-raise"
       >
-        <Pencil className="h-3 w-3" aria-hidden />
-        Proposer une modification
+        <Pencil className="h-5 w-5" aria-hidden />
+        Modifier la fiche
       </button>
       {open && <GroupeEditDialog groupe={groupe} onClose={() => setOpen(false)} />}
     </>

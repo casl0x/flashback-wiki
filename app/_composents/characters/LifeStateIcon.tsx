@@ -1,4 +1,4 @@
-import { ETAT_BADGE } from "@/app/_composents/characters/CharacterHero";
+import { ETAT_BADGE } from "@/app/_composents/characters/etat-badge";
 import { cn } from "@/lib/utils";
 import { Heart, Lock, Meh, Moon, Plane, Skull } from "lucide-react";
 import { ComponentType } from "react";
@@ -59,7 +59,7 @@ export function LifeStateIcon({ etat }: { etat: string }) {
     <span
       title={cfg.description}
       className={cn(
-        "shrink-0 rounded border bg-[#0B0710]/85 px-2 py-0.5 text-[11px] font-bold uppercase leading-none tracking-[0.06em]",
+        "shrink-0 rounded-sm bg-ink px-2 py-2 text-[13px] font-bold leading-none",
         badge.className,
       )}
     >

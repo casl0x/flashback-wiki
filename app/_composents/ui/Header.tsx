@@ -7,14 +7,14 @@ import {
   useOrganizationList,
   useUser,
 } from "@clerk/nextjs";
-import { SUPPORT_URL } from "@/lib/legal";
-import { Heart, LogOut, Menu, Settings, User, X } from "lucide-react";
+import { LogOut, Menu, Search, Settings, User, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import FeedbackButton from "@/app/_composents/feedback/FeedbackButton";
 import NewsButton from "@/app/_composents/feedback/NewsButton";
+import ProposeMenu from "@/app/_composents/proposal/ProposeMenu";
 import NotificationBell from "./Notificationbell";
 
 const LINKS: { href: string; label: string; also?: string[] }[] = [
@@ -141,6 +141,34 @@ function UserMenu() {
   );
 }
 
+/** Recherche du menu : ouvre l'Univers avec le mot tapé. */
+function HeaderSearch({ className, onDone }: { className?: string; onDone?: () => void }) {
+  const router = useRouter();
+  const [q, setQ] = useState("");
+  return (
+    <form
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        router.push(q.trim() ? `/personnages?q=${encodeURIComponent(q.trim())}` : "/personnages");
+        setQ("");
+        onDone?.();
+      }}
+      className={cn("relative", className)}
+    >
+      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-soft" aria-hidden />
+      <input
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        aria-label="Rechercher un perso, un groupe ou un joueur"
+        placeholder="Un perso, un groupe, un joueur…"
+        className="h-11 w-full rounded-md bg-raise pl-11 pr-3 text-[15px] text-foreground placeholder:text-soft focus:outline-3 focus:outline-white"
+      />
+    </form>
+  );
+}
+
 export default function Header() {
   const pathname = usePathname();
   const { isLoaded, isSignedIn } = useUser();
@@ -150,74 +178,57 @@ export default function Header() {
       (h) => pathname === h || pathname.startsWith(`${h}/`),
     );
 
-  const linkCls = (l: { href: string; also?: string[] }) => {
-    const active = isActive(l);
-    return cn(
-      "text-sm font-medium transition-colors",
-      active ? "text-text-primary" : "text-text-muted hover:text-text-primary",
+  const linkCls = (l: { href: string; also?: string[] }) =>
+    cn(
+      "inline-flex min-h-11 items-center rounded-md px-3.5 text-[15px] font-semibold no-underline transition-colors",
+      isActive(l) ? "bg-lilac text-ink" : "text-foreground hover:bg-raise",
     );
-  };
 
   // L'admin a son propre menu (avec « Retour au site ») : pas de header du site.
   if (pathname.startsWith("/admin")) return null;
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-background shadow-sm">
-      <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setMenuOpen((o) => !o)}
-            aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
-            aria-expanded={menuOpen}
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-text-secondary hover:bg-elevated md:hidden"
-          >
-            {menuOpen ? (
-              <X className="h-5 w-5" />
-            ) : (
-              <Menu className="h-5 w-5" />
-            )}
-          </button>
-          <Link href="/" className="flex items-center gap-2">
-            <Image
-              src="/brand/logo-navbar.svg"
-              alt="Flashback Wiki"
-              width={148}
-              height={36}
-              priority
-            />
-          </Link>
-        </div>
-
-        <nav
-          aria-label="Navigation principale"
-          className="hidden items-center gap-6 md:flex"
+    <header className="sticky top-0 z-50 w-full bg-ink">
+      <div className="wrap-v3 flex min-h-17 items-center gap-1.5 py-3 sm:gap-2 lg:gap-4">
+        <button
+          type="button"
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+          aria-expanded={menuOpen}
+          className="-ml-2 flex h-11 w-11 flex-none items-center justify-center rounded-md text-foreground hover:bg-raise lg:hidden"
         >
+          {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        </button>
+        <Link href="/" className="flex flex-none items-center">
+          <Image
+            src="/brand/logo-navbar.svg"
+            alt="Flashback Wiki, accueil"
+            width={148}
+            height={36}
+            priority
+            className="h-6.5 w-auto sm:h-9"
+          />
+        </Link>
+
+        <nav aria-label="Navigation principale" className="hidden flex-none gap-0.5 lg:flex">
           {LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={linkCls(l)}
-              aria-current={isActive(l) ? "page" : undefined}
-            >
+            <Link key={l.href} href={l.href} className={linkCls(l)} aria-current={isActive(l) ? "page" : undefined}>
               {l.label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-1.5">
-          {SUPPORT_URL && (
-            <Link
-              href="/soutenir"
-              aria-label="Soutenir le wiki"
-              className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-text-muted transition-colors hover:bg-elevated hover:text-text-primary"
-            >
-              <Heart className="h-4 w-4 text-pink-400" aria-hidden />
-              <span className="hidden lg:inline">Soutenir</span>
-            </Link>
-          )}
-          <NewsButton />
-          <FeedbackButton />
+        <HeaderSearch className="hidden min-w-0 flex-1 lg:block" />
+
+        <div className="ml-auto flex flex-none items-center gap-1 lg:ml-0">
+          <span className="hidden items-center sm:flex">
+            <NewsButton />
+            <FeedbackButton />
+          </span>
+          <ProposeMenu
+            label="Contribuer"
+            className="flex min-h-11 items-center gap-2 rounded-md bg-violet px-2.5 text-[14px] font-bold text-white hover:bg-[#6D28D9] sm:px-4 sm:text-[15px] max-sm:[&_svg]:hidden"
+          />
           {isLoaded && isSignedIn && (
             <>
               <NotificationBell />
@@ -228,9 +239,10 @@ export default function Header() {
             <SignInButton mode="modal">
               <button
                 type="button"
-                className="h-9 rounded-lg border border-border-mid px-3 text-sm font-medium text-text-primary hover:bg-elevated"
+                className="min-h-11 cursor-pointer rounded-md bg-raise px-3.5 text-[15px] font-semibold text-foreground hover:bg-line"
               >
-                Se connecter
+                <span className="sm:hidden">Connexion</span>
+                <span className="hidden sm:inline">Se connecter</span>
               </button>
             </SignInButton>
           )}
@@ -238,21 +250,29 @@ export default function Header() {
       </div>
 
       {menuOpen && (
-        <nav
-          aria-label="Navigation principale"
-          className="flex flex-col border-t border-border px-4 py-2 md:hidden"
-        >
-          {LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              onClick={() => setMenuOpen(false)}
-              className={cn(linkCls(l), "flex min-h-11 items-center")}
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
+        <div className="wrap-v3 flex max-h-[calc(100dvh-4.25rem)] flex-col gap-3 overflow-y-auto border-t border-line pb-5 pt-4 lg:hidden">
+          <HeaderSearch onDone={() => setMenuOpen(false)} />
+          <nav aria-label="Navigation principale" className="flex flex-col gap-1">
+            {LINKS.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                onClick={() => setMenuOpen(false)}
+                aria-current={isActive(l) ? "page" : undefined}
+                className={cn(
+                  "display flex min-h-14 items-center rounded-md px-3 text-[32px] no-underline",
+                  isActive(l) ? "bg-lilac text-ink" : "text-foreground hover:bg-raise",
+                )}
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex flex-wrap gap-1 sm:hidden">
+            <NewsButton />
+            <FeedbackButton />
+          </div>
+        </div>
       )}
     </header>
   );

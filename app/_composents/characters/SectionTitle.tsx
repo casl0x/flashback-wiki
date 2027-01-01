@@ -1,18 +1,10 @@
-import { anton } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 
 type Props = { id: string; children: React.ReactNode; className?: string };
 
 export default function SectionTitle({ id, children, className }: Props) {
   return (
-    <h2
-      id={id}
-      className={cn(
-        anton.className,
-        "m-0 text-[26px] font-normal uppercase tracking-[0.02em] text-[#F4EEFF] sm:text-[30px]",
-        className,
-      )}
-    >
+    <h2 id={id} className={cn("h2-v3 m-0", className)}>
       {children}
     </h2>
   );

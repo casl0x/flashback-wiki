@@ -11,9 +11,9 @@ export default function HistoryLink() {
         <button
           type="button"
           onClick={open}
-          className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          className="min-h-8 cursor-pointer font-semibold text-lilac underline underline-offset-4 hover:text-white"
         >
-          Historique complet →
+          Tout l’historique
         </button>
       )}
     />

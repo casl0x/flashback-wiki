@@ -1,117 +1,85 @@
+import HistoryLink from "@/app/_composents/homepage/HistoryLink";
+import HomeHero from "@/app/_composents/homepage/HomeHero";
+import HomeLives from "@/app/_composents/homepage/HomeLives";
 import RecentUpdates from "@/app/_composents/homepage/RecentUpdates";
 import StaffPendingBanner from "@/app/_composents/homepage/StaffPendingBanner";
 import TopContributors from "@/app/_composents/homepage/TopContributors";
 import TopPages from "@/app/_composents/homepage/TopPages";
-import { Button } from "@/components/ui/button";
-import { getWikiData } from "@/lib/wiki-data";
+import { Poll } from "@/app/_composents/Poll";
+import ProposeMenu from "@/app/_composents/proposal/ProposeMenu";
+import { btn } from "@/app/_composents/v3/ui";
+import { getHomeVersions, getLastEpisode } from "@/lib/home";
+import { getPlayersList } from "@/lib/player-page";
+import { Play } from "lucide-react";
 import Link from "next/link";
-import ExploreVersion from "./_composents/homepage/ExploreVersion";
-import { Poll } from "./_composents/Poll";
 
 export default async function HomePage() {
-  const { characters, players, versions } = await getWikiData();
-
-  const totalChars = characters.length;
-  const totalPlayers = players.length;
-  const totalVersions = versions.length;
+  const [versions, players, episode] = await Promise.all([
+    getHomeVersions(),
+    getPlayersList().catch(() => []),
+    getLastEpisode().catch(() => null),
+  ]);
+  const streamers = players.filter((p) => p.badges.includes("streamer") && p.chaines.length > 0);
+  const clips = episode?.event.clips.length ?? 0;
 
   return (
-    <main className="max-w-320 mx-auto flex flex-col gap-8 px-4 py-8 lg:gap-12 lg:px-5 lg:py-12">
-      <StaffPendingBanner />
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 flex items-center justify-center height-160px "></div>
-        {/* <Button className="absolute inset-0 flex items-center justify-center">
-          Commencer
-        </Button> */}
-        <div className="relative mx-auto flex w-full flex-col gap-2 my-0 px-4 py-8">
-          <p className="uppercase text-sm font-medium text-text-muted tracking-widest">
-            wiki non officiel - flashback wl
-          </p>
-          <h1 className="uppercase text-4xl font-bold text-text-primary sm:text-5xl lg:text-6xl">
-            Tous les visages de Flashback WL
-          </h1>
-          <p className="text-sm text-text-secondary sm:text-base lg:text-lg sm:max-w-3xl">
-            Tous les personnages joués sur le serveur et leurs joueurs, les
-            playlists liées aux persos, les rediffusions et les créations de la
-            communauté.
-          </p>
-          <div className="flex flex-wrap gap-6 text-text-primary">
-            <p className="flex flex-col text-2xl font-bold uppercase">
-              {totalChars ?? 0}{" "}
-              <span className="text-sm font-normal">Personnages</span>
-            </p>
-            <p className="flex flex-col text-2xl font-bold uppercase">
-              {totalPlayers ?? 0}{" "}
-              <span className="text-sm font-normal">Joueurs</span>
-            </p>
-            <p className="flex flex-col text-2xl font-bold uppercase">
-              {totalVersions ?? 0}{" "}
-              <span className="text-sm font-normal">Versions</span>
-            </p>
+    <main className="text-[16px]">
+      <HomeHero versions={versions} />
+
+      <div className="wrap-v3 pt-6 empty:hidden">
+        <StaffPendingBanner />
+      </div>
+
+      <section className="wrap-v3 grid gap-10 pt-10 lg:grid-cols-[1.7fr_1fr]">
+        <HomeLives players={streamers} />
+        {episode && (
+          <div className="flex min-w-0 flex-col gap-5">
+            <h2 className="h2-v3">Dernier épisode</h2>
+            <Link
+              href={`/explorer/lore?v=${encodeURIComponent(episode.version)}`}
+              className="flex flex-1 flex-col justify-between gap-5 rounded-md bg-violet p-6 text-white no-underline transition-colors hover:bg-[#6D28D9]"
+            >
+              <span className="display text-[36px]">{episode.event.titre}</span>
+              {episode.event.resume && <span className="line-clamp-4">{episode.event.resume}</span>}
+              <span className="flex items-center gap-2.5 font-bold">
+                <Play className="h-5 w-5 fill-current" aria-hidden />
+                {clips > 1 ? `Revoir les ${clips} clips` : clips === 1 ? "Revoir le clip" : `Lire l’histoire de la ${episode.version}`}
+              </span>
+            </Link>
           </div>
+        )}
+      </section>
+
+      <TopPages title="Les plus consultés ce mois-ci" limit={5} since="30d" />
+
+      <section className="wrap-v3 grid gap-12 pb-20 pt-16 lg:grid-cols-[1.5fr_1fr]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 className="h2-v3">Quoi de neuf sur le wiki</h2>
+            <HistoryLink />
+          </div>
+          <RecentUpdates />
+        </div>
+        <div className="flex min-w-0 flex-col gap-12">
+          <TopContributors />
+          <Poll />
         </div>
       </section>
-      <Poll />
-      <section className="space-y-4 p-4 lg:p-5">
-        <TopPages
-          title="Personnages les plus consultés"
-          limit={5}
-          since="30d"
-        />
-      </section>
-      <TopContributors />
-      <RecentUpdates />
-      <section className="space-y-4 p-4 lg:p-5">
-        <ExploreVersion />
-      </section>
-      <section className="space-y-4 p-4 lg:p-5">
-        <div className="flex flex-col gap-2">
-          <h2
-            id="versions-h"
-            className={`text-sans text-3xl uppercase tracking-wide md:text-4xl`}
-          >
-            Ce que tu trouves ici
-          </h2>
-          <div className="grid grid-cols-auto gap-4 w-max-full md:grid-cols-3">
-            <div className="bg-muted flex flex-col gap-2 p-4 rounded-md">
-              <h3 className="font-bold">Personnages & Joueurs</h3>
-              <p className="text-sm text-muted-foreground">
-                Chaque perso joué sur le serveur, ses relations et la personne
-                qui l’incarne.
-              </p>
-            </div>
-            <div className="bg-muted flex flex-col gap-2 p-4 rounded-md">
-              <h3 className="font-bold">Playlists musicales</h3>
-              <p className="text-sm text-muted-foreground">
-                Les sons des joueurs, en lien avec leurs personnages.
-              </p>
-            </div>
-            <div className="bg-muted flex flex-col gap-2 p-4 rounded-md">
-              <h3 className="font-bold">Versions</h3>
-              <p className="text-sm text-muted-foreground">
-                Revoir les aventures de certains persos et découvrir les
-                créations de la communauté.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section className="space-y-4 p-4 lg:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-primary p-6 rounded-md">
-          <div className="flex flex-col gap-2">
-            <h3 className="font-bold text-sans uppercase text-lg ">
-              Une erreur, un perso manquant ?
-            </h3>
-            <p className="text-sm">
-              Propose une modification depuis une fiche, ou rejoins le Discord
-              de la communauté.
+
+      <section className="bg-lilac text-ink">
+        <div className="wrap-v3 flex flex-wrap items-center justify-between gap-6 py-12">
+          <div className="min-w-0 flex-[1_1_420px]">
+            <h2 className="h2-v3">Une erreur, un perso manquant ?</h2>
+            <p className="m-0 mt-2.5 text-[18px]">
+              Corrige une fiche en deux minutes, ou passe nous le dire sur le Discord.
             </p>
           </div>
-          <Link href="https://discord.gg/9B5dn8EVsw" target="_blank">
-            <Button variant="secondary" size="lg">
+          <div className="flex flex-wrap gap-3">
+            <ProposeMenu label="Proposer un ajout" className={btn.ink} />
+            <a href="https://discord.gg/9B5dn8EVsw" target="_blank" rel="noopener noreferrer" className={btn.inkOutline}>
               Rejoindre le Discord
-            </Button>
-          </Link>
+            </a>
+          </div>
         </div>
       </section>
     </main>

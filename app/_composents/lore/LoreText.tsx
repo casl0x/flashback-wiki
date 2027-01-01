@@ -104,9 +104,9 @@ function Inline({ text }: { text: string }) {
 }
 
 const HEADING_CLS = {
-  1: "mt-3 text-[20px] font-bold leading-snug text-[#F4EEFF]",
-  2: "mt-2 text-[13px] font-bold uppercase tracking-[0.18em] text-(--c)",
-  3: "mt-1 text-[12px] font-bold uppercase tracking-[0.15em] text-[#B9ABCF]",
+  1: "display mt-3 text-[26px]",
+  2: "display mt-2 text-[21px] text-(--c)",
+  3: "mt-1 text-[17px] font-bold",
 } as const;
 
 /**
@@ -116,7 +116,7 @@ const HEADING_CLS = {
  */
 export default function LoreText({ text }: { text: string }) {
   return (
-    <div className="flex flex-col gap-3 text-[15px] leading-relaxed text-[#D6CBE6]">
+    <div className="flex flex-col gap-3 text-[17px] leading-relaxed">
       {parse(text).map((b, i) => {
         switch (b.type) {
           case "h": {
@@ -149,7 +149,7 @@ export default function LoreText({ text }: { text: string }) {
             return (
               <blockquote
                 key={i}
-                className="m-0 whitespace-pre-line border-l-2 border-(--c) pl-4 italic text-[#B9ABCF]"
+                className="m-0 whitespace-pre-line border-l-4 border-(--c) pl-4 italic"
               >
                 <Inline text={b.text} />
               </blockquote>

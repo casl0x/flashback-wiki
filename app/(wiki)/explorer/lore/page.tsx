@@ -1,10 +1,9 @@
 import LoreProposeButton from "@/app/_composents/lore/LoreProposeButton";
-import LoreTimeline from "@/app/_composents/lore/LoreTimeline";
+import LoreStage from "@/app/_composents/lore/LoreStage";
+import { ExplorerSwitch } from "@/app/_composents/v3/ui";
 import { getAdminLevel } from "@/lib/admin/auth";
-import { anton } from "@/lib/fonts";
 import { getLoreByVersion } from "@/lib/lore";
 import { withTwitchPreviews } from "@/lib/lore-twitch";
-import { cn } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -18,9 +17,9 @@ export const metadata: Metadata = {
 export default async function LorePage({
   searchParams,
 }: {
-  searchParams: Promise<{ v?: string }>;
+  searchParams: Promise<{ v?: string; e?: string }>;
 }) {
-  const { v } = await searchParams;
+  const { v, e } = await searchParams;
   // Le lien vers l'admin n'est proposé qu'à l'équipe, quand il n'y a encore rien à afficher.
   const { userId } = await auth();
   const isTeam = (await getAdminLevel(userId)) !== null;
@@ -28,52 +27,29 @@ export default async function LorePage({
   const versions = await withTwitchPreviews(await getLoreByVersion());
 
   return (
-    <div className="bg-[#130D1A] text-[#F4EEFF]">
-      <div className="mx-auto max-w-245 px-5 pb-20">
-        <header className="pt-10 pb-3 sm:pt-12">
-          <Link
-            href="/explorer"
-            className="text-[12px] uppercase tracking-[0.3em] text-[#B9ABCF] hover:text-white"
-          >
-            ← Explorer
-          </Link>
-          <p className="mt-6 text-[13px] font-medium uppercase tracking-[0.5em] text-[#E63946] opacity-85">
-            Histoire
-          </p>
-          <h1
-            className={cn(
-              anton.className,
-              "m-0 mt-1.5 text-[clamp(56px,10vw,110px)] font-normal uppercase leading-[0.95] text-[#E63946]",
-            )}
-          >
-            Lore
-          </h1>
-          <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-            <p className="m-0 max-w-140 text-[15px] text-[#B9ABCF]">
-              Les événements marquants du serveur, version par version, avec les clips à revoir.
-            </p>
-            <LoreProposeButton />
-          </div>
-        </header>
-
-        {versions.length === 0 ? (
-          <p className="mt-16 text-[#B9ABCF]">
+    <main className="wrap-v3 flex flex-col gap-6 pb-16 pt-6 lg:pt-8">
+      <ExplorerSwitch active="lore" />
+      <h1 className="display m-0 text-[clamp(60px,9vw,116px)] leading-[0.95]">Le lore</h1>
+      {versions.length === 0 ? (
+        <div className="flex flex-col items-start gap-5">
+          <p className="m-0 text-[17px] text-soft">
             Aucun événement pour l’instant.
             {isTeam && (
               <>
                 {" "}
                 Ajoute-en depuis{" "}
-                <Link href="/admin/lore" className="text-[#CDB4FF] hover:underline">
-                  Admin → Lore
+                <Link href="/admin/lore" className="text-lilac underline underline-offset-4">
+                  la page Lore de l’admin
                 </Link>
                 .
               </>
             )}
           </p>
-        ) : (
-          <LoreTimeline versions={versions} initialId={v} />
-        )}
-      </div>
-    </div>
+          <LoreProposeButton />
+        </div>
+      ) : (
+        <LoreStage versions={versions} initialVersion={v} initialEvent={e} />
+      )}
+    </main>
   );
 }

@@ -52,9 +52,9 @@ export default function ProposeEditButton({
       type="button"
       onClick={onClick}
       aria-pressed={editing}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1 text-[11px] text-text-muted transition-colors hover:border-border-mid hover:text-text-secondary"
+      className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md bg-panel px-4 text-[15px] font-semibold text-foreground transition-colors hover:bg-raise"
     >
-      <Pencil className="h-3 w-3" />
+      <Pencil className="h-4 w-4" />
       {editing ? "Quitter le mode proposition" : "Proposer une modification"}
     </button>
   );

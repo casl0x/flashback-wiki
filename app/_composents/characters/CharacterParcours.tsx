@@ -1,4 +1,6 @@
+import { FALLBACK_COLOR } from "@/app/_composents/v3/ui";
 import type { EtatVie, ParcoursStep } from "@/lib/character-page";
+import { readable, textOn } from "@/lib/color";
 import {
   GROUPE_STATUT_LABEL,
   GROUPE_TYPE_META,
@@ -6,131 +8,105 @@ import {
   groupeHref,
 } from "@/lib/groupe-types";
 import Link from "next/link";
-import { textOn } from "./CharacterHero";
 import SectionTitle from "./SectionTitle";
 
 type Props = { steps: ParcoursStep[]; etatVie: EtatVie };
 
-/** Parcours du perso, version par version : métiers (entreprises, services publics) et groupes (gangs, orgas…). */
-export default function CharacterParcours({ steps, etatVie }: Props) {
-  if (steps.length === 0) return null;
-  const jobs = steps.filter((s) => PARCOURS_TYPES.includes(s.groupe.type));
-  const groupes = steps.filter((s) => !PARCOURS_TYPES.includes(s.groupe.type));
-  // Deux listes avec un sous-titre seulement quand les deux existent ; sinon une seule, comme avant.
-  const both = jobs.length > 0 && groupes.length > 0;
+const NO_VERSION = { id: "?", label: "Version inconnue", color: FALLBACK_COLOR };
 
+/** Un passage : aplat de la couleur du groupe, grade et sections dessous. */
+function Step({ s, last }: { s: ParcoursStep; last: string }) {
+  const bg = s.groupe.color ?? FALLBACK_COLOR;
+  const lines = [
+    s.grade,
+    ...s.sections.map((x) => (x.grade ? `${x.nom} : ${x.grade}` : x.nom)),
+    s.matricule && `Matricule ${s.matricule}`,
+    s.note,
+  ].filter(Boolean);
+  const kind =
+    !PARCOURS_TYPES.includes(s.groupe.type) &&
+    ((s.groupe.statut && GROUPE_STATUT_LABEL[s.groupe.statut]) || GROUPE_TYPE_META[s.groupe.type].label);
   return (
-    <section aria-labelledby="parcours-h" className="flex flex-col gap-3.5">
-      <SectionTitle id="parcours-h">Parcours</SectionTitle>
-      {both ? (
-        <>
-          <div className="flex flex-col gap-2">
-            <h3 className="m-0 text-[12px] font-bold uppercase tracking-[0.08em] text-[#B9ABCF]">
-              Métiers
-            </h3>
-            <StepList steps={jobs} etatVie={etatVie} />
-          </div>
-          <div className="flex flex-col gap-2">
-            <h3 className="m-0 text-[12px] font-bold uppercase tracking-[0.08em] text-[#B9ABCF]">
-              Groupes
-            </h3>
-            <StepList steps={groupes} etatVie={etatVie} />
-          </div>
-        </>
-      ) : (
-        <StepList steps={steps} etatVie={etatVie} />
+    <Link
+      href={groupeHref(s.groupe)}
+      className="flex min-h-17 flex-1 flex-col justify-center gap-0.5 rounded-md px-3.5 py-3 no-underline transition-[filter] hover:brightness-110"
+      style={{ background: bg, color: textOn(bg) }}
+    >
+      <strong className="wrap-break-word text-[16px] leading-tight">{s.groupe.nom}</strong>
+      {lines.map((l, i) => (
+        <span key={i} className="wrap-break-word text-[14px] font-medium leading-snug">
+          {l}
+        </span>
+      ))}
+      {(kind || s.groupe.dissous || s.actuel) && (
+        <span className="text-[13px] font-medium leading-snug">
+          {[kind, s.groupe.dissous && "dissous", s.actuel && last].filter(Boolean).join(", ")}
+        </span>
       )}
-    </section>
+    </Link>
   );
 }
 
-function StepList({ steps, etatVie }: Props) {
-  const lastLabel = etatVie === "EN_VIE" ? "actuel" : "dernier";
+/** Parcours du perso : une colonne par version, les métiers au-dessus et les groupes en dessous. */
+export default function CharacterParcours({ steps, etatVie }: Props) {
+  if (steps.length === 0) return null;
+  const last = etatVie === "EN_VIE" ? "actuel" : "dernier";
+  const versions = [...new Map(steps.map((s) => [s.version?.id ?? "?", s.version ?? NO_VERSION])).values()];
+  const rows = [
+    { label: "Métier", items: steps.filter((s) => PARCOURS_TYPES.includes(s.groupe.type)) },
+    { label: "Groupe", items: steps.filter((s) => !PARCOURS_TYPES.includes(s.groupe.type)) },
+  ].filter((r) => r.items.length > 0);
+  const at = (items: ParcoursStep[], id: string) => items.filter((s) => (s.version?.id ?? "?") === id);
+
   return (
-      <ol className="m-0 list-none rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] px-4 py-4 sm:px-5">
-        {steps.map((s, i) => {
-          const last = i === steps.length - 1;
-          const detail = [
-            s.grade,
-            s.matricule,
-            s.note,
-          ]
-            .filter(Boolean)
-            .join(" · ");
-          return (
-            <li
-              key={s.key}
-              className={`relative flex items-start gap-3.5 ${last ? "" : "pb-4"}`}
+    <section aria-labelledby="parcours-h" className="flex flex-col gap-5">
+      <SectionTitle id="parcours-h">Son parcours</SectionTitle>
+
+      <div className="hidden overflow-x-auto sm:block">
+        <div
+          className="grid gap-2"
+          style={{ gridTemplateColumns: `72px repeat(${versions.length}, minmax(150px, 1fr))` }}
+        >
+          <span />
+          {versions.map((v) => (
+            <span
+              key={v.id}
+              title={v.label}
+              className="border-b-[6px] pb-1 font-display text-[28px] leading-none"
+              style={{ borderColor: v.color, color: readable(v.color) }}
             >
-              {!last && (
-                <span
-                  aria-hidden
-                  className="absolute bottom-0 left-5.25 top-6.5 w-0.5 bg-[#3B2F4D]"
-                />
-              )}
-              <span
-                className="flex h-6 w-11 flex-none items-center justify-center rounded text-[12px] font-bold"
-                style={{
-                  background: s.version?.color ?? "#4D3F63",
-                  color: textOn(s.version?.color ?? "#4D3F63"),
-                }}
-                title={s.version?.label}
-              >
-                {s.version?.id ?? "—"}
-              </span>
-              <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="flex flex-wrap items-center gap-2">
-                  <span
-                    aria-hidden
-                    className="h-2.5 w-2.5 rounded-[3px]"
-                    style={{ background: s.groupe.color ?? "#9486AB" }}
-                  />
-                  <Link
-                    href={groupeHref(s.groupe)}
-                    className="text-[16px] font-bold text-[#F4EEFF] hover:underline"
-                  >
-                    {s.groupe.nom}
-                  </Link>
-                  {!PARCOURS_TYPES.includes(s.groupe.type) && (
-                    <span className="rounded-full border border-[#3B2F4D] px-2 py-px text-[11px] font-semibold text-[#B9ABCF]">
-                      {(s.groupe.statut && GROUPE_STATUT_LABEL[s.groupe.statut]) ||
-                        GROUPE_TYPE_META[s.groupe.type].label}
-                    </span>
-                  )}
-                  {s.groupe.dissous && (
-                    <span className="text-[12px] text-[#B9ABCF]">
-                      (dissous)
-                    </span>
-                  )}
-                  {s.actuel && (
-                    <span className="rounded-full bg-[#11281C] px-2 py-px text-[11px] font-bold text-[#6EE7A0]">
-                      {lastLabel}
-                    </span>
-                  )}
-                </span>
-                {detail && (
-                  <span className="text-[13px] text-[#B9ABCF]">{detail}</span>
-                )}
-                {s.sections.length > 0 && (
-                  <span className="mt-0.5 flex flex-wrap gap-1.5">
-                    {s.sections.map((sc) => (
-                      <span
-                        key={sc.nom}
-                        className="rounded-full px-2 py-px text-[11px] font-bold"
-                        style={{
-                          background: sc.color ?? "#4D3F63",
-                          color: textOn(sc.color ?? "#4D3F63"),
-                        }}
-                      >
-                        {sc.grade ? `${sc.nom} · ${sc.grade}` : sc.nom}
-                      </span>
-                    ))}
-                  </span>
-                )}
-              </span>
-            </li>
-          );
-        })}
+              {v.id}
+            </span>
+          ))}
+          {rows.map((r) => (
+            <div key={r.label} className="contents">
+              <span className="self-center text-[15px] text-soft">{r.label}</span>
+              {versions.map((v) => (
+                <div key={v.id} className="flex min-w-0 flex-col gap-2">
+                  {at(r.items, v.id).map((s) => (
+                    <Step key={s.key} s={s} last={last} />
+                  ))}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <ol className="m-0 flex list-none flex-col gap-3 p-0 sm:hidden">
+        {versions.map((v) => (
+          <li key={v.id} className="flex gap-3 border-l-[6px] pl-3" style={{ borderColor: v.color }}>
+            <span className="w-9 flex-none font-display text-[26px] leading-none" style={{ color: readable(v.color) }}>
+              {v.id}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-2">
+              {at(steps, v.id).map((s) => (
+                <Step key={s.key} s={s} last={last} />
+              ))}
+            </span>
+          </li>
+        ))}
       </ol>
+    </section>
   );
 }

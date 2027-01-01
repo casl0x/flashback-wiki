@@ -28,10 +28,10 @@ export function InlineNotice({
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className="flex items-start gap-3 rounded-[10px] border p-3.5 text-[13px] leading-snug text-[#DFD6EC]"
-      style={{ background: style.bg, borderColor: `${style.color}40` }}
+      className="flex items-start gap-3 rounded-md p-4 text-[16px] leading-snug text-foreground"
+      style={{ background: style.bg }}
     >
-      <Icon className="mt-0.5 h-4 w-4 flex-none" style={{ color: style.color }} aria-hidden />
+      <Icon className="mt-0.5 h-5 w-5 flex-none" style={{ color: style.color }} aria-hidden />
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-1">
         <span>{children}</span>
         {action &&

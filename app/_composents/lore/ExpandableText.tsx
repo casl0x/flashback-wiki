@@ -59,10 +59,10 @@ export default function ExpandableText({
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
           className={cn(
-            "mt-2 text-[13px] font-bold uppercase tracking-[0.12em] text-(--c) hover:opacity-80",
+            "mt-2 min-h-11 cursor-pointer font-bold underline underline-offset-4 hover:opacity-80",
           )}
         >
-          {open ? "Voir moins ▴" : "Voir plus ▾"}
+          {open ? "Voir moins" : "Lire la suite"}
         </button>
       )}
     </div>

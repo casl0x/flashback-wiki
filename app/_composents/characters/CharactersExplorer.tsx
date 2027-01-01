@@ -12,7 +12,9 @@ import GroupeFilterBar, {
   type GroupeStatutFilter,
   type GroupeTypeFilter,
 } from "@/app/_composents/groupes/GroupeFilterBar";
+import Organigramme from "@/app/_composents/groupes/Organigramme";
 import { Character, Groupe, Version } from "@/lib/db";
+import type { GroupeLienView } from "@/lib/groupe-lien-kinds";
 import {
   GROUPE_JURIDICTIONS,
   GROUPE_JURIDICTION_LABEL,
@@ -23,6 +25,7 @@ import {
 } from "@/lib/groupe-types";
 import { matchesSearch } from "@/lib/utils";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import CharacterFilterBar, {
   RoleFilter,
@@ -44,6 +47,7 @@ type Props = {
   groupes: Groupe[];
   categories: CategorieOption[];
   versions: Version[];
+  liens: GroupeLienView[];
 };
 
 export default function CharactersExplorer({
@@ -51,6 +55,7 @@ export default function CharactersExplorer({
   groupes,
   categories,
   versions: allVersions,
+  liens,
 }: Props) {
   const [vue, setVue] = useState<Vue>("personnages");
   const [typeFilter, setTypeFilter] = useState<GroupeTypeFilter>("all");
@@ -98,7 +103,17 @@ export default function CharactersExplorer({
         setTypeFilter(t as GroupeType);
       }
       const gv = params.get("version");
-      if (gv) setGroupeVersion(gv);
+      if (gv) {
+        if (params.get("vue") === "groupes") setGroupeVersion(gv);
+        else {
+          // Lien direct vers les persos d'une version (accueil) : on repart de filtres neufs.
+          setVersionFilter(gv);
+          setQuery("");
+          setEtatFilter("all");
+          setRoleFilter("all");
+          setPage(1);
+        }
+      }
       const cat = params.get("cat");
       if (cat) setCatFilter(cat);
       const statut = params.get("statut");
@@ -118,6 +133,18 @@ export default function CharactersExplorer({
     setRestored(true);
   }, []);
 
+  // Recherche lancée depuis le menu (?q=…), y compris quand on est déjà sur la page.
+  const searchParams = useSearchParams();
+  const urlQuery = searchParams.get("q");
+  useEffect(() => {
+    if (urlQuery === null) return;
+    setQuery(urlQuery);
+    setVersionFilter("all");
+    setEtatFilter("all");
+    setRoleFilter("all");
+    setPage(1);
+  }, [urlQuery]);
+
   useEffect(() => {
     if (!restored) return;
     try {
@@ -131,8 +158,16 @@ export default function CharactersExplorer({
       set("type", onGroupes && typeFilter !== "all" ? typeFilter : null);
       set(
         "version",
-        onGroupes && groupeVersion !== "all" ? groupeVersion : null,
+        onGroupes
+          ? groupeVersion !== "all"
+            ? groupeVersion
+            : null
+          : versionFilter !== "all"
+            ? versionFilter
+            : null,
       );
+      // Le mot cherché vit dans le champ, pas dans l'adresse.
+      if (query !== urlQuery) set("q", null);
       set("cat", onGroupes && catFilter !== "all" ? catFilter : null);
       set("statut", onGroupes && statutFilter !== "all" ? statutFilter : null);
       set(
@@ -151,6 +186,9 @@ export default function CharactersExplorer({
     statutFilter,
     juridictionFilter,
     etatGroupe,
+    versionFilter,
+    query,
+    urlQuery,
   ]);
 
   // Position de défilement : sauvegardée en continu, rétablie une fois la
@@ -369,7 +407,7 @@ export default function CharactersExplorer({
   );
 
   const groupesGrid = (items: Groupe[]) => (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4">
+    <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
       {items.map((g) => (
         <GroupeCard
           key={g.id}
@@ -413,8 +451,15 @@ export default function CharactersExplorer({
           onTogglePanel={() => setShowGroupePanel((v) => !v)}
           resultCount={groupesFiltered.length}
         />
+        <Organigramme
+          groupes={groupes}
+          liens={liens}
+          versions={allVersions}
+          version={groupeVersion === "all" ? null : groupeVersion}
+        />
+        {liens.length > 0 && <h2 className="h2-v3 mt-4">Tous les groupes</h2>}
         {groupesFiltered.length === 0 ? (
-          <EmptyState />
+          <EmptyState message="Aucun groupe ne correspond à ces filtres." />
         ) : typeFilter === "ENTREPRISE" ? (
           // Seules les entreprises sont affichées : on les sépare par juridiction.
           <div className="flex flex-col gap-6">
@@ -433,9 +478,9 @@ export default function CharactersExplorer({
               .filter((section) => section.items.length > 0)
               .map((section) => (
                 <div key={section.key} className="flex flex-col gap-3">
-                  <h2 className="m-0 flex items-baseline gap-2 text-sm font-semibold uppercase tracking-wide text-text-faint">
+                  <h2 className="display m-0 flex items-baseline gap-2.5 text-[26px]">
                     {section.label}
-                    <span className="text-xs font-medium normal-case">
+                    <span className="text-[18px] text-soft">
                       {section.items.length}
                     </span>
                   </h2>
@@ -479,11 +524,11 @@ export default function CharactersExplorer({
         onSortChange={setSort}
         showPanel={showPanel}
         onTogglePanel={() => setShowPanel((v) => !v)}
-        resultCount={paginated.length}
+        resultCount={filtered.length}
       />
 
       {matchingGroupes.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 text-sm">
+        <div className="flex flex-wrap items-center gap-2 text-[15px]">
           <span className="text-text-secondary">
             {matchingGroupes.length} groupe
             {matchingGroupes.length > 1 ? "s correspondent" : " correspond"} :
@@ -492,7 +537,7 @@ export default function CharactersExplorer({
             <Link
               key={g.id}
               href={groupeHref(g)}
-              className="rounded-full border border-border px-3 py-1 font-medium hover:bg-muted"
+              className="inline-flex min-h-10 items-center rounded-md bg-panel px-3.5 font-semibold hover:bg-raise"
             >
               {g.nom}
             </Link>
@@ -501,7 +546,7 @@ export default function CharactersExplorer({
             <button
               type="button"
               onClick={() => setVue("groupes")}
-              className="font-medium text-accent hover:underline"
+              className="min-h-10 cursor-pointer font-semibold text-lilac underline underline-offset-4"
             >
               Voir tous les groupes
             </button>

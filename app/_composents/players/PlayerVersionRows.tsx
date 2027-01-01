@@ -1,4 +1,4 @@
-import { ETAT_BADGE } from "@/app/_composents/characters/CharacterHero";
+import { ETAT_BADGE } from "@/app/_composents/characters/etat-badge";
 import SectionTitle from "@/app/_composents/characters/SectionTitle";
 import { anton } from "@/lib/fonts";
 import { cloudinaryUrl, type PlayerVersionRow } from "@/lib/player-page";

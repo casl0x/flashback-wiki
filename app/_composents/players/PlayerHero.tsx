@@ -1,7 +1,7 @@
 "use client";
 
 import { PlayerBadges } from "@/app/_composents/admin/PlayerBadges";
-import { textOn } from "@/app/_composents/characters/CharacterHero";
+import { textOn } from "@/lib/color";
 import { FavoriteButton } from "@/app/_composents/user/FavoriteButton";
 import { anton } from "@/lib/fonts";
 import {

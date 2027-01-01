@@ -1,82 +1,116 @@
-import { anton } from "@/lib/fonts";
-import { cn } from "@/lib/utils";
+import { cloudinaryUrl } from "@/lib/cloudinary";
+import { prisma } from "@/lib/db";
+import { parseClipInputs } from "@/lib/lore";
+import { getWikiData } from "@/lib/wiki-data";
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Explorer – Flashback Wiki",
 };
 
-const ENTRIES = [
-  {
-    href: "/explorer/lore",
-    title: "Lore",
-    description:
-      "Les événements marquants du serveur, avec les clips à revoir.",
-    tags: ["Événements", "Clips", "Chronologie"],
-    color: "#E63946",
-  },
-  {
-    href: "/personnages",
-    title: "Univers",
-    description: "Tous les personnages et groupes du serveur.",
-    tags: ["Personnages", "Groupes"],
-    color: "#CDB4FF",
-  },
-] as const;
-
-export default function ExplorerPage() {
+function Band({
+  href,
+  title,
+  text,
+  counts,
+  color,
+  children,
+}: {
+  href: string;
+  title: string;
+  text: string;
+  counts: string[];
+  color: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="bg-[#130D1A] text-[#F4EEFF]">
-      <div className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-320 flex-col justify-center py-4">
-        {ENTRIES.map((e, i) => (
-          <Link
-            key={e.href}
-            href={e.href}
-            style={{ "--c": e.color } as React.CSSProperties}
-            className="group grid grid-cols-[44px_1fr] items-center gap-4 border-b border-[#2A2038] px-5 py-8 transition-[background,padding] duration-200 last:border-b-0 hover:bg-[#1F172B] sm:grid-cols-[90px_1fr_auto] sm:gap-6 sm:px-11 sm:py-10 sm:hover:pl-14"
-          >
-            <span
-              className={cn(
-                anton.className,
-                "text-[20px] tracking-[0.1em] text-[#B9ABCF] transition-colors group-hover:text-(--c)",
-              )}
-            >
-              {String(i + 1).padStart(2, "0")}
+    <Link href={href} className="group relative block flex-1 overflow-hidden text-ink no-underline focus-visible:-outline-offset-8 focus-visible:outline-ink" style={{ background: color }}>
+      <span className="wrap-v3 relative flex h-full min-h-80 flex-col justify-center gap-4 py-10 lg:min-h-110">
+        <span className="display text-[clamp(96px,17vw,224px)] leading-[0.9] transition-transform duration-300 motion-safe:group-hover:translate-x-2">
+          {title}
+        </span>
+        <span className="max-w-115 text-[18px] font-semibold leading-snug sm:text-[20px]">{text}</span>
+        <span className="flex flex-wrap gap-2">
+          {counts.map((c) => (
+            <span key={c} className="rounded-md border-2 border-ink px-3.5 py-1.5 text-[15px] font-bold">
+              {c}
             </span>
-            <div className="min-w-0">
-              <h2
-                className={cn(
-                  anton.className,
-                  "m-0 text-[clamp(40px,9vw,112px)] font-normal uppercase leading-[0.95] transition-colors group-hover:text-(--c)",
-                )}
-              >
-                {e.title}
-              </h2>
-              {/* Mobile : toujours visible. Écran large : révélée au survol. */}
-              <p className="mt-2.5 max-w-130 text-[14px] text-[#B9ABCF] sm:max-h-0 sm:overflow-hidden sm:opacity-0 sm:transition-all sm:duration-300 sm:group-hover:max-h-16 sm:group-hover:opacity-100">
-                {e.description}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {e.tags.map((t) => (
-                  <span
-                    key={t}
-                    className="rounded-full border border-[#332845] px-2.5 py-0.5 text-[11px] uppercase tracking-[0.12em] text-[#B9ABCF]"
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
+          ))}
+        </span>
+        {children}
+      </span>
+    </Link>
+  );
+}
+
+export default async function ExplorerPage() {
+  const [{ characters, groupes }, lore] = await Promise.all([
+    getWikiData(),
+    prisma.loreEvent.findMany({ where: { kind: "EVENT" }, select: { clips: true } }).catch(() => []),
+  ]);
+  const events = lore.length;
+  const clips = lore.reduce((n, e) => n + parseClipInputs(e.clips).length, 0);
+  const persos = characters.filter((c) => !c.acteurPrincipalId || c.acteurPrincipalId === c.id);
+  const portraits = persos
+    .filter((c) => c.imageUrl)
+    .sort((a, b) => (b.version?.ordre ?? 0) - (a.version?.ordre ?? 0))
+    .slice(0, 4);
+
+  return (
+    <main className="flex min-h-[calc(100dvh-4.25rem)] flex-col">
+      <Band
+        href="/personnages"
+        title="Univers"
+        text="Tous les personnages et tous les groupes du serveur."
+        counts={[`${persos.length} personnages`, `${groupes.length} groupes`]}
+        color="#CDB4FF"
+      >
+        <span aria-hidden className="absolute bottom-0 right-6 hidden items-end gap-3 lg:flex">
+          {portraits.map((c, i) => (
             <span
-              aria-hidden
-              className="hidden text-[34px] text-[#B9ABCF] transition-all duration-200 group-hover:translate-x-2 group-hover:text-(--c) sm:block"
+              key={c.id}
+              className="block w-28 overflow-hidden rounded-t-md xl:w-32"
+              style={{ height: [172, 204, 188, 164][i], background: c.version?.color ?? "#130D1A" }}
             >
-              →
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={cloudinaryUrl(c.imageUrl!, "w_300,h_480,c_fill,g_face,q_auto")}
+                alt=""
+                className="h-full w-full object-cover object-top"
+              />
             </span>
-          </Link>
-        ))}
-      </div>
-    </div>
+          ))}
+        </span>
+      </Band>
+      <Band
+        href="/explorer/lore"
+        title="Lore"
+        text="Les événements marquants, dans l’ordre, avec les clips à revoir."
+        counts={[`${events} événement${events > 1 ? "s" : ""}`, `${clips} clip${clips > 1 ? "s" : ""}`]}
+        color="#F2704F"
+      >
+        <svg
+          aria-hidden
+          viewBox="0 0 612 200"
+          className="absolute right-6 top-1/2 hidden w-[44%] max-w-153 -translate-y-1/2 lg:block"
+        >
+          <path d="M0 100H612" stroke="#130D1A" strokeWidth="10" />
+          {[
+            [67, 25],
+            [177, 16],
+            [488, 16],
+            [579, 25],
+          ].map(([x, r]) => (
+            <circle key={x} cx={x} cy="100" r={r} fill="#130D1A" />
+          ))}
+          <circle cx="335" cy="100" r="99" fill="#130D1A" />
+          <path d="M306 45V155L396 100Z" fill="#F2704F" />
+        </svg>
+      </Band>
+    </main>
   );
 }

@@ -1,16 +1,13 @@
-import { PlayerBadges } from "@/app/_composents/admin/PlayerBadges";
-import ShowMoreGrid from "@/app/_composents/ui/ShowMoreGrid";
-import type { CharacterPageData } from "@/lib/character-page";
-import { cloudinaryUrl, initials } from "@/lib/character-page";
-import { cn } from "@/lib/utils";
-import Image from "next/image";
-import Link from "next/link";
-import { textOn } from "./CharacterHero";
+"use client";
 
-const PLATFORM = {
-  twitch: { label: "Twitch", color: "#9146FF" },
-  kick: { label: "Kick", color: "#53FC18" },
-} as const;
+import { PlayerBadges } from "@/app/_composents/admin/PlayerBadges";
+import { liveStatusFor, useLiveStatus } from "@/app/_composents/players/useLiveStatus";
+import ShowMoreGrid from "@/app/_composents/ui/ShowMoreGrid";
+import { Portrait } from "@/app/_composents/v3/ui";
+import type { CharacterPageData } from "@/lib/character-page";
+import Link from "next/link";
+
+const PLATFORM_LABEL = { twitch: "Twitch", kick: "Kick" } as const;
 
 // Clés du JSON `reseaux` (voir RESEAUX_OPTIONS dans l'admin joueurs).
 const RESEAUX: { key: string; label: string }[] = [
@@ -22,16 +19,15 @@ const RESEAUX: { key: string; label: string }[] = [
 
 type Player = NonNullable<CharacterPageData["player"]>;
 
+/** Joueur de la fiche, avec son live en cours quand il y en a un. */
 export function PlayerPanel({ player }: { player: Player }) {
-  const primaryPlatform = player.chaines[0]?.platform ?? null;
-  const stream = primaryPlatform ? PLATFORM[primaryPlatform] : null;
-  const band = stream?.color ?? "#7C3AED";
-  const streamer = player.badges.includes("streamer");
-  const otherBadges = player.badges.filter((b) => b !== "streamer");
+  const { twitch, kick } = useLiveStatus();
+  const channel = player.chaines.find((c) => liveStatusFor(c.platform, c.username, twitch, kick)?.isLive);
+  const live = channel ? liveStatusFor(channel.platform, channel.username, twitch, kick) : null;
   const links = [
     ...player.chaines.map((c) => ({
       href: c.url,
-      label: c.platform ? PLATFORM[c.platform].label : "Chaîne",
+      label: c.platform ? PLATFORM_LABEL[c.platform] : "Chaîne",
     })),
     ...RESEAUX.filter((r) => player.reseaux[r.key]).map((r) => ({
       href: player.reseaux[r.key],
@@ -40,70 +36,46 @@ export function PlayerPanel({ player }: { player: Player }) {
   ];
 
   return (
-    <section
-      aria-labelledby="player-h"
-      className="overflow-hidden rounded-[10px] border border-[#3B2F4D] bg-[#1F172B]"
-    >
-      <div className="h-16" style={{ background: band }} />
-      <div className="flex flex-col gap-3 px-5 pb-5">
-        <span
-          aria-hidden
-          className="relative -mt-7.5 flex h-15 w-15 items-center justify-center overflow-hidden rounded-full border-[3px] border-[#1F172B] bg-[#332845] font-bold text-[#F4EEFF]"
+    <section aria-labelledby="player-h" className="overflow-hidden rounded-md bg-panel">
+      {channel && live && (
+        <a
+          href={channel.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block bg-live px-5 py-3 text-[16px] font-bold text-white no-underline hover:underline"
         >
-          {player.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={cloudinaryUrl(player.imageUrl, "w_120,h_120,c_fill,g_face")}
-              alt=""
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-          ) : (
-            initials(player.pseudo)
-          )}
-        </span>
-        <div className="flex flex-col gap-0.5">
-          <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#B9ABCF]">
-            Joué par
-          </span>
-          <Link
-            href={`/joueurs/${player.id}`}
-            id="player-h"
-            className="m-0 mt-0.5 text-[24px] font-bold text-[#F4EEFF]"
-          >
-            {player.pseudo}
-          </Link>
-          <p className="m-0 mt-0.5 text-[14px] text-[#B9ABCF]">
-            {player.totalCharacters} personnage
-            {player.totalCharacters > 1 ? "s" : ""}
-            {streamer && (
-              <span className="text-[#6EE7A0]"> · ● Streamer actif</span>
-            )}
-          </p>
-          {otherBadges.length > 0 && (
-            <div className="mt-2">
-              <PlayerBadges badges={otherBadges} size="md" />
-            </div>
-          )}
+          En live, {live.viewerCount.toLocaleString("fr-FR")} spectateur{live.viewerCount > 1 ? "s" : ""}
+        </a>
+      )}
+      <div className="flex flex-col gap-4 p-5">
+        <div className="flex items-center gap-4">
+          <Portrait nom={player.pseudo} imageUrl={player.imageUrl} size={64} round />
+          <div className="flex min-w-0 flex-col">
+            <span className="text-[14px] text-soft">Joué par</span>
+            <h2 id="player-h" className="display m-0 wrap-break-word text-[34px]">
+              {player.pseudo}
+            </h2>
+            <span className="text-[14px] text-soft">
+              {player.totalCharacters} personnage{player.totalCharacters > 1 ? "s" : ""}
+            </span>
+          </div>
         </div>
+        {player.badges.length > 0 && <PlayerBadges badges={player.badges} size="md" />}
+        <Link
+          href={`/joueurs/${player.id}`}
+          className="inline-flex min-h-12 items-center justify-center rounded-md bg-foreground px-4 text-center font-bold text-ink no-underline hover:bg-lilac"
+        >
+          Voir la fiche de {player.pseudo}
+        </Link>
         {links.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {links.map((l, i) => (
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            {links.map((l) => (
               <a
                 key={l.href}
                 href={l.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(
-                  "inline-flex items-center rounded-md px-2 py-0.75 text-[13px] font-semibold",
-                  i === 0 && stream
-                    ? ""
-                    : "bg-[#2A2038] text-[#F4EEFF] hover:bg-[#332845]",
-                )}
-                style={
-                  i === 0 && stream
-                    ? { background: stream.color, color: textOn(stream.color) }
-                    : undefined
-                }
+                className="inline-flex min-h-9 items-center text-[15px] font-semibold text-lilac underline underline-offset-4 hover:text-white"
               >
                 {l.label}
               </a>
@@ -119,49 +91,20 @@ export function OtherCharacters({ player }: { player: Player }) {
   if (player.others.length === 0) return null;
   return (
     <section aria-labelledby="others-h" className="flex flex-col gap-3">
-      <h2
-        id="others-h"
-        className="m-0 text-[12px] font-bold uppercase tracking-[0.12em] text-[#B9ABCF]"
-      >
-        Autres personnages de {player.pseudo}
+      <h2 id="others-h" className="display m-0 text-[28px]">
+        {player.pseudo} joue aussi
       </h2>
-      <ShowMoreGrid className="grid grid-cols-2 gap-2.5">
+      <ShowMoreGrid className="flex flex-col gap-3">
         {player.others.map((o) => (
           <Link
             key={o.id}
             href={`/personnages/${o.id}`}
-            className="flex flex-col overflow-hidden rounded-lg border border-[#3B2F4D] bg-[#1F172B] hover:border-[#4D3F63]"
+            className="group flex items-center gap-3.5 text-foreground no-underline"
           >
-            <span className="relative flex h-24 items-start justify-end bg-[#2A2038] p-1.5">
-              {o.imageUrl && (
-                <Image
-                  src={cloudinaryUrl(o.imageUrl, "w_320,h_200,c_fill,g_face")}
-                  alt=""
-                  fill
-                  unoptimized
-                  sizes="160px"
-                  className={cn(
-                    "object-cover",
-                    o.etatVie === "MORT" && "grayscale",
-                  )}
-                />
-              )}
-              {o.version && (
-                <span
-                  className="relative rounded-[3px] bg-[#130D1A] px-1.5 py-0.5 text-[11px] font-bold"
-                  style={{ color: o.version.color }}
-                >
-                  {o.version.id}
-                </span>
-              )}
-            </span>
-            <span className="flex flex-col px-2.5 py-2">
-              <span className="text-[13px] font-semibold leading-tight text-[#F4EEFF]">
-                {o.nom}
-              </span>
-              {o.job && (
-                <span className="text-[12px] text-[#B9ABCF]">{o.job}</span>
-              )}
+            <Portrait nom={o.nom} imageUrl={o.imageUrl} color={o.version?.color} size={72} gray={o.etatVie === "MORT"} />
+            <span className="flex min-w-0 flex-col">
+              <strong className="text-[17px] leading-tight group-hover:underline">{o.nom}</strong>
+              <span className="text-[15px] text-soft">{[o.version?.id, o.job].filter(Boolean).join(", ")}</span>
             </span>
           </Link>
         ))}

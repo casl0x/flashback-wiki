@@ -1,56 +1,13 @@
-import { anton } from "@/lib/fonts";
-import type { LoreEventView, LoreVersionView } from "@/lib/lore";
+import type { LoreEventView } from "@/lib/lore";
+import { textOn } from "@/lib/color";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import { cloudinaryUrl } from "@/lib/cloudinary";
 import ClipRow from "./ClipRow";
-import LoreSlider from "./LoreSlider";
 import ExpandableText from "./ExpandableText";
 import LoreProposeButton from "./LoreProposeButton";
 import LoreText from "./LoreText";
 
-const mix = (c: string, pct: number) =>
-  `color-mix(in srgb, ${c} ${pct}%, transparent)`;
-
-/** Page Lore : slider de versions ; le contenu de la version choisie est une frise verticale. */
-export default function LoreTimeline({
-  versions,
-  initialId,
-}: {
-  versions: LoreVersionView[];
-  initialId?: string;
-}) {
-  return (
-    <LoreSlider
-      initialId={initialId}
-      versions={versions.map((v) => ({
-        id: v.id,
-        label: v.label,
-        color: v.color,
-        imageUrl: v.imageUrl ? cloudinaryUrl(v.imageUrl, "w_700,h_380,c_fill") : null,
-        enCours: v.enCours,
-        count: countLabel(v.events),
-        pane: (
-          <section>
-            <div className="flex items-baseline gap-4 border-b border-[#2A2038] pb-3">
-              <h2
-                className={cn(anton.className, "m-0 text-[clamp(40px,7vw,64px)] font-normal uppercase leading-none text-(--c)")}
-              >
-                {v.id}
-              </h2>
-              <span className="text-[13px] uppercase tracking-[0.2em] text-[#B9ABCF]">
-                {countLabel(v.events)}
-              </span>
-            </div>
-            <LoreEventList events={v.events} color={v.color} versionId={v.id} className="mt-6" />
-          </section>
-        ),
-      }))}
-    />
-  );
-}
-
-/** Frise verticale d'événements ; `color` est la couleur de leur version. */
+/** Frise verticale d'événements (page d'un groupe) ; `color` est la couleur de leur version. */
 export function LoreEventList({
   events,
   color,
@@ -65,52 +22,24 @@ export function LoreEventList({
 }) {
   return (
     <ol
-      className={cn("m-0 ml-2.5 list-none border-l-2 border-(--c) p-0 pl-5 sm:pl-7", className)}
+      className={cn("m-0 ml-3 flex list-none flex-col gap-5 border-l-[6px] border-(--c) p-0 pl-6 sm:pl-8", className)}
       style={{ "--c": color } as React.CSSProperties}
     >
       {events.map((e) =>
         e.kind === "TEXT" ? (
-          <TextBlock key={e.id} event={e} />
+          <li key={e.id} className="rounded-md bg-panel p-5">
+            <h3 className="display m-0 mb-3 text-[28px]">{e.titre}</h3>
+            {e.contenu && (
+              <ExpandableText maxHeight={230}>
+                <LoreText text={e.contenu} />
+              </ExpandableText>
+            )}
+          </li>
         ) : (
           <EventCard key={e.id} event={e} color={color} versionId={versionId} />
         ),
       )}
     </ol>
-  );
-}
-
-function countLabel(entries: LoreEventView[]) {
-  const texts = entries.filter((e) => e.kind === "TEXT").length;
-  const events = entries.length - texts;
-  const parts: string[] = [];
-  if (events > 0) parts.push(`${events} événement${events > 1 ? "s" : ""}`);
-  if (texts > 0) parts.push(`${texts} texte${texts > 1 ? "s" : ""}`);
-  return parts.join(" · ");
-}
-
-/** Lore hors gameplay : texte mis en forme, sans point de frise, clips ni étiquettes. */
-function TextBlock({ event: e }: { event: LoreEventView }) {
-  return (
-    <li className="relative mb-5">
-      <article className="rounded-xl border border-dashed border-[#332845] p-4 sm:px-5 sm:py-5">
-        <span className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-(--c)">
-          Lore
-        </span>
-        <h3
-          className={cn(
-            anton.className,
-            "m-0 mt-1.5 mb-3 text-[clamp(22px,3.4vw,30px)] font-normal uppercase leading-tight text-[#F4EEFF]",
-          )}
-        >
-          {e.titre}
-        </h3>
-        {e.contenu && (
-          <ExpandableText maxHeight={230}>
-            <LoreText text={e.contenu} />
-          </ExpandableText>
-        )}
-      </article>
-    </li>
   );
 }
 
@@ -124,92 +53,66 @@ function EventCard({
   versionId?: string;
 }) {
   return (
-    <li className="relative mb-5">
+    <li className="relative">
       <span
         aria-hidden
         className={cn(
-          "absolute top-5.5 -left-[29px] h-3.5 w-3.5 rounded-full border-2 border-(--c) sm:-left-[37px]",
-          e.major ? "bg-(--c)" : "bg-[#130D1A]",
+          "absolute rounded-full border-[6px] border-(--c)",
+          e.major ? "-left-[42px] top-4 h-7.5 w-7.5 bg-(--c) sm:-left-[50px]" : "-left-[37px] top-5 h-5 w-5 bg-ink sm:-left-[45px]",
         )}
-        style={e.major ? { boxShadow: `0 0 0 5px ${mix(color, 25)}` } : undefined}
       />
-      <article
-        className={cn(
-          "rounded-xl border p-4 sm:px-5",
-          e.major ? "border-[#2A2038]" : "border-[#2A2038] bg-[#1F172B]",
-        )}
-        style={
-          e.major
-            ? {
-                borderColor: `color-mix(in srgb, ${color} 55%, #2A2038)`,
-                background: `linear-gradient(135deg, color-mix(in srgb, ${color} 10%, #1F172B), #1F172B 60%)`,
-              }
-            : undefined
-        }
-      >
-        {e.major && (
-          <span className="inline-block rounded-full bg-(--c) px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#0B0710]">
-            Majeur
-          </span>
-        )}
+      <article className="overflow-hidden rounded-md bg-panel">
         <h3
-          className={cn(
-            anton.className,
-            "m-0 font-normal uppercase leading-tight text-[#F4EEFF]",
-            e.major ? "mt-2 text-[clamp(22px,3.4vw,30px)]" : "text-[clamp(18px,2.6vw,22px)]",
-          )}
+          className={cn("display m-0 px-5 py-4 wrap-break-word", e.major ? "text-[32px]" : "pb-0 text-[26px]")}
+          style={e.major ? { background: color, color: textOn(color) } : undefined}
         >
           {e.titre}
         </h3>
-        <div className="mt-2">
-          <ExpandableText maxHeight={150}>
-            <LoreText text={e.resume} />
-          </ExpandableText>
+        <div className="flex flex-col gap-4 p-5">
+          {e.resume.trim() && (
+            <ExpandableText maxHeight={150}>
+              <LoreText text={e.resume} />
+            </ExpandableText>
+          )}
+          <LoreTags event={e} />
+          <ClipRow clips={e.clips} color={color} />
+          {versionId && (
+            <div>
+              <LoreProposeButton event={toEditTarget(e, versionId)} />
+            </div>
+          )}
         </div>
-
-        {(e.characters.length > 0 || e.groupes.length > 0) && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {e.characters.map((c) => (
-              <Link
-                key={c.id}
-                href={c.href}
-                className="flex items-center gap-1.5 rounded-full border border-[#332845] bg-[#1F172B] px-2.5 py-0.5 text-[12px] text-[#DFD6EC] hover:border-[#4ade80]"
-              >
-                <i className="h-[7px] w-[7px] rounded-full bg-[#4ade80]" />
-                {c.nom}
-              </Link>
-            ))}
-            {e.groupes.map((g) => (
-              <Link
-                key={g.id}
-                href={g.href}
-                className="flex items-center gap-1.5 rounded-full border border-[#332845] bg-[#1F172B] px-2.5 py-0.5 text-[12px] text-[#DFD6EC] hover:border-[#CDB4FF]"
-              >
-                <i className="h-[7px] w-[7px] rounded-[2px] bg-[#CDB4FF]" />
-                {g.nom}
-              </Link>
-            ))}
-          </div>
-        )}
-
-        <ClipRow clips={e.clips} color={color} />
-
-        {versionId && (
-          <div className="mt-3 flex justify-end">
-            <LoreProposeButton
-              event={{
-                id: e.id,
-                versionId,
-                titre: e.titre,
-                resume: e.resume,
-                clips: e.clips.map((c) => ({ url: c.url, titre: c.titre })),
-                characters: e.characters.map((c) => ({ id: c.id, nom: c.nom })),
-                groupes: e.groupes.map((g) => g.nom),
-              }}
-            />
-          </div>
-        )}
       </article>
     </li>
   );
 }
+
+/** Persos et groupes liés, en liens simples. */
+function LoreTags({ event: e }: { event: LoreEventView }) {
+  const all = [...e.characters, ...e.groupes];
+  if (all.length === 0) return null;
+  return (
+    <p className="m-0 flex flex-wrap gap-2">
+      {all.map((x) => (
+        <Link
+          key={x.id}
+          href={x.href}
+          className="inline-flex min-h-9 items-center rounded-md bg-raise px-3 text-[15px] font-semibold text-foreground no-underline hover:bg-line"
+        >
+          {x.nom}
+        </Link>
+      ))}
+    </p>
+  );
+}
+
+/** Données du formulaire « Proposer une modification » d'un événement. */
+export const toEditTarget = (e: LoreEventView, versionId: string) => ({
+  id: e.id,
+  versionId,
+  titre: e.titre,
+  resume: e.resume,
+  clips: e.clips.map((c) => ({ url: c.url, titre: c.titre })),
+  characters: e.characters.map((c) => ({ id: c.id, nom: c.nom })),
+  groupes: e.groupes.map((g) => g.nom),
+});

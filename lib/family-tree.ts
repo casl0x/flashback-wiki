@@ -4,19 +4,19 @@ import type { CharacterPageData, LinkedCharacter } from "@/lib/character-page";
 // Toutes les coordonnées sont en pixels, dans le repère de l'arbre
 // (la carte la plus à gauche est à x = 0).
 
-export const CARD_W = 112;
-export const CARD_H = 132;
-export const ROW_H = 164;
-export const CARD_TOP = 16;
-export const CARD_GAP = 16;
-export const SPOUSE_GAP = 40;
+export const CARD_W = 148;
+export const CARD_H = 190;
+export const ROW_H = 230;
+export const CARD_TOP = 20;
+export const CARD_GAP = 22;
+export const SPOUSE_GAP = 62;
 export const EXTENDED_GAP = 48;
 
-export const FAMILY_COLOR = "#A985F0";
-export const COUPLE_COLOR = "#E5649A";
+export const FAMILY_COLOR = "#CDB4FF";
+export const COUPLE_COLOR = "#FF7FA3";
 
-const FAMILY_STROKE = 2;
-const COUPLE_STROKE = 3;
+const FAMILY_STROKE = 3;
+const COUPLE_STROKE = 4;
 
 export type TreeCardKind = "self" | "famille" | "couple" | "marie" | "elargie";
 
@@ -33,6 +33,8 @@ export type TreeCard = {
   id: string;
   nom: string;
   imageUrl: string | null;
+  /** Couleur de la version du perso, derrière sa photo. */
+  color: string | null;
   label: string;
   joueur: string | null;
   kind: TreeCardKind;
@@ -108,11 +110,11 @@ function cardSentence(selfName: string, other: LinkedCharacter): string {
 type RowKey = "grands-parents" | "parents" | "self" | "enfants" | "petits-enfants";
 
 const ROWS: { key: RowKey; label: string; hint: string }[] = [
-  { key: "grands-parents", label: "Grands-parents", hint: "2 générations au-dessus" },
-  { key: "parents", label: "Parents", hint: "1 génération au-dessus" },
-  { key: "self", label: "Sa génération", hint: "Frères, sœurs, couple" },
-  { key: "enfants", label: "Enfants", hint: "1 génération en dessous" },
-  { key: "petits-enfants", label: "Petits-enfants", hint: "2 générations en dessous" },
+  { key: "grands-parents", label: "Grands-parents", hint: "Deux générations au-dessus" },
+  { key: "parents", label: "Parents", hint: "La génération du dessus" },
+  { key: "self", label: "Sa génération", hint: "Fratrie, couple, cousins" },
+  { key: "enfants", label: "Enfants", hint: "La génération suivante" },
+  { key: "petits-enfants", label: "Petits-enfants", hint: "Deux générations plus tard" },
 ];
 
 const spanOf = (count: number, gap: number) =>
@@ -181,6 +183,7 @@ export function buildFamilyTree(c: CharacterPageData): FamilyTree | null {
       id: other.id,
       nom: other.nom,
       imageUrl: other.imageUrl,
+      color: other.version?.color ?? null,
       label: other.label,
       joueur: other.joueur,
       kind,
@@ -242,6 +245,7 @@ export function buildFamilyTree(c: CharacterPageData): FamilyTree | null {
     id: c.id,
     nom: c.nom,
     imageUrl: c.imageUrl,
+    color: c.versions.at(-1)?.color ?? null,
     label: "Cette fiche",
     joueur: c.player?.pseudo ?? null,
     kind: "self",

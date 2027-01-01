@@ -43,7 +43,7 @@ export function ProposalDialog({
 }
 
 /** Menu « Proposer » : un seul point d'entrée pour tous les types de proposition. */
-export default function ProposeMenu({ className }: { className?: string }) {
+export default function ProposeMenu({ className, label = "Proposer" }: { className?: string; label?: string }) {
   const { isSignedIn } = useUser();
   const router = useRouter();
   const pathname = usePathname();
@@ -66,9 +66,9 @@ export default function ProposeMenu({ className }: { className?: string }) {
             "flex min-h-11 items-center gap-1.5 rounded-md border border-[#7C3AED] bg-[#2B1A4D] px-3.5 text-[14px] font-bold text-[#F4EEFF] hover:bg-[#34205C]"
           }
         >
-          <Plus className="h-3.5 w-3.5" aria-hidden />
-          Proposer
-          <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+          <Plus className="h-4 w-4" aria-hidden />
+          {label}
+          <ChevronDown className="hidden h-4 w-4 sm:block" aria-hidden />
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner align="end" sideOffset={6} className="z-50">

@@ -1,18 +1,18 @@
 import CharactersExplorer from "@/app/_composents/characters/CharactersExplorer";
 import { CreateCharacterButton } from "@/app/_composents/user/CreateCharacterButton";
-import { cn } from "@/lib/cn";
-import { anton } from "@/lib/fonts";
+import { ExplorerSwitch } from "@/app/_composents/v3/ui";
+import { getGroupeLiens } from "@/lib/groupe-liens";
 import { prisma } from "@/lib/db";
 import { getWikiData } from "@/lib/wiki-data";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Suspense } from "react";
 
 export const revalidate = 300;
 
 export const metadata: Metadata = { title: "Personnages et groupes – Flashback Wiki" };
 
 export default async function CharactersPage() {
-  const { characters, groupes, versions } = await getWikiData();
+  const [{ characters, groupes, versions }, liens] = await Promise.all([getWikiData(), getGroupeLiens()]);
   // Catégories des entreprises / services publics / associations (sous-filtres de la vue Groupes).
   const categories = await prisma.groupeCategorie
     .findMany({
@@ -22,37 +22,21 @@ export default async function CharactersPage() {
     .catch(() => []);
 
   return (
-    <main className="max-w-320 mx-auto flex flex-col gap-6 px-4 py-8 lg:gap-9 lg:px-5 lg:py-12">
-      <div className="flex flex-row flex-wrap items-end justify-between gap-4">
-        <header>
-          <Link
-            href="/explorer"
-            className="text-[12px] uppercase tracking-[0.3em] text-[#B9ABCF] hover:text-white"
-          >
-            ← Explorer
-          </Link>
-          <h1
-            className={cn(
-              anton.className,
-              "m-0 mt-4 text-[clamp(52px,9vw,88px)] font-normal uppercase leading-[0.95] text-[#F4EEFF]",
-            )}
-          >
-            L&apos;univers
-          </h1>
-          <p className="mt-3 text-[15px] text-[#B9ABCF]">
-            Toutes versions confondues
-          </p>
-        </header>
-        <div className="inline-flex items-center gap-2">
-          <CreateCharacterButton />
-        </div>
+    <main className="wrap-v3 flex flex-col gap-6 py-6 lg:py-8">
+      <ExplorerSwitch active="univers" />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="display m-0 text-[clamp(60px,9vw,116px)] leading-[0.95]">L&apos;univers</h1>
+        <CreateCharacterButton />
       </div>
+      <Suspense>
       <CharactersExplorer
         characters={characters}
         groupes={groupes}
         categories={categories}
         versions={versions}
+        liens={liens}
       />
+      </Suspense>
     </main>
   );
 }

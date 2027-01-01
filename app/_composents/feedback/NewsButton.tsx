@@ -46,10 +46,10 @@ export default function NewsButton() {
           type="button"
           onClick={open}
           aria-label="Nouveautés"
-          className="relative flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-text-muted transition-colors hover:bg-elevated hover:text-text-primary"
+          className="relative flex h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-[15px] font-semibold text-soft transition-colors hover:bg-raise hover:text-foreground sm:px-2"
         >
-          <Sparkles className="h-4 w-4" aria-hidden />
-          <span className="hidden sm:inline">Nouveautés</span>
+          <Sparkles className="h-5 w-5" aria-hidden />
+          <span className="sm:hidden">Nouveautés</span>
           {newest > seen && (
             <span
               aria-hidden

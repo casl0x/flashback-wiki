@@ -4,8 +4,8 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="mt-12 border-t border-border">
-      <div className="mx-auto flex max-w-320 flex-col gap-3 px-4 py-6 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between lg:px-5">
+    <footer className="border-t border-line bg-ink">
+      <div className="wrap-v3 flex flex-col gap-4 py-7 text-[14px] text-soft sm:flex-row sm:items-center sm:justify-between ">
         <p>
           {SITE_NAME} · wiki communautaire non officiel, sans lien avec l&apos;équipe
           de Flashback WL · par{" "}
@@ -19,12 +19,12 @@ export default function Footer() {
           </a>
         </p>
         <nav aria-label="Informations légales">
-          <ul className="flex flex-wrap gap-x-4 gap-y-1">
+          <ul className="flex flex-wrap gap-x-5 gap-y-1">
             {SUPPORT_URL && (
               <li>
                 <Link
                   href="/soutenir"
-                  className="text-text-secondary transition-colors hover:text-text-primary"
+                  className="inline-flex min-h-8 items-center text-foreground underline underline-offset-4 hover:text-lilac"
                 >
                   Soutenir le wiki
                 </Link>
@@ -34,7 +34,7 @@ export default function Footer() {
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  className="transition-colors hover:text-text-primary"
+                  className="inline-flex min-h-8 items-center text-foreground underline underline-offset-4 hover:text-lilac"
                 >
                   {l.label}
                 </Link>

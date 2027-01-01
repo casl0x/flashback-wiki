@@ -21,11 +21,11 @@ export default function LoreProposeButton({ event }: { event?: LoreEditTarget })
         onClick={() => (isSignedIn ? setOpen(true) : router.push(`/sign-in?redirect_url=${pathname}`))}
         className={
           event
-            ? "inline-flex items-center gap-1.5 rounded-lg border border-[#332845] px-2.5 py-1 text-[11px] text-[#B9ABCF] transition-colors hover:border-[#5E4E77] hover:text-[#DFD6EC]"
-            : "inline-flex min-h-10 items-center gap-1.5 rounded-md border border-[#E63946] bg-[#1a0f11] px-3.5 text-[14px] font-bold text-[#F4EEFF] hover:bg-[#2a1417]"
+            ? "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md bg-raise px-4 text-[15px] font-semibold text-foreground hover:bg-line"
+            : "inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-md bg-violet px-5 text-[16px] font-bold text-white hover:bg-[#6D28D9]"
         }
       >
-        <Icon className={event ? "h-3 w-3" : "h-3.5 w-3.5"} aria-hidden />
+        <Icon className={"h-4.5 w-4.5"} aria-hidden />
         {event ? "Proposer une modification" : "Proposer un événement"}
       </button>
       {open && <LoreDialog event={event} onClose={() => setOpen(false)} />}

@@ -22,14 +22,14 @@ export default function Pagination({
   const pages = buildPages(page, totalPages);
 
   return (
-    <div className="flex items-center gap-1.5 py-4 text-[13px]">
+    <div className="flex flex-wrap items-center gap-1.5 py-4 text-[16px]">
       <button
-        className="flex h-8 min-w-8 items-center justify-center rounded-lg border border-border bg-card px-2 text-text-primary hover:bg-surface disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+        className="flex h-11 min-w-11 items-center justify-center rounded-md bg-panel px-2 text-foreground hover:bg-raise disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
         onClick={() => onPageChange(page - 1)}
         disabled={page === 1}
         aria-label="Page précédente"
       >
-        <ChevronLeft size={14} />
+        <ChevronLeft size={20} />
       </button>
 
       {pages.map((p, i) =>
@@ -41,10 +41,10 @@ export default function Pagination({
           <button
             key={p}
             onClick={() => onPageChange(Number(p))}
-            className={`flex h-8 min-w-8 items-center justify-center rounded-lg border px-2 transition-colors ${
+            className={`flex h-11 min-w-11 items-center justify-center rounded-md px-2 font-bold transition-colors ${
               p === page
-                ? "border-border-strong bg-surface font-medium"
-                : "border-border bg-card text-text-primary hover:bg-surface"
+                ? "bg-foreground text-ink"
+                : "bg-panel text-foreground hover:bg-raise"
             } cursor-pointer`}
             aria-current={p === page ? "page" : undefined}
           >
@@ -54,16 +54,16 @@ export default function Pagination({
       )}
 
       <button
-        className="flex h-8 min-w-8 items-center justify-center rounded-lg border border-border bg-card px-2 text-text-primary hover:bg-surface disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+        className="flex h-11 min-w-11 items-center justify-center rounded-md bg-panel px-2 text-foreground hover:bg-raise disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
         onClick={() => onPageChange(page + 1)}
         disabled={page === totalPages}
         aria-label="Page suivante"
       >
-        <ChevronRight size={14} />
+        <ChevronRight size={20} />
       </button>
 
-      <span className="ml-auto text-[12px] text-text-faint">
-        {totalItems} personnages · {perPage} par page
+      <span className="ml-auto text-[15px] text-soft">
+        {totalItems} personnages, {perPage} par page
       </span>
     </div>
   );

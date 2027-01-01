@@ -1,9 +1,8 @@
 "use client";
 
-import { textOn } from "@/app/_composents/characters/CharacterHero";
+import { textOn } from "@/lib/color";
 import { cloudinaryUrl } from "@/lib/cloudinary";
 import type { Character, Groupe } from "@/lib/db";
-import { anton } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import type { ReactNode } from "react";
@@ -22,7 +21,7 @@ function pickPreview<T extends { imageUrl: string | null }>(items: T[]): T[] {
 }
 
 const thumbCls =
-  "relative flex h-7 w-7 flex-none items-center justify-center overflow-hidden border-2 border-background bg-background text-[10px] font-bold sm:h-9 sm:w-9 sm:text-[12px]";
+  "relative flex h-9 w-9 flex-none items-center justify-center overflow-hidden border-2 font-display text-[13px] sm:h-11 sm:w-11 sm:text-[16px]";
 
 function Panel({
   title,
@@ -46,32 +45,25 @@ function Panel({
       aria-selected={selected}
       onClick={onSelect}
       className={cn(
-        "flex min-w-0 cursor-pointer flex-col gap-3 rounded-xl border-2 p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CDB4FF] focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:gap-4 sm:p-6",
-        selected
-          ? "border-[#CDB4FF] bg-[#CDB4FF]/10 text-[#CDB4FF]"
-          : "border-border text-[#B9ABCF] hover:border-[#4D3F63] hover:text-[#F4EEFF]",
+        "flex min-w-0 cursor-pointer flex-col gap-3 rounded-md p-4 text-left transition-colors sm:gap-4 sm:p-6",
+        selected ? "bg-lilac text-ink" : "bg-panel text-foreground hover:bg-raise",
       )}
     >
-      <span className="flex w-full flex-col gap-1 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
+      <span className="flex w-full flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
+        <span className="display text-[clamp(27px,5.4vw,64px)] leading-none">{title}</span>
+        <span className="display text-[20px] leading-none sm:text-[34px]">{count}</span>
+      </span>
+      <span className="flex w-full flex-wrap items-center gap-x-3.5 gap-y-2">
         <span
+          aria-hidden
           className={cn(
-            anton.className,
-            "text-[clamp(24px,6vw,52px)] uppercase leading-none",
+            "flex flex-none -space-x-2",
+            selected ? "[&>span]:border-lilac" : "[&>span]:border-panel",
           )}
         >
-          {title}
-        </span>
-        <span className="text-[16px] font-bold leading-tight tabular-nums sm:text-[26px]">
-          {count}
-        </span>
-      </span>
-      <span className="flex w-full items-center gap-3">
-        <span aria-hidden className="flex flex-none -space-x-2">
           {children}
         </span>
-        <span className="hidden text-[14px] text-[#B9ABCF] md:block">
-          {description}
-        </span>
+        <span className="hidden text-[15px] font-medium md:block">{description}</span>
       </span>
     </button>
   );
@@ -134,7 +126,7 @@ export default function UniversSwitch({
           return (
             <span
               key={g.id}
-              className={cn(thumbCls, "rounded-lg", g.imageUrl && "bg-muted")}
+              className={cn(thumbCls, "rounded-md", g.imageUrl && "bg-ink")}
               style={
                 g.imageUrl
                   ? undefined

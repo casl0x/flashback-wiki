@@ -8,7 +8,7 @@ interface TopPagesProps {
   title?: string;
 }
 
-interface PageStat {
+export interface PageStat {
   path: string;
   name: string;
   image: string;
@@ -91,9 +91,6 @@ export async function fetchTopPersonnages(
               avatar?: string | null;
             };
 
-            if (character.imageUrl) {
-              return `https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/w_400,h_480,c_fill,g_face,q_auto/${character.imageUrl}`;
-            }
             if (typeof character.image === "string") return character.image;
             return (
               character.image_url ??
@@ -159,20 +156,13 @@ export default async function TopPages({
   title = "Les plus consultés",
 }: TopPagesProps) {
   let pages: PageStat[] = [];
-  let errorMessage: string | null = null;
-
   try {
     pages = await fetchTopPersonnages(limit, since);
   } catch (err) {
-    errorMessage = err instanceof Error ? err.message : "Erreur inconnue";
+    // Statistiques indisponibles : la rubrique disparaît, le reste de l'accueil s'affiche.
+    console.warn("Top pages :", err instanceof Error ? err.message : err);
   }
+  if (pages.length === 0) return null;
 
-  return (
-    <TopPagesUI
-      pages={pages}
-      error={errorMessage}
-      title={title}
-      since={since}
-    />
-  );
+  return <TopPagesUI pages={pages} title={title} />;
 }

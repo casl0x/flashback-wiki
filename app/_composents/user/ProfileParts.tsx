@@ -1,4 +1,4 @@
-import { ETAT_BADGE } from "@/app/_composents/characters/CharacterHero";
+import { ETAT_BADGE } from "@/app/_composents/characters/etat-badge";
 import type { EtatAffiche } from "@/lib/etat-vie";
 import { cloudinaryUrl } from "@/lib/cloudinary";
 import { anton } from "@/lib/fonts";

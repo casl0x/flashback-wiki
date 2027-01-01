@@ -74,11 +74,12 @@ export default function CharacterPage({
 
   return (
     <ProposalProvider characterId={c.id} initial={toProposalInitial(c)}>
-    <div className="min-h-full bg-[#130D1A] text-[15px] leading-normal text-[#F4EEFF]">
+    <div className="min-h-full text-[16px] leading-normal">
       <CharacterHero c={c} />
 
-      <div className="mx-auto flex max-w-320 flex-wrap items-start gap-8 px-4 pb-16 pt-8 sm:px-5">
-        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-7">
+      <div className="wrap-v3 flex flex-col gap-14 pb-16 pt-10 lg:gap-16 lg:pt-14">
+      <div className="grid grid-cols-1 items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="flex min-w-0 flex-col gap-12">
           <ActeurSwitch acteurs={c.acteurs} />
 
           <CharacterUserNotices characterId={c.id} />
@@ -109,7 +110,7 @@ export default function CharacterPage({
                 render: (
                   <ProposeEditButton
                     triggerLabel="propose-la"
-                    triggerClassName="font-semibold underline text-[#CDB4FF]"
+                    triggerClassName="cursor-pointer font-semibold text-lilac underline underline-offset-4"
                   />
                 ),
               }}
@@ -121,34 +122,34 @@ export default function CharacterPage({
           {(histoire.trim() || prison || cause) && (
             <section
               aria-labelledby="histoire-h"
-              className="flex flex-col gap-3"
+              className="flex flex-col gap-5"
             >
-              <SectionTitle id="histoire-h">Histoire</SectionTitle>
+              <SectionTitle id="histoire-h">Son histoire</SectionTitle>
               {histoire.trim() && (
-                <p className="m-0 whitespace-pre-wrap wrap-break-word text-[16px] leading-relaxed text-[#DFD6EC]">
+                <p className="m-0 max-w-[68ch] whitespace-pre-wrap wrap-break-word text-[18px] leading-[1.7]">
                   <MentionText
                     text={histoire.replace(/\r\n?/g, "\n").replace(/\\n/g, "\n")}
                   />
                 </p>
               )}
               {prison && (
-                <aside className="mt-1 rounded-lg border border-[#4A2E80] border-l-4 border-l-[#7C3AED] bg-[#1D1430] px-4 py-3">
-                  <div className="mb-1 flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-[#CDB4FF]">
-                    <Lock className="h-3.5 w-3.5" aria-hidden />
+                <aside className="max-w-[68ch] rounded-md bg-lilac px-5 py-4 text-ink">
+                  <div className="mb-1 flex items-center gap-2 font-display text-[22px] uppercase">
+                    <Lock className="h-5 w-5" aria-hidden />
                     Motif de l’incarcération
                   </div>
-                  <p className="m-0 whitespace-pre-wrap wrap-break-word text-[15px] leading-relaxed text-[#E6DAFF]">
+                  <p className="m-0 whitespace-pre-wrap wrap-break-word text-[17px] font-medium leading-relaxed [&_a]:text-ink">
                     <MentionText text={prison} />
                   </p>
                 </aside>
               )}
               {cause && (
-                <aside className="mt-1 rounded-lg border border-[#5A2A2D] border-l-4 border-l-[#E5484D] bg-[#1E1214] px-4 py-3">
-                  <div className="mb-1 flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-[#FF8A8E]">
-                    <Skull className="h-3.5 w-3.5" aria-hidden />
+                <aside className="max-w-[68ch] rounded-md bg-[#FF8A8E] px-5 py-4 text-ink">
+                  <div className="mb-1 flex items-center gap-2 font-display text-[22px] uppercase">
+                    <Skull className="h-5 w-5" aria-hidden />
                     Cause de la mort
                   </div>
-                  <p className="m-0 whitespace-pre-wrap wrap-break-word text-[15px] leading-relaxed text-[#E8D5D6]">
+                  <p className="m-0 whitespace-pre-wrap wrap-break-word text-[17px] font-medium leading-relaxed [&_a]:text-ink">
                     <MentionText text={cause} />
                   </p>
                 </aside>
@@ -158,6 +159,15 @@ export default function CharacterPage({
 
           <CharacterParcours steps={c.parcours} etatVie={c.etatVie} />
 
+        </div>
+
+        <aside className="flex min-w-0 flex-col gap-10">
+          {c.player && <PlayerPanel player={c.player} />}
+          <CharacterSounds sounds={[...c.sounds, ...c.featSounds]} character={{ id: c.id, nom: c.nom }} />
+          {c.player && <OtherCharacters player={c.player} />}
+        </aside>
+      </div>
+
           <CharacterRelations c={c} />
 
           {c.lienReddifs.length > 0 && (
@@ -165,8 +175,8 @@ export default function CharacterPage({
               aria-labelledby="reddifs-h"
               className="flex flex-col gap-3"
             >
-              <SectionTitle id="reddifs-h">Rediffusions</SectionTitle>
-              <div className="flex flex-col gap-2">
+              <SectionTitle id="reddifs-h">À revoir</SectionTitle>
+              <div className="flex flex-col">
                 {c.lienReddifs.map((reddif, i) => {
                   const props = {
                     url: reddif.url,
@@ -188,23 +198,9 @@ export default function CharacterPage({
             </section>
           )}
 
-          <CharacterSounds sounds={[...c.sounds, ...c.featSounds]} character={{ id: c.id, nom: c.nom }} />
-        </div>
-
-        <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-5">
-          {c.player && <PlayerPanel player={c.player} />}
-          {c.player && <OtherCharacters player={c.player} />}
-          <div className="flex justify-center rounded-lg border border-dashed border-[#4D3F63] p-3">
-            <ProposeEditButton />
-          </div>
-        </aside>
-
-        {/* Pleine largeur, sous les deux colonnes : tout en bas de la fiche. */}
-        <div className="w-full">
-          <Suspense fallback={null}>
-            <CharacterContributors characterId={c.id} />
-          </Suspense>
-        </div>
+        <Suspense fallback={null}>
+          <CharacterContributors characterId={c.id} />
+        </Suspense>
       </div>
       <ProposalBar />
     </div>

@@ -1,7 +1,8 @@
+import { ETAT_BADGE } from "@/app/_composents/characters/etat-badge";
 import { MentionText } from "@/app/_composents/MentionText";
 import { visibleCharacter } from "@/lib/hidden-characters";
-import { textOn } from "@/app/_composents/characters/CharacterHero";
-import { cloudinaryUrl } from "@/lib/cloudinary";
+import { readable, textOn } from "@/lib/color";
+import { cloudinaryUrl, initials } from "@/lib/cloudinary";
 import {
   GROUPE_JURIDICTION_LABEL,
   GROUPE_STATUT_LABEL,
@@ -12,15 +13,21 @@ import {
   type GroupeType,
 } from "@/lib/groupe-types";
 import { prisma } from "@/lib/db";
-import { anton } from "@/lib/fonts";
 import { cn, splitDescription, stripFormatting, stripMentions } from "@/lib/utils";
 import { versionRank } from "@/lib/version-rank";
 import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
-import Image from "next/image";
 import Link from "next/link";
 import { Fragment, cache } from "react";
+import GroupeRelations, { type GroupeRelation } from "./GroupeRelations";
 import GroupeTabs, { type GroupeTab } from "./GroupeTabs";
+import { FALLBACK_COLOR, posterSize } from "@/app/_composents/v3/ui";
+import BackLink from "@/app/_composents/ui/BackLink";
+import { LIEN_META } from "@/lib/groupe-lien-kinds";
+import { getGroupeLiens } from "@/lib/groupe-liens";
+import { getWikiData } from "@/lib/wiki-data";
+import { ChevronLeft } from "lucide-react";
+import ExpandableText from "@/app/_composents/lore/ExpandableText";
 import { LoreEventList } from "@/app/_composents/lore/LoreTimeline";
 import { getLoreByVersion } from "@/lib/lore";
 import { withTwitchPreviews } from "@/lib/lore-twitch";
@@ -29,21 +36,10 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 
 // Couleur de repli si un grade (ancien format) n'a pas encore de couleur propre.
-const FALLBACK_COLOR = "#B9ABCF";
+const GRADE_COLOR = "#B9ABCF";
 const NONE = "__none__";
 /** Valeur de `?v=` pour afficher toutes les versions à la fois. */
 const ALL = "toutes";
-
-/** Couleur du groupe utilisable en texte sur le fond sombre : éclaircie si elle est trop foncée. */
-function readableAccent(hex: string): string {
-  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
-  if (!m) return hex;
-  const [r, g, b] = m.slice(1).map((x) => parseInt(x, 16) / 255);
-  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return lum >= 0.3
-    ? hex
-    : `color-mix(in srgb, ${hex} ${Math.round(40 + lum * 150)}%, white)`;
-}
 
 /** Un perso peut avoir plusieurs passages dans le groupe : une seule carte par rang. */
 const onePerCharacter = <T extends { characterId: string }>(list: T[]): T[] => {
@@ -204,16 +200,17 @@ export default async function GroupePage({
   }
   const meta = GROUPE_TYPE_META[g.type];
 
-  const [fiches, sections, lore, photo, actuels] = await Promise.all([
+  const [fiches, sections, lore, photo, actuels, liens] = await Promise.all([
     loadFiches(g.id),
     g.type === "SERVICE_PUBLIC" ? loadSections(g.id) : Promise.resolve([]),
     loadLore(g.id).catch(() => []),
     loadPhoto(g.id),
     PARCOURS_TYPES.includes(g.type) ? loadActuels(g.id) : Promise.resolve([] as string[]),
+    getGroupeLiens().then((all) => all.filter((l) => l.a === g.id || l.b === g.id)),
   ]);
   const ficheOf = new Map(fiches.map((f) => [f.versionId, f]));
-  const accent = g.color ?? "#7C3AED";
-  const accentText = readableAccent(accent);
+  const accent = g.color ?? FALLBACK_COLOR;
+  const accentText = readable(accent);
   const description = splitDescription(g.description);
   // Le matricule n'existe que pour les services publics (les autres types l'ignorent).
   const matriculeOf = (value: string | null) =>
@@ -346,7 +343,7 @@ export default async function GroupePage({
         ...g.grades.map((gr) => ({
           key: gr.id,
           label: gr.nom,
-          color: gr.color || FALLBACK_COLOR,
+          color: gr.color || GRADE_COLOR,
           note: gr.note?.trim() || null,
           people: onePerCharacter(
             periodMembers.filter((m) => m.gradeId === gr.id),
@@ -375,7 +372,7 @@ export default async function GroupePage({
       const gradeOfMember = new Map(sc.members.map((x) => [x.characterGroupeId, x.gradeId]));
       const inSection = sortPeople(onePerCharacter(periodMembers.filter((m) => gradeOfMember.has(m.id))));
       if (inSection.length === 0) continue;
-      const base = sc.color || FALLBACK_COLOR;
+      const base = sc.color || GRADE_COLOR;
       let rest = inSection;
       for (const gr of sc.grades) {
         const people = inSection.filter((m) => gradeOfMember.get(m.id) === gr.id);
@@ -420,89 +417,66 @@ export default async function GroupePage({
     showGrade: boolean,
     showSections: boolean,
   ) => {
-    const dead = m.character.etatVie === "MORT";
-    // Grisé s'il n'est pas en vie (mort, parti, disparu, prison) ou a quitté le groupe ;
-    // seule la croix reste réservée aux morts.
+    // Grisé s'il n'est pas en vie (mort, parti, disparu, prison) ou a quitté le groupe.
     const faded = isFormer(m);
     const matricule = matriculeOf(m.matricule);
-    // Court : dans le rond ; long : sous le nom (le rond garde la photo).
+    // Court : en grand à droite de la carte ; long : sous le nom.
     const shortMatricule = matricule.length > 0 && matricule.length <= 4;
+    const photoUrl = m.character.imageUrl;
     return (
       <Link
         key={m.id}
         href={`/personnages/${m.character.id}`}
         className={cn(
-          "flex min-h-16 items-center gap-3 rounded-[10px] border border-l-[3px] border-[#3B2F4D] px-3 py-2.5 hover:bg-[#251C33]",
-          faded ? cn("bg-[#1A1323] opacity-50 hover:opacity-80", HIDE_FORMER) : "bg-[#1F172B]",
+          "group flex min-h-26 items-stretch overflow-hidden rounded-md bg-panel text-foreground no-underline transition-colors hover:bg-raise",
+          faded && cn("opacity-60 hover:opacity-100", HIDE_FORMER),
         )}
-        style={{ borderLeftColor: color }}
       >
         <span
           aria-hidden
-          className={cn(
-            "relative flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-full bg-[#332845] text-[15px] text-[#D6CBE6]",
-            anton.className,
-          )}
+          className="flex w-23 flex-none items-center justify-center overflow-hidden font-display text-[34px] uppercase"
+          style={{ background: color, color: textOn(color) }}
         >
-          {shortMatricule ? (
-            matricule
-          ) : m.character.imageUrl ? (
-            <Image
-              src={cloudinaryUrl(
-                m.character.imageUrl,
-                "w_80,h_80,c_fill,g_face",
-              )}
+          {photoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={cloudinaryUrl(photoUrl, "w_200,h_230,c_fill,g_face,q_auto")}
               alt=""
-              fill
-              unoptimized
-              sizes="40px"
-              className={cn(
-                "object-cover",
-                faded && "grayscale",
-              )}
+              loading="lazy"
+              className={cn("h-full w-full object-cover", faded && "grayscale")}
             />
           ) : (
-            m.character.nom.slice(0, 1)
+            initials(m.character.nom)
           )}
         </span>
-        <span className="flex min-w-0 flex-col">
-          <span className="text-[14px] font-semibold leading-tight">
-            {m.character.nom}
-            {dead && (
-              <span
-                className="ml-1 text-[#FF8A8E]"
-                aria-label="mort"
-              >
-                {"✝\uFE0E"}
-              </span>
-            )}
-          </span>
-          {showSections && !m.gradeId && sectionNamesOf(m.id).length > 0 && (
-            <span className="text-[12px] text-[#D6CBE6]">
-              {sectionNamesOf(m.id).join(" · ")}
-            </span>
-          )}
+        <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3.5 py-3">
+          <strong className="wrap-break-word text-[17px] leading-tight group-hover:underline">{m.character.nom}</strong>
           {showGrade && m.gradeId && gradeName.get(m.gradeId) && (
-            <span className="text-[12px] text-[#D6CBE6]">
-              {gradeName.get(m.gradeId)}
-            </span>
+            <span className="text-[15px] leading-snug">{gradeName.get(m.gradeId)}</span>
           )}
-          {matricule && !shortMatricule && (
-            <span className="text-[12px] text-[#D6CBE6]">
-              {matricule}
-            </span>
+          {showSections && sectionNamesOf(m.id).length > 0 && (
+            <span className="text-[15px] leading-snug text-lilac">{sectionNamesOf(m.id).join(", ")}</span>
           )}
-          {m.note?.trim() && (
-            <span className="text-[12px] italic leading-snug text-[#D6CBE6]">
-              {m.note.trim()}
-            </span>
-          )}
+          {m.note?.trim() && <span className="text-[15px] leading-snug text-lilac">{m.note.trim()}</span>}
           {m.character.player && (
-            <span className="text-[12px] text-[#B9ABCF]">
-              Joué par {m.character.player.pseudo}
+            <span className="text-[15px] leading-snug text-soft">joué par {m.character.player.pseudo}</span>
+          )}
+          {faded && (
+            <span className="text-[14px] font-semibold leading-snug text-soft">
+              {m.character.etatVie !== "EN_VIE" ? ETAT_BADGE[m.character.etatVie].label : "A quitté le groupe"}
             </span>
           )}
+          {matricule && !shortMatricule && <span className="text-[15px] text-soft">Matricule {matricule}</span>}
         </span>
+        {shortMatricule && (
+          <span
+            className="flex flex-none items-center pr-4 font-display text-[28px]"
+            style={{ color: accentText }}
+            title="Matricule"
+          >
+            {matricule}
+          </span>
+        )}
       </Link>
     );
   };
@@ -510,7 +484,7 @@ export default async function GroupePage({
   const renderRanks = (list: Rank[], showGrade: boolean, showSections = false) => (
     <>
       {list.length === 0 && (
-        <p className="m-0 text-[14px] text-[#B9ABCF]">Aucun membre sur cette version.</p>
+        <p className="m-0 text-[17px] text-soft">Aucun membre sur cette version.</p>
       )}
       {list.map((r, idx) => {
         const allFormer = r.people.every(isFormer);
@@ -522,25 +496,25 @@ export default async function GroupePage({
           {r.section && r.section !== list[idx - 1]?.section && (
             <h3
               className={cn(
-                "m-0 mt-2 border-b border-[#3B2F4D] pb-1.5 text-[18px] font-bold text-[#F4EEFF]",
+                "display m-0 mt-4 text-[32px] first:mt-0 sm:text-[38px]",
                 sectionAllFormer && HIDE_FORMER,
               )}
             >
               {r.section}
             </h3>
           )}
-                <div className={cn("flex flex-wrap items-start gap-4", allFormer && HIDE_FORMER)}>
+                <div className={cn("grid grid-cols-1 gap-x-6 gap-y-3.5 border-t border-line pt-6 md:grid-cols-[170px_minmax(0,1fr)]", allFormer && HIDE_FORMER)}>
                   {/* Pas de colonne de grade quand il n'y en a pas : juste les membres. */}
                   {!r.plain && (
-                    <div className="flex flex-[0_0_150px] flex-col pt-1.5">
+                    <div className="flex flex-col gap-1">
                       <span
-                        className="text-[13px] font-bold uppercase tracking-widest"
-                        style={{ color: r.color }}
+                        className="display wrap-break-word text-[26px] sm:text-[30px]"
+                        style={{ color: readable(r.color) }}
                       >
                         {r.label}
                       </span>
                       {r.note && (
-                        <span className="text-[12px] leading-snug text-[#D6CBE6]">{r.note}</span>
+                        <span className="text-[15px] leading-snug">{r.note}</span>
                       )}
                       {/* Le compteur suit l'interrupteur « Anciens » : sans eux, on ne compte que les membres affichés. */}
                       {(() => {
@@ -548,11 +522,11 @@ export default async function GroupePage({
                         const active = r.people.filter((m) => !isFormer(m)).length;
                         const label = (n: number) => `${n} membre${n > 1 ? "s" : ""}`;
                         return active === total ? (
-                          <span className="text-[12px] text-[#B9ABCF]">{label(total)}</span>
+                          <span className="text-[15px] text-soft">{label(total)}</span>
                         ) : (
                           <>
-                            <span className={cn("text-[12px] text-[#B9ABCF]", HIDE_FORMER)}>{label(total)}</span>
-                            <span className="hidden text-[12px] text-[#B9ABCF] group-data-[anciens=off]/m:inline">
+                            <span className={cn("text-[15px] text-soft", HIDE_FORMER)}>{label(total)}</span>
+                            <span className="hidden text-[15px] text-soft group-data-[anciens=off]/m:inline">
                               {label(active)}
                             </span>
                           </>
@@ -560,7 +534,7 @@ export default async function GroupePage({
                       })()}
                     </div>
                   )}
-                  <div className="grid min-w-0 flex-[999_1_400px] grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5">
+                  <div className={cn("grid min-w-0 grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3", r.plain && "md:col-span-2")}>
                     {r.people.map((m) => memberCard(m, r.color, showGrade, showSections))}
                   </div>
                 </div>
@@ -571,79 +545,157 @@ export default async function GroupePage({
   );
 
   const membersCount = periodMembers.length;
-  const kicker = [
-    meta.kicker,
-    g.categorie?.nom,
-    g.statut && GROUPE_STATUT_LABEL[g.statut],
-    g.juridiction && `Juridiction : ${GROUPE_JURIDICTION_LABEL[g.juridiction]}`,
+  const kind = g.categorie?.nom || (g.statut && GROUPE_STATUT_LABEL[g.statut]);
+  const facts = [
     `${membersCount} membre${membersCount > 1 ? "s" : ""}${isAll ? "" : current.id === NONE ? " sans version" : ` en ${current.label}`}`,
+    g.type === "GROUPE" && kind ? kind : [meta.label, kind].filter(Boolean).join(", "),
+    g.juridiction && `Juridiction : ${GROUPE_JURIDICTION_LABEL[g.juridiction]}`,
+    tabs.length > 1 && tabs.at(-1)!.id !== NONE && `Présent depuis la ${tabs.at(-1)!.label}`,
   ].filter(Boolean);
 
-  const gradeViews = [
-    ...(g.grades.length > 0
-      ? [
-          {
-            id: "grades",
-            label: "Grades",
-            content: <div className="flex flex-col gap-6">{renderRanks(ranks, false, true)}</div>,
-          },
-        ]
-      : []),
-    ...(sectionRanks.length > 0
-      ? [
-          {
-            id: "sections",
-            label: "Sections",
-            content: <div className="flex flex-col gap-6">{renderRanks(sectionRanks, true)}</div>,
-          },
-        ]
-      : []),
-  ];
+  // Première phrase de la description, sous le nom.
+  const plainText = stripFormatting(stripMentions(histoire)).replace(/\s+/g, " ").trim();
+  const firstSentence = plainText.match(/^.{20,180}?[.!?…](?=\s|$)/)?.[0] ?? (plainText.length <= 180 ? plainText : null);
+
+  // Relations : la version affichée ; sur « Toutes », la dernière version qui en a.
+  const relVersion = isAll
+    ? ([...new Set(liens.map((l) => l.versionId))].sort((a, b) => versionRank(b) - versionRank(a))[0] ?? null)
+    : current.id === NONE
+      ? null
+      : current.id;
+  const others = liens.length ? new Map((await getWikiData()).groupes.map((x) => [x.id, x])) : new Map();
+  const relations: GroupeRelation[] = liens
+    .filter((l) => l.versionId === relVersion)
+    .flatMap((l) => {
+      const otherId = l.a === g.id ? l.b : l.a;
+      const o = others.get(otherId);
+      if (!o) return [];
+      // Le même lien dans la version précédente la plus proche, pour situer le changement.
+      const prev = liens
+        .filter(
+          (x) => (x.a === otherId || x.b === otherId) && versionRank(x.versionId) < versionRank(l.versionId),
+        )
+        .sort((a, b) => versionRank(b.versionId) - versionRank(a.versionId))[0];
+      return [
+        {
+          id: l.id,
+          type: l.type,
+          note: l.note,
+          nom: o.nom,
+          href: groupeHref(o),
+          kind: (o.statut && GROUPE_STATUT_LABEL[o.statut as keyof typeof GROUPE_STATUT_LABEL]) || GROUPE_TYPE_META[o.type as GroupeType].label,
+          color: o.color,
+          before: !prev
+            ? null
+            : prev.type === l.type
+              ? `Déjà le cas en ${prev.versionId}`
+              : `En ${prev.versionId} : ${LIEN_META[prev.type].label.toLowerCase()}`,
+        },
+      ];
+    });
+  const relationsBlock = relVersion && (
+    <GroupeRelations nom={g.nom} color={accent} version={relVersion} relations={relations} />
+  );
+
+  const title = (id: string, label: string, extra?: string) => (
+    <h2 id={id} className="h2-v3 m-0 flex flex-wrap items-baseline gap-x-4">
+      {label}
+      {extra && <span className="font-serif text-[17px] normal-case text-soft">{extra}</span>}
+    </h2>
+  );
+  const countText = `${membersCount} membre${membersCount > 1 ? "s" : ""}`;
+  const noMember = (
+    <p className="m-0 text-[17px] text-soft">
+      {isAll ? "Aucun membre pour l’instant." : "Aucun membre sur cette version."}
+    </p>
+  );
+  // Du plus haut grade au plus bas, sans découpage.
+  const flatBlock = (
+    <section className="flex flex-col gap-6">
+      {title("membres-h", "Les membres", countText)}
+      {membersCount === 0 ? (
+        noMember
+      ) : (
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          {ranks.flatMap((r) => r.people.map((m) => memberCard(m, r.color === "#9486AB" ? accent : r.color, true, true)))}
+        </div>
+      )}
+    </section>
+  );
+  const gradesBlock = g.grades.length > 0 && (
+    <section className="flex flex-col gap-6">
+      {title("grades-h", isParcours ? "Par grade" : "Qui commande qui", countText)}
+      {renderRanks(ranks, false, true)}
+    </section>
+  );
+  const sectionsBlock = sectionRanks.length > 0 && (
+    <section className="flex flex-col gap-6">
+      {title("sections-h", "Par section", countText)}
+      {renderRanks(sectionRanks, true)}
+    </section>
+  );
+  // « Leurs grands moments » : les événements du lore de la version, chacun ouvre la page Lore.
+  const moments = loreBlocks.flatMap((b) =>
+    b.events.filter((e) => e.kind !== "TEXT").map((e) => ({ e, version: b.id, color: b.color })),
+  );
+  const longStory = plainText.length > (firstSentence?.length ?? 0) + 2;
 
   const groupeTabs: GroupeTab[] = [
     {
-      id: "membres",
-      label: "Membres",
+      id: "tout",
+      label: "Tout",
       members: true,
-      views: [
-        {
-          id: "membres",
-          label: "Membres",
-          content:
-            membersCount === 0 ? (
-              <p className="m-0 text-[14px] text-[#B9ABCF]">
-                {isAll ? "Aucun membre pour l’instant." : "Aucun membre sur cette version."}
-              </p>
-            ) : (
-              // Du plus haut grade au plus bas, sans découpage.
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5">
-                {ranks.flatMap((r) => r.people.map((m) => memberCard(m, r.color, true, true)))}
-              </div>
-            ),
-        },
-      ],
+      content: (
+        <div className="flex flex-col gap-16">
+          {gradesBlock || flatBlock}
+          {relations.length > 0 && relationsBlock}
+          {longStory && (
+            <section className="flex flex-col gap-5">
+              {title("histoire-h", "Leur histoire")}
+              <ExpandableText maxHeight={300} className="max-w-[68ch]">
+                <p className="m-0 whitespace-pre-wrap wrap-break-word text-[18px] leading-[1.7]">
+                  <MentionText text={histoire.replace(/\r\n?/g, "\n")} />
+                </p>
+              </ExpandableText>
+            </section>
+          )}
+          {moments.length > 0 && (
+            <section className="flex flex-col gap-6">
+              {title("moments-h", "Leurs grands moments")}
+              <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+                {moments.map(({ e, version, color }) => (
+                  <li key={e.id}>
+                    <Link
+                      href={`/explorer/lore?${version ? `v=${encodeURIComponent(version)}&` : ""}e=${e.id}`}
+                      className="flex h-full min-h-42 flex-col justify-between gap-6 rounded-md px-5 py-4.5 no-underline transition-[filter] hover:brightness-110"
+                      style={{ background: color, color: textOn(color) }}
+                    >
+                      <strong className="display wrap-break-word text-[30px]">{e.titre}</strong>
+                      <span className="font-bold">
+                        {[version, e.clips.length > 0 && `${e.clips.length} clip${e.clips.length > 1 ? "s" : ""}`]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      ),
     },
-    ...(gradeViews.length > 0
-      ? [
-          {
-            id: "grades",
-            label: g.grades.length > 0 ? "Grades" : "Sections",
-            members: true,
-            views: gradeViews,
-          },
-        ]
-      : []),
+    ...(gradesBlock ? [{ id: "membres", label: "Membres", members: true, content: flatBlock }] : []),
+    ...(gradesBlock ? [{ id: "grades", label: "Grades", members: true, content: gradesBlock }] : []),
+    ...(sectionsBlock ? [{ id: "sections", label: "Sections", members: true, content: sectionsBlock }] : []),
+    ...(liens.length > 0 && relationsBlock ? [{ id: "relations", label: "Relations", content: relationsBlock }] : []),
     {
       id: "lore",
       label: "Lore",
-      views: [
-        {
-          id: "lore",
-          label: "Lore",
-          content: (
+      content: (
             <div className="flex flex-col gap-10">
               {loreBlocks.length === 0 && (
-                <p className="m-0 text-[14px] text-[#B9ABCF]">
+                <p className="m-0 text-[17px] text-soft">
                   {isAll || !loreElsewhere
                     ? "Pas encore de lore pour ce groupe."
                     : `Pas de lore en ${current.label}.`}
@@ -653,31 +705,31 @@ export default async function GroupePage({
                 <section key={b.id ?? "general"} className="flex flex-col gap-5">
                   {isAll && b.id && (
                     <h2
-                      className={cn(anton.className, "m-0 text-[32px] font-normal uppercase leading-none")}
-                      style={{ color: b.color }}
+                      className={"display m-0 text-[44px]"}
+                      style={{ color: readable(b.color) }}
                     >
                       {b.id}
                     </h2>
                   )}
                   {b.histoire.trim() && (
-                    <p className="m-0 max-w-3xl whitespace-pre-wrap wrap-break-word text-[16px] leading-relaxed text-[#DFD6EC]">
+                    <p className="m-0 max-w-[68ch] whitespace-pre-wrap wrap-break-word text-[18px] leading-[1.7]">
                       <MentionText text={b.histoire.replace(/\r\n?/g, "\n")} />
                     </p>
                   )}
                   {b.dissous && (
-                    <aside className="max-w-3xl rounded-lg border border-[#5A2A2D] bg-[#1E1214] px-4 py-3">
-                      <div className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#FF8A8E]">
+                    <aside className="max-w-[68ch] rounded-md bg-[#FF8A8E] px-5 py-4 text-ink">
+                      <div className="display text-[24px]">
                         {b.id && ficheOf.has(b.id) ? `Dissous en ${b.id}` : "Raison de la dissolution"}
                       </div>
                       {b.raison.trim() && (
-                        <p className="m-0 mt-1 whitespace-pre-wrap wrap-break-word text-[15px] leading-relaxed text-[#E8D5D6]">
+                        <p className="m-0 mt-1 whitespace-pre-wrap wrap-break-word text-[17px] font-medium leading-relaxed [&_a]:text-ink">
                           <MentionText text={b.raison} />
                         </p>
                       )}
                     </aside>
                   )}
                   {b.events.length > 0 && (
-                    <LoreEventList events={b.events} color={b.color} className="max-w-3xl" />
+                    <LoreEventList events={b.events} color={b.color} className="max-w-4xl" />
                   )}
                 </section>
               ))}
@@ -685,143 +737,100 @@ export default async function GroupePage({
                 <Link
                   href={`${groupeHref(g)}?v=${ALL}&onglet=lore`}
                   scroll={false}
-                  className="self-start text-[14px] font-bold hover:underline"
-                  style={{ color: accentText }}
+                  className="self-start font-bold text-lilac underline underline-offset-4 hover:text-white"
                 >
-                  Voir le lore de toutes les versions →
+                  Voir le lore de toutes les versions
                 </Link>
               )}
             </div>
-          ),
-        },
-      ],
+      ),
     },
   ];
 
+  const logo = g.imageUrl;
+
   return (
-    <div className="min-h-full bg-[#130D1A] text-[15px] leading-normal text-[#F4EEFF]">
-      {/* Couverture : la photo d'équipe en grand bandeau si elle existe, avec le logo posé dessus.
-          Sinon le logo flouté remplit le bandeau et se fond dans la page. */}
-      <section className="relative overflow-hidden">
-        <div aria-hidden className="absolute inset-0" style={{ background: `${accent}18` }}>
-          {photo ? (
-            <Image
-              src={cloudinaryUrl(photo, "w_1920,c_limit,q_auto")}
-              alt=""
-              fill
-              unoptimized
-              priority
-              sizes="100vw"
-              className="object-cover object-[50%_35%]"
-            />
-          ) : g.imageUrl && (
-            <Image
-              src={cloudinaryUrl(g.imageUrl, "w_200,h_200,c_fill")}
-              alt=""
-              fill
-              unoptimized
-              sizes="100vw"
-              className="scale-125 object-cover opacity-45 blur-2xl"
-            />
-          )}
-          <div
-            className={cn(
-              "absolute inset-0 bg-linear-to-b to-[#130D1A]",
-              photo
-                ? "from-[#130D1A]/45 via-[#130D1A]/20 via-40%"
-                : "from-[#130D1A]/30 via-[#130D1A]/60",
-            )}
-          />
-        </div>
-        <div
-          className={cn(
-            "relative mx-auto flex max-w-320 flex-col gap-6 px-4 pb-8 pt-6 sm:px-5 sm:pb-10",
-            photo && "min-h-90 justify-between sm:min-h-125",
-          )}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Link
+    <div className="min-h-full text-[16px] leading-normal">
+      <section className="relative overflow-hidden" style={{ background: accent, color: onAccent }}>
+        <div className="wrap-v3 grid grid-cols-1 gap-x-10 lg:min-h-120 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <div className="flex min-w-0 flex-col items-start pb-9 pt-5 lg:pb-12 lg:pt-7">
+            <BackLink
               href="/personnages?vue=groupes"
-              className="text-[13px] text-[#D6CBE6] hover:text-[#F4EEFF]"
+              className="inline-flex min-h-11 items-center gap-1.5 font-bold no-underline hover:underline"
             >
-              ← Retour aux groupes
-            </Link>
-            <ProposeGroupeEditButton
-              groupe={{
-                id: g.id,
-                nom: g.nom,
-                imageUrl: g.imageUrl,
-                photoUrl: photo,
-                description: histoire,
-                versionId: isAll || current.id === NONE ? null : current.id,
-                grades: g.grades.map((gr) => ({ id: gr.id, nom: gr.nom, note: gr.note })),
-              }}
-            />
-          </div>
-          <div
-            className={cn(
-              "flex flex-col gap-4 sm:flex-row sm:gap-6",
-              photo ? "sm:items-end" : "sm:items-center",
+              <ChevronLeft className="h-5 w-5" aria-hidden />
+              Retour
+            </BackLink>
+            <h1 className="poster-title m-0 mt-4 max-w-full lg:mt-auto" style={posterSize(g.nom, 176, 0.44)}>{g.nom}</h1>
+            {firstSentence && (
+              <p className="m-0 mt-4 max-w-140 text-[19px] font-medium leading-snug sm:text-[21px]">{firstSentence}</p>
             )}
-          >
-            {/* Avec une photo, pas de carré d'initiales : seul un vrai logo se pose dessus. */}
-            {(g.imageUrl || !photo) && (
-            <span
-              className={cn(
-                "relative flex flex-none items-center justify-center overflow-hidden rounded-2xl",
-                photo ? "h-20 w-20 sm:h-32 sm:w-32" : "h-28 w-28 sm:h-40 sm:w-40",
-                g.imageUrl && (photo ? "bg-black/60" : "bg-black/30"),
-              )}
-              style={g.imageUrl ? undefined : { background: accent, color: onAccent }}
-            >
-              {g.imageUrl ? (
-                <Image
-                  src={cloudinaryUrl(g.imageUrl, "w_480,h_480,c_fit,q_auto")}
-                  alt={`Logo ${g.nom}`}
-                  fill
-                  unoptimized
-                  sizes="160px"
-                  className="object-contain"
-                />
-              ) : (
-                <span aria-hidden className={cn(anton.className, "text-[44px] sm:text-[60px]")}>
-                  {g.nom.slice(0, 2).toUpperCase()}
-                </span>
-              )}
-            </span>
-            )}
-            <div className="min-w-0">
-              <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium uppercase tracking-[0.2em] text-[#D6CBE6] sm:text-[13px]">
-                {kicker.join(" · ")}
-                {g.dissous && (
-                  <span className="rounded bg-[#5A2A2D] px-2 py-0.5 text-[11px] font-bold tracking-[0.1em] text-[#FFD9DA]">
-                    Dissous
-                  </span>
-                )}
-              </p>
-              <h1
-                className={cn(
-                  anton.className,
-                  "m-0 mt-2 wrap-break-word text-[clamp(44px,8vw,96px)] font-normal uppercase leading-[0.95]",
-                )}
-                style={{ color: accentText }}
-              >
-                {g.nom}
-              </h1>
+            <p className="m-0 mt-5 flex flex-wrap gap-x-7 gap-y-1 text-[16px] font-bold sm:text-[17px]">
+              {facts.map((f) => (
+                <span key={String(f)}>{f}</span>
+              ))}
+              {g.dissous && <span className="rounded-sm bg-ink px-2.5 py-0.5 text-foreground">Dissous</span>}
+            </p>
+            <div className="mt-6 lg:mb-auto">
+              <ProposeGroupeEditButton
+                groupe={{
+                  id: g.id,
+                  nom: g.nom,
+                  imageUrl: g.imageUrl,
+                  photoUrl: photo,
+                  description: histoire,
+                  versionId: isAll || current.id === NONE ? null : current.id,
+                  grades: g.grades.map((gr) => ({ id: gr.id, nom: gr.nom, note: gr.note })),
+                }}
+              />
             </div>
           </div>
+
+          {photo ? (
+            <div className="relative -mx-4 h-[62vw] overflow-hidden sm:-mx-6 lg:mx-0 lg:-mr-[max(24px,calc((100vw-1232px)/2))] lg:h-auto">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={cloudinaryUrl(photo, "w_1400,c_limit,q_auto")}
+                alt={`Photo d’équipe de ${g.nom}`}
+                className="absolute inset-0 h-full w-full object-cover object-[50%_35%]"
+              />
+              {logo && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={cloudinaryUrl(logo, "w_300,h_300,c_fit,q_auto")}
+                  alt={`Logo ${g.nom}`}
+                  className="absolute bottom-4 left-4 max-h-26 max-w-26 rounded-md bg-ink/80 object-contain p-2 sm:bottom-6 sm:left-6 sm:max-h-34 sm:max-w-34"
+                />
+              )}
+            </div>
+          ) : logo ? (
+            <div className="flex items-center justify-center pb-9 lg:py-12">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={cloudinaryUrl(logo, "w_900,h_900,c_fit,q_auto")}
+                alt={`Logo ${g.nom}`}
+                className="max-h-60 max-w-full rounded-md object-contain lg:max-h-90"
+              />
+            </div>
+          ) : (
+            <div
+              aria-hidden
+              className="hidden select-none items-center justify-end font-display text-[400px] uppercase leading-[0.8] opacity-15 lg:flex"
+            >
+              {g.nom.includes(" ") ? initials(g.nom) : g.nom.slice(0, 2)}
+            </div>
+          )}
         </div>
       </section>
 
-      <main className="mx-auto max-w-320 px-4 pb-16 pt-2 sm:px-5">
+      <main className="wrap-v3 pb-16 pt-8">
         <GroupeTabs
           tabs={groupeTabs}
           versions={[
-            ...tabs.map((t) => ({ id: t.id, label: t.label })),
+            ...[...tabs].reverse().map((t) => ({ id: t.id, label: t.label, color: t.color })),
             ...(tabs.length > 1 || loreElsewhere || isAll ? [{ id: ALL, label: "Toutes" }] : []),
           ]}
           currentVersion={current.id}
-          accent={accentText}
           formerCount={formerCount}
           defaultFormer={formerCount > 0 && formerCount === membersCount}
         />

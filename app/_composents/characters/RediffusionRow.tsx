@@ -24,7 +24,7 @@ function RediffusionCard({ url, title, label, color, thumb }: CardProps) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-4 rounded-[10px] border border-[#3B2F4D] bg-[#1F172B] p-3.5 hover:border-[#4D3F63] sm:gap-4.5"
+      className="group flex items-center gap-4 border-b border-line py-3.5 text-foreground no-underline sm:gap-5"
     >
       <span
         className="relative flex h-17 w-30 flex-none flex-col items-center justify-center gap-1.5 overflow-hidden rounded-md bg-[#2A2038] sm:h-24 sm:w-42"
@@ -45,8 +45,8 @@ function RediffusionCard({ url, title, label, color, thumb }: CardProps) {
         )}
       </span>
       <span className="flex min-w-0 flex-col gap-1">
-        <span className="line-clamp-2 text-[16px] font-semibold sm:text-[18px]">{title}</span>
-        <span className="truncate text-[14px] text-[#B9ABCF]">Ouvre {label} ↗</span>
+        <span className="line-clamp-2 text-[17px] font-bold group-hover:underline sm:text-[19px]">{title}</span>
+        <span className="truncate text-[15px] text-soft">Sur {label}, nouvel onglet</span>
       </span>
     </a>
   );

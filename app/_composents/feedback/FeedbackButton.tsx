@@ -85,10 +85,10 @@ export default function FeedbackButton() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Signaler un bug ou faire une suggestion"
-        className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-text-muted transition-colors hover:bg-elevated hover:text-text-primary"
+        className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-[15px] font-semibold text-soft transition-colors hover:bg-raise hover:text-foreground sm:px-2"
       >
-        <MessageSquareWarning className="h-4 w-4" aria-hidden />
-        <span className="hidden sm:inline">Report</span>
+        <MessageSquareWarning className="h-5 w-5" aria-hidden />
+        <span className="sm:hidden">Signaler un souci</span>
       </button>
 
       {open && (

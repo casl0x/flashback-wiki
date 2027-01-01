@@ -13,10 +13,10 @@ export default function ActeurSwitch({ acteurs }: { acteurs: ActeurLink[] }) {
   return (
     <nav
       aria-label="Acteurs du personnage"
-      className="flex flex-wrap items-center gap-2 rounded-lg border border-[#3B2F4D] bg-[#1F172B] px-3 py-2.5"
+      className="flex flex-wrap items-center gap-2 rounded-md bg-panel px-4 py-3"
     >
-      <span className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.06em] text-[#B9ABCF]">
-        <Users className="h-3.5 w-3.5" aria-hidden />
+      <span className="flex items-center gap-1.5 mr-1 text-[16px] font-semibold">
+        <Users className="h-5 w-5" aria-hidden />
         Joué par
       </span>
       {acteurs.map((a) =>
@@ -24,7 +24,7 @@ export default function ActeurSwitch({ acteurs }: { acteurs: ActeurLink[] }) {
           <span
             key={a.id}
             aria-current="page"
-            className="rounded-md bg-[#7C3AED] px-3 py-1 text-[13px] font-semibold text-white"
+            className="inline-flex min-h-11 items-center rounded-md bg-lilac px-4 font-bold text-ink"
           >
             {a.pseudo}
           </span>
@@ -33,8 +33,7 @@ export default function ActeurSwitch({ acteurs }: { acteurs: ActeurLink[] }) {
             key={a.id}
             href={`/personnages/${a.id}`}
             className={cn(
-              "rounded-md border border-[#4D3F63] px-3 py-1 text-[13px] font-medium text-[#DFD6EC]",
-              "hover:border-[#7C3AED] hover:text-white",
+              "inline-flex min-h-11 items-center rounded-md bg-ink px-4 font-bold text-foreground no-underline hover:bg-raise",
             )}
           >
             {a.pseudo}
