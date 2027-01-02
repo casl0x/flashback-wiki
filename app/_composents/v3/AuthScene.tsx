@@ -1,7 +1,6 @@
 import { cloudinaryUrl } from "@/lib/cloudinary";
 import { textOn } from "@/lib/color";
 import { getHomeVersions } from "@/lib/home";
-import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 import { FALLBACK_COLOR } from "./ui";
 
@@ -18,20 +17,15 @@ export async function AuthScene({ title, children }: { title: string; children: 
       >
         <p className="display m-0 max-w-170 text-[clamp(46px,7.6vw,124px)]">{title}</p>
         {v && v.faces.length > 0 && (
-          <div aria-hidden className="hidden grid-cols-[1.9fr_1fr] gap-3 lg:grid">
-            {v.faces.slice(0, 3).map((f, i) => (
-              <span
+          <div aria-hidden className="hidden grid-cols-3 gap-3 lg:grid">
+            {v.faces.slice(0, 3).map((f) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
                 key={f.id}
-                className={cn("relative block overflow-hidden", i === 0 ? "row-span-2 rounded-t-md" : "aspect-video rounded-t-md")}
-                style={{ background: `color-mix(in srgb, ${bg} 60%, #130d1a)` }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={cloudinaryUrl(f.imageUrl, i === 0 ? "w_1200,h_900,c_limit,q_auto" : "w_640,h_640,c_limit,q_auto")}
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-contain"
-                />
-              </span>
+                src={cloudinaryUrl(f.imageUrl, "w_500,h_600,c_fill,g_auto,q_auto")}
+                alt=""
+                className="aspect-[5/6] w-full rounded-t-md object-cover object-top"
+              />
             ))}
           </div>
         )}

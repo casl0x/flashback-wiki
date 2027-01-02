@@ -184,15 +184,15 @@ export default function LoreStage({
               </div>
             </div>
             {visual && (
-              <div aria-hidden className="flex h-60 min-w-0 gap-2 sm:h-90 lg:h-auto lg:flex-col lg:py-4">
+              <div aria-hidden className="flex h-60 min-w-0 sm:h-90 lg:h-auto">
                 {portraits.length > 0 ? (
                   portraits.map((c) => (
-                    <div key={c.id} className="relative min-h-0 min-w-0 flex-1">
+                    <div key={c.id} className="relative min-w-0 flex-1">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={cloudinaryUrl(c.imageUrl!, "w_1000,h_900,c_limit,q_auto")}
+                        src={cloudinaryUrl(c.imageUrl!, "w_640,h_960,c_fill,g_auto,q_auto")}
                         alt=""
-                        className="absolute inset-0 h-full w-full object-contain"
+                        className="absolute inset-0 h-full w-full object-cover object-top"
                       />
                     </div>
                   ))
