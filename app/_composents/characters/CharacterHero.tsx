@@ -85,7 +85,7 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
         className="transition-colors duration-300"
         style={{ background: color, color: ink }}
       >
-        <div className="wrap-v3 grid grid-cols-1 gap-x-8 lg:min-h-155 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.82fr)]">
+        <div className="wrap-v3 grid grid-cols-1 gap-x-8 lg:min-h-155 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <div className="flex min-w-0 flex-col items-start pb-7 pt-5 lg:pb-12 lg:pt-8">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <BackLink
@@ -140,12 +140,16 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
           </div>
 
           {c.imageUrl ? (
-            <div className="relative -mx-4 h-[92vw] max-h-130 overflow-hidden sm:mx-0 lg:h-auto lg:max-h-none">
+            // Photo entière, jamais coupée : beaucoup sont des captures horizontales où le perso n'est pas au milieu.
+            <div className="relative -mx-4 flex min-h-[50vw] justify-center sm:mx-0 sm:min-h-0 lg:block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={cloudinaryUrl(c.imageUrl, "w_1100,h_1280,c_fill,g_auto,q_auto")}
+                src={cloudinaryUrl(c.imageUrl, "w_1600,h_1400,c_limit,q_auto")}
                 alt={`Portrait de ${c.nom}`}
-                className={cn("absolute inset-0 h-full w-full object-cover object-top", dead && "grayscale")}
+                className={cn(
+                  "block h-auto max-h-[120vw] w-full object-contain sm:max-h-130 lg:absolute lg:inset-0 lg:h-full lg:max-h-none",
+                  dead && "grayscale",
+                )}
               />
             </div>
           ) : (
