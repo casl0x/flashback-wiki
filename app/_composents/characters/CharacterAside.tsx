@@ -91,14 +91,14 @@ export function PlayerPanel({ player }: { player: Player }) {
 export function OtherCharacters({ player }: { player: Player }) {
   if (player.others.length === 0) return null;
   return (
-    <section aria-labelledby="others-h" className="flex flex-col gap-5">
+    <section aria-labelledby="others-h" className="flex flex-col gap-5 border-t border-line pt-10">
       <SectionTitle id="others-h">{player.pseudo} joue aussi</SectionTitle>
-      <ShowMoreGrid limit={12} className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <ShowMoreGrid limit={12} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {player.others.map((o) => (
           <Link
             key={o.id}
             href={`/personnages/${o.id}`}
-            className="group flex items-center gap-3.5 text-foreground no-underline"
+            className="group flex min-w-0 items-center gap-3.5 rounded-md bg-panel p-3 text-foreground no-underline transition-colors hover:bg-raise"
           >
             <Portrait nom={o.nom} imageUrl={o.imageUrl} color={o.version?.color} size={72} gray={o.etatVie === "MORT"} />
             <span className="flex min-w-0 flex-col">

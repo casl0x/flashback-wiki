@@ -158,8 +158,6 @@ export default function CharacterPage({
           )}
 
           <CharacterParcours steps={c.parcours} etatVie={c.etatVie} />
-
-          <CharacterSounds sounds={[...c.sounds, ...c.featSounds]} character={{ id: c.id, nom: c.nom }} />
         </div>
 
         <aside className="flex min-w-0 flex-col gap-10">
@@ -169,13 +167,15 @@ export default function CharacterPage({
 
           <CharacterRelations c={c} />
 
+          <CharacterSounds sounds={[...c.sounds, ...c.featSounds]} character={{ id: c.id, nom: c.nom }} />
+
           {c.lienReddifs.length > 0 && (
             <section
               aria-labelledby="reddifs-h"
               className="flex flex-col gap-3"
             >
               <SectionTitle id="reddifs-h">À revoir</SectionTitle>
-              <div className="flex flex-col">
+              <div className="flex flex-col [&>*:last-child]:border-b-0">
                 {c.lienReddifs.map((reddif, i) => {
                   const props = {
                     url: reddif.url,
