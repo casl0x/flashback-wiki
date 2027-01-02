@@ -98,7 +98,7 @@ export default function PlayerHero({ p }: { p: PlayerPageData }) {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={cloudinaryUrl(c.imageUrl!, "w_640,h_800,c_fill,g_face,q_auto")}
+                  src={cloudinaryUrl(c.imageUrl!, "w_640,h_800,c_fill,g_auto,q_auto")}
                   alt=""
                   className={cn("absolute inset-0 h-full w-full object-cover object-top", c.etatVie === "MORT" && "grayscale")}
                 />

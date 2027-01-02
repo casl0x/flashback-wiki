@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description =
     splitDescription(c.description).histoire.trim() && stripFormatting(stripMentions(splitDescription(c.description).histoire)).replace(/\s+/g, " ").trim().slice(0, 160) ||
     `Fiche du personnage ${c.nom} sur Flashback Wiki : parcours, relations et joueur.`;
-  const image = c.imageUrl ? cloudinaryUrl(c.imageUrl, "c_fill,w_1200,h_630,q_auto,f_jpg") : undefined;
+  const image = c.imageUrl ? cloudinaryUrl(c.imageUrl, "c_fill,g_auto,w_1200,h_630,q_auto,f_jpg") : undefined;
   return {
     title,
     description,

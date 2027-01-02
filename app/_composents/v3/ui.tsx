@@ -74,7 +74,7 @@ export function Portrait({
       {imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={cloudinaryUrl(imageUrl, `w_${px},h_${px},c_fill,g_face,q_auto`)}
+          src={cloudinaryUrl(imageUrl, `w_${px},h_${px},c_fill,g_auto,q_auto`)}
           alt=""
           loading="lazy"
           className={cn("h-full w-full object-cover", gray && "grayscale")}
@@ -126,7 +126,7 @@ export function Poster({
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={cloudinaryUrl(imageUrl, "w_500,h_600,c_fill,g_face,q_auto")}
+            src={cloudinaryUrl(imageUrl, "w_500,h_600,c_fill,g_auto,q_auto")}
             alt=""
             loading="lazy"
             className={cn(

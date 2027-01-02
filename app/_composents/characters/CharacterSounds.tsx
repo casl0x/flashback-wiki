@@ -2,6 +2,7 @@
 
 import ProposeShortcut from "@/app/_composents/proposal/ProposeShortcut";
 import type { CharacterSound } from "@/lib/character-page";
+import SectionTitle from "./SectionTitle";
 import SoundList from "./SoundList";
 
 /** Liste des sons du perso. */
@@ -14,9 +15,7 @@ export default function CharacterSounds({
 }) {
   return (
     <section aria-labelledby="sons-h" className="flex flex-col items-start gap-3">
-      <h2 id="sons-h" className="display m-0 text-[28px]">
-        Ses sons
-      </h2>
+      <SectionTitle id="sons-h">Ses sons</SectionTitle>
       {sounds.length === 0 ? (
         <p className="m-0 text-[16px] text-soft">Aucun son pour l&apos;instant.</p>
       ) : (

@@ -470,7 +470,7 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                       {imageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={cloudinaryUrl(imageUrl, "w_112,h_112,c_fill,g_face")}
+                          src={cloudinaryUrl(imageUrl, "w_112,h_112,c_fill,g_auto")}
                           alt="Aperçu"
                           className="h-14 w-14 rounded-md border border-raise object-cover"
                         />
@@ -546,7 +546,7 @@ export function CreateCharacterDialog({ onClose }: { onClose: () => void }) {
                   {imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={cloudinaryUrl(imageUrl, "w_104,h_104,c_fill,g_face")}
+                      src={cloudinaryUrl(imageUrl, "w_104,h_104,c_fill,g_auto")}
                       alt=""
                       className="h-13 w-13 rounded-md object-cover"
                     />

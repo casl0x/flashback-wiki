@@ -17,7 +17,7 @@ function Art({ track, className }: { track: MusicItem; className?: string }) {
   return track.imageUrl ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={cloudinaryUrl(track.imageUrl, "w_640,h_640,c_fill,g_face,q_auto")}
+      src={cloudinaryUrl(track.imageUrl, "w_640,h_640,c_fill,g_auto,q_auto")}
       alt=""
       className={cn("h-full w-full object-cover", className)}
     />

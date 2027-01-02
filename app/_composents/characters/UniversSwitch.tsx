@@ -94,7 +94,7 @@ export default function UniversSwitch({
           <span key={c.id} className={cn(thumbCls, "rounded-full")}>
             {c.imageUrl ? (
               <Image
-                src={cloudinaryUrl(c.imageUrl, "w_80,h_80,c_fill,g_face")}
+                src={cloudinaryUrl(c.imageUrl, "w_80,h_80,c_fill,g_auto")}
                 alt=""
                 fill
                 unoptimized

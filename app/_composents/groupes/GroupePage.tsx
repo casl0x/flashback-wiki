@@ -440,7 +440,7 @@ export default async function GroupePage({
           {photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={cloudinaryUrl(photoUrl, "w_200,h_230,c_fill,g_face,q_auto")}
+              src={cloudinaryUrl(photoUrl, "w_200,h_230,c_fill,g_auto,q_auto")}
               alt=""
               loading="lazy"
               className={cn("h-full w-full object-cover", faded && "grayscale")}

@@ -514,7 +514,7 @@ function SuggestEditDialog({
                   {imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={cloudinaryUrl(imageUrl, "w_112,h_112,c_fill,g_face")}
+                      src={cloudinaryUrl(imageUrl, "w_112,h_112,c_fill,g_auto")}
                       alt="aperçu"
                       className="h-14 w-14 rounded-md object-cover border border-border"
                     />

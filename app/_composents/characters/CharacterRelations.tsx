@@ -240,7 +240,7 @@ function TreePhoto({ card, className }: { card: TreeCard; className: string }) {
       {card.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={cloudinaryUrl(card.imageUrl, "w_296,h_208,c_fill,g_face,q_auto")}
+          src={cloudinaryUrl(card.imageUrl, "w_296,h_208,c_fill,g_auto,q_auto")}
           alt=""
           loading="lazy"
           className="h-full w-full object-cover"

@@ -1256,7 +1256,7 @@ export default function CharacterEditor({
               value={f.imageUrl}
               onChange={(v) => set("imageUrl", v)}
               hint="Recadrage auto sur le visage"
-              preview="w_600,h_800,c_fill,g_face"
+              preview="w_600,h_800,c_fill,g_auto"
               aspect="portrait"
             />
           </Panel>
@@ -1295,7 +1295,7 @@ export default function CharacterEditor({
               {f.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={cloudinaryUrl(f.imageUrl, "w_360,h_500,c_fill,g_face")}
+                  src={cloudinaryUrl(f.imageUrl, "w_360,h_500,c_fill,g_auto")}
                   alt=""
                   className={cn(
                     "absolute inset-0 h-full w-full object-cover",

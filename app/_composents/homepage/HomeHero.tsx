@@ -94,7 +94,7 @@ export default function HomeHero({ versions }: { versions: HomeVersion[] }) {
                   <Link key={f.id} href={`/personnages/${f.id}`} className={frame} style={style}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={cloudinaryUrl(f.imageUrl, "w_520,h_640,c_fill,g_face,q_auto")}
+                      src={cloudinaryUrl(f.imageUrl, "w_520,h_640,c_fill,g_auto,q_auto")}
                       alt=""
                       className="block aspect-[13/16] w-full object-cover object-top"
                     />

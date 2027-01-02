@@ -287,14 +287,14 @@ export function SuggestionReview({
             {d.currentImageUrl && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={cloudinaryUrl(d.currentImageUrl, "w_240,h_320,c_fill,g_face")}
+                src={cloudinaryUrl(d.currentImageUrl, "w_240,h_320,c_fill,g_auto")}
                 alt="Image actuelle"
                 className="h-40 w-30 rounded-md object-cover opacity-60"
               />
             )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={cloudinaryUrl(d.imageUrl, "w_240,h_320,c_fill,g_face")}
+              src={cloudinaryUrl(d.imageUrl, "w_240,h_320,c_fill,g_auto")}
               alt="Image proposée"
               className="h-40 w-30 rounded-md object-cover"
             />

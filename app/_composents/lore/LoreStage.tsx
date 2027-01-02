@@ -190,7 +190,7 @@ export default function LoreStage({
                     <div key={c.id} className="relative min-w-0 flex-1">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={cloudinaryUrl(c.imageUrl!, "w_640,h_960,c_fill,g_face,q_auto")}
+                        src={cloudinaryUrl(c.imageUrl!, "w_640,h_960,c_fill,g_auto,q_auto")}
                         alt=""
                         className="absolute inset-0 h-full w-full object-cover object-top"
                       />

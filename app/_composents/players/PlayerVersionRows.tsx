@@ -43,7 +43,7 @@ export default function PlayerVersionRows({ rows }: { rows: PlayerVersionRow[] }
                     {c.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={cloudinaryUrl(c.imageUrl, "w_280,h_340,c_fill,g_face,q_auto")}
+                        src={cloudinaryUrl(c.imageUrl, "w_280,h_340,c_fill,g_auto,q_auto")}
                         alt=""
                         loading="lazy"
                         className={cn("h-full w-full object-cover", c.etatVie === "MORT" && "grayscale")}

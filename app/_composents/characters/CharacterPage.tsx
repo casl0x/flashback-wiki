@@ -159,11 +159,11 @@ export default function CharacterPage({
 
           <CharacterParcours steps={c.parcours} etatVie={c.etatVie} />
 
+          <CharacterSounds sounds={[...c.sounds, ...c.featSounds]} character={{ id: c.id, nom: c.nom }} />
         </div>
 
         <aside className="flex min-w-0 flex-col gap-10">
           {c.player && <PlayerPanel player={c.player} />}
-          <CharacterSounds sounds={[...c.sounds, ...c.featSounds]} character={{ id: c.id, nom: c.nom }} />
           {c.player && <OtherCharacters player={c.player} />}
         </aside>
       </div>

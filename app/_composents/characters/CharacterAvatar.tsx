@@ -17,7 +17,7 @@ export default function CharacterAvatar({ nom, imageUrl, size, className }: Prop
     >
       {imageUrl ? (
         <Image
-          src={cloudinaryUrl(imageUrl, `w_${size * 2},h_${size * 2},c_fill,g_face`)}
+          src={cloudinaryUrl(imageUrl, `w_${size * 2},h_${size * 2},c_fill,g_auto`)}
           alt=""
           fill
           unoptimized

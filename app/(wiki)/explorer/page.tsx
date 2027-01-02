@@ -78,7 +78,7 @@ export default async function ExplorerPage() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={cloudinaryUrl(c.imageUrl!, "w_300,h_480,c_fill,g_face,q_auto")}
+                src={cloudinaryUrl(c.imageUrl!, "w_300,h_480,c_fill,g_auto,q_auto")}
                 alt=""
                 className="h-full w-full object-cover object-top"
               />

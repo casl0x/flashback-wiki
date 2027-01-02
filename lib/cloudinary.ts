@@ -9,6 +9,10 @@ export const CLOUDINARY_FOLDER = "flashback-wiki";
  */
 export const CLOUDINARY_CLOUD = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dehdo9kmp";
 
+/**
+ * Recadrage d'un portrait : `c_fill,g_auto`. Les visages passent en priorité, et sans visage reconnu
+ * le cadre suit le sujet de l'image. `g_face` prenait alors le milieu, à côté du perso sur une capture horizontale.
+ */
 export function cloudinaryUrl(imageUrl: string, transform: string): string {
   if (/^https?:\/\//.test(imageUrl)) return imageUrl;
   return `https://res.cloudinary.com/${CLOUDINARY_CLOUD}/image/upload/${transform}/${imageUrl}`;

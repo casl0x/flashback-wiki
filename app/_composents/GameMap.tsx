@@ -28,7 +28,7 @@ const cloudName = CLOUDINARY_CLOUD;
 function buildImgUrl(imageUrl: string | null | undefined, size: number) {
   if (!imageUrl) return null;
   if (imageUrl.startsWith("http")) return imageUrl;
-  return `https://res.cloudinary.com/${cloudName}/image/upload/w_${size * 2},h_${size * 2},c_fill,g_face,q_auto,f_auto/${imageUrl}`;
+  return `https://res.cloudinary.com/${cloudName}/image/upload/w_${size * 2},h_${size * 2},c_fill,g_auto,q_auto,f_auto/${imageUrl}`;
 }
 
 // Déclaré hors du composant pour éviter le problème "accessed before declared"

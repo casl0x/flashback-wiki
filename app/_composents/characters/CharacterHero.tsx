@@ -143,7 +143,7 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
             <div className="relative -mx-4 h-[92vw] max-h-130 overflow-hidden sm:mx-0 lg:h-auto lg:max-h-none">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={cloudinaryUrl(c.imageUrl, "w_1100,h_1280,c_fill,g_face,q_auto")}
+                src={cloudinaryUrl(c.imageUrl, "w_1100,h_1280,c_fill,g_auto,q_auto")}
                 alt={`Portrait de ${c.nom}`}
                 className={cn("absolute inset-0 h-full w-full object-cover object-top", dead && "grayscale")}
               />

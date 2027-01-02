@@ -22,7 +22,7 @@ export async function AuthScene({ title, children }: { title: string; children: 
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={f.id}
-                src={cloudinaryUrl(f.imageUrl, "w_500,h_600,c_fill,g_face,q_auto")}
+                src={cloudinaryUrl(f.imageUrl, "w_500,h_600,c_fill,g_auto,q_auto")}
                 alt=""
                 className="aspect-[5/6] w-full rounded-t-md object-cover object-top"
               />

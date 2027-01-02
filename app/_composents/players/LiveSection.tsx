@@ -21,7 +21,7 @@ export default function LiveSection({ lives }: { lives: LivePlayer[] }) {
   const [top, ...rest] = [...lives].sort((a, b) => b.status.viewerCount - a.status.viewerCount);
   const main = top.player.characters[0];
   const color = main?.color || FALLBACK_COLOR;
-  const image = top.status.thumbnailUrl ?? (main?.imageUrl ? cloudinaryUrl(main.imageUrl, "w_1200,h_700,c_fill,g_face,q_auto") : null);
+  const image = top.status.thumbnailUrl ?? (main?.imageUrl ? cloudinaryUrl(main.imageUrl, "w_1200,h_700,c_fill,g_auto,q_auto") : null);
 
   const row = ({ player, channel, status }: LivePlayer) => {
     const c = player.characters[0];

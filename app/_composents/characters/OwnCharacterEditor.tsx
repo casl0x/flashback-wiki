@@ -136,7 +136,7 @@ export default function OwnCharacterEditor({
         value={f.imageUrl}
         onChange={(v) => setF({ ...f, imageUrl: v })}
         hint="Recadrage auto sur le visage"
-        preview="w_480,h_270,c_fill,g_face"
+        preview="w_480,h_270,c_fill,g_auto"
         aspect="wide"
       />
 
