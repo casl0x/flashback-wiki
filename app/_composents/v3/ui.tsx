@@ -28,16 +28,53 @@ export const pick = (on: boolean) =>
     on ? "bg-foreground text-ink" : "bg-panel text-foreground hover:bg-raise",
   );
 
+/** Largeur des lettres de la police d'affiche (Anton), en centièmes de la taille ; 50 pour les autres. */
+const GLYPHS: Record<string, number> = {
+  M: 75, W: 71, "«": 58, "»": 58, "&": 52, E: 41, F: 40, L: 40, T: 40, Z: 41, I: 23, "1": 33,
+  " ": 23, "'": 21, "’": 23, ".": 23, "-": 31, "(": 29, ")": 29, '"': 43,
+};
+const textWidth = (text: string) =>
+  [...text.toUpperCase()].reduce((n, ch) => n + (GLYPHS[ch.normalize("NFD")[0]] ?? 50), 0) / 100;
+
+/** Pour 1, 2, 3… lignes : largeur minimale de la colonne (en part de la taille) pour que le titre y tienne. */
+function lineWidths(text: string): number[] {
+  // Le navigateur coupe aux espaces et après les traits d'union.
+  const parts = text.trim().match(/[^\s-]+-*\s*|-+\s*/g) ?? [text];
+  const span = (i: number, j: number) => textWidth(parts.slice(i, j).join("").trimEnd());
+  // best[j] : plus petite largeur pour les j premiers morceaux, ligne après ligne.
+  let best = parts.map((_, j) => span(0, j + 1));
+  const out = [best.at(-1)!];
+  for (let lines = 2; lines <= Math.min(parts.length, 6); lines++) {
+    best = best.map((w, j) => {
+      let min = w;
+      for (let i = 1; i <= j; i++) min = Math.min(min, Math.max(best[i - 1], span(i, j + 1)));
+      return min;
+    });
+    out.push(best.at(-1)!);
+  }
+  return out;
+}
+
 /**
- * Titre d'affiche dont le mot le plus long tient toujours sur une ligne : `wide` est la largeur de sa
- * colonne sur grand écran, en part de la fenêtre. À poser avec la classe `poster-title`.
+ * Titre d'affiche qui tient dans sa colonne sans couper un mot, et sans dépasser environ deux lignes de
+ * haut à la taille `max` : un nom long passe sur plus de lignes, mais en plus petit. `wide` est la largeur
+ * de la colonne sur grand écran, en part de la fenêtre. À poser avec la classe `poster-title`.
  */
 export function posterSize(text: string, max = 176, wide = 0.42): CSSProperties {
-  const longest = Math.max(3, ...text.split(/[\s-]+/).map((w) => w.length));
-  const em = longest * 0.52;
+  const widths = lineWidths(text).map((w) => w * 1.04);
+  const fit = (column: number, size: number) => {
+    const options = widths.map((w, i) => ({ w, cap: Math.min(size, (size * 2.05) / (i + 1)) }));
+    // À taille proche, moins de lignes se lit mieux.
+    const score = (o: (typeof options)[number], i: number) => Math.min(o.cap, column / o.w) * 0.92 ** i;
+    return options.reduce((a, o, i) => (score(o, i) > score(options[a], a) ? i : a), 0);
+  };
+  const small = Math.round(max * 0.62);
+  const s = fit(343, small);
+  const l = fit(wide * 1380, max);
+  const cap = (size: number, i: number) => Math.round(Math.min(size, (size * 2.05) / (i + 1)));
   return {
-    "--fs": `min(${Math.round(max * 0.62)}px, ${(88 / em).toFixed(2)}vw)`,
-    "--fl": `min(${max}px, ${((wide * 100) / em).toFixed(2)}vw, ${Math.round((wide * 1380) / em)}px)`,
+    "--fs": `min(${cap(small, s)}px, ${(88 / widths[s]).toFixed(2)}vw)`,
+    "--fl": `min(${cap(max, l)}px, ${((wide * 100) / widths[l]).toFixed(2)}vw, ${Math.round((wide * 1380) / widths[l])}px)`,
   } as CSSProperties;
 }
 

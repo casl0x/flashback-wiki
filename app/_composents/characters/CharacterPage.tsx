@@ -164,7 +164,6 @@ export default function CharacterPage({
 
         <aside className="flex min-w-0 flex-col gap-10">
           {c.player && <PlayerPanel player={c.player} />}
-          {c.player && <OtherCharacters player={c.player} />}
         </aside>
       </div>
 
@@ -197,6 +196,9 @@ export default function CharacterPage({
               </div>
             </section>
           )}
+
+        {/* En pleine largeur : dans la colonne du joueur, une longue liste repoussait les relations. */}
+        {c.player && <OtherCharacters player={c.player} />}
 
         <Suspense fallback={null}>
           <CharacterContributors characterId={c.id} />

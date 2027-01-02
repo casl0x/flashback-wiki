@@ -6,6 +6,7 @@ import ShowMoreGrid from "@/app/_composents/ui/ShowMoreGrid";
 import { Portrait } from "@/app/_composents/v3/ui";
 import type { CharacterPageData } from "@/lib/character-page";
 import Link from "next/link";
+import SectionTitle from "./SectionTitle";
 
 const PLATFORM_LABEL = { twitch: "Twitch", kick: "Kick" } as const;
 
@@ -90,11 +91,9 @@ export function PlayerPanel({ player }: { player: Player }) {
 export function OtherCharacters({ player }: { player: Player }) {
   if (player.others.length === 0) return null;
   return (
-    <section aria-labelledby="others-h" className="flex flex-col gap-3">
-      <h2 id="others-h" className="display m-0 text-[28px]">
-        {player.pseudo} joue aussi
-      </h2>
-      <ShowMoreGrid className="flex flex-col gap-3">
+    <section aria-labelledby="others-h" className="flex flex-col gap-5">
+      <SectionTitle id="others-h">{player.pseudo} joue aussi</SectionTitle>
+      <ShowMoreGrid limit={12} className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {player.others.map((o) => (
           <Link
             key={o.id}

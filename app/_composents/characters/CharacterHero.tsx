@@ -67,6 +67,8 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
   const ink = textOn(color);
   const light = ink !== "#FFFFFF";
   const firstName = c.nom.split(/\s+/)[0];
+  // « Murphy " Tag " Wilder » : sans les espaces, les guillemets restent collés au surnom.
+  const title = c.nom.replace(/"\s*([^"]+?)\s*"/g, '"$1"');
   const dead = c.etatVie === "MORT";
 
   // Dernière version : passages actuels de la fiche. Sinon, ceux de la version choisie.
@@ -121,7 +123,7 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
               )}
             </div>
 
-            <h1 className="poster-title mb-0 mt-6 max-w-full lg:mt-auto lg:pt-8" style={posterSize(c.nom, 196)}>{c.nom}</h1>
+            <h1 className="poster-title mb-0 mt-6 max-w-full lg:mt-auto lg:pt-8" style={posterSize(title, 196, 0.41)}>{title}</h1>
             {lead && (
               <p className="m-0 mt-4 max-w-140 text-[19px] font-semibold leading-snug sm:text-[22px]">
                 {leadDetail ? `${leadDetail}, ${lead.groupe.nom}` : lead.groupe.nom}
