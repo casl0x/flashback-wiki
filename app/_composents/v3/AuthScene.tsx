@@ -18,7 +18,7 @@ export async function AuthScene({ title, children }: { title: string; children: 
         <p className="display m-0 max-w-170 text-[clamp(46px,7.6vw,124px)]">{title}</p>
         {v && v.faces.length > 0 && (
           <div aria-hidden className="hidden grid-cols-3 gap-3 lg:grid">
-            {v.faces.map((f) => (
+            {v.faces.slice(0, 3).map((f) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={f.id}

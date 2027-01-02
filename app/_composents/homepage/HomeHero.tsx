@@ -7,11 +7,23 @@ import type { HomeVersion } from "@/lib/home";
 import { cn } from "@/lib/utils";
 import { Rewind } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+
+const noop = () => () => {};
+
+/** Trois persos du tirage, d'après trois nombres au hasard. */
+function pick(pool: HomeVersion["faces"], seeds: number[]) {
+  const rest = [...pool];
+  return seeds.flatMap((s) => rest.splice(Math.floor(s * rest.length), 1));
+}
 
 /** Haut de l'accueil : une version en grand, et « Rembobiner » pour passer aux autres. */
 export default function HomeHero({ versions }: { versions: HomeVersion[] }) {
   const [id, setId] = useState(() => (versions.find((v) => v.enCours) ?? versions.at(-1))?.id);
+  // La page est en cache, donc la même pour tout le monde : le choix des persos se fait dans le navigateur.
+  // Avant ça, les cadres sont déjà en place, vides, pour que rien ne bouge.
+  const [seeds] = useState(() => [Math.random(), Math.random(), Math.random()]);
+  const ready = useSyncExternalStore(noop, () => true, () => false);
   const cur = versions.find((v) => v.id === id);
   if (!cur) {
     return (
@@ -25,7 +37,8 @@ export default function HomeHero({ versions }: { versions: HomeVersion[] }) {
   const fg = textOn(cur.color);
   const dark = fg === "#130D1A";
   // Le premier perso est au centre, devant les deux autres.
-  const order = cur.faces.length === 3 ? [cur.faces[1], cur.faces[0], cur.faces[2]] : cur.faces;
+  const faces = pick(cur.faces, seeds);
+  const order = faces.length === 3 ? [faces[1], faces[0], faces[2]] : faces;
 
   return (
     <>
@@ -63,18 +76,22 @@ export default function HomeHero({ versions }: { versions: HomeVersion[] }) {
             <div className="absolute inset-x-0 bottom-0 flex items-end justify-center">
               {order.map((f, i) => {
                 const center = order.length !== 3 || i === 1;
+                const frame = cn(
+                  "relative block overflow-hidden rounded-t-md border-x-4 border-t-4 no-underline",
+                  center ? "z-10 w-[40%] max-w-65" : "w-[32%] max-w-52",
+                  order.length === 3 && i === 0 && "-mr-3",
+                  order.length === 3 && i === 2 && "-ml-3",
+                );
+                const style = { borderColor: cur.color, background: `color-mix(in srgb, ${cur.color} 72%, #130d1a)` };
+                if (!ready) {
+                  return (
+                    <span key={i} aria-hidden className={frame} style={style}>
+                      <span className="block aspect-[13/16] w-full" />
+                    </span>
+                  );
+                }
                 return (
-                  <Link
-                    key={f.id}
-                    href={`/personnages/${f.id}`}
-                    className={cn(
-                      "relative block overflow-hidden rounded-t-md border-x-4 border-t-4 no-underline",
-                      center ? "z-10 w-[40%] max-w-65" : "w-[32%] max-w-52",
-                      order.length === 3 && i === 0 && "-mr-3",
-                      order.length === 3 && i === 2 && "-ml-3",
-                    )}
-                    style={{ borderColor: cur.color, background: `color-mix(in srgb, ${cur.color} 72%, #130d1a)` }}
-                  >
+                  <Link key={f.id} href={`/personnages/${f.id}`} className={frame} style={style}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={cloudinaryUrl(f.imageUrl, "w_520,h_640,c_fill,g_face,q_auto")}

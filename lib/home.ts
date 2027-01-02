@@ -10,9 +10,17 @@ export type HomeVersion = {
   description: string | null;
   count: number;
   enCours: boolean;
-  /** Trois persos en vitrine : ceux dont la fiche est la plus reliée, avec une photo. */
+  /** Persos tirés au hasard parmi ceux qui ont une photo ; l'accueil en montre trois, choisis à chaque visite. */
   faces: { id: string; nom: string; imageUrl: string }[];
 };
+
+/** Taille du tirage envoyé au navigateur pour chaque version. */
+const POOL = 15;
+
+function draw<T>(list: T[], count: number): T[] {
+  const rest = [...list];
+  return Array.from({ length: Math.min(count, rest.length) }, () => rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
+}
 
 async function loadHomeVersions(): Promise<HomeVersion[]> {
   const versions = await prisma.version.findMany({
@@ -33,12 +41,8 @@ async function loadHomeVersions(): Promise<HomeVersion[]> {
       nom: true,
       imageUrl: true,
       versions: { select: { id: true } },
-      _count: { select: { relationsA: true, relationsB: true, loreEvents: true, groupes: true } },
     },
   });
-  const weight = (c: (typeof characters)[number]) =>
-    c._count.relationsA + c._count.relationsB + c._count.loreEvents * 3 + c._count.groupes;
-  const ranked = [...characters].sort((a, b) => weight(b) - weight(a) || a.nom.localeCompare(b.nom, "fr"));
 
   return versions.map((v) => ({
     id: v.id,
@@ -47,15 +51,15 @@ async function loadHomeVersions(): Promise<HomeVersion[]> {
     description: v.description,
     enCours: v.enCours,
     count: v._count.characters,
-    faces: ranked
-      .filter((c) => c.versions.some((x) => x.id === v.id))
-      .slice(0, 3)
-      .map((c) => ({ id: c.id, nom: c.nom, imageUrl: c.imageUrl! })),
+    faces: draw(
+      characters.filter((c) => c.versions.some((x) => x.id === v.id)),
+      POOL,
+    ).map((c) => ({ id: c.id, nom: c.nom, imageUrl: c.imageUrl! })),
   }));
 }
 
 /** Versions de l'accueil (héros et « Rembobiner »), dans l'ordre de l'admin. */
-export const getHomeVersions = unstable_cache(loadHomeVersions, ["home-versions"], {
+export const getHomeVersions = unstable_cache(loadHomeVersions, ["home-versions-v2"], {
   revalidate: 300,
   tags: ["wiki-data"],
 });
