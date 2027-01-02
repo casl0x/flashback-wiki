@@ -2,7 +2,7 @@
 
 import { PlayerBadges } from "@/app/_composents/admin/PlayerBadges";
 import { FavoriteButton } from "@/app/_composents/user/FavoriteButton";
-import { Portrait, VersionTag, posterSize } from "@/app/_composents/v3/ui";
+import { Portrait, posterSize } from "@/app/_composents/v3/ui";
 import { cloudinaryUrl, type PlayerPageData } from "@/lib/player-page";
 import { RESEAUX_OPTIONS } from "@/lib/reseaux";
 import { cn } from "@/lib/utils";
@@ -87,22 +87,21 @@ export default function PlayerHero({ p }: { p: PlayerPageData }) {
             </span>
           </a>
         ) : cast.length > 0 ? (
-          <div className="flex h-64 gap-2.5 sm:h-98">
-            {cast.map((c) => (
+          <div className={cn("grid gap-2.5", cast.length > 1 && "grid-cols-2")}>
+            {cast.map((c, i) => (
               <Link
                 key={c.id}
                 href={`/personnages/${c.id}`}
                 aria-label="Voir ce personnage"
-                className="relative min-w-0 flex-1 overflow-hidden rounded-md"
+                className={cn("relative aspect-video min-w-0 overflow-hidden rounded-md", cast.length === 3 && i === 0 && "col-span-2")}
                 style={{ background: c.version?.color ?? "#CDB4FF" }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={cloudinaryUrl(c.imageUrl!, "w_640,h_800,c_fill,g_auto,q_auto")}
+                  src={cloudinaryUrl(c.imageUrl!, "w_1200,h_900,c_limit,q_auto")}
                   alt=""
-                  className={cn("absolute inset-0 h-full w-full object-cover object-top", c.etatVie === "MORT" && "grayscale")}
+                  className={cn("absolute inset-0 h-full w-full object-contain", c.etatVie === "MORT" && "grayscale")}
                 />
-                {c.version && <VersionTag id={c.version.id} color={c.version.color} className="absolute left-2.5 top-2.5" />}
               </Link>
             ))}
           </div>

@@ -434,16 +434,16 @@ export default async function GroupePage({
       >
         <span
           aria-hidden
-          className="flex w-23 flex-none items-center justify-center overflow-hidden font-display text-[34px] uppercase"
+          className="relative flex w-32 flex-none items-center justify-center overflow-hidden font-display text-[34px] uppercase"
           style={{ background: color, color: textOn(color) }}
         >
           {photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={cloudinaryUrl(photoUrl, "w_200,h_230,c_fill,g_auto,q_auto")}
+              src={cloudinaryUrl(photoUrl, "w_320,h_320,c_limit,q_auto")}
               alt=""
               loading="lazy"
-              className={cn("h-full w-full object-cover", faded && "grayscale")}
+              className={cn("absolute inset-0 h-full w-full object-contain", faded && "grayscale")}
             />
           ) : (
             initials(m.character.nom)

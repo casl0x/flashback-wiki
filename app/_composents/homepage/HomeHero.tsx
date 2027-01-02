@@ -36,9 +36,7 @@ export default function HomeHero({ versions }: { versions: HomeVersion[] }) {
   }
   const fg = textOn(cur.color);
   const dark = fg === "#130D1A";
-  // Le premier perso est au centre, devant les deux autres.
   const faces = pick(cur.faces, seeds);
-  const order = faces.length === 3 ? [faces[1], faces[0], faces[2]] : faces;
 
   return (
     <>
@@ -73,35 +71,41 @@ export default function HomeHero({ versions }: { versions: HomeVersion[] }) {
             >
               {cur.id}
             </div>
-            <div className="absolute inset-x-0 bottom-0 flex items-end justify-center">
-              {order.map((f, i) => {
-                const center = order.length !== 3 || i === 1;
+            {/* Photos entières : une grande et deux petites à côté, en cadres horizontaux. */}
+            <div
+              className={cn(
+                "absolute inset-x-0 bottom-0 grid gap-2 sm:gap-2.5",
+                faces.length === 3 ? "grid-cols-[1.75fr_1fr]" : faces.length === 2 && "grid-cols-2",
+              )}
+            >
+              {faces.map((f, i) => {
+                const big = faces.length !== 2 && i === 0;
                 const frame = cn(
-                  "relative block overflow-hidden rounded-t-md border-x-4 border-t-4 no-underline",
-                  center ? "z-10 w-[40%] max-w-65" : "w-[32%] max-w-52",
-                  order.length === 3 && i === 0 && "-mr-3",
-                  order.length === 3 && i === 2 && "-ml-3",
+                  "group flex min-w-0 flex-col overflow-hidden rounded-t-md bg-ink text-foreground no-underline",
+                  faces.length === 3 && (i === 0 ? "row-span-2" : i === 1 && "rounded-b-md"),
                 );
-                const style = { borderColor: cur.color, background: `color-mix(in srgb, ${cur.color} 72%, #130d1a)` };
+                const photo = cn("relative block w-full flex-1", !(faces.length === 3 && i === 0) && "aspect-video");
+                const style = { background: `color-mix(in srgb, ${cur.color} 60%, #130d1a)` };
                 if (!ready) {
                   return (
-                    <span key={i} aria-hidden className={frame} style={style}>
-                      <span className="block aspect-[13/16] w-full" />
+                    <span key={i} aria-hidden className={frame}>
+                      <span className={photo} style={style} />
+                      <span className="h-9 sm:h-10" />
                     </span>
                   );
                 }
                 return (
-                  <Link key={f.id} href={`/personnages/${f.id}`} className={frame} style={style}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={cloudinaryUrl(f.imageUrl, "w_520,h_640,c_fill,g_auto,q_auto")}
-                      alt=""
-                      className="block aspect-[13/16] w-full object-cover object-top"
-                    />
-                    <span className="absolute inset-x-1.5 bottom-3 flex justify-center">
-                      <span className="rounded-sm bg-white px-2.5 py-2 text-center text-[13px] font-bold leading-tight text-ink sm:text-[14px]">
-                        {f.nom}
-                      </span>
+                  <Link key={f.id} href={`/personnages/${f.id}`} className={frame}>
+                    <span className={photo} style={style}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={cloudinaryUrl(f.imageUrl, big ? "w_1000,h_800,c_limit,q_auto" : "w_640,h_640,c_limit,q_auto")}
+                        alt=""
+                        className="absolute inset-0 h-full w-full object-contain"
+                      />
+                    </span>
+                    <span className="h-9 flex-none truncate px-2.5 text-[14px] font-bold leading-9 group-hover:underline sm:h-10 sm:px-3 sm:text-[16px] sm:leading-10">
+                      {f.nom}
                     </span>
                   </Link>
                 );

@@ -33,20 +33,20 @@ export default function PlayerVersionRows({ rows }: { rows: PlayerVersionRow[] }
                 <Link
                   key={c.id}
                   href={`/personnages/${c.id}`}
-                  className="group flex min-h-36 min-w-0 items-stretch overflow-hidden rounded-md bg-panel text-foreground no-underline hover:bg-raise"
+                  className="group flex min-h-28 min-w-0 items-stretch overflow-hidden rounded-md bg-panel text-foreground no-underline hover:bg-raise"
                 >
                   <span
                     aria-hidden
-                    className="flex w-30 flex-none items-center justify-center overflow-hidden font-display text-[44px]"
+                    className="relative flex w-36 flex-none sm:w-44 items-center justify-center overflow-hidden font-display text-[44px]"
                     style={{ background: color, color: textOn(color) }}
                   >
                     {c.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={cloudinaryUrl(c.imageUrl, "w_280,h_340,c_fill,g_auto,q_auto")}
+                        src={cloudinaryUrl(c.imageUrl, "w_640,h_640,c_limit,q_auto")}
                         alt=""
                         loading="lazy"
-                        className={cn("h-full w-full object-cover", c.etatVie === "MORT" && "grayscale")}
+                        className={cn("absolute inset-0 h-full w-full object-contain", c.etatVie === "MORT" && "grayscale")}
                       />
                     ) : (
                       initials(c.nom)

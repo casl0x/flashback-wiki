@@ -69,18 +69,18 @@ export default async function ExplorerPage() {
         counts={[`${persos.length} personnages`, `${groupes.length} groupes`]}
         color="#CDB4FF"
       >
-        <span aria-hidden className="absolute bottom-0 right-6 hidden items-end gap-3 lg:flex">
-          {portraits.map((c, i) => (
+        <span aria-hidden className="absolute right-6 top-1/2 hidden -translate-y-1/2 grid-cols-2 gap-3 lg:grid">
+          {portraits.map((c) => (
             <span
               key={c.id}
-              className="block w-28 overflow-hidden rounded-t-md xl:w-32"
-              style={{ height: [172, 204, 188, 164][i], background: c.version?.color ?? "#130D1A" }}
+              className="block aspect-video w-48 overflow-hidden rounded-md xl:w-60"
+              style={{ background: c.version?.color ?? "#130D1A" }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={cloudinaryUrl(c.imageUrl!, "w_300,h_480,c_fill,g_auto,q_auto")}
+                src={cloudinaryUrl(c.imageUrl!, "w_480,h_480,c_limit,q_auto")}
                 alt=""
-                className="h-full w-full object-cover object-top"
+                className="h-full w-full object-contain"
               />
             </span>
           ))}

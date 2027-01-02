@@ -122,15 +122,15 @@ export function Poster({
   const color = main?.color || FALLBACK_COLOR;
   const inner = (
     <>
-      <span className="relative block aspect-[5/6] overflow-hidden" style={{ background: color }}>
+      <span className="relative block aspect-video overflow-hidden" style={{ background: color }}>
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={cloudinaryUrl(imageUrl, "w_500,h_600,c_fill,g_auto,q_auto")}
+            src={cloudinaryUrl(imageUrl, "w_640,h_640,c_limit,q_auto")}
             alt=""
             loading="lazy"
             className={cn(
-              "absolute inset-0 h-full w-full object-cover object-top transition-transform duration-300 motion-safe:group-hover:scale-[1.04]",
+              "absolute inset-0 h-full w-full object-contain transition-transform duration-300 motion-safe:group-hover:scale-[1.04]",
               gray && "grayscale",
             )}
           />
@@ -143,17 +143,20 @@ export function Poster({
             {initials(nom)}
           </span>
         )}
-        <span className="absolute left-2.5 right-2.5 top-2.5 flex items-start justify-between gap-2">
-          <span className="flex flex-wrap gap-1">
-            {versions.map((v) => (
-              <VersionTag key={v.id} id={v.id} color={v.color} />
-            ))}
-          </span>
-          {corner}
-        </span>
         <span aria-hidden className="absolute inset-x-0 bottom-0 h-1.5" style={{ background: color }} />
       </span>
       <span className="flex flex-1 flex-col gap-1 px-3.5 pb-4 pt-3">
+        {/* Sous la photo : par-dessus, les étiquettes cachaient des visages. */}
+        {(versions.length > 0 || corner) && (
+          <span className="mb-1 flex items-center justify-between gap-2">
+            <span className="flex flex-wrap gap-1">
+              {versions.map((v) => (
+                <VersionTag key={v.id} id={v.id} color={v.color} />
+              ))}
+            </span>
+            {corner}
+          </span>
+        )}
         <span className="display wrap-break-word text-[21px] text-foreground">{nom}</span>
         {sub && <span className="line-clamp-2 text-[14px] leading-snug text-soft">{sub}</span>}
       </span>
