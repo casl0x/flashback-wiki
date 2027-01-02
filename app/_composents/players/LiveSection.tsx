@@ -4,7 +4,7 @@ import { textOn } from "@/lib/color";
 import type { PlayerListItem } from "@/lib/player-page";
 import type { PlayerChannel } from "@/lib/utils";
 import Link from "next/link";
-import type { LiveStatus } from "./useLiveStatus";
+import { livePreview, type LiveStatus } from "./useLiveStatus";
 
 export type LivePlayer = {
   player: PlayerListItem;
@@ -21,7 +21,7 @@ export default function LiveSection({ lives }: { lives: LivePlayer[] }) {
   const [top, ...rest] = [...lives].sort((a, b) => b.status.viewerCount - a.status.viewerCount);
   const main = top.player.characters[0];
   const color = main?.color || FALLBACK_COLOR;
-  const image = top.status.thumbnailUrl ?? (main?.imageUrl ? cloudinaryUrl(main.imageUrl, "w_1200,h_700,c_fill,g_auto,q_auto") : null);
+  const image = top.status.thumbnailUrl ? livePreview(top.status.thumbnailUrl, 1280) : (main?.imageUrl ? cloudinaryUrl(main.imageUrl, "w_1200,h_700,c_fill,g_auto,q_auto") : null);
 
   const row = ({ player, channel, status }: LivePlayer) => {
     const c = player.characters[0];
@@ -31,13 +31,26 @@ export default function LiveSection({ lives }: { lives: LivePlayer[] }) {
         href={`/joueurs/${player.id}`}
         className="group flex min-h-28 min-w-0 items-stretch overflow-hidden rounded-md bg-panel text-foreground no-underline hover:bg-raise"
       >
-        <Portrait
-          nom={player.pseudo}
-          imageUrl={c?.imageUrl ?? player.imageUrl}
-          color={c?.color}
-          size={120}
-          className="h-auto! rounded-none"
-        />
+        {status.thumbnailUrl ? (
+          <span className="relative w-36 flex-none overflow-hidden bg-raise sm:w-50">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={livePreview(status.thumbnailUrl, 640)}
+              alt=""
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </span>
+        ) : (
+          // Pas d'aperçu fourni par la plateforme : la photo du perso, à la même place.
+          <Portrait
+            nom={player.pseudo}
+            imageUrl={c?.imageUrl ?? player.imageUrl}
+            color={c?.color}
+            size={200}
+            className="h-auto! w-36! rounded-none sm:w-50!"
+          />
+        )}
         <span className="flex min-w-0 flex-col justify-center gap-0.5 px-4 py-3">
           <strong className="display truncate text-[28px] group-hover:underline">{player.pseudo}</strong>
           <span className="text-[15px] font-bold text-[#FF8A8E]">

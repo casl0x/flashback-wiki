@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { versionRank } from "@/lib/version-rank";
 import { Play } from "lucide-react";
 import Link from "next/link";
-import { liveStatusFor, useLiveStatus } from "./useLiveStatus";
+import { livePreview, liveStatusFor, useLiveStatus } from "./useLiveStatus";
 
 const PLATFORM = { twitch: "Twitch", kick: "Kick" } as const;
 
@@ -72,7 +72,7 @@ export default function PlayerHero({ p }: { p: PlayerPageData }) {
           >
             {status.thumbnailUrl && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={status.thumbnailUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={livePreview(status.thumbnailUrl, 1280)} alt="" className="absolute inset-0 h-full w-full object-cover" />
             )}
             <span className="absolute left-4 top-4 rounded-sm bg-live px-3.5 py-2 text-[16px] font-bold text-white">
               Live, {status.viewerCount.toLocaleString("fr-FR")} spectateur{status.viewerCount > 1 ? "s" : ""}

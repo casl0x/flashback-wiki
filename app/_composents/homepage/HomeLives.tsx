@@ -1,6 +1,6 @@
 "use client";
 
-import { liveStatusFor, useLiveStatus, type LiveStatus } from "@/app/_composents/players/useLiveStatus";
+import { livePreview, liveStatusFor, useLiveStatus, type LiveStatus } from "@/app/_composents/players/useLiveStatus";
 import type { PlayerListItem } from "@/lib/player-page";
 import Link from "next/link";
 import { useMemo } from "react";
@@ -37,7 +37,7 @@ export default function HomeLives({ players }: { players: PlayerListItem[] }) {
               <span className="relative block aspect-16/10 overflow-hidden rounded-md bg-raise">
                 {status.thumbnailUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={status.thumbnailUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                  <img src={livePreview(status.thumbnailUrl, 640)} alt="" className="absolute inset-0 h-full w-full object-cover" />
                 )}
                 <span className="absolute left-2.5 top-2.5 rounded-sm bg-live px-2 py-1 text-[13px] font-bold text-white">
                   Live · {status.viewerCount.toLocaleString("fr-FR")}

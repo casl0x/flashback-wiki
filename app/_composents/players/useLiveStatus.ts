@@ -57,3 +57,7 @@ export function liveStatusFor(
   if (!platform || !username) return null;
   return (platform === "twitch" ? twitch : kick).get(username) ?? null;
 }
+
+/** Aperçu du live à la taille voulue : Twitch donne la largeur et la hauteur dans l'adresse (320x180 par défaut). */
+export const livePreview = (url: string, width: number) =>
+  url.replace(/-320x180(\.\w+)$/, `-${width}x${Math.round((width * 9) / 16)}$1`);
