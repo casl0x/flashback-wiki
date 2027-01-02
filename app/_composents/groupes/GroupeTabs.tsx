@@ -97,6 +97,8 @@ export default function GroupeTabs({
                   <Link
                     key={v.id}
                     href={hrefWith("v", v.id)}
+                    // Sans nouvelle étape dans l'historique : « Retour » quitte le groupe au lieu de changer de version.
+                    replace
                     scroll={false}
                     aria-current={on ? "page" : undefined}
                     className={cn(pick(on), v.color && "font-display text-[18px] font-normal")}

@@ -89,7 +89,7 @@ export default function CharacterHero({ c }: { c: CharacterPageData }) {
       >
         <div className="wrap-v3 grid grid-cols-1 gap-x-8 lg:min-h-155 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <div className="flex min-w-0 flex-col items-start pb-7 pt-5 lg:pb-12 lg:pt-8">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <div className="relative z-10 flex flex-wrap items-center gap-x-5 gap-y-2">
               <BackLink
                 href="/personnages"
                 className="inline-flex min-h-11 items-center gap-1.5 font-bold no-underline hover:underline"

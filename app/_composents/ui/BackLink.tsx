@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
@@ -21,7 +22,8 @@ export default function BackLink({ href, className, children }: Props) {
   return (
     <Link
       href={href}
-      className={className}
+      // Au-dessus du grand titre : ses lettres débordent de leur ligne et recouvraient le lien.
+      className={cn("relative z-10", className)}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         try {

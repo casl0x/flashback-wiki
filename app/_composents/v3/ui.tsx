@@ -216,7 +216,7 @@ export function ExplorerSwitch({ active }: { active: "univers" | "lore" }) {
     { id: "lore", href: "/explorer/lore", label: "Lore" },
   ] as const;
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div className="relative z-10 flex flex-wrap items-center gap-x-4 gap-y-2">
       <Link href="/explorer" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-foreground no-underline">
         <ChevronLeft className="h-5 w-5" aria-hidden />
         Explorer
