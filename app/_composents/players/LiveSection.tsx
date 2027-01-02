@@ -32,7 +32,7 @@ export default function LiveSection({ lives }: { lives: LivePlayer[] }) {
         className="group flex min-h-28 min-w-0 items-stretch overflow-hidden rounded-md bg-panel text-foreground no-underline hover:bg-raise"
       >
         <Portrait
-          nom={c?.nom ?? player.pseudo}
+          nom={player.pseudo}
           imageUrl={c?.imageUrl ?? player.imageUrl}
           color={c?.color}
           size={120}
@@ -40,7 +40,6 @@ export default function LiveSection({ lives }: { lives: LivePlayer[] }) {
         />
         <span className="flex min-w-0 flex-col justify-center gap-0.5 px-4 py-3">
           <strong className="display truncate text-[28px] group-hover:underline">{player.pseudo}</strong>
-          {c && <span className="truncate text-[15px]">joue {c.nom}</span>}
           <span className="text-[15px] font-bold text-[#FF8A8E]">
             {viewers(status.viewerCount)}
             {channel.platform && ` sur ${PLATFORM[channel.platform]}`}
@@ -66,11 +65,8 @@ export default function LiveSection({ lives }: { lives: LivePlayer[] }) {
             Live, {viewers(top.status.viewerCount)}
           </span>
         </span>
-        <span className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 px-5 py-4">
+        <span className="px-5 py-4">
           <strong className="display wrap-break-word text-[clamp(44px,6vw,84px)] group-hover:underline">{top.player.pseudo}</strong>
-          <span className="pb-1.5 text-[17px] font-semibold sm:text-[19px]">
-            {main ? `joue ${main.nom}` : (top.status.gameName ?? "En direct")}
-          </span>
         </span>
       </Link>
       {rest.length > 0 && <div className="flex flex-col gap-3">{rest.slice(0, 4).map(row)}</div>}
